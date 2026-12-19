@@ -22,6 +22,7 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
+    --desk-bar-h: 32px;
   }
 
   * {
@@ -62,10 +63,78 @@
     image-rendering: crisp-edges;
   }
 
+  /* Global 16-Bit Top Broadcast Navigation Bar (Pinned Across Every Screen) */
+  #globalDeskBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--desk-bar-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: calc(8px + var(--safe-left));
+    padding-right: calc(8px + var(--safe-right));
+    background: linear-gradient(180deg, #1b2a47 0%, #0d1629 65%, #070d1a 100%);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 90;
+    pointer-events: auto;
+  }
+
+  #btnBackToDesk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    background: linear-gradient(180deg, #21375c 0%, #101e36 100%);
+    border: 2px solid var(--hud-hi);
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78%;
+    touch-action: manipulation;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, transform 0.06s ease;
+  }
+
+  #btnBackToDesk:hover {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2c4a7a 0%, #172a4a 100%);
+    color: #ffffff;
+  }
+
+  #btnBackToDesk:active {
+    transform: translateY(1px);
+  }
+
+  .desk-bar-tag {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 6.5px;
+    color: #7be8ff;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .desk-bar-tag span {
+    color: var(--coral);
+  }
+
   /* Top Broadcast Scorebug & Control Cluster */
   .top-hud-wrapper {
     position: fixed;
-    top: calc(4px + var(--safe-top));
+    top: calc(var(--desk-bar-h) + 4px + var(--safe-top));
     left: calc(6px + var(--safe-left));
     right: calc(6px + var(--safe-right));
     display: flex;
@@ -363,7 +432,7 @@
 
   .skip-intro-btn {
     position: fixed;
-    top: calc(10px + var(--safe-top));
+    top: calc(var(--desk-bar-h) + 10px + var(--safe-top));
     right: calc(10px + var(--safe-right));
     z-index: 50;
     background: rgba(10, 17, 30, 0.92);
@@ -391,7 +460,7 @@
     justify-content: center;
     z-index: 40;
     pointer-events: auto;
-    padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+    padding: calc(var(--desk-bar-h) + 8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
   }
 
   .modal-backdrop.open {
@@ -407,7 +476,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+    padding: calc(var(--desk-bar-h) + 12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
     z-index: 65;
     cursor: pointer;
     overflow: hidden;
@@ -526,7 +595,7 @@
     position: relative;
     width: 100%;
     max-width: 820px;
-    max-height: 95dvh;
+    max-height: calc(100dvh - var(--desk-bar-h) - 16px - var(--safe-top) - var(--safe-bottom));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     background: linear-gradient(180deg, #0b1636 0%, #070d20 55%, #04070f 100%);
@@ -1227,6 +1296,9 @@
 
   /* Mobile Responsive Framing */
   @media (max-width: 720px) {
+    :root { --desk-bar-h: 28px; }
+    #btnBackToDesk { font-size: 5.8px; padding: 3px 6px; max-width: 82%; }
+    .desk-bar-tag { font-size: 5.5px; }
     .top-bar-row { flex-direction: column; align-items: stretch; gap: 3px; }
     .scorebug { justify-content: space-between; padding: 3px 5px; gap: 4px; }
     .team-pill { flex: 1; justify-content: space-between; padding: 1px 4px; }
@@ -1238,10 +1310,10 @@
     .tap-action-btn { min-width: 98px; min-height: 38px; font-size: 10px; padding: 0 8px; }
 
     #setupModal {
-      padding: calc(4px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
+      padding: calc(var(--desk-bar-h) + 4px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
     }
     .snes-ea-modal {
-      max-height: calc(100dvh - 8px - var(--safe-top) - var(--safe-bottom));
+      max-height: calc(100dvh - var(--desk-bar-h) - 8px - var(--safe-top) - var(--safe-bottom));
       padding: 4px 5px 5px;
     }
     .snes-ea-inner { gap: 3px; }
@@ -1285,6 +1357,12 @@
 </head>
 <body>
 <div id="viewport">
+  <!-- Persistent Global 16-Bit Broadcast Top Navigation Bar -->
+  <nav id="globalDeskBar" aria-label="Broadcast Navigation">
+    <a id="btnBackToDesk" href="index.html">◀ BACK TO GRIZZ HACKSAW'S SPORT DESK</a>
+    <span class="desk-bar-tag"><span>●</span> GDtv • UBA '99</span>
+  </nav>
+
   <canvas id="gameCanvas"></canvas>
 
   <!-- Fade-to-Black Transition Curtain -->
@@ -1530,8 +1608,8 @@
       </div>
       <div class="sound-lcd-panel">
         <div class="sound-lcd-row">
-          <span id="deckNowPlaying">TRACK: URSUS FUNK POP</span>
-          <span id="deckBpmReadout">118 BPM</span>
+          <span id="deckNowPlaying">TRACK: WEST COAST HOOP-FUNK</span>
+          <span id="deckBpmReadout">96 BPM</span>
         </div>
         <div class="sound-lcd-row" style="color:#7be8ff;">
           <span id="deckBarStep">BAR 1/8 • STEP 01</span>
@@ -1541,12 +1619,12 @@
       </div>
       <div class="sound-track-list">
         <button id="btnTrackFunk" class="sound-track-btn active-track" type="button">
-          <span>01. URSUS FUNK POP</span>
-          <span style="color:#ffd166;">TITLE GROOVE</span>
+          <span>01. WEST COAST HOOP-FUNK</span>
+          <span style="color:#ffd166;">90s G-FUNK</span>
         </button>
         <button id="btnTrackAnthem" class="sound-track-btn" type="button">
-          <span>02. HARDWOOD JOCK JAM</span>
-          <span style="color:#00e5cc;">ARENA HYPE</span>
+          <span>02. JUMBOTRON SWEAT JAM</span>
+          <span style="color:#00e5cc;">90s HOUSE JAM</span>
         </button>
       </div>
       <div class="sound-transport-grid">
@@ -1688,19 +1766,19 @@ const GDFFL_TEAMS = [
   {
     id: 8, name: 'Pacific City HIBERNATORS', shortName: 'HIBER', number: '22',
     player: 'Kodiak Brooks', coach: 'Chet Harbor', mascot: 'Snooze-Alarm Sam',
-    arenaName: 'Posterized Palace', arenaStyle: 'hibernators',
-    primary: '#09090B', secondary: '#E03A3E', trim: '#FDB927',
-    numColor: '#FDB927', numOutline: '#E03A3E',
-    pants: '#09090B', pantsStripe: '#E03A3E', socks: '#E03A3E', socksTop: '#FDB927', cleats: '#FDB927',
-    shieldBg: '#09090B', emblem: 'hibernators', skin: '#8d5524', hair: '#151515', hairStyle: 'flattop', facialHair: 'mustache',
-    coachSuit: '#18181b', coachTie: '#E03A3E', coachHair: '#94a3b8',
+    arenaName: 'Posterized Coliseum', arenaStyle: 'hibernators',
+    primary: '#000000', secondary: '#E03A3E', trim: '#00471B',
+    numColor: '#FFFFFF', numOutline: '#E03A3E',
+    pants: '#000000', pantsStripe: '#E03A3E', socks: '#00471B', socksTop: '#E03A3E', cleats: '#00471B',
+    shieldBg: '#000000', emblem: 'hibernators', skin: '#8d5524', hair: '#151515', hairStyle: 'flattop', facialHair: 'mustache',
+    coachSuit: '#18181b', coachTie: '#00471B', coachHair: '#94a3b8',
     scaleX: 1.00, scaleY: 1.04,
     keyColor: '#E03A3E', apronColor: '#000000', floorBase: '#cc9852', floorAlt: '#c18c47',
     stats: { atk: 9, def: 7, air: 9 },
     dunkStyle: 'WINDMILL', dunkLabel: 'REDWOOD WINDMILL', dunkFull: 'The Redwood Windmill',
     dunkReq: { h: 0.85, s: 0.90 },
-    colorDesc: 'rip-city scarlet, jet black and gold', mascotDesc: 'Snooze-Alarm Sam',
-    grizzBio: `Chet Harbor’s squad claims they invented the word "posterized," and when Kodiak Brooks takes flight for a windmill slam, I’m not gonna argue with the tape. They’re a West Coast glitz-and-glamour powerhouse, sure, and you know how I feel about Hollywood showboating, but you can’t deny their highlight-reel dominance when the ball is in play. Just get that pajama-wearing Snooze-Alarm Sam off my broadcast monitor—watching a grown bear do backflips in a nightcap is a travesty to the sport.`
+    colorDesc: 'rip-city scarlet, jet black and evergreen pine', mascotDesc: 'Snooze-Alarm Sam',
+    grizzBio: `Chet Harbor’s squad claims they invented the word "posterized," and when Kodiak Brooks takes flight for a windmill slam in front of those rain-soaked Pacific Northwest fans, I’m not gonna argue with the tape. They’re an explosive Northwest powerhouse, sure, and you know how I feel about acrobatic showboating, but you can’t deny their highlight-reel dominance when the ball is in play. Just get that pajama-wearing Snooze-Alarm Sam off my broadcast monitor—watching a grown bear do backflips in a nightcap is a travesty to the sport.`
   },
   {
     id: 9, name: 'Key Island TROPIC PANDAS', shortName: 'PANDAS', number: '55',
@@ -1802,9 +1880,10 @@ function wrapTeamIdx(idx) {
 }
 
 // ============================================================================
-// 3. URSUS FUNK POP & HARDWOOD JOCK JAM CHIPTUNE ENGINE
+// 3. 90S WEST COAST HOOP-FUNK & JUMBOTRON TECHNOTRONIC CHIPTUNE ENGINE
 // ============================================================================
 const URSUS_FUNK_POP_SCORE = (() => {
+  // Track 1: 90s West Coast Hoop-Funk Anthem (96 BPM, Swung G-Funk Worm Lead, Moog Bass & Rhodes/Clav)
   const NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
   const FREQ = {};
   for (let oct = 1; oct <= 7; oct++) {
@@ -1817,68 +1896,137 @@ const URSUS_FUNK_POP_SCORE = (() => {
     for (let b = 0; b < 8; b++) for (const ev of (bars[b] || [])) arr[b * 16 + ev.s] = ev;
     return arr;
   };
+  const CHORDS = {
+    Cm7:  ['C4','Eb4','G4','Bb4'],
+    Fm7:  ['C4','F4','Ab4','C5'],
+    AbM7: ['C4','Eb4','G4','Ab4'],
+    G7:   ['B3','D4','F4','G4'],
+    Bb6:  ['D4','F4','G4','Bb4']
+  };
+  const gFunkDrumA = [
+    {s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:6,h:['H']},{s:7,h:['K']},
+    {s:8,h:['H']},{s:10,h:['K','O']},{s:12,h:['S','H']},{s:14,h:['H']},{s:15,h:['R']}
+  ];
+  const gFunkDrumB = [
+    {s:0,h:['K','H']},{s:2,h:['H']},{s:3,h:['K']},{s:4,h:['S','H']},{s:6,h:['O']},
+    {s:8,h:['H']},{s:9,h:['K']},{s:10,h:['K','H']},{s:12,h:['S','H']},{s:14,h:['H']},{s:15,h:['S_G']}
+  ];
+  const gFunkFill = [
+    {s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:7,h:['K']},{s:8,h:['O']},
+    {s:10,h:['K','S']},{s:12,h:['S']},{s:13,h:['R']},{s:14,h:['K','S']},{s:15,h:['S']}
+  ];
   return {
-    TITLE: 'Ursus Funk Pop', ID: 'ursusFunkPop', BPM: 118, SWING: 0.16, TOTAL: 128, FREQ,
+    TITLE: 'West Coast Hoop-Funk', ID: 'ursusFunkPop', BPM: 96, SWING: 0.22, TOTAL: 128, FREQ, CHORDS,
+    // Iconic high-pitched whining G-Funk portamento "worm" synth lead
     lead: make([
-      [{s:0,n:'G4',len:2},{s:3,n:'Bb4',len:2},{s:6,n:'D5',len:3},{s:10,n:'F5',len:2},{s:12,n:'D5',len:1},{s:14,n:'Bb4',len:2}],
-      [{s:2,n:'A4',len:2},{s:4,n:'C5',len:2},{s:8,n:'E5',len:3},{s:12,n:'G5',len:2},{s:14,n:'F5',len:2}],
-      [{s:0,n:'F5',len:3},{s:4,n:'D5',len:2},{s:7,n:'Bb4',len:2},{s:10,n:'G5',len:2},{s:14,n:'D5',len:2}],
-      [{s:0,n:'F5',len:2},{s:6,n:'D5',len:2},{s:8,n:'C5',len:2},{s:10,n:'Bb4',len:2},{s:12,n:'A4',len:3}],
-      [{s:0,n:'C5',len:2},{s:3,n:'Eb5',len:2},{s:8,n:'G5',len:4},{s:14,n:'G5',len:2}],
-      [{s:0,n:'A5',len:3},{s:4,n:'F5',len:2},{s:8,n:'Bb5',len:3},{s:12,n:'G5',len:2}],
-      [{s:0,n:'C5',len:2},{s:4,n:'G5',len:2},{s:6,n:'Bb5',len:3},{s:10,n:'A5',len:2},{s:12,n:'C6',len:4}],
-      [{s:0,n:'G5',len:2},{s:3,n:'G5',len:2},{s:6,n:'Bb5',len:2},{s:8,n:'C6',len:2},{s:10,n:'D6',len:2}]
+      [{s:0,n:'G5',len:3,glide:1},{s:4,n:'Bb5',len:2,glide:1},{s:6,n:'C6',len:4,glide:1,vib:1},{s:11,n:'Bb5',len:2,glide:1},{s:14,n:'G5',len:2,glide:1}],
+      [{s:0,n:'F5',len:2,glide:1},{s:2,n:'G5',len:2,glide:1},{s:5,n:'Eb5',len:3,glide:1},{s:10,n:'C5',len:2,glide:1},{s:12,n:'D5',len:2,glide:1},{s:14,n:'Eb5',len:2,glide:1}],
+      [{s:0,n:'F5',len:3,glide:1},{s:4,n:'Ab5',len:2,glide:1},{s:6,n:'C6',len:4,glide:1,vib:1},{s:12,n:'Bb5',len:2,glide:1},{s:14,n:'Ab5',len:2,glide:1}],
+      [{s:0,n:'G5',len:4,glide:1,vib:1},{s:6,n:'F5',len:2,glide:1},{s:8,n:'Eb5',len:2,glide:1},{s:10,n:'D5',len:2,glide:1},{s:12,n:'G5',len:4,glide:1,vib:1}],
+      [{s:0,n:'C6',len:3,glide:1,vib:1},{s:4,n:'Eb6',len:2,glide:1},{s:6,n:'C6',len:2,glide:1},{s:8,n:'Bb5',len:3,glide:1},{s:12,n:'G5',len:2,glide:1},{s:14,n:'Bb5',len:2,glide:1}],
+      [{s:0,n:'C6',len:3,glide:1,vib:1},{s:4,n:'G5',len:2,glide:1},{s:6,n:'F5',len:2,glide:1},{s:8,n:'Eb5',len:4,glide:1,vib:1},{s:14,n:'F5',len:2,glide:1}],
+      [{s:0,n:'Ab5',len:3,glide:1},{s:4,n:'G5',len:2,glide:1},{s:6,n:'F5',len:2,glide:1},{s:8,n:'G5',len:3,glide:1},{s:12,n:'Bb5',len:4,glide:1,vib:1}],
+      [{s:0,n:'C6',len:2,glide:1},{s:2,n:'Bb5',len:2,glide:1},{s:4,n:'G5',len:2,glide:1},{s:6,n:'F5',len:2,glide:1},{s:8,n:'Eb5',len:2,glide:1},{s:10,n:'D5',len:2,glide:1},{s:12,n:'C5',len:4,glide:1}]
     ]),
+    // Deep bouncing Moog sub-synth bassline
     bass: make([
-      [{s:0,n:'G2',len:2},{s:2,n:'G3',len:1},{s:7,n:'G2',len:2},{s:10,n:'G3',len:1},{s:12,n:'Bb2',len:2},{s:14,n:'C3',len:1}],
-      [{s:0,n:'C2',len:2},{s:2,n:'C3',len:1},{s:6,n:'C3',len:1},{s:8,n:'C2',len:2},{s:12,n:'C3',len:2}],
-      [{s:0,n:'Eb2',len:2},{s:2,n:'Eb3',len:1},{s:6,n:'Bb2',len:2},{s:8,n:'Eb2',len:2},{s:12,n:'F2',len:2}],
-      [{s:0,n:'D2',len:2},{s:3,n:'D3',len:2},{s:6,n:'C3',len:2},{s:8,n:'D2',len:2},{s:12,n:'F#2',len:2}],
-      [{s:0,n:'C2',len:2},{s:2,n:'C3',len:1},{s:7,n:'C3',len:2},{s:10,n:'G2',len:2},{s:12,n:'C2',len:2}],
-      [{s:0,n:'D2',len:2},{s:4,n:'A2',len:2},{s:8,n:'Eb2',len:2},{s:12,n:'Bb2',len:2}],
-      [{s:0,n:'F2',len:2},{s:2,n:'F3',len:1},{s:6,n:'F3',len:1},{s:8,n:'F2',len:2},{s:12,n:'F#2',len:2}],
-      [{s:0,n:'G2',len:2},{s:3,n:'G2',len:2},{s:6,n:'G3',len:1},{s:10,n:'C3',len:2},{s:14,n:'F2',len:2}]
+      [{s:0,n:'C2',len:3},{s:3,n:'C3',len:1},{s:6,n:'Bb1',len:2},{s:8,n:'C2',len:2},{s:10,n:'G2',len:2},{s:12,n:'Bb2',len:2},{s:14,n:'G2',len:2}],
+      [{s:0,n:'C2',len:2},{s:3,n:'Eb2',len:2},{s:6,n:'F2',len:2},{s:8,n:'G2',len:2},{s:10,n:'C2',len:2},{s:13,n:'Bb1',len:1},{s:14,n:'G1',len:2}],
+      [{s:0,n:'F2',len:3},{s:3,n:'F3',len:1},{s:6,n:'Eb2',len:2},{s:8,n:'F2',len:2},{s:10,n:'C3',len:2},{s:12,n:'Eb3',len:2},{s:14,n:'C3',len:2}],
+      [{s:0,n:'G2',len:2},{s:3,n:'G2',len:2},{s:6,n:'F2',len:2},{s:8,n:'G1',len:3},{s:12,n:'Bb1',len:2},{s:14,n:'B1',len:2}],
+      [{s:0,n:'C2',len:3},{s:3,n:'C3',len:1},{s:6,n:'Bb2',len:2},{s:8,n:'C2',len:2},{s:10,n:'Eb2',len:2},{s:12,n:'G2',len:2},{s:14,n:'Bb2',len:2}],
+      [{s:0,n:'F2',len:3},{s:4,n:'C2',len:2},{s:6,n:'Eb2',len:2},{s:8,n:'F2',len:2},{s:10,n:'Ab2',len:2},{s:12,n:'G2',len:2},{s:14,n:'F2',len:2}],
+      [{s:0,n:'Ab1',len:3},{s:4,n:'Ab2',len:2},{s:6,n:'G2',len:2},{s:8,n:'Bb1',len:3},{s:12,n:'Bb2',len:2},{s:14,n:'F2',len:2}],
+      [{s:0,n:'C2',len:2},{s:3,n:'Bb1',len:2},{s:6,n:'G1',len:2},{s:8,n:'G2',len:2},{s:10,n:'F2',len:2},{s:12,n:'Eb2',len:2},{s:14,n:'G1',len:2}]
     ]),
-    drums: make(Array.from({length: 8}, () => [
-      {s:0,h:'K'},{s:2,h:'H'},{s:4,h:'S'},{s:6,h:'H'},{s:7,h:'K'},{s:8,h:'H'},{s:10,h:'K'},{s:12,h:'S'},{s:14,h:'O'}
-    ]))
+    // Funky Rhodes / clavinet chord comping
+    chords: make([
+      [{s:2,c:'Cm7',len:2},{s:10,c:'Cm7',len:2},{s:14,c:'Bb6',len:2}],
+      [{s:2,c:'Cm7',len:2},{s:6,c:'Cm7',len:1},{s:11,c:'Cm7',len:2}],
+      [{s:2,c:'Fm7',len:2},{s:10,c:'Fm7',len:2},{s:14,c:'Cm7',len:2}],
+      [{s:0,c:'G7',len:2},{s:6,c:'G7',len:2},{s:12,c:'G7',len:3}],
+      [{s:2,c:'Cm7',len:2},{s:10,c:'Cm7',len:2},{s:14,c:'Cm7',len:2}],
+      [{s:2,c:'Fm7',len:2},{s:6,c:'Fm7',len:2},{s:12,c:'Fm7',len:2}],
+      [{s:0,c:'AbM7',len:3},{s:6,c:'AbM7',len:2},{s:8,c:'Bb6',len:3},{s:14,c:'Bb6',len:2}],
+      [{s:0,c:'Cm7',len:2},{s:6,c:'G7',len:2},{s:12,c:'G7',len:3}]
+    ]),
+    drums: make([gFunkDrumA, gFunkDrumB, gFunkDrumA, gFunkDrumB, gFunkDrumA, gFunkDrumB, gFunkDrumA, gFunkFill])
   };
 })();
 
 const HARDWOOD_JOCK_JAM_SCORE = (() => {
+  // Track 2: C+C Music Factory-esq Jumbotron-Era Technotronic (124 BPM, 4-on-the-Floor House & Orch-Hit Stabs)
   const FREQ = URSUS_FUNK_POP_SCORE.FREQ;
   const make = (bars) => {
     const arr = new Array(128).fill(null);
     for (let b = 0; b < 8; b++) for (const ev of (bars[b] || [])) arr[b * 16 + ev.s] = ev;
     return arr;
   };
-  const pump = (lo, hi) => Array.from({length: 16}, (_, s) => ({s, n: s % 2 === 0 ? lo : hi, len: 1}));
+  const STABS = {
+    AmHit: ['A3','E4','A4','C5','E5'],
+    GHit:  ['G3','D4','G4','B4','D5'],
+    FHit:  ['F3','C4','F4','A4','C5'],
+    E7Hit: ['E3','B3','E4','Ab4','D5'],
+    CHit:  ['C4','G4','C5','E5']
+  };
+  const houseBar = (crash = false) => [
+    {s:0,h:crash ? ['K_H','CR','H'] : ['K_H','H']},{s:2,h:['O']},{s:3,h:['H']},
+    {s:4,h:['K_H','CL']},{s:6,h:['O']},{s:7,h:['H']},
+    {s:8,h:['K_H','H']},{s:10,h:['O']},{s:11,h:['H']},
+    {s:12,h:['K_H','CL']},{s:14,h:['O']},{s:15,h:['H']}
+  ];
+  const buildBar7 = Array.from({length: 16}, (_, s) => ({
+    s, h: s % 4 === 0 ? ['K_H','CL','R_H'] : (s % 2 === 0 ? ['O','R_H'] : ['R_H']), vel: 0.4 + (s / 15) * 0.6
+  }));
+  const dropBar8 = [
+    {s:0,h:['K_H','CL','CR']},{s:2,h:['O']},{s:3,h:['CL']},{s:4,h:['K_H','CL']},
+    {s:6,h:['K_H','O']},{s:8,h:['K_H','CL','CR']},{s:10,h:['CL']},{s:12,h:['K_H','CL']},{s:14,h:['CL']},{s:15,h:['CL']}
+  ];
   return {
-    TITLE: 'Hardwood Jock Jam', ID: 'stadiumAnthem', BPM: 130, SWING: 0, TOTAL: 128, FREQ,
+    TITLE: 'Jumbotron Sweat Jam', ID: 'stadiumAnthem', BPM: 124, SWING: 0, TOTAL: 128, FREQ, STABS,
+    // Iconic Technotronic / C+C staccato arena rave-house hook
     lead: make([
-      [{s:0,n:'E4',len:2},{s:3,n:'E4',len:2},{s:6,n:'G4',len:2},{s:8,n:'A4',len:2},{s:11,n:'G4',len:2},{s:14,n:'E4',len:2}],
-      [{s:0,n:'E4',len:2},{s:3,n:'E4',len:2},{s:6,n:'B4',len:2},{s:8,n:'A4',len:2},{s:10,n:'G4',len:2},{s:12,n:'E4',len:2}],
-      [{s:0,n:'E4',len:2},{s:3,n:'E4',len:2},{s:6,n:'G4',len:2},{s:8,n:'A4',len:2},{s:11,n:'B4',len:2}],
-      [{s:0,n:'B4',len:3},{s:4,n:'A4',len:2},{s:6,n:'G4',len:2},{s:8,n:'E4',len:3},{s:14,n:'B3',len:2}],
-      [{s:0,n:'G4',len:2},{s:3,n:'G4',len:2},{s:6,n:'B4',len:2},{s:8,n:'C5',len:2},{s:11,n:'B4',len:2}],
-      [{s:0,n:'A4',len:2},{s:3,n:'A4',len:2},{s:6,n:'D5',len:2},{s:8,n:'E5',len:2},{s:14,n:'B4',len:2}],
-      [{s:0,n:'B4',len:2},{s:4,n:'C5',len:2},{s:8,n:'D5',len:2},{s:12,n:'Eb5',len:2}],
-      [{s:0,n:'E5',len:2},{s:4,n:'F#5',len:2},{s:6,n:'G5',len:2},{s:8,n:'B5',len:4},{s:12,n:'E5',len:2}]
+      [{s:0,n:'A4',len:2,acc:1},{s:3,n:'A4',len:1},{s:4,n:'C5',len:2,acc:1},{s:6,n:'A4',len:2},{s:10,n:'G4',len:2},{s:12,n:'A4',len:2,acc:1},{s:14,n:'C5',len:2}],
+      [{s:0,n:'D5',len:2,acc:1},{s:2,n:'C5',len:2},{s:4,n:'A4',len:2,acc:1},{s:6,n:'G4',len:2},{s:8,n:'E4',len:2,acc:1},{s:10,n:'G4',len:2},{s:12,n:'A4',len:3,acc:1}],
+      [{s:0,n:'A4',len:2,acc:1},{s:3,n:'A4',len:1},{s:4,n:'C5',len:2,acc:1},{s:6,n:'D5',len:2},{s:8,n:'E5',len:2,acc:1},{s:11,n:'D5',len:2},{s:14,n:'C5',len:2}],
+      [{s:0,n:'E5',len:2,acc:1},{s:3,n:'D5',len:2},{s:6,n:'C5',len:2},{s:8,n:'A4',len:2,acc:1},{s:10,n:'G4',len:2},{s:12,n:'E4',len:3,acc:1}],
+      [{s:0,n:'F4',len:2,acc:1},{s:3,n:'A4',len:2},{s:6,n:'C5',len:2,acc:1},{s:8,n:'C5',len:2},{s:10,n:'D5',len:2},{s:12,n:'C5',len:2,acc:1},{s:14,n:'A4',len:2}],
+      [{s:0,n:'G4',len:2,acc:1},{s:3,n:'B4',len:2},{s:6,n:'D5',len:2,acc:1},{s:8,n:'E5',len:2,acc:1},{s:11,n:'D5',len:2},{s:14,n:'B4',len:2}],
+      [{s:0,n:'A4',len:1,acc:1},{s:2,n:'C5',len:1,acc:1},{s:4,n:'D5',len:1,acc:1},{s:6,n:'E5',len:1,acc:1},{s:8,n:'G5',len:2,acc:1},{s:10,n:'G5',len:1},{s:12,n:'A5',len:2,acc:1},{s:14,n:'A5',len:2,acc:1}],
+      [{s:0,n:'A5',len:2,acc:1},{s:3,n:'G5',len:2,acc:1},{s:6,n:'E5',len:2,acc:1},{s:8,n:'A5',len:4,acc:1,drop:1},{s:12,n:'E5',len:2,acc:1},{s:14,n:'G5',len:2,acc:1}]
     ]),
+    // Rubbery Technotronic "Pump Up the Jam" syncopated house bassline
     bass: make([
-      pump('E2','E3'), pump('E2','E3'), pump('C2','C3'), pump('E2','E3'),
-      pump('C2','C3'), pump('D2','D3'), pump('B1','B2'), pump('E2','E3')
+      [{s:0,n:'A2',len:2},{s:2,n:'A1',len:1},{s:3,n:'A2',len:2},{s:6,n:'G2',len:2},{s:8,n:'A2',len:2},{s:10,n:'A1',len:1},{s:11,n:'C3',len:2},{s:14,n:'G2',len:2}],
+      [{s:0,n:'A2',len:2},{s:2,n:'A1',len:1},{s:3,n:'A2',len:2},{s:6,n:'C3',len:2},{s:8,n:'G2',len:2},{s:10,n:'G1',len:1},{s:11,n:'E2',len:2},{s:14,n:'G2',len:2}],
+      [{s:0,n:'A2',len:2},{s:2,n:'A1',len:1},{s:3,n:'A2',len:2},{s:6,n:'G2',len:2},{s:8,n:'A2',len:2},{s:10,n:'C3',len:2},{s:12,n:'D3',len:2},{s:14,n:'C3',len:2}],
+      [{s:0,n:'G2',len:2},{s:3,n:'G2',len:2},{s:6,n:'E2',len:2},{s:8,n:'E2',len:2},{s:10,n:'G2',len:2},{s:12,n:'A2',len:2},{s:14,n:'G2',len:2}],
+      [{s:0,n:'F2',len:2},{s:2,n:'F1',len:1},{s:3,n:'F2',len:2},{s:6,n:'C3',len:2},{s:8,n:'F2',len:2},{s:10,n:'F1',len:1},{s:11,n:'A2',len:2},{s:14,n:'C3',len:2}],
+      [{s:0,n:'G2',len:2},{s:2,n:'G1',len:1},{s:3,n:'G2',len:2},{s:6,n:'D3',len:2},{s:8,n:'G2',len:2},{s:10,n:'G1',len:1},{s:11,n:'B2',len:2},{s:14,n:'D3',len:2}],
+      [{s:0,n:'E2',len:1},{s:1,n:'E3',len:1},{s:2,n:'E2',len:1},{s:3,n:'E3',len:1},{s:4,n:'F2',len:1},{s:5,n:'F3',len:1},{s:6,n:'F2',len:1},{s:7,n:'F3',len:1},
+       {s:8,n:'G2',len:1},{s:9,n:'G3',len:1},{s:10,n:'G2',len:1},{s:11,n:'G3',len:1},{s:12,n:'E2',len:2},{s:14,n:'E3',len:2}],
+      [{s:0,n:'A2',len:2},{s:3,n:'A2',len:2},{s:6,n:'G2',len:2},{s:8,n:'A2',len:3},{s:12,n:'E2',len:2},{s:14,n:'G2',len:2}]
     ]),
-    drums: make(Array.from({length: 8}, () => [
-      {s:0,h:'K'},{s:2,h:'O'},{s:4,h:'S'},{s:6,h:'O'},{s:8,h:'K'},{s:10,h:'O'},{s:12,h:'S'},{s:14,h:'K'}
-    ]))
+    // C+C Music Factory "Everybody Dance Now" Orchestra-Hit & House-Piano Stabs!
+    stabs: make([
+      [{s:0,c:'AmHit',len:2},{s:3,c:'AmHit',len:2},{s:6,c:'GHit',len:2},{s:14,c:'CHit',len:2}],
+      [{s:0,c:'AmHit',len:2},{s:10,c:'GHit',len:2},{s:12,c:'AmHit',len:2}],
+      [{s:0,c:'AmHit',len:2},{s:3,c:'AmHit',len:2},{s:6,c:'CHit',len:2},{s:8,c:'AmHit',len:2}],
+      [{s:0,c:'GHit',len:2},{s:3,c:'GHit',len:2},{s:6,c:'E7Hit',len:2},{s:12,c:'E7Hit',len:3}],
+      [{s:0,c:'FHit',len:2},{s:3,c:'FHit',len:2},{s:6,c:'CHit',len:2},{s:12,c:'FHit',len:2}],
+      [{s:0,c:'GHit',len:2},{s:3,c:'GHit',len:2},{s:6,c:'E7Hit',len:2},{s:12,c:'GHit',len:2}],
+      [{s:0,c:'AmHit',len:2},{s:4,c:'FHit',len:2},{s:8,c:'GHit',len:2},{s:12,c:'E7Hit',len:2},{s:14,c:'E7Hit',len:2}],
+      [{s:0,c:'AmHit',len:2},{s:3,c:'AmHit',len:2},{s:6,c:'GHit',len:2},{s:8,c:'AmHit',len:3},{s:12,c:'E7Hit',len:2},{s:14,c:'E7Hit',len:2}]
+    ]),
+    drums: make([houseBar(true), houseBar(false), houseBar(false), houseBar(false), houseBar(true), houseBar(false), buildBar7, dropBar8])
   };
 })();
 
 const UrsusAudioEngine = (() => {
-  let ctx = null, bus = null, timer = null, playing = false, muted = false;
+  let ctx = null, bus = null, noiseBuf = null, timer = null, playing = false, muted = false;
   let score = URSUS_FUNK_POP_SCORE, step = 0, nextT = 0, volMode = 'FULL';
-  const VOL = { FULL: 0.16, BACKGROUND: 0.085 };
+  let lastGFunkFreq = 783.99;
+  const VOL = { FULL: 0.19, BACKGROUND: 0.10 };
 
   function ensure(sharedCtx) {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
@@ -1889,25 +2037,185 @@ const UrsusAudioEngine = (() => {
     bus = ctx.createGain();
     bus.gain.value = muted ? 0 : VOL[volMode];
     bus.connect(ctx.destination);
+    const len = ctx.sampleRate * 1.0;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     return ctx;
   }
 
-  function synthNote(freq, dur, t0, type, peak) {
-    if (!ctx || !bus || !freq) return;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0.001, t0);
-    g.gain.linearRampToValueAtTime(peak, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(g); g.connect(bus);
-    o.start(t0); o.stop(t0 + dur + 0.02);
+  function playGFunkLead(ev, t0, stepDur) {
+    const f = score.FREQ[ev.n]; if (!f || !ctx) return;
+    const dur = Math.max(0.08, ev.len * stepDur * 0.94);
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = 'sine'; o2.type = 'triangle';
+    o2.detune.value = 5;
+    const fromF = ev.glide ? lastGFunkFreq : f;
+    o1.frequency.setValueAtTime(fromF, t0); o1.frequency.exponentialRampToValueAtTime(f, t0 + 0.055);
+    o2.frequency.setValueAtTime(fromF, t0); o2.frequency.exponentialRampToValueAtTime(f, t0 + 0.055);
+    lastGFunkFreq = f;
+
+    if (ev.vib && dur > 0.16) {
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.setValueAtTime(5.8, t0);
+      lg.gain.setValueAtTime(0.001, t0); lg.gain.linearRampToValueAtTime(f * 0.012, t0 + 0.12);
+      lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+      lfo.start(t0); lfo.stop(t0 + dur + 0.03);
+    }
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 3400;
+    const g = ctx.createGain(), g2 = ctx.createGain(); g2.gain.value = 0.42;
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.18, t0 + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.11, t0 + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o1.connect(flt); o2.connect(g2); g2.connect(flt); flt.connect(g); g.connect(bus);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.03); o2.stop(t0 + dur + 0.03);
   }
 
-  function synthDrum(code, t0) {
+  function playMoogBass(ev, t0, stepDur) {
+    const f = score.FREQ[ev.n]; if (!f || !ctx) return;
+    const dur = Math.max(0.06, ev.len * stepDur * 0.84);
+    const oSaw = ctx.createOscillator(), oSub = ctx.createOscillator();
+    oSaw.type = 'sawtooth'; oSub.type = 'triangle';
+    oSaw.frequency.setValueAtTime(f * 1.03, t0); oSaw.frequency.exponentialRampToValueAtTime(f, t0 + 0.016);
+    oSub.frequency.setValueAtTime(f, t0);
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 3.2;
+    flt.frequency.setValueAtTime(1450, t0); flt.frequency.exponentialRampToValueAtTime(240, t0 + dur);
+    const g = ctx.createGain(), subG = ctx.createGain(); subG.gain.value = 0.72;
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.32, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    oSaw.connect(flt); oSub.connect(subG); subG.connect(flt); flt.connect(g); g.connect(bus);
+    oSaw.start(t0); oSub.start(t0); oSaw.stop(t0 + dur + 0.02); oSub.stop(t0 + dur + 0.02);
+  }
+
+  function playFunkChord(ev, t0, stepDur) {
+    const notes = score.CHORDS && score.CHORDS[ev.c]; if (!notes || !ctx) return;
+    const dur = Math.max(0.08, ev.len * stepDur * 0.78);
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = 1.6;
+    flt.frequency.setValueAtTime(2100, t0); flt.frequency.exponentialRampToValueAtTime(750, t0 + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.11, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    flt.connect(g); g.connect(bus);
+    for (const nm of notes) {
+      const f = score.FREQ[nm]; if (!f) continue;
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t0);
+      o.connect(flt); o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+  }
+
+  function playHouseLead(ev, t0, stepDur) {
+    const f = score.FREQ[ev.n]; if (!f || !ctx) return;
+    const dur = Math.max(0.06, ev.len * stepDur * (ev.drop ? 0.92 : 0.72));
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = 'sawtooth'; o2.type = 'square'; o1.detune.value = -10; o2.detune.value = 10;
+    for (const o of [o1, o2]) {
+      if (ev.drop) {
+        o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.35, t0 + dur);
+      } else {
+        o.frequency.setValueAtTime(f * 1.04, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.018);
+      }
+    }
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 3.4;
+    flt.frequency.setValueAtTime(ev.acc ? 4200 : 2800, t0); flt.frequency.exponentialRampToValueAtTime(920, t0 + dur);
+    const g = ctx.createGain(), sqG = ctx.createGain(); sqG.gain.value = 0.55;
+    const pk = ev.acc ? 0.16 : 0.12;
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(pk, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o1.connect(flt); o2.connect(sqG); sqG.connect(flt); flt.connect(g); g.connect(bus);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.02); o2.stop(t0 + dur + 0.02);
+  }
+
+  function playHouseBass(ev, t0, stepDur) {
+    const f = score.FREQ[ev.n]; if (!f || !ctx) return;
+    const dur = Math.max(0.05, ev.len * stepDur * 0.76);
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = 'square'; o2.type = 'triangle';
+    o1.frequency.setValueAtTime(f * 1.14, t0); o1.frequency.exponentialRampToValueAtTime(f, t0 + 0.015);
+    o2.frequency.setValueAtTime(f, t0);
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 4.0;
+    flt.frequency.setValueAtTime(1950, t0); flt.frequency.exponentialRampToValueAtTime(220, t0 + dur);
+    const g = ctx.createGain(), sqG = ctx.createGain(); sqG.gain.value = 0.52;
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.32, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o1.connect(sqG); sqG.connect(flt); o2.connect(flt); flt.connect(g); g.connect(bus);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.02); o2.stop(t0 + dur + 0.02);
+  }
+
+  function playOrchHitStab(ev, t0, stepDur) {
+    const notes = score.STABS && score.STABS[ev.c]; if (!notes || !ctx) return;
+    const dur = Math.max(0.09, ev.len * stepDur * 0.85);
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 2.0;
+    flt.frequency.setValueAtTime(4600, t0); flt.frequency.exponentialRampToValueAtTime(1100, t0 + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.115, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    flt.connect(g); g.connect(bus);
+    for (let i = 0; i < notes.length; i++) {
+      const f = score.FREQ[notes[i]]; if (!f) continue;
+      const o = ctx.createOscillator(); o.type = i % 2 === 0 ? 'sawtooth' : 'square';
+      o.detune.value = (i - 2) * 7;
+      o.frequency.setValueAtTime(f * 1.03, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.018);
+      o.connect(flt); o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    if (noiseBuf) {
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.1;
+      const ng = ctx.createGain(); ng.gain.setValueAtTime(0.14, t0); ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.065);
+      n.connect(bp); bp.connect(ng); ng.connect(bus); n.start(t0); n.stop(t0 + 0.075);
+    }
+  }
+
+  function playDrumCode(code, t0, vel = 1.0) {
     if (!ctx || !bus) return;
-    if (code === 'K') synthNote(155, 0.11, t0, 'sine', 0.42);
-    else if (code === 'S') synthNote(210, 0.08, t0, 'triangle', 0.24);
-    else synthNote(code === 'O' ? 1200 : 1900, code === 'O' ? 0.07 : 0.03, t0, 'square', 0.04);
+    if (code === 'K' || code === 'K_H') {
+      const isHouse = code === 'K_H';
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(isHouse ? 185 : 145, t0);
+      o.frequency.exponentialRampToValueAtTime(isHouse ? 44 : 36, t0 + (isHouse ? 0.095 : 0.14));
+      g.gain.setValueAtTime((isHouse ? 0.52 : 0.56) * vel, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + (isHouse ? 0.14 : 0.22));
+      o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 0.24);
+      return;
+    }
+    if (code === 'S' || code === 'S_G' || code === 'CL' || code === 'R_H') {
+      const isClap = code === 'CL' || code === 'R_H';
+      const v = (code === 'S_G' ? 0.35 : 1.0) * vel;
+      const o = ctx.createOscillator(), bg = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(isClap ? 240 : 205, t0);
+      o.frequency.exponentialRampToValueAtTime(105, t0 + 0.065);
+      bg.gain.setValueAtTime(0.22 * v, t0); bg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+      o.connect(bg); bg.connect(bus); o.start(t0); o.stop(t0 + 0.09);
+      if (noiseBuf) {
+        const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = isClap ? 1950 : 1650; bp.Q.value = 0.9;
+        const ng = ctx.createGain();
+        const dur = isClap ? 0.125 : 0.105;
+        if (code === 'CL') {
+          ng.gain.setValueAtTime(0.24 * v, t0); ng.gain.exponentialRampToValueAtTime(0.09 * v, t0 + 0.013);
+          ng.gain.setValueAtTime(0.32 * v, t0 + 0.017); ng.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        } else {
+          ng.gain.setValueAtTime(0.28 * v, t0); ng.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        }
+        n.connect(bp); bp.connect(ng); ng.connect(bus); n.start(t0); n.stop(t0 + dur + 0.02);
+      }
+      return;
+    }
+    if (code === 'R') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(560, t0); o.frequency.exponentialRampToValueAtTime(340, t0 + 0.032);
+      g.gain.setValueAtTime(0.10 * vel, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.038);
+      o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 0.045);
+      return;
+    }
+    if ((code === 'H' || code === 'O' || code === 'CR') && noiseBuf) {
+      const dur = code === 'CR' ? 0.36 : (code === 'O' ? 0.11 : 0.03);
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = code === 'CR' ? 4500 : 7000;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime((code === 'CR' ? 0.18 : (code === 'O' ? 0.12 : 0.07)) * vel, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      n.connect(hp); hp.connect(g); g.connect(bus); n.start(t0); n.stop(t0 + dur + 0.02);
+    }
   }
 
   function tick() {
@@ -1916,9 +2224,21 @@ const UrsusAudioEngine = (() => {
       const base = 60 / score.BPM / 4;
       const d = score.SWING ? (step % 2 === 0 ? base * (1 + score.SWING) : base * (1 - score.SWING)) : base;
       const l = score.lead[step], b = score.bass[step], dr = score.drums[step];
-      if (l) synthNote(score.FREQ[l.n], Math.max(0.05, l.len * d * 0.85), nextT, score.ID === 'stadiumAnthem' ? 'sawtooth' : 'square', 0.14);
-      if (b) synthNote(score.FREQ[b.n], Math.max(0.04, b.len * d * 0.72), nextT, 'triangle', 0.28);
-      if (dr) synthDrum(dr.h, nextT);
+      if (score.ID === 'stadiumAnthem') {
+        const st = score.stabs[step];
+        if (l) playHouseLead(l, nextT, d);
+        if (b) playHouseBass(b, nextT, d);
+        if (st) playOrchHitStab(st, nextT, d);
+      } else {
+        const ch = score.chords[step];
+        if (l) playGFunkLead(l, nextT, d);
+        if (b) playMoogBass(b, nextT, d);
+        if (ch) playFunkChord(ch, nextT, d);
+      }
+      if (dr) {
+        const hits = Array.isArray(dr.h) ? dr.h : [dr.h];
+        for (const h of hits) playDrumCode(h, nextT, dr.vel || 1.0);
+      }
       nextT += d;
       step = (step + 1) % score.TOTAL;
     }
@@ -1945,6 +2265,7 @@ const UrsusAudioEngine = (() => {
       if (!ctx) return;
       score = key === 'stadiumAnthem' ? HARDWOOD_JOCK_JAM_SCORE : URSUS_FUNK_POP_SCORE;
       volMode = opts.volMode === 'BACKGROUND' ? 'BACKGROUND' : 'FULL';
+      lastGFunkFreq = 783.99;
       applyGain();
       step = 0; nextT = ctx.currentTime + 0.03; playing = true;
       timer = setInterval(tick, 25);
@@ -2325,15 +2646,16 @@ function drawJerseyPatternDetail(g, t, x, y, w, h) {
     g.beginPath(); g.moveTo(x + w * 0.24, y + h * 0.28); g.lineTo(x + w * 0.34, y + h * 0.40); g.lineTo(x + w * 0.14, y + h * 0.40); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(x + w * 0.76, y + h * 0.24); g.lineTo(x + w * 0.87, y + h * 0.37); g.lineTo(x + w * 0.65, y + h * 0.37); g.closePath(); g.fill();
   } else if (e === 'hibernators') {
-    // Classic Rip-City diagonal scarlet/white/gold sash
+    // Late-80s/90s Rip-City diagonal scarlet & white sash trimmed in Evergreen Pine
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-    g.strokeStyle = '#E03A3E'; g.lineWidth = Math.max(4, h * 0.17);
-    g.beginPath(); g.moveTo(x - 4, y + h - 3); g.lineTo(x + w + 4, y + 3); g.stroke();
-    g.strokeStyle = '#FFFFFF'; g.lineWidth = Math.max(1.5, h * 0.05);
-    g.beginPath(); g.moveTo(x - 4, y + h + 3); g.lineTo(x + w + 4, y + 9); g.stroke();
-    g.strokeStyle = '#FDB927'; g.lineWidth = Math.max(1.2, h * 0.035);
-    g.beginPath(); g.moveTo(x - 4, y + h - 9); g.lineTo(x + w + 4, y - 3); g.stroke();
+    g.strokeStyle = '#00471B'; g.lineWidth = Math.max(7, h * 0.28);
+    g.beginPath(); g.moveTo(x - 4, y + h - 2); g.lineTo(x + w + 4, y + 4); g.stroke();
+    g.strokeStyle = '#E03A3E'; g.lineWidth = Math.max(4, h * 0.16);
+    g.beginPath(); g.moveTo(x - 4, y + h - 4); g.lineTo(x + w + 4, y + 2); g.stroke();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = Math.max(1.8, h * 0.055);
+    g.beginPath(); g.moveTo(x - 4, y + h + 2); g.lineTo(x + w + 4, y + 8); g.stroke();
     g.restore();
+    px(g, x, y + h - 2, w, 2, '#00471B');
   } else if (e === 'pandas') {
     // 1972 ABA Floridians wavy flamingo/tangerine side panels
     const pw = Math.max(4, Math.round(w * 0.16));
@@ -2481,14 +2803,20 @@ function getTeamWordmarkCanvas(teamIdx) {
     drawOutlinedWordmarkText(g, 'POLAR', 120, 50, '900 26px "Press Start 2P", monospace', '#FFFFFF', '#16263E', '#090d16', 7, 0);
     drawOutlinedWordmarkText(g, 'BEARS', 120, 82, '900 22px "Press Start 2P", monospace', '#7CC6FE', '#090d16', '#090d16', 7, 0, '#CBEBFF');
   } else if (e === 'hibernators') {
-    px(g, 8, 14, 224, 92, '#FDB927'); px(g, 13, 19, 214, 82, '#09090B');
+    px(g, 8, 14, 224, 92, '#00471B'); px(g, 13, 19, 214, 82, '#000000');
     g.save(); g.beginPath(); g.rect(13, 19, 214, 82); g.clip();
-    g.strokeStyle = '#E03A3E'; g.lineWidth = 14; g.beginPath(); g.moveTo(-4, 94); g.lineTo(244, 22); g.stroke();
-    g.strokeStyle = '#FFFFFF'; g.lineWidth = 5; g.beginPath(); g.moveTo(-4, 104); g.lineTo(244, 32); g.stroke();
-    g.strokeStyle = '#FDB927'; g.lineWidth = 3; g.beginPath(); g.moveTo(-4, 84); g.lineTo(244, 12); g.stroke();
+    // Sharp diagonal scarlet, white & evergreen pine speed stripes
+    g.strokeStyle = '#00471B'; g.lineWidth = 22; g.beginPath(); g.moveTo(-4, 96); g.lineTo(244, 24); g.stroke();
+    g.strokeStyle = '#E03A3E'; g.lineWidth = 13; g.beginPath(); g.moveTo(-4, 94); g.lineTo(244, 22); g.stroke();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.beginPath(); g.moveTo(-4, 103); g.lineTo(244, 31); g.stroke();
+    // Sleek wrap-around-shades grizzly silhouette mid-windmill on top-right
+    px(g, 196, 24, 14, 14, '#5c3419'); px(g, 195, 22, 4, 4, '#5c3419'); px(g, 207, 22, 4, 4, '#5c3419');
+    px(g, 196, 28, 14, 4, '#090d16'); px(g, 198, 28, 10, 2, '#E03A3E');
+    px(g, 209, 24, 9, 9, '#e86a17');
     g.restore();
-    drawOutlinedWordmarkText(g, 'PACIFIC CITY', 120, 34, 'bold 11px "Press Start 2P", monospace', '#FDB927', '#090d16', null, 4, -0.1);
-    drawOutlinedWordmarkText(g, 'HIBERNATORS', 120, 69, '900 17px "Press Start 2P", monospace', '#FFFFFF', '#090d16', '#FDB927', 7, -0.14);
+    px(g, 13, 19, 214, 3, '#E03A3E'); px(g, 13, 98, 214, 3, '#00471B');
+    drawOutlinedWordmarkText(g, 'PACIFIC CITY', 112, 34, 'bold 11px "Press Start 2P", monospace', '#FFFFFF', '#00471B', '#090d16', 4, -0.1);
+    drawOutlinedWordmarkText(g, 'HIBERNATORS', 120, 69, '900 17px "Press Start 2P", monospace', '#FFFFFF', '#E03A3E', '#00471B', 7, -0.14);
   } else if (e === 'pandas') {
     px(g, 8, 12, 224, 96, '#FF4D8D'); px(g, 13, 17, 214, 86, '#1A1A1A');
     px(g, 13, 17, 18, 86, '#FF4D8D'); px(g, 31, 17, 9, 86, '#FF7A00');
@@ -2561,12 +2889,20 @@ function getCenterCourtWordmarkCanvas(teamIdx) {
     drawOutlinedWordmarkText(g, 'POLAR', 130, 54, '900 28px "Press Start 2P", monospace', '#FFFFFF', '#16263E', null, 8, 0);
     drawOutlinedWordmarkText(g, 'BEARS', 130, 86, '900 24px "Press Start 2P", monospace', '#16263E', '#FFFFFF', null, 7, 0);
   } else if (e === 'hibernators') {
-    g.strokeStyle = '#E03A3E'; g.lineWidth = 14;
+    // Cutaway diagonal Rip-City scarlet, white & evergreen speed stripes + shades-wearing windmill dunk bear
+    g.strokeStyle = '#00471B'; g.lineWidth = 22;
+    g.beginPath(); g.moveTo(18, 110); g.lineTo(242, 20); g.stroke();
+    g.strokeStyle = '#E03A3E'; g.lineWidth = 12;
     g.beginPath(); g.moveTo(22, 108); g.lineTo(238, 22); g.stroke();
-    g.strokeStyle = '#FDB927'; g.lineWidth = 5;
-    g.beginPath(); g.moveTo(22, 94); g.lineTo(238, 8); g.stroke();
-    drawOutlinedWordmarkText(g, 'PACIFIC CITY', 130, 44, 'bold 12px "Press Start 2P", monospace', '#FDB927', '#09090B', null, 5, -0.10);
-    drawOutlinedWordmarkText(g, 'HIBERNATORS', 130, 76, '900 18px "Press Start 2P", monospace', '#09090B', '#FFFFFF', '#E03A3E', 7, -0.14);
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(22, 98); g.lineTo(238, 12); g.stroke();
+    // Mid-air wrap-around-shades grizzly crest perched above wordmark
+    px(g, 114, 6, 32, 24, '#090d16'); px(g, 116, 8, 28, 20, '#6e3f1d');
+    px(g, 114, 4, 8, 6, '#6e3f1d'); px(g, 138, 4, 8, 6, '#6e3f1d');
+    px(g, 117, 13, 26, 6, '#000000'); px(g, 119, 14, 22, 2, '#E03A3E');
+    px(g, 145, 7, 13, 13, '#e86a17'); px(g, 147, 9, 9, 2, '#090d16');
+    drawOutlinedWordmarkText(g, 'PACIFIC CITY', 130, 44, 'bold 12px "Press Start 2P", monospace', '#FFFFFF', '#00471B', '#000000', 5, -0.10);
+    drawOutlinedWordmarkText(g, 'HIBERNATORS', 130, 76, '900 18px "Press Start 2P", monospace', '#000000', '#FFFFFF', '#E03A3E', 7, -0.14);
   } else if (e === 'pandas') {
     g.fillStyle = '#FF7A00';
     g.beginPath(); g.arc(130, 76, 50, Math.PI, 0); g.fill();
@@ -2600,12 +2936,20 @@ function drawPreviewArenaCrowd(g, w, h, team) {
   else if (style === 'keyisland') { topBg = '#210d2b'; midBg = '#36153f'; }
   else if (style === 'sunvalley') { topBg = '#082124'; midBg = '#0f3638'; }
   else if (style === 'deltablues') { topBg = '#140b29'; midBg = '#221345'; }
+  else if (style === 'hibernators') { topBg = '#120c09'; midBg = '#0c1a12'; }
 
   px(g, 0, 0, w, 28, topBg);
   px(g, 0, 28, w, h - 28, midBg);
 
   if (style === 'appalachian') {
     for (let by = 2; by < 28; by += 6) for (let bx = (by % 12 === 0 ? 0 : 8); bx < w; bx += 16) px(g, bx, by, 14, 4, '#5c2618');
+  } else if (style === 'hibernators') {
+    // Cedar-and-steel Northwest coliseum rafters
+    for (let gx = 10; gx < w; gx += 36) {
+      px(g, gx, 0, 6, 28, '#5c3419');
+      px(g, gx + 6, 0, 3, 28, '#2b3440');
+    }
+    px(g, 0, 10, w, 3, '#7a4522');
   } else if (style === 'rockymtn') {
     g.fillStyle = '#1e3a5f'; g.beginPath(); g.moveTo(0, 34); g.lineTo(48, 6); g.lineTo(98, 28); g.lineTo(164, 4); g.lineTo(232, 28); g.lineTo(w, 10); g.lineTo(w, 34); g.closePath(); g.fill();
     g.fillStyle = '#e2f1ff'; [[48,6],[164,4]].forEach(([mx,my]) => { g.beginPath(); g.moveTo(mx,my); g.lineTo(mx+15,my+9); g.lineTo(mx-15,my+9); g.closePath(); g.fill(); });
@@ -4083,19 +4427,38 @@ function drawArenaBackdrop(g, homeT, awayT, nowSec) {
   else if (st === 'keyisland') { sky = '#210b2b'; bowl = '#33123c'; }
   else if (st === 'sunvalley') { sky = '#082124'; bowl = '#0d3033'; }
   else if (st === 'deltablues') { sky = '#130926'; bowl = '#20103d'; }
+  else if (st === 'hibernators') { sky = '#110c09'; bowl = '#0a1710'; }
 
   px(g, -360, -280, WORLD.W + 720, 440, sky);
   px(g, -360, 160, WORLD.W + 720, 260, bowl);
 
   // Rafters & Championship Banners
-  for (let gx = -220; gx < WORLD.W + 220; gx += 130) px(g, gx, -220, 10, 340, 'rgba(255,255,255,0.06)');
+  if (st === 'hibernators') {
+    // Cedar-and-steel Pacific Northwest coliseum rafters
+    for (let gx = -220; gx < WORLD.W + 220; gx += 110) {
+      px(g, gx, -220, 14, 340, '#5c3419');
+      px(g, gx + 14, -220, 6, 340, '#27313d');
+    }
+    px(g, -360, 4, WORLD.W + 720, 8, '#6e3f1d');
+  } else {
+    for (let gx = -220; gx < WORLD.W + 220; gx += 130) px(g, gx, -220, 10, 340, 'rgba(255,255,255,0.06)');
+  }
   for (let bx = 110; bx < 1820; bx += 210) {
-    px(g, bx, 12, 46, 66, '#090d16');
-    px(g, bx + 3, 15, 40, 58, (bx / 210) % 2 === 0 ? homeT.shieldBg : homeT.secondary);
-    px(g, bx + 3, 15, 40, 6, '#ffd166');
     if (st === 'hibernators') {
-      g.fillStyle = '#fff'; g.font = 'bold 7px "Courier New", monospace'; g.textAlign = 'center';
-      g.fillText('POSTER', bx + 23, 48);
+      // Giant silkscreened "POSTERIZED" rafters banners
+      px(g, bx - 8, 10, 66, 82, '#090d16');
+      px(g, bx - 5, 13, 60, 76, (bx / 210) % 2 === 0 ? '#000000' : '#00471B');
+      px(g, bx - 5, 13, 60, 9, '#E03A3E');
+      px(g, bx - 5, 81, 60, 8, '#00471B');
+      px(g, bx + 4, 29, 42, 3, '#E03A3E');
+      g.fillStyle = '#ffffff'; g.font = 'bold 8px "Courier New", monospace'; g.textAlign = 'center';
+      g.fillText('POSTERIZED', bx + 25, 48);
+      g.fillStyle = '#E03A3E'; g.font = 'bold 7px "Courier New", monospace';
+      g.fillText('PNW DUNK', bx + 25, 64);
+    } else {
+      px(g, bx, 12, 46, 66, '#090d16');
+      px(g, bx + 3, 15, 40, 58, (bx / 210) % 2 === 0 ? homeT.shieldBg : homeT.secondary);
+      px(g, bx + 3, 15, 40, 6, '#ffd166');
     }
   }
 
@@ -4238,6 +4601,27 @@ function drawHardwoodCourt(g, homeT) {
   drawHalfCourtMarkings(COURT.LEFT_BASELINE_X, COURT.LEFT_FREE_THROW_X, 264, -1);
   drawHalfCourtMarkings(COURT.RIGHT_BASELINE_X, COURT.FREE_THROW_X, 1656, 1);
 
+  // Evergreen Pine baseline lettering on Hibernators' pitch-black aprons
+  if (homeT.arenaStyle === 'hibernators') {
+    g.save();
+    g.font = 'bold 18px "Press Start 2P", monospace';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const drawBaseTag = (wx, label) => {
+      const p = courtPt(wx, 0.50);
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(wx < COURT.CENTER_LINE_X ? -Math.PI * 0.5 : Math.PI * 0.5);
+      g.scale(0.88, 0.55);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.strokeText(label, 0, 0);
+      g.fillStyle = '#00471B'; g.fillText(label, 0, 0);
+      g.restore();
+    };
+    drawBaseTag(COURT.LEFT_BASELINE_X - 42, 'PACIFIC CITY');
+    drawBaseTag(COURT.RIGHT_BASELINE_X + 42, 'HIBERNATORS');
+    g.restore();
+  }
+
   if (game.phase === 'APPROACH' || game.phase === 'PLANT_LAUNCH') {
     const fT = courtPt(COURT.FREE_THROW_X, 0.34), fB = courtPt(COURT.FREE_THROW_X, 0.66);
     g.strokeStyle = '#ffd166'; g.lineWidth = 4;
@@ -4270,7 +4654,10 @@ function drawTeamBench(g, startX, y, team, nowSec) {
 function drawMascotSprite(g, x, y, team, nowSec, excited) {
   const e = team.emblem;
   const shiver = e === 'bruins' ? Math.sin(nowSec * 44) * 1.8 : 0;
-  const hop = Math.abs(Math.sin(nowSec * (excited ? 12 : 4.2))) * (excited ? 15 : 5);
+  const isSamBackflip = e === 'hibernators' && excited;
+  const hop = isSamBackflip
+    ? Math.abs(Math.sin(nowSec * 8.5)) * 28
+    : Math.abs(Math.sin(nowSec * (excited ? 12 : 4.2))) * (excited ? 15 : 5);
   const my = y - hop;
   const mx = x + shiver;
   const ol = '#090d16';
@@ -4284,11 +4671,26 @@ function drawMascotSprite(g, x, y, team, nowSec, excited) {
     px(g, x + 15, y - 24, 12, 24, '#090d16'); px(g, x + 17, y - 22, 8, 20, '#9c4f1e'); px(g, x + 16, y - 24, 10, 4, '#fff0d4');
   }
 
+  g.save();
+  if (isSamBackflip) {
+    // Hyper-active backflip frenzy whenever a dunk happens!
+    g.translate(mx, my - 34);
+    g.rotate(-((nowSec * 8.5) % (Math.PI * 2)));
+    g.translate(-mx, -(my - 34));
+  }
+
   px(g, mx - 10, my - 18, 8, 18, e === 'hibernators' ? '#E03A3E' : team.pants);
   px(g, mx + 2, my - 18, 8, 18, e === 'hibernators' ? '#E03A3E' : team.pants);
-  px(g, mx - 12, my - 5, 11, 5, e === 'hibernators' ? '#FDB927' : (e === 'blues' ? '#00843D' : team.cleats));
-  px(g, mx + 1, my - 5, 11, 5, e === 'hibernators' ? '#FDB927' : (e === 'blues' ? '#00843D' : team.cleats));
-  if (e === 'blues') { px(g, mx - 10, my - 3, 7, 2, '#FFB612'); px(g, mx + 3, my - 3, 7, 2, '#FFB612'); }
+  if (e === 'hibernators') {
+    // Striped flannel pajama pants + oversized evergreen-and-scarlet high-top sneakers
+    px(g, mx - 8, my - 18, 2, 14, '#FFFFFF'); px(g, mx + 4, my - 18, 2, 14, '#FFFFFF');
+    px(g, mx - 13, my - 7, 12, 7, '#090d16'); px(g, mx - 12, my - 6, 10, 5, '#00471B'); px(g, mx - 12, my - 3, 10, 2, '#E03A3E');
+    px(g, mx + 1, my - 7, 12, 7, '#090d16'); px(g, mx + 2, my - 6, 10, 5, '#00471B'); px(g, mx + 2, my - 3, 10, 2, '#E03A3E');
+  } else {
+    px(g, mx - 12, my - 5, 11, 5, e === 'blues' ? '#00843D' : team.cleats);
+    px(g, mx + 1, my - 5, 11, 5, e === 'blues' ? '#00843D' : team.cleats);
+    if (e === 'blues') { px(g, mx - 10, my - 3, 7, 2, '#FFB612'); px(g, mx + 3, my - 3, 7, 2, '#FFB612'); }
+  }
 
   px(g, mx - 15, my - 43, 30, 27, ol);
   if (e === 'growlers') {
@@ -4298,9 +4700,14 @@ function drawMascotSprite(g, x, y, team, nowSec, excited) {
     px(g, mx - 13, my - 41, 26, 23, '#008C95');
     px(g, mx - 9, my - 37, 18, 3, '#EDEAE0'); px(g, mx - 8, my - 31, 16, 3, '#EDEAE0'); px(g, mx - 6, my - 25, 12, 3, '#EDEAE0');
   } else if (e === 'hibernators') {
+    // Striped 80s flannel pajama top + ringing giant belt alarm clock
     px(g, mx - 13, my - 41, 26, 23, '#E03A3E');
-    px(g, mx - 9, my - 41, 3, 23, '#FFFFFF'); px(g, mx + 4, my - 41, 3, 23, '#FFFFFF');
-    px(g, mx - 5, my - 22, 10, 10, '#FDB927'); px(g, mx - 3, my - 20, 6, 6, '#fff');
+    px(g, mx - 10, my - 41, 3, 23, '#00471B'); px(g, mx - 4, my - 41, 3, 23, '#FFFFFF');
+    px(g, mx + 2, my - 41, 3, 23, '#00471B'); px(g, mx + 8, my - 41, 3, 23, '#FFFFFF');
+    const ring = excited ? Math.sin(nowSec * 52) * 2.2 : 0;
+    px(g, mx - 6 + ring, my - 26, 4, 3, '#cbd5e1'); px(g, mx + 2 + ring, my - 26, 4, 3, '#cbd5e1'); // twin alarm bells
+    px(g, mx - 6 + ring, my - 23, 12, 11, '#090d16'); px(g, mx - 5 + ring, my - 22, 10, 9, '#E03A3E');
+    px(g, mx - 3 + ring, my - 20, 6, 5, '#ffffff'); px(g, mx + ring, my - 19, 1, 3, '#090d16');
   } else if (e === 'pandas') {
     px(g, mx - 13, my - 41, 26, 23, '#FF4D8D'); px(g, mx - 5, my - 41, 10, 23, '#FFFFFF');
     px(g, mx - 11, my - 36, 4, 4, '#FFCA3A'); px(g, mx + 7, my - 29, 4, 4, '#FF7A00');
@@ -4352,7 +4759,13 @@ function drawMascotSprite(g, x, y, team, nowSec, excited) {
   } else if (e === 'polar') {
     px(g, mx - 12, my - 65, 24, 6, '#00e5ff');
   } else if (e === 'hibernators') {
-    px(g, mx - 13, my - 72, 26, 8, '#E03A3E'); px(g, mx - 19, my - 68, 7, 4, '#fff');
+    // Floppy nightcap + fiercely scowling brows + jagged red lightning-bolt whiskers
+    px(g, mx - 13, my - 72, 26, 8, '#00471B'); px(g, mx - 13, my - 67, 26, 3, '#E03A3E');
+    px(g, mx - 20, my - 69, 8, 4, '#00471B'); px(g, mx - 22, my - 66, 4, 4, '#ffffff');
+    px(g, mx - 10, my - 59, 8, 3, '#090d16'); px(g, mx + 2, my - 59, 8, 3, '#090d16');
+    // Jagged red lightning-bolt whiskers on both cheeks
+    px(g, mx - 18, my - 54, 7, 2, '#E03A3E'); px(g, mx - 15, my - 52, 6, 2, '#E03A3E');
+    px(g, mx + 11, my - 54, 7, 2, '#E03A3E'); px(g, mx + 9, my - 52, 6, 2, '#E03A3E');
   } else if (e === 'pandas') {
     px(g, mx - 9, my - 60, 6, 6, '#111'); px(g, mx + 3, my - 60, 6, 6, '#111');
     px(g, mx - 9, my - 58, 18, 4, '#FF4D8D');
@@ -4365,6 +4778,7 @@ function drawMascotSprite(g, x, y, team, nowSec, excited) {
   if (e !== 'trappers') {
     px(g, mx - 5, my - 49, 10, (e === 'growlers' && excited) ? 7 : 3, ol);
   }
+  g.restore();
 }
 
 // Detailed Sideline Head Coach Sprite (Custom Master League Bible Likenesses!)
@@ -4646,13 +5060,14 @@ function drawPressBoxDeskScene(g, pw, ph, nowSec) {
   g.fillStyle = 'rgba(6, 12, 24, 0.42)';
   g.fillRect(0, 0, pw, ph);
 
+  const topBeamY = 30;
   const deskTopY = Math.floor(ph * 0.50);
 
-  px(g, 0, 0, pw, 30, '#090f1d'); px(g, 0, 28, pw, 3, '#4e80b8');
-  px(g, 0, 30, 14, deskTopY - 30, '#0d1729'); px(g, pw - 14, 30, 14, deskTopY - 30, '#0d1729');
+  px(g, 0, topBeamY, pw, 28, '#090f1d'); px(g, 0, topBeamY + 26, pw, 3, '#4e80b8');
+  px(g, 0, topBeamY + 28, 14, deskTopY - (topBeamY + 28), '#0d1729'); px(g, pw - 14, topBeamY + 28, 14, deskTopY - (topBeamY + 28), '#0d1729');
   g.save();
   g.strokeStyle = 'rgba(123, 232, 255, 0.14)'; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(pw * 0.16, 34); g.lineTo(pw * 0.10, deskTopY - 4); g.moveTo(pw * 0.84, 34); g.lineTo(pw * 0.90, deskTopY - 4); g.stroke();
+  g.beginPath(); g.moveTo(pw * 0.16, topBeamY + 32); g.lineTo(pw * 0.10, deskTopY - 4); g.moveTo(pw * 0.84, topBeamY + 32); g.lineTo(pw * 0.90, deskTopY - 4); g.stroke();
   g.restore();
 
   const gx = Math.floor(pw * 0.5), gy = deskTopY + 8;
@@ -4858,9 +5273,10 @@ function drawIntroCutsceneOverlays(g, pw, ph, nowSec) {
   const st = game.introStage;
   if (st === 0 || st === 3) return;
 
-  px(g, 10, 10, 140, 22, '#090d16'); px(g, 11, 11, 138, 20, '#14213d'); px(g, 11, 11, 46, 20, '#c92a2a');
+  const bugY = 38;
+  px(g, 10, bugY, 140, 22, '#090d16'); px(g, 11, bugY + 1, 138, 20, '#14213d'); px(g, 11, bugY + 1, 46, 20, '#c92a2a');
   g.fillStyle = '#ffffff'; g.font = 'bold 9px "Courier New", monospace'; g.textAlign = 'left';
-  g.fillText('GDtv', 19, 24); g.fillStyle = '#ffd166'; g.fillText('SPORTS LIVE', 62, 24);
+  g.fillText('GDtv', 19, bugY + 14); g.fillStyle = '#ffd166'; g.fillText('SPORTS LIVE', 62, bugY + 14);
 
   if (st === 1) {
     drawBroadcastBox(g, pw, ph, 'GRIZZ', `GRIZZ HACKSAW • ${awayT.name.toUpperCase()}`, awayT.grizzBio, game.introElapsed, nowSec, game.introPage, true, awayT);
