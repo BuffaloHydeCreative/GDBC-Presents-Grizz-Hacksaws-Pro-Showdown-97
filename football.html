@@ -68,10 +68,47 @@
     image-rendering: crisp-edges;
   }
 
+  /* Global "Back to Grizz Hacksaw's Sport Desk" Top Bar Button */
+  .global-desk-nav {
+    position: fixed;
+    top: calc(3px + var(--safe-top));
+    left: calc(6px + var(--safe-left));
+    z-index: 85;
+    pointer-events: auto;
+  }
+
+  .global-desk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(180deg, #1b2d4a 0%, #0b1326 100%);
+    border: 2px solid #ffd166;
+    box-shadow: 0 2px 0 #04070e, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    letter-spacing: 0.4px;
+    padding: 5px 8px;
+    text-decoration: none;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #000000;
+    transition: border-color 0.12s ease, background 0.12s ease, transform 0.06s ease;
+  }
+
+  .global-desk-btn:hover {
+    background: linear-gradient(180deg, #c92a2a 0%, #7a1414 100%);
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+
+  .global-desk-btn:active {
+    transform: translateY(1px);
+  }
+
   /* Top Broadcast Scorebug & Control Cluster (Compact for Website Builder Headers) */
   .top-hud-wrapper {
     position: fixed;
-    top: calc(4px + var(--safe-top));
+    top: calc(30px + var(--safe-top));
     left: calc(6px + var(--safe-left));
     right: calc(6px + var(--safe-right));
     display: flex;
@@ -460,7 +497,7 @@
     justify-content: center;
     z-index: 40;
     pointer-events: auto;
-    padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+    padding: calc(32px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
   }
 
   .modal-backdrop.open {
@@ -689,36 +726,6 @@
     flex-shrink: 0;
   }
 
-  /* Side-by-side Offense VS Defense Carousel Matchup Stage */
-  .snes-matchup-stage {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .snes-vs-pillar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 0 2px;
-  }
-
-  .snes-vs-badge {
-    background: linear-gradient(180deg, #e8590c 0%, #9c2b06 100%);
-    border: 2px solid #ffd166;
-    box-shadow: 0 3px 0 #000;
-    color: #ffffff;
-    font-size: 9px;
-    padding: 5px 6px;
-    text-shadow: 2px 2px 0 #000;
-  }
-
-  .snes-carousel-wing {
-    background: linear-gradient(180deg, #121d33 0%, #0a1120 100%);
-    border: 2px solid #51688a;
   /* Side-by-side Offense VS Defense Live Main Crest Showcase */
   .snes-matchup-stage {
     display: grid;
@@ -886,57 +893,88 @@
     color: #ffd166;
   }
 
-  /* Compact Bottom Action Bar (Mode, SFX & Kickoff) */
+  /* Classic 16-Bit SNES Beveled Pixel Button Control Bar (Mode, SFX, Music & Kickoff) */
   .snes-bottom-controls {
     display: grid;
-    grid-template-columns: auto auto 1fr;
+    grid-template-columns: auto auto auto 1fr;
     gap: 6px;
     align-items: stretch;
   }
 
-  .snes-mini-toggle-btn {
-    background: linear-gradient(180deg, #16243d 0%, #0a1120 100%);
-    border: 2px solid #51688a;
-    color: #dbeafe;
-    font-family: inherit;
-    font-size: 7.5px;
-    padding: 6px 8px;
+  .snes-pixel-btn {
+    position: relative;
+    background: linear-gradient(180deg, #2b4166 0%, #172642 52%, #0e182b 100%);
+    border-top: 3px solid #9cc2eb;
+    border-left: 3px solid #7aa3d1;
+    border-right: 3px solid #09101d;
+    border-bottom: 3px solid #04070e;
+    box-shadow: 0 3px 0 #020409, inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: #f4f8fc;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7px;
+    padding: 6px 9px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    min-height: 38px;
-    box-shadow: 0 2px 0 #020409;
+    gap: 3px;
+    min-height: 40px;
+    text-shadow: 1px 1px 0 #000000;
+    transition: transform 0.05s ease, filter 0.1s ease;
   }
 
-  .snes-mini-toggle-btn:hover {
-    border-color: #ffd166;
-    color: #ffffff;
+  .snes-pixel-btn:hover {
+    filter: brightness(1.14);
+    border-top-color: #ffe8a3;
+    border-left-color: #ffd166;
   }
 
-  .snes-mini-toggle-btn .mini-lbl {
-    font-size: 6px;
-    color: #98b2cc;
+  .snes-pixel-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #020409, inset 0 2px 3px rgba(0, 0, 0, 0.55);
   }
 
-  .snes-mini-toggle-btn .mini-val {
+  .snes-pixel-btn.snes-music-btn {
+    background: linear-gradient(180deg, #5e2a9e 0%, #3a146b 55%, #230a45 100%);
+    border-top-color: #5ef2e0;
+    border-left-color: #00e5cc;
+  }
+
+  .snes-pixel-btn .mini-lbl {
+    font-size: 5.5px;
+    color: #b7d0eb;
+    letter-spacing: 0.4px;
+  }
+
+  .snes-pixel-btn.snes-music-btn .mini-lbl {
+    color: #9bf6eb;
+  }
+
+  .snes-pixel-btn .mini-val {
     color: #ffd166;
+  }
+
+  .snes-pixel-btn.snes-music-btn .mini-val {
+    color: #00e5cc;
   }
 
   .snes-kickoff-row {
     margin-top: 0;
-    min-height: 38px;
+    min-height: 40px;
     padding: 8px 10px;
-    background: linear-gradient(180deg, #1c3d27 0%, #0f2417 100%);
-    border: 2px solid #5ce6b8;
+    background: linear-gradient(180deg, #27633b 0%, #153d23 55%, #0c2415 100%);
+    border-top: 3px solid #96f2d7;
+    border-left: 3px solid #5ce6b8;
+    border-right: 3px solid #06140c;
+    border-bottom: 3px solid #030a06;
+    box-shadow: 0 3px 0 #020409, inset 0 1px 0 rgba(255, 255, 255, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    color: #5ce6b8;
+    color: #ffffff;
     font-size: clamp(9px, 2.5vw, 11px);
     text-shadow: 2px 2px 0 #000;
     letter-spacing: 0.8px;
@@ -944,10 +982,16 @@
 
   .snes-kickoff-row.active-row,
   .snes-kickoff-row:hover {
-    background: linear-gradient(180deg, #d9651c 0%, #993808 100%);
-    border-color: #ffd166;
+    background: linear-gradient(180deg, #eb7426 0%, #b8480b 55%, #7d2c05 100%);
+    border-top-color: #fff3bf;
+    border-left-color: #ffd166;
     color: #ffffff;
-    box-shadow: 0 0 14px rgba(255, 146, 43, 0.45);
+    box-shadow: 0 3px 0 #020409, 0 0 14px rgba(255, 146, 43, 0.45);
+  }
+
+  .snes-kickoff-row:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #020409;
   }
 
   .modal-sub {
@@ -1251,6 +1295,13 @@
 
   /* Portrait & Compact Mobile Website Builder Header Adaptations */
   @media (max-width: 720px) {
+    .global-desk-btn {
+      font-size: 6.5px;
+      padding: 4px 6px;
+    }
+    .top-hud-wrapper {
+      top: calc(26px + var(--safe-top));
+    }
     .top-bar-row {
       flex-direction: column;
       align-items: stretch;
@@ -1312,10 +1363,10 @@
       padding: 0 8px;
     }
     #setupModal {
-      padding: calc(4px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
+      padding: calc(28px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
     }
     .snes-ea-modal {
-      max-height: calc(100dvh - 8px - var(--safe-top) - var(--safe-bottom));
+      max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -1387,15 +1438,15 @@
       padding: 1px 2px;
     }
     .snes-bottom-controls {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
     }
-    .snes-mini-toggle-btn {
-      min-height: 28px;
-      padding: 4px 5px;
-      font-size: 6.5px;
+    .snes-pixel-btn {
+      min-height: 30px;
+      padding: 4px 4px;
+      font-size: 6px;
     }
-    .snes-mini-toggle-btn .mini-lbl {
+    .snes-pixel-btn .mini-lbl {
       font-size: 5px;
     }
     .snes-kickoff-row {
@@ -1410,8 +1461,8 @@
     .team-card-preview {
       height: 58px;
     }
-    .snes-mini-toggle-btn {
-      min-height: 24px;
+    .snes-pixel-btn {
+      min-height: 25px;
     }
     .snes-kickoff-row {
       min-height: 28px;
@@ -1424,6 +1475,11 @@
 <body>
 <div id="viewport">
   <canvas id="gameCanvas"></canvas>
+
+  <!-- Global Back to Grizz Hacksaw's Sport Desk Navigation -->
+  <nav class="global-desk-nav" aria-label="Global Navigation">
+    <a id="btnBackSportDesk" class="global-desk-btn" href="index.html" title="Return to Grizz Hacksaw's Sport Desk">◀ BACK TO GRIZZ HACKSAW'S SPORT DESK</a>
+  </nav>
 
   <!-- Fade-to-Black Transition Curtain -->
   <div id="fadeCurtain" class="screen-fade-curtain"></div>
@@ -1562,13 +1618,13 @@
     <div class="snes-ea-modal">
       <div class="snes-ea-inner">
         <!-- Top Broadcast Marquee (Clean Text-Only Bar + Track Control Trigger) -->
+        <!-- Top Broadcast Marquee (Clean Text-Only Bar) -->
         <div class="snes-top-marquee">
           <div class="snes-marquee-titles">
             <span class="snes-ea-tag">GDBC SPORTS • PRO SHOWDOWN '97</span>
             <span class="snes-screen-title">NABFL TEAM SELECT</span>
           </div>
           <div class="marquee-right-cluster">
-            <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">♪ TRACKS</button>
             <div class="snes-qtr-pill">
               2 POSS EACH<br/>ALT POSS
             </div>
@@ -1607,15 +1663,19 @@
         <!-- 5x2 Grid of 2:1 Stylized Team Wordmark Pills -->
         <div id="nabflWordmarkGrid" class="wordmark-grid-bay" role="listbox" aria-label="NABFL Teams"></div>
 
-        <!-- Compact Bottom Control Bar (Mode, SFX & Kickoff) -->
+        <!-- SNES Beveled Pixel Button Control Bar (Mode, SFX, Tracks & Kickoff) -->
         <div class="snes-bottom-controls">
-          <button id="btnToggleMode" class="snes-mini-toggle-btn" type="button">
-            <span class="mini-lbl">MODE</span>
+          <button id="btnToggleMode" class="snes-pixel-btn" type="button">
+            <span class="mini-lbl">◄ MODE ►</span>
             <span id="txtToggleMode" class="mini-val">1P VS CPU</span>
           </button>
-          <button id="btnToggleSfx" class="snes-mini-toggle-btn" type="button">
-            <span class="mini-lbl">AUDIO</span>
+          <button id="btnToggleSfx" class="snes-pixel-btn" type="button">
+            <span class="mini-lbl">◄ SFX ►</span>
             <span id="txtToggleSfx" class="mini-val">STEREO ON</span>
+          </button>
+          <button id="btnMenuSoundDeck" class="snes-pixel-btn snes-music-btn" type="button">
+            <span class="mini-lbl">♪ MUSIC</span>
+            <span class="mini-val">TRACKS</span>
           </button>
           <div id="btnStartGame" class="snes-kickoff-row active-row" role="button" tabindex="0">
             <span class="snes-cursor-icon" style="opacity:1;">★</span>
@@ -1718,16 +1778,16 @@ const NABFL_TEAMS = [
   },
   {
     id: 2, name: 'Metropolitan Neanderthals', shortName: 'NEANDERTHALS', number: '56',
-    primary: '#0B2265', secondary: '#A71930', trim: '#FFFFFF',
-    numColor: '#FFFFFF', numOutline: '#A71930',
-    pants: '#869397', pantsStripe: '#A71930', pantsStripe2: '#FFFFFF',
-    helmet: '#0B2265', helmetStripe: '#A71930', facemask: '#869397',
-    socks: '#0B2265', socksTop: '#A71930', cleats: '#111111',
-    shieldBg: '#0B2265', shieldTrim: '#A71930', emblem: 'neanderthal',
+    primary: '#004C54', secondary: '#FFFFFF', trim: '#A5ACAF',
+    numColor: '#FFFFFF', numOutline: '#101820',
+    pants: '#FFFFFF', pantsStripe: '#004C54', pantsStripe2: '#101820',
+    helmet: '#004C54', helmetStripe: '#FFFFFF', facemask: '#A5ACAF',
+    socks: '#004C54', socksTop: '#FFFFFF', cleats: '#101820',
+    shieldBg: '#004C54', shieldTrim: '#A5ACAF', emblem: 'neanderthal',
     stadium: 'The Megalith Meadow', stadiumYear: 1976,
     coach: 'Coach Knuckles Mancini', starPlayer: 'Bruin "The Club" Castellano',
     mascotName: 'Ooga-Booga Bruiser',
-    colorDesc: 'empire royal blue, caveman crimson, and stone silver', mascotDesc: 'war-club-swinging caveman mascot',
+    colorDesc: 'midnight eagle green, crisp white, and stone silver', mascotDesc: 'war-club-swinging caveman mascot',
     scoutingReport: "Roll the tape on Metropolitan and you're looking at pure big-city bully ball—Coach Knuckles Mancini and defensive end Bruin Castellano treat the line of scrimmage like a back-alley brawl! They've got bloated big-market payrolls and celebrity row waving for the cameras, which turns my stomach, though nobody can question their grit on that unforgiving Meadow turf. Now, if someone would just confiscate that foam war-club from Ooga-Booga Bruiser before he dents the crossbar, we'd have a real football broadcast!"
   },
   {
@@ -1760,17 +1820,17 @@ const NABFL_TEAMS = [
   },
   {
     id: 5, name: 'GrizDen Thunder', shortName: 'GRIZDEN THUNDER', number: '34',
-    primary: '#FF5500', secondary: '#111111', trim: '#005F6B',
+    primary: '#FF6B00', secondary: '#111111', trim: '#C83E00',
     numColor: '#FFFFFF', numOutline: '#111111',
-    pants: '#111111', pantsStripe: '#FF5500', pantsStripe2: '#005F6B',
-    helmet: '#111111', helmetStripe: '#FF5500', facemask: '#005F6B',
-    socks: '#111111', socksTop: '#FF5500', cleats: '#111111',
-    shieldBg: '#111111', shieldTrim: '#FF5500', emblem: 'thunder',
+    pants: '#111111', pantsStripe: '#FF6B00', pantsStripe2: '#C83E00',
+    helmet: '#111111', helmetStripe: '#FF6B00', facemask: '#C83E00',
+    socks: '#111111', socksTop: '#FF6B00', cleats: '#111111',
+    shieldBg: '#111111', shieldTrim: '#FF6B00', emblem: 'thunder',
     stadium: 'Prairie Storm Field', stadiumYear: 1932,
     coach: 'Coach Grizz Halstead', starPlayer: 'Thunder-Paw Payton',
     mascotName: 'Thor-Bear Sparky',
-    colorDesc: 'blaze orange, pitch black, and storm teal', mascotDesc: 'Viking-helmet thunder bear mascot',
-    scoutingReport: "Welcome back to the GDBC Sports Desk—and feast your eyes on GrizDen, where Coach Grizz Halstead's boys wear bright blaze orange so you can spot 'em through a Midwest blizzard! Thunder-Paw Payton runs with pure prairie violence on that legendary 1932 grass field, proving small-market grit still sells on national television. Now, if someone would kindly toss Thor-Bear Sparky's squeaky foam hammer into the equipment trunk, GrizDen football would be pure perfection!"
+    colorDesc: 'bright electric orange, burnt orange, and pitch black', mascotDesc: 'Viking-helmet thunder bear mascot',
+    scoutingReport: "Welcome back to the GDBC Sports Desk—and feast your eyes on GrizDen, where Coach Grizz Halstead's boys wear bright electric orange so you can spot 'em through a Midwest blizzard! Thunder-Paw Payton runs with pure prairie violence on that legendary 1932 grass field, proving small-market grit still sells on national television. Now, if someone would kindly toss Thor-Bear Sparky's squeaky foam hammer into the equipment trunk, GrizDen football would be pure perfection!"
   },
   {
     id: 6, name: 'Great Lakes Rush', shortName: 'GREAT LAKES RUSH', number: '20',
@@ -1830,16 +1890,16 @@ const NABFL_TEAMS = [
   },
   {
     id: 10, name: 'Harbour Bay Redwoods', shortName: 'REDWOODS', number: '80',
-    primary: '#AA0000', secondary: '#B3995D', trim: '#111111',
-    numColor: '#B3995D', numOutline: '#111111',
-    pants: '#B3995D', pantsStripe: '#AA0000', pantsStripe2: '#111111',
-    helmet: '#B3995D', helmetStripe: '#AA0000', facemask: '#111111',
-    socks: '#AA0000', socksTop: '#B3995D', cleats: '#111111',
-    shieldBg: '#AA0000', shieldTrim: '#B3995D', emblem: 'redwoods',
+    primary: '#AA0000', secondary: '#002244', trim: '#69BE28',
+    numColor: '#B3995D', numOutline: '#002244',
+    pants: '#B3995D', pantsStripe: '#002244', pantsStripe2: '#69BE28',
+    helmet: '#002244', helmetStripe: '#B3995D', facemask: '#69BE28',
+    socks: '#002244', socksTop: '#AA0000', cleats: '#111111',
+    shieldBg: '#002244', shieldTrim: '#B3995D', emblem: 'redwoods',
     stadium: 'Redwood Bay Stadium', stadiumYear: 1995,
     coach: 'Coach Timber Walsh', starPlayer: 'Sequoia "The Star" Sterling',
     mascotName: 'Sequoia Sam',
-    colorDesc: 'redwood crimson, timber gold, and fog black', mascotDesc: 'flannel-vest lumberjack bear mascot',
+    colorDesc: 'redwood crimson, timber gold, seahawk navy, and emerald green', mascotDesc: 'flannel-vest lumberjack bear mascot',
     scoutingReport: "Out in Harbour Bay's brand-new 1995 waterfront stadium, Coach Timber Walsh runs the cleanest timing routes in football, and Sequoia Sterling catches everything thrown within ten yards of his zip code! They've got championship polish and razor-sharp execution between the lines. My only gripe is that Hollywood attitude after the whistle—and Sequoia Sam flexing in front of my camera lens every time they pick up a first down!"
   }
 ];
@@ -5007,19 +5067,18 @@ function drawTeamShieldBadge(g, team, x, y, w, h) {
   px(g, ox + 6 * s, oy + 13 * s, 4 * s, 2 * s, team.shieldBg);
 
   if (team.emblem === 'roar') {
-    // Maritime Coastal Roar: roaring coastal bear with angular red-and-silver speed stripes
-    px(g, ox + 3 * s, oy + 4 * s, 6 * s, 2 * s, '#C60C30');
-    px(g, ox + 4 * s, oy + 7 * s, 5 * s, 2 * s, '#B0B7BC');
-    px(g, ox + 7 * s, oy + 4 * s, 5 * s, 6 * s, '#B0B7BC');
-    px(g, ox + 9 * s, oy + 5 * s, 2 * s, 2 * s, '#C60C30');
-    px(g, ox + 8 * s, oy + 8 * s, 4 * s, 2 * s, '#002244');
+    // Maritime Coastal Roar: Hurricane vortex spiral (no bear)
+    px(g, ox + 4 * s, oy + 4 * s, 8 * s, 2 * s, '#B0B7BC');
+    px(g, ox + 4 * s, oy + 6 * s, 2 * s, 4 * s, '#C60C30');
+    px(g, ox + 10 * s, oy + 6 * s, 2 * s, 4 * s, '#C60C30');
+    px(g, ox + 4 * s, oy + 10 * s, 8 * s, 2 * s, '#B0B7BC');
+    px(g, ox + 7 * s, oy + 7 * s, 2 * s, 2 * s, '#FFFFFF');
   } else if (team.emblem === 'neanderthal') {
-    // Metropolitan Neanderthals: bearskin-hooded hunter & spiked war-club
-    px(g, ox + 4 * s, oy + 3 * s, 8 * s, 4 * s, '#7f4f24');
-    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 4 * s, '#f1c27d');
-    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 1 * s, '#090d16');
-    px(g, ox + 9 * s, oy + 3 * s, 3 * s, 8 * s, '#A71930');
-    px(g, ox + 6 * s, oy + 10 * s, 4 * s, 2 * s, '#869397');
+    // Metropolitan Neanderthals: Crossed classic war club & flint spear (Eagles Green & White)
+    px(g, ox + 4 * s, oy + 4 * s, 2 * s, 8 * s, '#FFFFFF');
+    px(g, ox + 6 * s, oy + 6 * s, 4 * s, 2 * s, '#A5ACAF');
+    px(g, ox + 9 * s, oy + 3 * s, 3 * s, 9 * s, '#9c6644');
+    px(g, ox + 4 * s, oy + 3 * s, 3 * s, 3 * s, '#A5ACAF');
   } else if (team.emblem === 'comartiorix') {
     // Capitol City Comartiorix: giant bear bursting through Roman centurion shield + gold laurel
     px(g, ox + 4 * s, oy + 3 * s, 8 * s, 8 * s, '#FFB612');
@@ -5027,29 +5086,29 @@ function drawTeamShieldBadge(g, team, x, y, w, h) {
     px(g, ox + 6 * s, oy + 5 * s, 4 * s, 4 * s, '#d4a373');
     px(g, ox + 7 * s, oy + 7 * s, 2 * s, 2 * s, '#FFFFFF');
   } else if (team.emblem === 'paw') {
-    // Blue Ridge Paw: black bear paw gripping 3 glowing steel rivets (red, gold, silver)
-    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 5 * s, '#FFB612');
-    px(g, ox + 5 * s, oy + 4 * s, 2 * s, 2 * s, '#C60C30');
-    px(g, ox + 8 * s, oy + 3 * s, 2 * s, 2 * s, '#FFB612');
-    px(g, ox + 10 * s, oy + 5 * s, 2 * s, 2 * s, '#B0B7BC');
+    // Blue Ridge Paw: pure riveted iron bear paw (no stars)
+    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 5 * s, '#A5ACAF');
+    px(g, ox + 4 * s, oy + 4 * s, 2 * s, 2 * s, '#FFB612');
+    px(g, ox + 7 * s, oy + 3 * s, 2 * s, 2 * s, '#FFB612');
+    px(g, ox + 10 * s, oy + 4 * s, 2 * s, 2 * s, '#FFB612');
   } else if (team.emblem === 'thunder') {
-    // GrizDen Thunder: blaze-orange grizzly + glowing lightning bolt
-    px(g, ox + 5 * s, oy + 4 * s, 6 * s, 6 * s, '#FF5500');
-    px(g, ox + 7 * s, oy + 3 * s, 3 * s, 3 * s, '#ffd166');
-    px(g, ox + 6 * s, oy + 6 * s, 4 * s, 2 * s, '#005F6B');
-    px(g, ox + 7 * s, oy + 8 * s, 3 * s, 4 * s, '#ffd166');
+    // GrizDen Thunder: Electric & Burnt Orange grizzly + lightning bolt (no teal)
+    px(g, ox + 7 * s, oy + 3 * s, 3 * s, 9 * s, '#ffd166');
+    px(g, ox + 5 * s, oy + 5 * s, 6 * s, 5 * s, '#FF6B00');
+    px(g, ox + 6 * s, oy + 7 * s, 4 * s, 2 * s, '#C83E00');
   } else if (team.emblem === 'rush') {
-    // Great Lakes Rush: steam locomotive front + red-hot iron glow
-    px(g, ox + 5 * s, oy + 3 * s, 6 * s, 6 * s, '#111111');
-    px(g, ox + 6 * s, oy + 4 * s, 4 * s, 3 * s, '#B0B7BC');
-    px(g, ox + 7 * s, oy + 5 * s, 2 * s, 1 * s, '#ffd166');
-    px(g, ox + 4 * s, oy + 9 * s, 8 * s, 3 * s, '#C60C30');
+    // Great Lakes Rush: side-shot steam engine + bear conductor
+    px(g, ox + 4 * s, oy + 6 * s, 8 * s, 4 * s, '#141414');
+    px(g, ox + 5 * s, oy + 4 * s, 3 * s, 2 * s, '#7f4f24');
+    px(g, ox + 10 * s, oy + 4 * s, 2 * s, 3 * s, '#B0B7BC');
+    px(g, ox + 4 * s, oy + 10 * s, 8 * s, 2 * s, '#C60C30');
   } else if (team.emblem === 'riverbear') {
-    // Delta River-Bears: bayou bear + cypress teal wave & fleur-de-lis gold tip
-    px(g, ox + 7 * s, oy + 3 * s, 2 * s, 2 * s, '#D3BC8D');
-    px(g, ox + 5 * s, oy + 5 * s, 6 * s, 4 * s, '#7f4f24');
-    px(g, ox + 4 * s, oy + 9 * s, 8 * s, 3 * s, '#006778');
-    px(g, ox + 6 * s, oy + 10 * s, 4 * s, 1 * s, '#D3BC8D');
+    // Delta River-Bears: stitched voodoo bear doll
+    px(g, ox + 5 * s, oy + 4 * s, 6 * s, 6 * s, '#D3BC8D');
+    px(g, ox + 6 * s, oy + 6 * s, 1 * s, 1 * s, '#101820');
+    px(g, ox + 9 * s, oy + 6 * s, 1 * s, 1 * s, '#101820');
+    px(g, ox + 4 * s, oy + 9 * s, 8 * s, 2 * s, '#006778');
+    px(g, ox + 10 * s, oy + 3 * s, 2 * s, 2 * s, '#ff6b6b');
   } else if (team.emblem === 'helarctos') {
     // Sun Valley Helarctos: sun bear with golden crescent chest-mark & coral sun rays
     px(g, ox + 4 * s, oy + 3 * s, 8 * s, 3 * s, '#FF5964');
@@ -5057,16 +5116,17 @@ function drawTeamShieldBadge(g, team, x, y, w, h) {
     px(g, ox + 6 * s, oy + 8 * s, 4 * s, 2 * s, '#FFCA3A');
     px(g, ox + 7 * s, oy + 6 * s, 2 * s, 1 * s, '#FFCA3A');
   } else if (team.emblem === 'thistle') {
-    // San Petrol Thistle: oil derrick & thorny purple desert thistle
-    px(g, ox + 6 * s, oy + 3 * s, 4 * s, 3 * s, '#4B286D');
-    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 2 * s, '#C8102E');
-    px(g, ox + 7 * s, oy + 6 * s, 2 * s, 6 * s, '#FFFFFF');
-    px(g, ox + 5 * s, oy + 10 * s, 6 * s, 2 * s, '#4B286D');
+    // San Petrol Thistle: tough cowboy bear in 10-gallon Stetson
+    px(g, ox + 4 * s, oy + 4 * s, 8 * s, 2 * s, '#FFFFFF');
+    px(g, ox + 6 * s, oy + 2 * s, 4 * s, 2 * s, '#FFFFFF');
+    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 5 * s, '#7f4f24');
+    px(g, ox + 5 * s, oy + 10 * s, 6 * s, 2 * s, '#C8102E');
   } else if (team.emblem === 'redwoods') {
-    // Harbour Bay Redwoods: California crimson star over striding bear & gold turf stripe
-    px(g, ox + 7 * s, oy + 3 * s, 2 * s, 2 * s, '#FFFFFF');
-    px(g, ox + 5 * s, oy + 6 * s, 6 * s, 4 * s, '#7f4f24');
-    px(g, ox + 4 * s, oy + 10 * s, 8 * s, 2 * s, '#B3995D');
+    // Harbour Bay Redwoods: rearing giant grizzly + redwood trees (49ers & Seahawks colors)
+    px(g, ox + 4 * s, oy + 3 * s, 3 * s, 8 * s, '#69BE28');
+    px(g, ox + 10 * s, oy + 4 * s, 2 * s, 7 * s, '#69BE28');
+    px(g, ox + 6 * s, oy + 4 * s, 4 * s, 7 * s, '#7f4f24');
+    px(g, ox + 4 * s, oy + 11 * s, 8 * s, 2 * s, '#AA0000');
   }
 }
 
@@ -5295,8 +5355,8 @@ const NABFLArtEngine = (() => {
 
   function getTeamMainCrestCanvas(team) {
     if (crestCache.has(team.id)) return crestCache.get(team.id);
-    const W = 128;
-    const H = 128;
+    const W = 160;
+    const H = 160;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -5305,263 +5365,477 @@ const NABFLArtEngine = (() => {
 
     const e = team.emblem;
 
-    if (e === 'roar') {
-      // 1. Maritime Coastal Roar: Hurricane-eyed coastal bear roaring right w/ angular red-silver speed stripes over jagged Atlantic rocks
-      poly(g, [[10, 108], [30, 86], [52, 92], [74, 80], [98, 92], [118, 108], [108, 118], [20, 118]], '#1c2b3a', '#090d16', 3);
-      poly(g, [[28, 108], [46, 94], [66, 98], [86, 88], [106, 108]], '#495057');
-      // Wind-swept angular speed stripes (Flying Elvis-inspired 90s momentum)
-      poly(g, [[8, 36], [62, 22], [54, 34], [14, 46]], '#C60C30', '#090d16', 2.5);
-      poly(g, [[6, 52], [56, 38], [50, 50], [12, 62]], '#B0B7BC', '#090d16', 2.5);
-      poly(g, [[10, 68], [56, 56], [52, 68], [18, 78]], '#002244', '#B0B7BC', 2);
-      // Roaring coastal bear head facing right
-      const headGrad = g.createLinearGradient(34, 24, 114, 90);
-      headGrad.addColorStop(0, '#002244');
-      headGrad.addColorStop(0.55, '#0b396b');
-      headGrad.addColorStop(1, '#B0B7BC');
-      poly(g, [[40, 30], [56, 18], [76, 22], [96, 34], [116, 46], [108, 58], [92, 60], [112, 74], [96, 86], [68, 86], [42, 76], [34, 52]], headGrad, '#090d16', 3.5);
-      // Ear & brow highlight
-      poly(g, [[54, 22], [68, 14], [74, 26]], '#B0B7BC', '#090d16', 2);
-      poly(g, [[64, 34], [92, 36], [84, 44], [62, 42]], '#C60C30');
-      // Roaring jaw interior + fangs
-      poly(g, [[78, 56], [108, 56], [102, 74], [76, 70]], '#7a0a1e', '#090d16', 2);
-      poly(g, [[86, 56], [91, 66], [95, 56]], '#FFFFFF');
-      poly(g, [[98, 57], [102, 65], [105, 57]], '#FFFFFF');
-      poly(g, [[88, 72], [92, 64], [96, 72]], '#FFFFFF');
-      // Hurricane-swirl eye & black nose
-      g.fillStyle = '#090d16'; g.fillRect(107, 44, 8, 6);
-      g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(82, 44, 5.5, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#C60C30'; g.beginPath(); g.arc(83, 44, 3, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#FFFFFF'; g.fillRect(83, 42, 2, 2);
-      // Crashing Atlantic foam spray
-      poly(g, [[16, 100], [34, 88], [46, 98], [62, 84], [82, 96], [102, 86], [114, 102]], '#e7f5ff', '#002244', 1.5);
-    } else if (e === 'neanderthal') {
-      // 2. Metropolitan Neanderthals: 90s beveled oval shield, bearskin-hooded cave hunter + spiked war-club over football
+    function drawCrestWordmark(text, cx, cy, fontSize, fillCol, shadowCol, strokeCol = '#090d16', slant = 0) {
       g.save();
-      g.beginPath(); g.ellipse(64, 64, 56, 48, 0, 0, Math.PI * 2);
-      g.fillStyle = '#869397'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#090d16'; g.stroke();
-      g.beginPath(); g.ellipse(64, 64, 49, 41, 0, 0, Math.PI * 2);
-      const ovGrad = g.createLinearGradient(20, 22, 108, 104);
-      ovGrad.addColorStop(0, '#14389c'); ovGrad.addColorStop(1, '#0B2265');
-      g.fillStyle = ovGrad; g.fill(); g.lineWidth = 3; g.strokeStyle = '#A71930'; g.stroke();
-      // Crossed football behind
-      g.save(); g.translate(64, 78); g.rotate(-0.22);
-      g.beginPath(); g.ellipse(0, 0, 26, 15, 0, 0, Math.PI * 2);
-      g.fillStyle = '#7f4f24'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#090d16'; g.stroke();
-      g.fillStyle = '#FFFFFF'; g.fillRect(-10, -2, 20, 3);
-      for (let lx = -8; lx <= 8; lx += 4) g.fillRect(lx, -5, 2, 9);
+      g.translate(cx, cy);
+      if (slant) g.transform(1, 0, slant, 1, 0, 0);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `900 ${fontSize}px Impact, "Arial Black", "Courier New", sans-serif`;
+      g.fillStyle = strokeCol;
+      for (let ox = -2; ox <= 2; ox++) {
+        for (let oy = -2; oy <= 3; oy++) {
+          g.fillText(text, ox, oy);
+        }
+      }
+      if (shadowCol) {
+        g.fillStyle = shadowCol;
+        g.fillText(text, 1, 2);
+      }
+      g.fillStyle = fillCol;
+      g.fillText(text, 0, 0);
       g.restore();
-      // Spiked wooden war-club diagonal
-      poly(g, [[24, 96], [88, 22], [102, 34], [36, 106]], '#6b4226', '#090d16', 2.5);
-      poly(g, [[74, 24], [82, 14], [84, 28]], '#FFFFFF', '#090d16', 1.5);
-      poly(g, [[94, 26], [106, 20], [98, 36]], '#FFFFFF', '#090d16', 1.5);
-      poly(g, [[84, 40], [96, 44], [82, 50]], '#FFFFFF', '#090d16', 1.5);
-      // Bearskin pelt hood & snarling prehistoric hunter face
-      poly(g, [[34, 42], [44, 22], [64, 18], [84, 22], [94, 42], [90, 74], [64, 84], [38, 74]], '#5c3a21', '#090d16', 3);
-      poly(g, [[44, 38], [84, 38], [80, 72], [64, 78], [48, 72]], '#e6b88a', '#090d16', 2.5);
-      // Heavy brow & fierce eyes
-      poly(g, [[46, 40], [64, 48], [82, 40], [82, 47], [64, 54], [46, 47]], '#3b2414');
-      g.fillStyle = '#FFFFFF'; g.fillRect(51, 49, 7, 4); g.fillRect(70, 49, 7, 4);
-      g.fillStyle = '#A71930'; g.fillRect(54, 49, 3, 4); g.fillRect(72, 49, 3, 4);
-      // Snarling beard & teeth
-      poly(g, [[46, 62], [64, 58], [82, 62], [78, 78], [64, 84], [50, 78]], '#3b2414', '#090d16', 2);
-      g.fillStyle = '#FFFFFF'; g.fillRect(54, 62, 20, 6);
-      g.fillStyle = '#090d16'; g.fillRect(59, 62, 2, 6); g.fillRect(67, 62, 2, 6);
+    }
+
+    if (e === 'roar') {
+      // 1. Maritime COASTAL ROAR — Hurricane Vortex & Storm Eye (NO bear) over crashing Atlantic waves + slanted "COASTAL ROAR"
+      // Crashing Atlantic wave base
+      poly(g, [[8, 118], [34, 96], [58, 108], [86, 90], [116, 106], [148, 94], [154, 126], [12, 126]], '#002244', '#090d16', 3);
+      poly(g, [[16, 112], [38, 100], [56, 109], [86, 93], [114, 107], [142, 98], [136, 105], [88, 101], [54, 115]], '#FFFFFF');
+
+      // Sweeping 90s Hurricane Vortex Spiral Arms (Mariner Navy, Fog Silver, Lighthouse Red)
+      const cx = 80, cy = 62;
+      // Outer navy storm spiral bands
+      g.save();
+      for (let arm = 0; arm < 2; arm++) {
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(arm * Math.PI);
+        poly(g, [[-8, -22], [28, -50], [66, -42], [44, -22], [18, -14], [10, -4]], '#002244', '#090d16', 3);
+        poly(g, [[-4, -18], [26, -42], [54, -37], [38, -24], [14, -15]], '#B0B7BC');
+        poly(g, [[4, -12], [28, -32], [44, -30], [26, -18]], '#C60C30');
+        poly(g, [[16, -2], [58, -16], [70, 6], [46, 16], [22, 10]], '#C60C30', '#090d16', 3);
+        poly(g, [[20, 2], [54, -8], [60, 4], [42, 10]], '#FFFFFF');
+        g.restore();
+      }
       g.restore();
+
+      // Inner swirling hurricane ring & intense Lighthouse Red storm eye
+      g.beginPath(); g.arc(cx, cy, 27, 0, Math.PI * 2);
+      g.fillStyle = '#002244'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#FFFFFF'; g.stroke();
+      g.beginPath(); g.arc(cx, cy, 19, 0, Math.PI * 2);
+      g.fillStyle = '#C60C30'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.arc(cx, cy, 10, 0, Math.PI * 2);
+      g.fillStyle = '#090d16'; g.fill();
+      g.beginPath(); g.arc(cx - 2, cy - 2, 4, 0, Math.PI * 2);
+      g.fillStyle = '#FFFFFF'; g.fill();
+
+      // Gale wind streaks
+      poly(g, [[12, 34], [40, 24], [36, 30], [10, 40]], '#B0B7BC');
+      poly(g, [[120, 92], [150, 82], [146, 88], [118, 98]], '#B0B7BC');
+
+      // Slanted silver-beveled "COASTAL ROAR" wordmark ribbon
+      poly(g, [[12, 120], [150, 114], [144, 146], [6, 152]], '#002244', '#B0B7BC', 3);
+      poly(g, [[14, 122], [148, 116], [147, 121], [13, 127]], '#C60C30');
+      drawCrestWordmark('COASTAL ROAR', 79, 134, 17, '#FFFFFF', '#B0B7BC', '#090d16', -0.18);
+    } else if (e === 'neanderthal') {
+      // 2. Metropolitan NEANDERTHALS — Classic Crossed Prehistoric War Club & Flint Spear (Philadelphia Eagles Green & White inspo)
+      // Eagles-inspired winged athletic oval shield
+      poly(g, [[6, 52], [32, 38], [24, 58], [40, 56], [20, 78], [32, 82], [12, 92]], '#FFFFFF', '#090d16', 2.5);
+      poly(g, [[154, 52], [128, 38], [136, 58], [120, 56], [140, 78], [128, 82], [148, 92]], '#FFFFFF', '#090d16', 2.5);
+      g.beginPath(); g.ellipse(80, 72, 58, 52, 0, 0, Math.PI * 2);
+      g.fillStyle = '#A5ACAF'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.ellipse(80, 72, 51, 45, 0, 0, Math.PI * 2);
+      const egGrad = g.createLinearGradient(25, 22, 135, 122);
+      egGrad.addColorStop(0, '#007377'); egGrad.addColorStop(0.55, '#004C54'); egGrad.addColorStop(1, '#06262a');
+      g.fillStyle = egGrad; g.fill(); g.lineWidth = 3; g.strokeStyle = '#FFFFFF'; g.stroke();
+
+      // Classic Flint-Tipped Prehistoric Spear (top-left to bottom-right)
+      poly(g, [[28, 28], [46, 36], [134, 118], [126, 126], [38, 44]], '#d4a373', '#090d16', 2.5);
+      // Carved flint spearhead
+      poly(g, [[16, 14], [50, 26], [38, 38], [26, 50]], '#A5ACAF', '#090d16', 3);
+      poly(g, [[22, 20], [44, 28], [36, 36]], '#FFFFFF');
+      // Rawhide binding wraps
+      poly(g, [[42, 34], [52, 44], [46, 50], [36, 40]], '#FFFFFF', '#090d16', 2);
+
+      // Heavy Classic Wooden War Club (bottom-left to top-right)
+      poly(g, [[28, 114], [94, 34], [116, 16], [136, 32], [116, 54], [38, 124]], '#7f4f24', '#090d16', 3.5);
+      poly(g, [[40, 108], [100, 38], [114, 26], [120, 32], [46, 114]], '#a97446');
+      // Bone/stone spikes on club head
+      poly(g, [[104, 24], [112, 8], [118, 22]], '#FFFFFF', '#090d16', 2);
+      poly(g, [[124, 28], [142, 22], [128, 40]], '#FFFFFF', '#090d16', 2);
+      poly(g, [[112, 46], [130, 52], [110, 58]], '#FFFFFF', '#090d16', 2);
+      // Leather grip bands
+      poly(g, [[34, 104], [46, 114], [41, 120], [29, 110]], '#FFFFFF', '#090d16', 1.8);
+
+      // Bold Eagles Green & White "NEANDERTHALS" base banner
+      poly(g, [[10, 122], [150, 122], [146, 152], [14, 152]], '#004C54', '#FFFFFF', 3);
+      drawCrestWordmark('NEANDERTHALS', 80, 138, 17.5, '#FFFFFF', '#A5ACAF', '#090d16');
     } else if (e === 'comartiorix') {
-      // 3. Capitol City Comartiorix: Colossal ancient giant bear bursting through cracked iron Roman centurion shield + gold laurels
-      // Gold laurel wreaths
-      g.strokeStyle = '#FFB612'; g.lineWidth = 4;
-      g.beginPath(); g.arc(64, 66, 52, Math.PI * 0.72, Math.PI * 1.28); g.stroke();
-      g.beginPath(); g.arc(64, 66, 52, -Math.PI * 0.28, Math.PI * 0.28); g.stroke();
-      for (let i = 0; i < 6; i++) {
-        const aL = Math.PI * (0.76 + i * 0.095);
-        const aR = -Math.PI * 0.24 + i * 0.095;
+      // 3. Capitol City COMARTIORIX — Giant Arctotherium bear bursting through cracked Iron Charcoal Roman shield, gold laurels, centurion plume + "COMARTIORIX"
+      // Burgundy-and-gold centurion helmet plume crowning the top
+      poly(g, [[46, 26], [62, 8], [80, 4], [98, 8], [114, 26], [102, 32], [58, 32]], '#5A1414', '#FFB612', 3);
+      for (let px0 = 58; px0 <= 102; px0 += 8) {
+        g.strokeStyle = '#FFB612'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(80, 28); g.lineTo(px0, 10); g.stroke();
+      }
+      // Sweeping Senate Gold laurel wreaths
+      g.strokeStyle = '#FFB612'; g.lineWidth = 4.5;
+      g.beginPath(); g.arc(80, 74, 64, Math.PI * 0.72, Math.PI * 1.28); g.stroke();
+      g.beginPath(); g.arc(80, 74, 64, -Math.PI * 0.28, Math.PI * 0.28); g.stroke();
+      for (let i = 0; i < 7; i++) {
+        const aL = Math.PI * (0.74 + i * 0.085);
+        const aR = -Math.PI * 0.26 + i * 0.085;
         g.fillStyle = '#FFB612';
-        g.beginPath(); g.arc(64 + Math.cos(aL) * 52, 66 + Math.sin(aL) * 52, 4.5, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(64 + Math.cos(aR) * 52, 66 + Math.sin(aR) * 52, 4.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(80 + Math.cos(aL) * 64, 74 + Math.sin(aL) * 64, 6, 3.5, aL, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(80 + Math.cos(aR) * 64, 74 + Math.sin(aR) * 64, 6, 3.5, aR, 0, Math.PI * 2); g.fill();
       }
-      // Cracked Roman centurion shield
-      poly(g, [[24, 24], [104, 24], [102, 74], [64, 114], [26, 74]], '#5A1414', '#FFB612', 4);
-      poly(g, [[30, 30], [98, 30], [96, 72], [64, 106], [32, 72]], '#7a1c1c', '#090d16', 2);
-      // Cracks radiating from center
-      g.strokeStyle = '#090d16'; g.lineWidth = 3;
+      // Cracked Iron Charcoal Roman centurion shield
+      poly(g, [[28, 28], [132, 28], [128, 88], [80, 132], [32, 88]], '#1E1E1E', '#FFB612', 4);
+      poly(g, [[35, 35], [125, 35], [122, 85], [80, 123], [38, 85]], '#5A1414', '#090d16', 2.5);
+      // Cracks & flying iron shards
+      g.strokeStyle = '#090d16'; g.lineWidth = 3.5;
       g.beginPath();
-      g.moveTo(64, 62); g.lineTo(28, 34); g.moveTo(64, 62); g.lineTo(100, 36);
-      g.moveTo(64, 62); g.lineTo(34, 86); g.moveTo(64, 62); g.lineTo(94, 88);
+      g.moveTo(80, 72); g.lineTo(34, 40); g.moveTo(80, 72); g.lineTo(126, 40);
+      g.moveTo(80, 72); g.lineTo(42, 102); g.moveTo(80, 72); g.lineTo(118, 102);
       g.stroke();
-      // Giant Arctotherium bear head bursting forward
-      const bGrad = g.createRadialGradient(64, 52, 6, 64, 64, 38);
-      bGrad.addColorStop(0, '#9c6644'); bGrad.addColorStop(1, '#4a2c18');
-      poly(g, [[36, 40], [46, 22], [64, 26], [82, 22], [92, 40], [88, 76], [64, 94], [40, 76]], bGrad, '#090d16', 3.5);
-      poly(g, [[48, 56], [80, 56], [76, 86], [64, 92], [52, 86]], '#d4a373', '#090d16', 2);
-      // Fierce gold eyes & roaring mouth
-      poly(g, [[46, 46], [58, 50], [50, 54]], '#FFB612');
-      poly(g, [[82, 46], [70, 50], [78, 54]], '#FFB612');
-      poly(g, [[56, 60], [72, 60], [64, 68]], '#090d16');
-      poly(g, [[52, 72], [76, 72], [72, 86], [56, 86]], '#3d0808', '#090d16', 2);
-      poly(g, [[55, 72], [59, 80], [62, 72]], '#FFFFFF');
-      poly(g, [[66, 72], [70, 80], [73, 72]], '#FFFFFF');
+      // Colossal roaring Arctotherium bear head bursting forward
+      const bGrad = g.createRadialGradient(80, 62, 8, 80, 74, 48);
+      bGrad.addColorStop(0, '#b07a52'); bGrad.addColorStop(0.6, '#6e4325'); bGrad.addColorStop(1, '#3b2110');
+      poly(g, [[42, 48], [54, 28], [80, 34], [106, 28], [118, 48], [114, 92], [80, 114], [46, 92]], bGrad, '#090d16', 3.5);
+      poly(g, [[58, 66], [102, 66], [96, 102], [80, 110], [64, 102]], '#e0b88a', '#090d16', 2.5);
+      // Fierce gold eyes, nose & roaring fangs
+      poly(g, [[54, 54], [70, 59], [58, 64]], '#FFB612');
+      poly(g, [[106, 54], [90, 59], [102, 64]], '#FFB612');
+      poly(g, [[70, 71], [90, 71], [80, 81]], '#090d16');
+      poly(g, [[62, 84], [98, 84], [92, 104], [68, 104]], '#3d0808', '#090d16', 2);
+      poly(g, [[66, 84], [71, 95], [75, 84]], '#FFFFFF');
+      poly(g, [[85, 84], [89, 95], [94, 84]], '#FFFFFF');
+      // Heavy serif-edged banner reading "COMARTIORIX" in Monument White
+      poly(g, [[8, 122], [152, 122], [144, 150], [16, 150]], '#5A1414', '#FFB612', 3);
+      drawCrestWordmark('COMARTIORIX', 80, 137, 17, '#FFFFFF', '#1E1E1E', '#090d16');
     } else if (e === 'paw') {
-      // 4. Blue Ridge Paw: Massive razor-clawed black bear paw gripping 3 glowing steel rivets (red, gold, silver) over Appalachian peak
-      // Rugged Appalachian mountain peak silhouette
-      poly(g, [[8, 108], [38, 54], [60, 76], [82, 40], [120, 108]], '#26323d', '#090d16', 3);
-      poly(g, [[38, 54], [48, 66], [30, 72]], '#868e96');
-      poly(g, [[82, 40], [94, 58], [72, 60]], '#FFB612');
-      // Circular steel medallion backing
-      g.beginPath(); g.arc(64, 64, 48, 0, Math.PI * 2);
-      g.fillStyle = '#101820'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#FFB612'; g.stroke();
-      // Massive razor-clawed black bear paw
-      poly(g, [[34, 72], [44, 54], [84, 54], [94, 72], [84, 98], [44, 98]], '#1f2933', '#090d16', 3);
-      poly(g, [[42, 72], [50, 62], [78, 62], [86, 72], [78, 90], [50, 90]], '#343a40');
-      // 4 toe pads + razor claws
-      const toes = [[36, 48], [52, 36], [76, 36], [92, 48]];
-      toes.forEach(([tx, ty]) => {
-        g.beginPath(); g.ellipse(tx, ty, 9, 11, 0, 0, Math.PI * 2);
-        g.fillStyle = '#1f2933'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#090d16'; g.stroke();
-        poly(g, [[tx - 4, ty - 8], [tx, ty - 22], [tx + 4, ty - 8]], '#e9ecef', '#090d16', 1.8);
-      });
-      // Three glowing steel rivets / hypocycloid diamonds (red, gold, silver)
-      const rivets = [[50, 74, '#C60C30'], [64, 64, '#FFB612'], [78, 74, '#dee2e6']];
-      rivets.forEach(([rx, ry, col]) => {
-        poly(g, [[rx, ry - 9], [rx + 8, ry], [rx, ry + 9], [rx - 8, ry]], col, '#090d16', 2);
-        g.fillStyle = '#FFFFFF'; g.fillRect(rx - 2, ry - 2, 3, 3);
-      });
-    } else if (e === 'thunder') {
-      // 5. GrizDen Thunder: Muscular snarling grizzly bursting through dark storm clouds wielding jagged lightning bolt overhead
-      // Dark storm cloud bank
-      g.fillStyle = '#111111';
-      [[28, 72, 22], [50, 58, 26], [78, 58, 26], [100, 72, 22], [64, 86, 34]].forEach(([cx, cy, r]) => {
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      });
-      g.strokeStyle = '#005F6B'; g.lineWidth = 3;
-      g.beginPath(); g.arc(64, 68, 46, Math.PI * 0.9, Math.PI * 2.1); g.stroke();
-      // Overhead jagged glowing lightning bolt
-      poly(g, [[18, 22], [66, 12], [58, 26], [112, 18], [70, 42], [76, 30], [28, 38]], '#ffd166', '#FF5500', 2.5);
-      // Muscular blaze-orange & charcoal grizzly bursting out
-      const gGrad = g.createLinearGradient(34, 36, 94, 108);
-      gGrad.addColorStop(0, '#FF5500'); gGrad.addColorStop(1, '#a83200');
-      poly(g, [[34, 52], [46, 36], [64, 40], [82, 36], [94, 52], [104, 82], [86, 108], [42, 108], [24, 82]], gGrad, '#090d16', 3.5);
-      // Storm teal shoulder highlights
-      poly(g, [[26, 76], [42, 66], [46, 94], [32, 96]], '#005F6B', '#090d16', 2);
-      poly(g, [[102, 76], [86, 66], [82, 94], [96, 96]], '#005F6B', '#090d16', 2);
-      // Snarling muzzle, glowing eyes & fangs
-      poly(g, [[50, 64], [78, 64], [74, 86], [64, 92], [54, 86]], '#ffb703', '#090d16', 2);
-      poly(g, [[46, 54], [58, 58], [48, 62]], '#FFFFFF');
-      poly(g, [[82, 54], [70, 58], [80, 62]], '#FFFFFF');
-      poly(g, [[58, 66], [70, 66], [64, 73]], '#111111');
-      poly(g, [[53, 76], [75, 76], [71, 88], [57, 88]], '#111111');
-      poly(g, [[56, 76], [60, 83], [63, 76]], '#FFFFFF');
-      poly(g, [[65, 76], [69, 83], [72, 76]], '#FFFFFF');
-    } else if (e === 'rush') {
-      // 6. Great Lakes Rush: Engineer-cap grizzly leaning out of roaring black-and-blue steam locomotive w/ red-hot iron ingots
-      // Railroad tracks & glowing iron-ore glow
-      poly(g, [[10, 108], [44, 88], [84, 88], [118, 108]], '#C60C30', '#090d16', 2.5);
-      // Steam cloud plumes
-      g.fillStyle = '#dee2e6';
-      [[26, 30, 14], [44, 24, 16], [62, 26, 12]].forEach(([cx, cy, r]) => {
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      });
-      // Roaring steam locomotive front & cab
-      poly(g, [[22, 46], [82, 40], [108, 58], [108, 96], [22, 96]], '#00338D', '#090d16', 3.5);
-      poly(g, [[56, 48], [104, 58], [104, 90], [56, 90]], '#111111', '#B0B7BC', 2.5);
-      // Boiler headlamp & cowcatcher
-      g.beginPath(); g.arc(82, 68, 11, 0, Math.PI * 2);
-      g.fillStyle = '#ffd166'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#B0B7BC'; g.stroke();
-      poly(g, [[60, 90], [106, 90], [114, 108], [52, 108]], '#B0B7BC', '#090d16', 2.5);
-      for (let rx = 62; rx <= 102; rx += 10) {
-        g.strokeStyle = '#090d16'; g.lineWidth = 2; g.beginPath(); g.moveTo(rx, 90); g.lineTo(rx + 2, 108); g.stroke();
-      }
-      // Engineer-cap grizzly leaning out of left cab window
-      poly(g, [[24, 48], [56, 48], [56, 78], [24, 78]], '#7f4f24', '#090d16', 2.5);
-      poly(g, [[22, 44], [58, 44], [54, 34], [26, 34]], '#00338D', '#FFFFFF', 2);
-      g.fillStyle = '#C60C30'; g.fillRect(28, 54, 22, 4);
-      g.fillStyle = '#FFFFFF'; g.fillRect(32, 59, 4, 4); g.fillRect(44, 59, 4, 4);
-      poly(g, [[32, 66], [48, 66], [44, 75], [36, 75]], '#d4a373');
-    } else if (e === 'riverbear') {
-      // 7. Delta River-Bears: Swamp grizzly rising out of murky bayou waves & cypress moss inside Fleur-de-Lis-tipped shield
-      // Fleur-de-lis crown tip
-      poly(g, [[64, 8], [72, 22], [64, 30], [56, 22]], '#D3BC8D', '#090d16', 2.5);
-      poly(g, [[46, 18], [58, 22], [54, 30], [42, 26]], '#D3BC8D', '#090d16', 2);
-      poly(g, [[82, 18], [70, 22], [74, 30], [86, 26]], '#D3BC8D', '#090d16', 2);
-      // Shield body
-      poly(g, [[22, 28], [106, 28], [102, 82], [64, 118], [26, 82]], '#101820', '#D3BC8D', 4);
-      // Bayou waves & cypress teal glow
-      poly(g, [[28, 76], [46, 68], [64, 76], [82, 68], [100, 76], [96, 86], [64, 112], [32, 86]], '#006778', '#D3BC8D', 2);
-      // Snarling swamp grizzly rising from water
-      poly(g, [[36, 48], [46, 32], [64, 36], [82, 32], [92, 48], [88, 78], [64, 90], [40, 78]], '#5c3a21', '#090d16', 3);
-      // Spanish moss & mud streaks
-      poly(g, [[38, 42], [44, 56], [48, 44]], '#006778');
-      poly(g, [[90, 42], [84, 56], [80, 44]], '#006778');
-      poly(g, [[48, 56], [80, 56], [76, 82], [64, 88], [52, 82]], '#D3BC8D', '#090d16', 2);
-      g.fillStyle = '#ffd166'; g.fillRect(48, 48, 7, 4); g.fillRect(73, 48, 7, 4);
-      poly(g, [[52, 68], [76, 68], [72, 80], [56, 80]], '#101820');
-      poly(g, [[55, 68], [59, 75], [62, 68]], '#FFFFFF');
-      poly(g, [[66, 68], [70, 75], [73, 68]], '#FFFFFF');
-    } else if (e === 'helarctos') {
-      // 8. Sun Valley Helarctos: Sleek Malayan Sun Bear with golden crescent chest-mark inside blazing southwest solar crest
-      // Jagged turquoise & coral desert sun rays
+      // 4. Blue Ridge PAW — Massive Riveted Iron Bear Paw over Appalachian Ridge (NO Steelers stars) + "PAW"
+      // Heavy Coal Black & Foundry Gold circular steel-rivet ring
+      g.beginPath(); g.arc(80, 70, 62, 0, Math.PI * 2);
+      g.fillStyle = '#FFB612'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.arc(80, 70, 53, 0, Math.PI * 2);
+      g.fillStyle = '#101820'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#090d16'; g.stroke();
+      // Steel rivets around the gold ring
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
-        const a1 = a - 0.14;
-        const a2 = a + 0.14;
+        g.fillStyle = '#101820';
+        g.beginPath(); g.arc(80 + Math.cos(a) * 57.5, 70 + Math.sin(a) * 57.5, 2.6, 0, Math.PI * 2); g.fill();
+      }
+      // Jagged Appalachian mountain ridge silhouette inside medallion
+      g.save();
+      g.beginPath(); g.arc(80, 70, 51, 0, Math.PI * 2); g.clip();
+      poly(g, [[20, 124], [48, 66], [70, 88], [98, 48], [140, 124]], '#263442', '#A5ACAF', 2);
+      poly(g, [[98, 48], [112, 68], [88, 70]], '#A5ACAF');
+      g.restore();
+
+      // Massive Forged Iron Bear Paw with metallic beveling & steel rivets
+      g.save();
+      g.translate(80, 72);
+      g.rotate(-0.18);
+      const ironGrad = g.createLinearGradient(-34, -22, 34, 34);
+      ironGrad.addColorStop(0, '#dee2e6');
+      ironGrad.addColorStop(0.45, '#868e96');
+      ironGrad.addColorStop(1, '#343a40');
+      poly(g, [[-34, 8], [-22, -16], [22, -16], [34, 8], [24, 34], [-24, 34]], ironGrad, '#090d16', 3.5);
+      // Forged inner iron pad plate with bevel highlight & corner steel bolts
+      poly(g, [[-23, 8], [-15, -6], [15, -6], [23, 8], [15, 25], [-15, 25]], '#212529', '#FFB612', 2.2);
+      poly(g, [[-17, 6], [-11, -2], [11, -2], [17, 6], [11, 18], [-11, 18]], '#495057');
+      poly(g, [[-13, 3], [8, -1], [12, 3], [-10, 8]], '#ced4da');
+      [[-15, 7], [15, 7], [-10, 20], [10, 20]].forEach(([rx, ry]) => {
+        g.fillStyle = '#FFB612';
+        g.beginPath(); g.arc(rx, ry, 2.3, 0, Math.PI * 2); g.fill();
+      });
+      // Four forged iron toes & razor steel claws
+      const toes = [[-32, -22], [-12, -34], [12, -34], [32, -22]];
+      toes.forEach(([tx, ty]) => {
+        g.beginPath(); g.ellipse(tx, ty, 10, 12, 0, 0, Math.PI * 2);
+        g.fillStyle = ironGrad; g.fill(); g.lineWidth = 2.8; g.strokeStyle = '#090d16'; g.stroke();
+        g.fillStyle = '#f8f9fa';
+        g.beginPath(); g.ellipse(tx - 2.5, ty - 3, 3, 4.5, 0, 0, Math.PI * 2); g.fill();
+        poly(g, [[tx - 5, ty - 9], [tx, ty - 27], [tx + 5, ty - 9]], '#FFFFFF', '#090d16', 2);
+      });
+      g.restore();
+
+      // Bold "PAW" block plate stamped below
+      poly(g, [[34, 122], [126, 122], [120, 152], [40, 152]], '#101820', '#FFB612', 3.5);
+      drawCrestWordmark('PAW', 80, 138, 22, '#FFB612', '#C60C30', '#090d16');
+    } else if (e === 'thunder') {
+      // 5. GrizDen THUNDER — NO Shield, NO Teal: Bright Electric Orange, Burnt Orange & Black — Jagged Lightning Bolt behind Orange Bear Head
+      // Massive diagonal jagged lightning bolt behind the bear head
+      poly(g, [
+        [108, 4], [52, 62], [86, 60], [34, 128], [62, 126],
+        [124, 52], [88, 54], [134, 6]
+      ], '#FF6B00', '#090d16', 4);
+      poly(g, [
+        [108, 12], [62, 58], [94, 56], [48, 118], [62, 116],
+        [114, 54], [82, 56], [124, 12]
+      ], '#ffd166');
+      poly(g, [[108, 18], [72, 55], [100, 56], [62, 104], [106, 58], [78, 58], [116, 18]], '#FFFFFF');
+
+      // Fierce snarling Electric & Burnt Orange Grizzly Bear Head (front & center, zero shield)
+      const gGrad = g.createLinearGradient(34, 24, 126, 116);
+      gGrad.addColorStop(0, '#FF6B00');
+      gGrad.addColorStop(0.58, '#E04F00');
+      gGrad.addColorStop(1, '#8F2900');
+      // Rounded grizzly ears
+      g.beginPath(); g.arc(46, 36, 14, 0, Math.PI * 2); g.fillStyle = '#C83E00'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.arc(114, 36, 14, 0, Math.PI * 2); g.fillStyle = '#C83E00'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#090d16'; g.stroke();
+      g.fillStyle = '#111111';
+      g.beginPath(); g.arc(46, 36, 7, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(114, 36, 7, 0, Math.PI * 2); g.fill();
+      // Main sculpted bear head
+      poly(g, [[34, 56], [48, 30], [80, 26], [112, 30], [126, 56], [118, 96], [80, 118], [42, 96]], gGrad, '#090d16', 4);
+      // Burnt orange & black cheek fur bevels
+      poly(g, [[38, 62], [54, 70], [46, 92]], '#111111');
+      poly(g, [[122, 62], [106, 70], [114, 92]], '#111111');
+      // Heavy brow & blazing eyes
+      poly(g, [[46, 48], [76, 57], [52, 62]], '#111111');
+      poly(g, [[114, 48], [84, 57], [108, 62]], '#111111');
+      poly(g, [[54, 53], [70, 58], [58, 60]], '#FFFFFF');
+      poly(g, [[106, 53], [90, 58], [102, 60]], '#FFFFFF');
+      // Snarling muzzle, nose & fangs
+      poly(g, [[58, 66], [102, 66], [96, 98], [80, 108], [64, 98]], '#ff9e44', '#090d16', 3);
+      poly(g, [[70, 70], [90, 70], [80, 80]], '#111111');
+      poly(g, [[63, 83], [97, 83], [91, 101], [69, 101]], '#111111');
+      poly(g, [[67, 83], [72, 94], [76, 83]], '#FFFFFF');
+      poly(g, [[84, 83], [88, 94], [93, 83]], '#FFFFFF');
+      poly(g, [[73, 100], [77, 93], [81, 100]], '#FFFFFF');
+      poly(g, [[80, 100], [84, 93], [88, 100]], '#FFFFFF');
+
+      // Electrified "THUNDER" wordmark slashing cleanly across bottom
+      drawCrestWordmark('THUNDER', 80, 136, 22, '#FF6B00', '#111111', '#090d16', -0.14);
+    } else if (e === 'rush') {
+      // 6. Great Lakes RUSH — Side Shot of a Steam Train Engine with a Bear Conductor Leaning Out the Window + "GREAT LAKES RUSH"
+      // Arched railroad-herald banner at top
+      poly(g, [[10, 10], [150, 10], [154, 34], [6, 34]], '#00338D', '#B0B7BC', 3);
+      drawCrestWordmark('GREAT LAKES RUSH', 80, 23, 13.5, '#FFFFFF', '#C60C30', '#090d16');
+
+      // Trailing steam plume billowing leftward from smokestack
+      g.fillStyle = '#e9ecef';
+      [[116, 48, 11], [94, 42, 13], [70, 44, 11], [48, 42, 9], [28, 46, 8]].forEach(([cx, cy, r]) => {
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      });
+
+      // Side-profile Locomotive Cab (left) + Horizontal Boiler (right)
+      poly(g, [[16, 48], [62, 48], [62, 112], [16, 112]], '#00338D', '#090d16', 3);
+      poly(g, [[12, 42], [66, 42], [62, 50], [16, 50]], '#C60C30', '#090d16', 2.5);
+      // Cab window cutout
+      poly(g, [[26, 56], [56, 56], [56, 84], [26, 84]], '#141414', '#B0B7BC', 2);
+      // Grizzly Bear Conductor leaning out the cab window in striped engineer cap!
+      poly(g, [[34, 62], [58, 62], [62, 84], [32, 84]], '#7f4f24', '#090d16', 2);
+      poly(g, [[32, 58], [58, 58], [54, 50], [36, 50]], '#00338D', '#FFFFFF', 2);
+      g.fillStyle = '#FFFFFF'; g.fillRect(38, 52, 3, 6); g.fillRect(45, 52, 3, 6); g.fillRect(52, 52, 3, 6);
+      poly(g, [[46, 70], [64, 71], [62, 80], [46, 80]], '#d4a373', '#090d16', 1.5);
+      g.fillStyle = '#090d16'; g.fillRect(59, 71, 4, 3);
+      g.fillStyle = '#FFFFFF'; g.fillRect(48, 65, 4, 3);
+      g.fillStyle = '#C60C30'; g.fillRect(45, 62, 9, 2.5);
+
+      // Long Side-View Steam Boiler, Dome, Smokestack & Headlamp
+      poly(g, [[62, 62], [134, 62], [138, 70], [138, 102], [134, 108], [62, 108]], '#141414', '#090d16', 3);
+      poly(g, [[62, 66], [134, 66], [134, 76], [62, 76]], '#00338D');
+      poly(g, [[62, 88], [134, 88], [134, 94], [62, 94]], '#C60C30');
+      // Brass steam dome & tall smokestack
+      poly(g, [[80, 50], [98, 50], [98, 62], [80, 62]], '#B0B7BC', '#090d16', 2.5);
+      poly(g, [[110, 44], [124, 44], [122, 62], [112, 62]], '#141414', '#B0B7BC', 2);
+      // Glowing front headlamp
+      poly(g, [[136, 68], [146, 68], [146, 78], [136, 78]], '#ffd166', '#090d16', 2);
+      // Heavy steel cowcatcher on right
+      poly(g, [[132, 104], [154, 128], [128, 128]], '#B0B7BC', '#090d16', 2.5);
+
+      // Spoked Red-Trimmed Drive Wheels & Connecting Siderod
+      [34, 64, 92, 118].forEach((wx, idx) => {
+        const r = idx === 0 ? 11 : 13;
+        g.beginPath(); g.arc(wx, 118, r, 0, Math.PI * 2);
+        g.fillStyle = '#C60C30'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#B0B7BC'; g.stroke();
+        g.beginPath(); g.arc(wx, 118, r * 0.42, 0, Math.PI * 2);
+        g.fillStyle = '#141414'; g.fill();
+      });
+      poly(g, [[58, 115], [122, 115], [122, 121], [58, 121]], '#FFFFFF', '#090d16', 2);
+
+      // Iron railroad track base
+      poly(g, [[6, 132], [154, 132], [154, 140], [6, 140]], '#B0B7BC', '#090d16', 2.5);
+      poly(g, [[6, 140], [154, 140], [154, 150], [6, 150]], '#C60C30', '#090d16', 2);
+    } else if (e === 'riverbear') {
+      // 7. Delta RIVER-BEARS — Voodoo-Doll of a Bear (Stitched burlap bear doll, X-button eyes, voodoo pins, bayou aura)
+      // Subtle bayou mist & Fleur-de-Lis glow backdrop
+      g.beginPath(); g.arc(80, 74, 58, 0, Math.PI * 2);
+      g.fillStyle = '#006778'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#D3BC8D'; g.stroke();
+      g.beginPath(); g.arc(80, 74, 50, 0, Math.PI * 2);
+      g.fillStyle = '#101820'; g.fill();
+
+      // Crossed Voodoo Pins sticking through the bear doll (with glowing crimson & gold pearl heads)
+      g.strokeStyle = '#e9ecef'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(22, 42); g.lineTo(132, 98); g.stroke();
+      g.beginPath(); g.moveTo(136, 40); g.lineTo(28, 102); g.stroke();
+      g.beginPath(); g.arc(22, 42, 6, 0, Math.PI * 2); g.fillStyle = '#ff4d6d'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.arc(136, 40, 6, 0, Math.PI * 2); g.fillStyle = '#ffd166'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#090d16'; g.stroke();
+
+      // Burlap Bear Voodoo Doll Body (arms, legs, torso)
+      const burl = '#c2a673';
+      const burlDark = '#8f7245';
+      // Stubby stitched arms & legs
+      poly(g, [[34, 76], [60, 78], [58, 94], [32, 92]], burlDark, '#090d16', 3);
+      poly(g, [[100, 78], [126, 76], [128, 92], [102, 94]], burlDark, '#090d16', 3);
+      poly(g, [[58, 108], [76, 108], [72, 130], [54, 130]], burlDark, '#090d16', 3);
+      poly(g, [[84, 108], [102, 108], [106, 130], [88, 130]], burlDark, '#090d16', 3);
+      // Stitched torso with heart/football patch
+      poly(g, [[54, 74], [106, 74], [104, 114], [56, 114]], burl, '#090d16', 3.5);
+      poly(g, [[66, 82], [94, 82], [92, 104], [68, 104]], '#006778', '#090d16', 2);
+      // Vertical doll seam stitch down torso
+      g.strokeStyle = '#101820'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(80, 74); g.lineTo(80, 114); g.stroke();
+      for (let sy = 80; sy <= 108; sy += 8) {
+        g.beginPath(); g.moveTo(75, sy); g.lineTo(85, sy); g.stroke();
+      }
+
+      // Oversized Burlap Bear Doll Head with crooked ears
+      g.beginPath(); g.arc(52, 30, 12, 0, Math.PI * 2); g.fillStyle = burlDark; g.fill(); g.lineWidth = 3; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.arc(108, 32, 11, 0, Math.PI * 2); g.fillStyle = burlDark; g.fill(); g.lineWidth = 3; g.strokeStyle = '#090d16'; g.stroke();
+      g.beginPath(); g.ellipse(80, 52, 31, 27, -0.05, 0, Math.PI * 2);
+      g.fillStyle = burl; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#090d16'; g.stroke();
+      // Mismatched Button Eye (left) & Stitched X-Eye (right)
+      g.beginPath(); g.arc(67, 48, 8.5, 0, Math.PI * 2); g.fillStyle = '#006778'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#090d16'; g.stroke();
+      g.fillStyle = '#F8F5EC'; g.fillRect(64, 45, 2.5, 2.5); g.fillRect(68, 49, 2.5, 2.5);
+      g.strokeStyle = '#101820'; g.lineWidth = 3.5;
+      g.beginPath(); g.moveTo(87, 42); g.lineTo(99, 54); g.moveTo(99, 42); g.lineTo(87, 54); g.stroke();
+      // Sewn snout & jagged stitched grin
+      poly(g, [[66, 58], [94, 58], [90, 72], [70, 72]], '#e5d4b3', '#090d16', 2);
+      poly(g, [[75, 59], [85, 59], [80, 64]], '#101820');
+      g.strokeStyle = '#101820'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(68, 67); g.lineTo(92, 67); g.stroke();
+      for (let mx = 71; mx <= 89; mx += 6) {
+        g.beginPath(); g.moveTo(mx, 64); g.lineTo(mx, 70); g.stroke();
+      }
+
+      // Bottom Bayou Gold banner reading "RIVER-BEARS"
+      poly(g, [[12, 122], [148, 122], [142, 152], [18, 152]], '#101820', '#D3BC8D', 3);
+      drawCrestWordmark('RIVER-BEARS', 80, 138, 17, '#D3BC8D', '#006778', '#090d16');
+    } else if (e === 'helarctos') {
+      // 8. Sun Valley HELARCTOS — Sleek Midnight Black Malayan Sun Bear with blazing Solar Gold crescent chest-mark inside turquoise/coral sun disk + "HELARCTOS"
+      // Geometric alternating Desert Turquoise & Sunset Coral sun rays
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const a1 = a - 0.12;
+        const a2 = a + 0.12;
         poly(g, [
-          [64 + Math.cos(a1) * 34, 64 + Math.sin(a1) * 34],
-          [64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58],
-          [64 + Math.cos(a2) * 34, 64 + Math.sin(a2) * 34]
+          [80 + Math.cos(a1) * 40, 72 + Math.sin(a1) * 40],
+          [80 + Math.cos(a) * 70, 72 + Math.sin(a) * 70],
+          [80 + Math.cos(a2) * 40, 72 + Math.sin(a2) * 40]
         ], i % 2 === 0 ? '#FF5964' : '#00A896', '#090d16', 2);
       }
-      g.beginPath(); g.arc(64, 64, 38, 0, Math.PI * 2);
-      g.fillStyle = '#FFCA3A'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#090d16'; g.stroke();
-      // Sleek black Malayan Sun Bear head & chest
-      poly(g, [[40, 44], [50, 30], [64, 34], [78, 30], [88, 44], [94, 88], [64, 102], [34, 88]], '#16191d', '#090d16', 3);
-      // Iconic bright golden U-shaped crescent chest-mark
-      g.strokeStyle = '#FFCA3A'; g.lineWidth = 7;
-      g.beginPath(); g.arc(64, 78, 15, 0.25, Math.PI - 0.25); g.stroke();
-      // Pale golden snout & fierce turquoise eyes
-      poly(g, [[52, 52], [76, 52], [72, 68], [64, 72], [56, 68]], '#f4d58d', '#090d16', 2);
-      g.fillStyle = '#00A896'; g.fillRect(49, 46, 8, 4); g.fillRect(71, 46, 8, 4);
-      g.fillStyle = '#FFFFFF'; g.fillRect(52, 47, 3, 2); g.fillRect(73, 47, 3, 2);
-      g.fillStyle = '#16191d'; g.fillRect(60, 56, 8, 5);
+      g.beginPath(); g.arc(80, 72, 46, 0, Math.PI * 2);
+      g.fillStyle = '#FFCA3A'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#090d16'; g.stroke();
+      // Sleek scowling Midnight Black Malayan Sun Bear
+      poly(g, [[46, 48], [58, 30], [80, 36], [102, 30], [114, 48], [124, 108], [80, 126], [36, 108]], '#111111', '#090d16', 3.5);
+      // Iconic blazing Solar Gold crescent chest-mark
+      g.strokeStyle = '#FFCA3A'; g.lineWidth = 9;
+      g.beginPath(); g.arc(80, 92, 20, 0.22, Math.PI - 0.22); g.stroke();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 2;
+      g.beginPath(); g.arc(80, 91, 18, 0.35, Math.PI - 0.35); g.stroke();
+      // Pale golden snout & piercing turquoise eyes
+      poly(g, [[64, 58], [96, 58], [91, 78], [80, 84], [69, 78]], '#f4d58d', '#090d16', 2.5);
+      poly(g, [[58, 50], [73, 54], [60, 57]], '#00A896');
+      poly(g, [[102, 50], [87, 54], [100, 57]], '#00A896');
+      g.fillStyle = '#FFFFFF'; g.fillRect(63, 52, 4, 2.5); g.fillRect(93, 52, 4, 2.5);
+      poly(g, [[73, 64], [87, 64], [80, 71]], '#111111');
+      // Sharp beveled "HELARCTOS" Y2K typography
+      poly(g, [[14, 122], [146, 122], [140, 150], [20, 150]], '#111111', '#00A896', 3);
+      drawCrestWordmark('HELARCTOS', 80, 137, 19, '#FFCA3A', '#FF5964', '#090d16', -0.10);
     } else if (e === 'thistle') {
-      // 9. San Petrol Thistle: Stetson cowboy bear + oil derrick silhouette + thorny purple desert thistle + lasso
-      // Oil derrick silhouette in sky-blue diamond
-      poly(g, [[64, 10], [116, 64], [64, 118], [12, 64]], '#4B92DB', '#FFFFFF', 4);
-      poly(g, [[64, 16], [108, 64], [64, 112], [20, 64]], '#2d6fb8', '#090d16', 2.5);
-      // Oil derrick lattice behind
-      poly(g, [[60, 20], [68, 20], [82, 102], [46, 102]], '#090d16', '#C8102E', 2);
-      // Lasso rope ring
-      g.strokeStyle = '#ffd166'; g.lineWidth = 3.5;
-      g.beginPath(); g.ellipse(64, 68, 42, 26, -0.18, 0, Math.PI * 2); g.stroke();
-      // Cowboy bear with ten-gallon white Stetson
-      poly(g, [[34, 42], [94, 42], [84, 34], [76, 20], [52, 20], [44, 34]], '#FFFFFF', '#090d16', 3);
-      g.fillStyle = '#4B286D'; g.fillRect(46, 34, 36, 5);
-      poly(g, [[44, 44], [84, 44], [80, 76], [64, 84], [48, 76]], '#7f4f24', '#090d16', 3);
-      poly(g, [[54, 58], [74, 58], [70, 76], [58, 76]], '#d4a373');
-      g.fillStyle = '#FFFFFF'; g.fillRect(50, 50, 6, 4); g.fillRect(72, 50, 6, 4);
-      g.fillStyle = '#090d16'; g.fillRect(52, 51, 3, 3); g.fillRect(73, 51, 3, 3);
-      // Thorny purple desert thistle emblem at bottom
-      poly(g, [[50, 88], [64, 78], [78, 88], [72, 102], [56, 102]], '#4B286D', '#C8102E', 2.5);
-      poly(g, [[54, 82], [64, 72], [74, 82]], '#9d4edd');
+      // 9. San Petrol THISTLE — Rugged, Tough Cowboy Bear in a Towering 10-Gallon Hat
+      // Texas star-spangled Derrick Sky Blue badge backdrop
+      g.beginPath(); g.arc(80, 76, 60, 0, Math.PI * 2);
+      g.fillStyle = '#4B92DB'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#FFFFFF'; g.stroke();
+      g.beginPath(); g.arc(80, 76, 52, 0, Math.PI * 2);
+      g.fillStyle = '#255c99'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#090d16'; g.stroke();
+
+      // Rugged Cowboy Grizzly Shoulders & Red/Purple Western Bandana
+      poly(g, [[30, 96], [130, 96], [138, 126], [22, 126]], '#5c3a21', '#090d16', 3.5);
+      poly(g, [[46, 94], [114, 94], [80, 128]], '#C8102E', '#090d16', 3);
+      poly(g, [[58, 98], [102, 98], [80, 120]], '#4B286D');
+      // Bandana knot & star pin
+      drawStar(g, 80, 108, 6, 2.5, '#FFFFFF', '#090d16', 1.2);
+
+      // Tough, Weathered Cowboy Grizzly Head
+      const cbGrad = g.createLinearGradient(44, 46, 116, 104);
+      cbGrad.addColorStop(0, '#9c6644'); cbGrad.addColorStop(0.6, '#6e4325'); cbGrad.addColorStop(1, '#3d2210');
+      poly(g, [[44, 52], [116, 52], [114, 96], [80, 110], [46, 96]], cbGrad, '#090d16', 3.5);
+      // Heavy squinting brow shadow under hat brim
+      poly(g, [[46, 52], [114, 52], [110, 64], [80, 68], [50, 64]], '#261408');
+      // Intense glaring eyes
+      poly(g, [[54, 62], [70, 65], [56, 68]], '#FFFFFF');
+      poly(g, [[106, 62], [90, 65], [104, 68]], '#FFFFFF');
+      g.fillStyle = '#090d16'; g.fillRect(61, 63, 4, 4); g.fillRect(95, 63, 4, 4);
+      // Scarred muzzle, tough grit scowl & straw/toothpick
+      poly(g, [[60, 72], [100, 72], [94, 100], [80, 106], [66, 100]], '#d4a373', '#090d16', 2.5);
+      poly(g, [[72, 74], [88, 74], [80, 82]], '#090d16');
+      // Grit teeth scowl
+      poly(g, [[66, 87], [94, 87], [90, 96], [70, 96]], '#090d16');
+      g.fillStyle = '#FFFFFF'; g.fillRect(69, 89, 22, 5);
+      g.strokeStyle = '#ffd166'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(86, 92); g.lineTo(114, 98); g.stroke();
+      // Cheek scar
+      g.strokeStyle = '#C8102E'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(96, 70); g.lineTo(106, 82); g.stroke();
+
+      // Towering, Weathered 10-Gallon White Stetson Hat
+      poly(g, [[14, 46], [42, 54], [118, 54], [146, 46], [134, 38], [26, 38]], '#F5F2EB', '#090d16', 3.5);
+      poly(g, [[44, 42], [52, 8], [72, 14], [80, 18], [88, 14], [108, 8], [116, 42]], '#FFFFFF', '#090d16', 3.5);
+      poly(g, [[80, 18], [108, 8], [114, 40], [80, 40]], '#dce2e8');
+      // Thistle Purple hatband with Roughneck Red buckle
+      poly(g, [[46, 34], [114, 34], [115, 43], [45, 43]], '#4B286D', '#090d16', 2);
+      poly(g, [[74, 35], [86, 35], [86, 42], [74, 42]], '#C8102E', '#ffd166', 1.5);
+
+      // Bold Western slab-serif "THISTLE" banner
+      poly(g, [[22, 122], [138, 122], [132, 152], [28, 152]], '#4B286D', '#FFFFFF', 3);
+      drawCrestWordmark('THISTLE', 80, 138, 21, '#FFFFFF', '#C8102E', '#090d16');
     } else {
-      // 10. Harbour Bay Redwoods: California-flag-inspired 90s oval, striding grizzly over green/gold turf, crimson star & redwood trees
-      g.beginPath(); g.ellipse(64, 64, 56, 46, 0, 0, Math.PI * 2);
+      // 10. Harbour Bay REDWOODS — Giant Grizzly on Hind Legs with Redwood Trees Behind (Fusing SF 49ers Crimson/Gold & Seattle Seahawks Navy/Action-Green)
+      // Oval badge framing (49ers Timber Gold & Redwood Crimson + Seahawks Navy)
+      g.beginPath(); g.ellipse(80, 74, 70, 58, 0, 0, Math.PI * 2);
       g.fillStyle = '#B3995D'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#090d16'; g.stroke();
-      g.beginPath(); g.ellipse(64, 64, 49, 39, 0, 0, Math.PI * 2);
-      g.fillStyle = '#f8f9fa'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#AA0000'; g.stroke();
-      // Towering redwood tree silhouettes in background
-      [[38, 76, 26], [88, 76, 30], [100, 78, 22]].forEach(([tx, ty, th]) => {
-        poly(g, [[tx, ty - th], [tx + 10, ty], [tx - 10, ty]], '#1b4332', '#090d16', 1.5);
+      g.beginPath(); g.ellipse(80, 74, 62, 50, 0, 0, Math.PI * 2);
+      const rwBg = g.createLinearGradient(80, 22, 80, 124);
+      rwBg.addColorStop(0, '#002244'); rwBg.addColorStop(0.65, '#0b385e'); rwBg.addColorStop(1, '#1a4a2e');
+      g.fillStyle = rwBg; g.fill(); g.lineWidth = 3; g.strokeStyle = '#AA0000'; g.stroke();
+
+      // Seahawks-inspired Action Green & Navy PNW speed-feather accents on sides
+      poly(g, [[12, 62], [32, 54], [26, 68], [16, 72]], '#69BE28', '#090d16', 2);
+      poly(g, [[148, 62], [128, 54], [134, 68], [144, 72]], '#69BE28', '#090d16', 2);
+
+      // Towering Redwood Trees behind the grizzly
+      [[38, 114, 74], [56, 114, 82], [104, 114, 80], [122, 114, 70]].forEach(([tx, ty, th]) => {
+        // Redwood trunk
+        g.fillStyle = '#5c2b16'; g.fillRect(tx - 3, ty - 24, 6, 24);
+        // Layered evergreen boughs
+        poly(g, [[tx, ty - th], [tx + 14, ty - th * 0.45], [tx - 14, ty - th * 0.45]], '#14532d', '#090d16', 1.8);
+        poly(g, [[tx, ty - th * 0.72], [tx + 16, ty - 16], [tx - 16, ty - 16]], '#1e6b34', '#090d16', 1.8);
+        poly(g, [[tx, ty - th + 4], [tx + 5, ty - th * 0.55], [tx - 5, ty - th * 0.55]], '#69BE28');
       });
-      // Bold crimson California star
-      drawStar(g, 36, 44, 11, 4.5, '#AA0000', '#090d16', 1.5);
-      // Green & gold turf stripe
-      poly(g, [[20, 78], [108, 78], [102, 88], [26, 88]], '#2b8a3e', '#090d16', 2);
-      poly(g, [[26, 88], [102, 88], [92, 96], [36, 96]], '#B3995D', '#090d16', 2);
-      // Muscular striding California grizzly bear
-      poly(g, [[34, 60], [50, 48], [72, 46], [92, 54], [96, 66], [84, 70], [88, 84], [76, 84], [72, 72], [56, 72], [52, 84], [40, 84], [42, 70], [32, 68]], '#6c4932', '#090d16', 3);
-      poly(g, [[74, 52], [90, 56], [86, 64], [74, 62]], '#9c6644');
-      g.fillStyle = '#FFFFFF'; g.fillRect(80, 56, 3, 3);
-      g.fillStyle = '#090d16'; g.fillRect(92, 58, 4, 3);
+
+      // Giant Grizzly Bear Rearing Up on its Hind Legs (center foreground)
+      const grizGrad = g.createLinearGradient(54, 24, 108, 120);
+      grizGrad.addColorStop(0, '#9c6644'); grizGrad.addColorStop(0.55, '#6e4325'); grizGrad.addColorStop(1, '#3b2110');
+      // Hind legs planted firmly
+      poly(g, [[56, 94], [74, 94], [70, 122], [50, 122]], '#4a2b16', '#090d16', 3);
+      poly(g, [[86, 94], [104, 94], [110, 122], [90, 122]], '#4a2b16', '#090d16', 3);
+      // Towering muscular torso
+      poly(g, [[52, 54], [64, 38], [96, 38], [108, 54], [104, 98], [56, 98]], grizGrad, '#090d16', 3.5);
+      // Raised swiping front arms with white claws
+      poly(g, [[54, 58], [34, 42], [26, 52], [44, 72]], grizGrad, '#090d16', 3);
+      poly(g, [[106, 58], [126, 42], [134, 52], [116, 72]], grizGrad, '#090d16', 3);
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(24, 43, 4, 7); g.fillRect(29, 39, 4, 7);
+      g.fillRect(132, 43, 4, 7); g.fillRect(127, 39, 4, 7);
+      // Roaring Grizzly Head at top
+      g.beginPath(); g.arc(68, 28, 7, 0, Math.PI * 2); g.fillStyle = '#5c3a21'; g.fill(); g.stroke();
+      g.beginPath(); g.arc(92, 28, 7, 0, Math.PI * 2); g.fillStyle = '#5c3a21'; g.fill(); g.stroke();
+      poly(g, [[66, 26], [94, 26], [98, 48], [80, 56], [62, 48]], grizGrad, '#090d16', 3);
+      poly(g, [[72, 38], [88, 38], [86, 52], [74, 52]], '#d4a373');
+      g.fillStyle = '#69BE28'; g.fillRect(70, 33, 5, 3); g.fillRect(85, 33, 5, 3);
+      poly(g, [[74, 43], [86, 43], [84, 51], [76, 51]], '#AA0000');
+      g.fillStyle = '#FFFFFF'; g.fillRect(76, 43, 3, 4); g.fillRect(81, 43, 3, 4);
+
+      // 49ers Crimson & Timber Gold + Seahawks Green trim "REDWOODS" bottom bar
+      poly(g, [[18, 120], [142, 120], [136, 150], [24, 150]], '#AA0000', '#B3995D', 3.5);
+      poly(g, [[22, 123], [138, 123], [137, 126], [23, 126]], '#69BE28');
+      drawCrestWordmark('REDWOODS', 80, 137, 20, '#FFFFFF', '#B3995D', '#090d16');
     }
 
     applySNESRGB555(g, W, H, 100);
@@ -6221,6 +6495,7 @@ let simTimeScale = 1.0;
 let encounterResolved = false;
 let encounterOutcome = '';
 let postMomentHoldTimer = 0;
+let postResolveElapsed = 0;
 let playSettleTimer = 0;
 let playScored = false;
 let impactFlashFrames = 0;
@@ -6622,6 +6897,7 @@ function setupNewDown() {
   encounterResolved = false;
   encounterOutcome = '';
   postMomentHoldTimer = 0;
+  postResolveElapsed = 0;
   playSettleTimer = 0;
   playScored = false;
   impactFlashFrames = 0;
@@ -8098,9 +8374,15 @@ function updateSimulation(dt) {
       if (b.position.y > TUNING.GROUND_Y - 5) {
         Body.setPosition(b, { x: b.position.x, y: TUNING.GROUND_Y - 5 });
         if (b.velocity.y > 0) {
-          Body.setVelocity(b, { x: b.velocity.x * 0.88, y: -b.velocity.y * 0.25 });
+          const nextVy = b.velocity.y > 1.35 ? -b.velocity.y * 0.22 : 0;
+          const nextVx = Math.abs(b.velocity.x) > 0.2 ? b.velocity.x * 0.80 : 0;
+          Body.setVelocity(b, { x: nextVx, y: nextVy });
         }
       }
+    }
+
+    if (encounterResolved || playScored) {
+      postResolveElapsed += dt;
     }
 
     // 1. Touchdown Trigger (Crossing Defense Goal Line)
@@ -8158,11 +8440,11 @@ function updateSimulation(dt) {
       const ballSpd = football.fumbled ? Math.hypot(football.body.velocity.x, football.body.velocity.y) : 0;
       const playerAtBack =
         (football.heldByOffense && !offRig.ragdolled && offRig.torso.position.x >= backEndzoneX - 2) ||
-        (football.fumbled && (ballSpd < 0.55 || football.body.position.x < 40 || football.body.position.x > 2520));
+        (football.fumbled && (ballSpd < 0.85 || football.body.position.x < 40 || football.body.position.x > 2520));
 
-      if (playerAtBack && defSpd < 0.65) {
+      if ((playerAtBack && (defSpd < 1.15 || postResolveElapsed > 3.2)) || postResolveElapsed > 5.0) {
         playSettleTimer += dt;
-        if (playSettleTimer >= 0.45) {
+        if (playSettleTimer >= 0.35 || postResolveElapsed > 5.0) {
           const { headline, detail } = pendingGdtvUpdate;
           pendingGdtvUpdate = null;
           showGdtvPostPlayCard(headline, detail);
@@ -8173,7 +8455,7 @@ function updateSimulation(dt) {
       }
     }
 
-    // 4. Non-Scoring Play Settlement -> Stay locked on ball until rest & players settle, then Commish whistle text-only -> Grizz Hacksaw
+    // 4. Non-Scoring Play Settlement -> Stay locked on ball until rest & players settle (with failsafe), then Commish whistle -> Grizz Hacksaw
     if (encounterResolved && !playScored && postPlayMode === 'NONE' && football.fumbled) {
       const ballSpd = Math.hypot(football.body.velocity.x, football.body.velocity.y);
       const offSpd = offRig.ragdolled ? Math.hypot(offRig.torso.velocity.x, offRig.torso.velocity.y) : 0;
@@ -8181,12 +8463,13 @@ function updateSimulation(dt) {
       const offReachedEnd = !offRig.ragdolled && offRig.torso.position.x >= TUNING.PLAY_FIELD_END_X;
 
       if (
-        (ballSpd < 0.42 && offSpd < 0.55 && defSpd < 0.55 && (offRig.ragdolled || offReachedEnd)) ||
+        (ballSpd < 0.78 && offSpd < 1.15 && defSpd < 1.15 && (offRig.ragdolled || offReachedEnd)) ||
         football.body.position.x < 40 ||
-        football.body.position.x > 2520
+        football.body.position.x > 2520 ||
+        postResolveElapsed > 4.2
       ) {
         playSettleTimer += dt;
-        if (playSettleTimer > 0.70) {
+        if (playSettleTimer > 0.45 || postResolveElapsed > 4.2) {
           const headline =
             encounterOutcome === 'BREAK_TACKLE_FUMBLE'
               ? 'BROKE TACKLE, BUT FUMBLED! NO SCORE'
@@ -8343,86 +8626,136 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
 
   const offT = GDFFL_TEAMS[offTeamIdx];
   const defT = GDFFL_TEAMS[defTeamIdx];
+  const homeVenueT = GDFFL_TEAMS[teamAIdx] || offT;
+  const venueId = homeVenueT.emblem;
+  const isIndoorDome = venueId === 'riverbear' || venueId === 'thistle';
   const isCrowdWild =
     gamePhase === 'LIVE_PLAY' ||
     gamePhase === 'PLAY_OVER' ||
     gamePhase === 'END_GAME_CUTSCENE' ||
     (gamePhase === 'INTRO_CUTSCENE' && introStage >= 3);
 
-  // PARALLAX LAYER 0: Shortened Night Sky, Stars, Moon & GDFFL Blimp
-  px(g, 0, 0, w, h * 0.16, '#040812');
-  px(g, 0, h * 0.16, w, h * 0.16, '#091326');
-  px(g, 0, h * 0.32, w, h * 0.18, '#10203d');
+  // Per-Venue Subtle Coloring & Architectural Shaping
+  const VENUE_THEMES = {
+    roar:        { sky: ['#050b18', '#0d1a2e', '#1a2f47'], standBg: '#1d2733', stair: '#495057', stairHi: '#adb5bd', rail: '#B0B7BC', turfA: '#1c5e2d', turfB: '#236e36', weather: 'sleet' },
+    neanderthal: { sky: ['#041214', '#082429', '#0e3a40'], standBg: '#102629', stair: '#29484d', stairHi: '#A5ACAF', rail: '#FFFFFF', turfA: '#147a38', turfB: '#1c8c42', weather: 'none' },
+    comartiorix: { sky: ['#070812', '#131629', '#21223a'], standBg: '#231820', stair: '#3d2830', stairHi: '#6b4c52', rail: '#FFB612', turfA: '#1f662f', turfB: '#267538', weather: 'none' },
+    paw:         { sky: ['#06080f', '#141521', '#261b24'], standBg: '#141920', stair: '#212529', stairHi: '#495057', rail: '#FFB612', turfA: '#155e2c', turfB: '#1a6b33', weather: 'seam' },
+    thunder:     { sky: ['#080604', '#17100b', '#261810'], standBg: '#1c1814', stair: '#4a4e54', stairHi: '#d8cfc0', rail: '#FF6B00', turfA: '#1e632b', turfB: '#247332', weather: 'mud' },
+    rush:        { sky: ['#060c18', '#111d30', '#1d2d45'], standBg: '#18212e', stair: '#3b434d', stairHi: '#8c624a', rail: '#B0B7BC', turfA: '#1d6332', turfB: '#24733c', weather: 'snow' },
+    riverbear:   { sky: ['#1a1610', '#2b2316', '#3d311d'], standBg: '#1a2429', stair: '#004e5c', stairHi: '#D3BC8D', rail: '#D3BC8D', turfA: '#186b38', turfB: '#1f7a42', weather: 'dome_bayou' },
+    helarctos:   { sky: ['#140924', '#2d1438', '#52223e'], standBg: '#2b2029', stair: '#a67c52', stairHi: '#e0c097', rail: '#00A896', turfA: '#227a34', turfB: '#2a8c3e', weather: 'desert' },
+    thistle:     { sky: ['#131b26', '#1f2b38', '#2c3a47'], standBg: '#1a2a3d', stair: '#315278', stairHi: '#4B92DB', rail: '#4B92DB', turfA: '#166335', turfB: '#1b703d', weather: 'dome_derrick' },
+    redwoods:    { sky: ['#040d17', '#0a1f33', '#14334a'], standBg: '#12202b', stair: '#5c3a21', stairHi: '#69BE28', rail: '#B3995D', turfA: '#1a6b31', turfB: '#217d3b', weather: 'fog' }
+  };
+  const vt = VENUE_THEMES[venueId] || VENUE_THEMES.thunder;
 
-  for (const st of stadiumStars) {
-    const sx = ((st.x - camOffsetX * 0.08) % (w + 120) + (w + 120)) % (w + 120) - 40;
-    const sy = st.y * 0.65 - camOffsetY * 0.04;
-    if (sy < 0 || sy > h * 0.42) continue;
-    const bright = Math.sin(nowSec * 3.2 + st.twinkle) > -0.2;
-    px(g, sx, sy, st.sz, st.sz, bright ? '#e7f5ff' : '#4c6ef5');
+  // PARALLAX LAYER 0: Venue-Specific Sky / Indoor Dome Ceiling
+  px(g, 0, 0, w, h * 0.16, vt.sky[0]);
+  px(g, 0, h * 0.16, w, h * 0.16, vt.sky[1]);
+  px(g, 0, h * 0.32, w, h * 0.18, vt.sky[2]);
+
+  if (isIndoorDome) {
+    // Indoor Lamella / Lucite Dome Roof Truss Ribs
+    const ribColor = venueId === 'riverbear' ? '#8c7344' : '#4a5d70';
+    const panelGlow = venueId === 'riverbear' ? 'rgba(211, 188, 141, 0.08)' : 'rgba(220, 238, 196, 0.11)';
+    const ribGap = Math.max(48, 86);
+    const ribOff = ((camOffsetX * 0.14) % ribGap + ribGap) % ribGap;
+    for (let rx = -ribOff; rx < w + ribGap; rx += ribGap) {
+      px(g, rx, 0, 5, h * 0.44, ribColor);
+      px(g, rx + 8, 6, ribGap - 14, h * 0.18, panelGlow);
+    }
+    px(g, 0, h * 0.18, w, 4, ribColor);
+    px(g, 0, h * 0.31, w, 4, ribColor);
+    // Overhead stadium light rings
+    for (let lx = 60; lx < w; lx += 130) {
+      px(g, lx - 14, h * 0.12, 28, 5, venueId === 'thistle' ? '#d8f5ff' : '#fff3bf');
+    }
+  } else {
+    for (const st of stadiumStars) {
+      const sx = ((st.x - camOffsetX * 0.08) % (w + 120) + (w + 120)) % (w + 120) - 40;
+      const sy = st.y * 0.65 - camOffsetY * 0.04;
+      if (sy < 0 || sy > h * 0.42) continue;
+      const bright = Math.sin(nowSec * 3.2 + st.twinkle) > -0.2;
+      px(g, sx, sy, st.sz, st.sz, bright ? '#e7f5ff' : '#4c6ef5');
+    }
+
+    const moonX = w * 0.84 - camOffsetX * 0.06;
+    const moonY = 36 - camOffsetY * 0.03;
+    px(g, moonX, moonY, 15, 15, '#fff3bf');
+    px(g, moonX + 4, moonY - 2, 13, 13, vt.sky[0]);
+
+    const blimpX = ((nowSec * 16 - camOffsetX * 0.12) % (w + 260) + (w + 260)) % (w + 260) - 130;
+    const blimpY = 44 - camOffsetY * 0.05 + Math.sin(nowSec * 1.4) * 2.5;
+    px(g, blimpX + 10, blimpY, 64, 18, '#adb5bd');
+    px(g, blimpX + 4, blimpY + 3, 76, 12, '#dee2e6');
+    px(g, blimpX, blimpY + 6, 84, 6, '#f8f9fa');
+    px(g, blimpX - 6, blimpY + 2, 10, 14, '#c92a2a');
+    px(g, blimpX + 24, blimpY + 18, 34, 6, '#14213d');
+    px(g, blimpX + 16, blimpY + 7, 52, 5, '#090d16');
+    g.fillStyle = '#ffd166';
+    g.font = 'bold 5px "Courier New", monospace';
+    g.textAlign = 'center';
+    g.fillText("GDBC '97", blimpX + 42, blimpY + 11);
   }
 
-  const moonX = w * 0.84 - camOffsetX * 0.06;
-  const moonY = 36 - camOffsetY * 0.03;
-  px(g, moonX, moonY, 15, 15, '#fff3bf');
-  px(g, moonX + 4, moonY - 2, 13, 13, '#040812');
-
-  const blimpX = ((nowSec * 16 - camOffsetX * 0.12) % (w + 260) + (w + 260)) % (w + 260) - 130;
-  const blimpY = 44 - camOffsetY * 0.05 + Math.sin(nowSec * 1.4) * 2.5;
-  px(g, blimpX + 10, blimpY, 64, 18, '#adb5bd');
-  px(g, blimpX + 4, blimpY + 3, 76, 12, '#dee2e6');
-  px(g, blimpX, blimpY + 6, 84, 6, '#f8f9fa');
-  px(g, blimpX - 6, blimpY + 2, 10, 14, '#c92a2a');
-  px(g, blimpX + 24, blimpY + 18, 34, 6, '#14213d');
-  px(g, blimpX + 16, blimpY + 7, 52, 5, '#090d16');
-  g.fillStyle = '#ffd166';
-  g.font = 'bold 5px "Courier New", monospace';
-  g.textAlign = 'center';
-  g.fillText("GDBC '97", blimpX + 42, blimpY + 11);
-
-  // PARALLAX LAYER 1: Distant city skyline
+  // PARALLAX LAYER 1: Venue-Specific Distant Skyline / Architectural Crown
   const horizonY = (TUNING.GROUND_Y - 240 - camObj.y * 0.25) * 0.55 + cy * 0.36;
-  const bldgCols = Math.min(80, Math.ceil(w / 95) + 4);
-  for (let i = -2; i < bldgCols; i++) {
-    const bx = i * 95 - (camOffsetX * 0.18) % 95;
-    const bh = 28 + (((i + 4) * 29) % 42);
-    const by = horizonY - bh;
-    px(g, bx, by, 76, bh + 45, '#0b1528');
-    px(g, bx + 4, by + 4, 68, bh + 40, '#111f38');
-    for (let wy = by + 8; wy < horizonY - 6; wy += 11) {
-      for (let wx = bx + 10; wx < bx + 64; wx += 14) {
-        if (((wx + wy + i) & 3) === 0) {
-          px(g, wx, wy, 4, 4, '#ffe066');
+  if (!isIndoorDome) {
+    const bldgCols = Math.min(80, Math.ceil(w / 95) + 4);
+    for (let i = -2; i < bldgCols; i++) {
+      const bx = i * 95 - (camOffsetX * 0.18) % 95;
+      const bh = 28 + (((i + 4) * 29) % 42);
+      const by = horizonY - bh;
+      const bldgCol = venueId === 'helarctos' ? '#241436' : (venueId === 'paw' ? '#1c171c' : '#0b1528');
+      const bldgFace = venueId === 'helarctos' ? '#361c4d' : (venueId === 'paw' ? '#291f24' : '#111f38');
+      px(g, bx, by, 76, bh + 45, bldgCol);
+      px(g, bx + 4, by + 4, 68, bh + 40, bldgFace);
+      const winCol = venueId === 'helarctos' ? ((i & 1) ? '#00A896' : '#FF5964') : (venueId === 'paw' ? '#ff922b' : '#ffe066');
+      for (let wy = by + 8; wy < horizonY - 6; wy += 11) {
+        for (let wx = bx + 10; wx < bx + 64; wx += 14) {
+          if (((wx + wy + i) & 3) === 0) {
+            px(g, wx, wy, 4, 4, winCol);
+          }
         }
+      }
+      // Sun Valley desert palm silhouettes
+      if (venueId === 'helarctos' && (i % 2 === 0)) {
+        const px0 = bx + 84;
+        px(g, px0, horizonY - 26, 3, 28, '#140924');
+        px(g, px0 - 9, horizonY - 28, 20, 3, '#140924');
+        px(g, px0 - 6, horizonY - 31, 14, 3, '#140924');
       }
     }
   }
 
   // PARALLAX LAYER 2: Floodlight towers & Jumbotron
   const lightBaseY = (TUNING.GROUND_Y - 190 - camObj.y * 0.45) * 0.70 + cy * 0.24;
-  for (let i = 0; i < 7; i++) {
-    const lx = 180 + i * 410 - camOffsetX * 0.34;
-    if (lx < -120 || lx > w + 120) continue;
-    const towerTopY = lightBaseY - 98;
+  if (!isIndoorDome) {
+    for (let i = 0; i < 7; i++) {
+      const lx = 180 + i * 410 - camOffsetX * 0.34;
+      if (lx < -120 || lx > w + 120) continue;
+      const towerTopY = lightBaseY - 98;
 
-    g.save();
-    g.fillStyle = 'rgba(255, 249, 219, 0.065)';
-    g.beginPath();
-    g.moveTo(lx - 24, towerTopY + 14);
-    g.lineTo(lx + 24, towerTopY + 14);
-    g.lineTo(lx + 115, lightBaseY + 110);
-    g.lineTo(lx - 115, lightBaseY + 110);
-    g.closePath();
-    g.fill();
-    g.restore();
+      g.save();
+      g.fillStyle = venueId === 'helarctos' ? 'rgba(255, 224, 150, 0.08)' : 'rgba(255, 249, 219, 0.065)';
+      g.beginPath();
+      g.moveTo(lx - 24, towerTopY + 14);
+      g.lineTo(lx + 24, towerTopY + 14);
+      g.lineTo(lx + 115, lightBaseY + 110);
+      g.lineTo(lx - 115, lightBaseY + 110);
+      g.closePath();
+      g.fill();
+      g.restore();
 
-    px(g, lx - 4, towerTopY + 14, 8, 115, '#1c2b42');
-    px(g, lx - 2, towerTopY + 14, 4, 115, '#2f4566');
-    px(g, lx - 28, towerTopY - 4, 56, 20, '#0b1220');
-    px(g, lx - 26, towerTopY - 2, 52, 16, '#334e75');
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 5; col++) {
-        px(g, lx - 23 + col * 10, towerTopY + 1 + row * 7, 7, 5, '#fff9db');
+      px(g, lx - 4, towerTopY + 14, 8, 115, venueId === 'roar' ? '#6c757d' : '#1c2b42');
+      px(g, lx - 2, towerTopY + 14, 4, 115, venueId === 'roar' ? '#adb5bd' : '#2f4566');
+      px(g, lx - 28, towerTopY - 4, 56, 20, '#0b1220');
+      px(g, lx - 26, towerTopY - 2, 52, 16, '#334e75');
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 5; col++) {
+          px(g, lx - 23 + col * 10, towerTopY + 1 + row * 7, 7, 5, '#fff9db');
+        }
       }
     }
   }
@@ -8433,34 +8766,49 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
     px(g, jbX - 18, jbY + 48, 10, 44, '#162238');
     px(g, jbX + 8, jbY + 48, 10, 44, '#162238');
     px(g, jbX - 88, jbY, 176, 50, '#090d16');
-    px(g, jbX - 85, jbY + 3, 170, 44, '#1b2d48');
+    px(g, jbX - 85, jbY + 3, 170, 44, venueId === 'roar' ? '#343a40' : '#1b2d48');
     px(g, jbX - 81, jbY + 7, 162, 36, '#070f1c');
     px(g, jbX - 78, jbY + 9, 74, 9, offT.primary);
     px(g, jbX + 4, jbY + 9, 74, 9, defT.primary);
-    drawPixelNumber(g, String(scores.off), jbX - 42, jbY + 30, 3, '#ffd166', '#090d16');
-    drawPixelNumber(g, String(scores.def), jbX + 42, jbY + 30, 3, '#ffd166', '#090d16');
+    const flicker = (venueId === 'roar' && Math.sin(nowSec * 29) > 0.85) ? '#b08900' : '#ffd166';
+    drawPixelNumber(g, String(scores.off), jbX - 42, jbY + 30, 3, flicker, '#090d16');
+    drawPixelNumber(g, String(scores.def), jbX + 42, jbY + 30, 3, flicker, '#090d16');
     g.fillStyle = '#7be8ff';
-    g.font = 'bold 7px "Courier New", monospace';
+    g.font = 'bold 6.5px "Courier New", monospace';
     g.textAlign = 'center';
-    g.fillText("NABFL '97", jbX, jbY + 33);
+    g.fillText(homeVenueT.stadium.toUpperCase().slice(0, 18), jbX, jbY + 33);
   }
 
-  // PARALLAX LAYER 3: Shortened Stadium Grandstands
+  // PARALLAX LAYER 3: Venue-Shaped Stadium Grandstands
   const standTopY = (TUNING.GROUND_Y - 210 - camObj.y) * z + cy;
   const midDeckY = (TUNING.GROUND_Y - 115 - camObj.y) * z + cy;
   const wallBottomY = (TUNING.GROUND_Y - 14 - camObj.y) * z + cy;
 
   if (wallBottomY > 0) {
     px(g, 0, Math.max(0, standTopY - 12 * z), w, 12 * z, '#0d1726');
-    px(g, 0, Math.max(0, standTopY - 14 * z), w, 3 * z, '#7be8ff');
-    px(g, 0, Math.max(0, standTopY), w, wallBottomY - Math.max(0, standTopY), '#121e33');
+    px(g, 0, Math.max(0, standTopY - 14 * z), w, 3 * z, vt.rail);
+    px(g, 0, Math.max(0, standTopY), w, wallBottomY - Math.max(0, standTopY), vt.standBg);
 
+    // Distinct architectural upper-deck shaping per venue
     const sectionW = Math.max(48, 130 * z);
     const stairParallaxOffset = ((camOffsetX * 0.78) % sectionW + sectionW) % sectionW;
     let stairGuard = 0;
     for (let sx = -stairParallaxOffset; sx < w + sectionW && stairGuard < 120; sx += sectionW, stairGuard++) {
-      px(g, sx, Math.max(0, standTopY), Math.max(4, 10 * z), wallBottomY - Math.max(0, standTopY), '#1f314f');
-      px(g, sx + Math.max(1, 2 * z), Math.max(0, standTopY), Math.max(2, 6 * z), wallBottomY - Math.max(0, standTopY), '#2d446b');
+      if (venueId === 'thunder') {
+        // Prairie Storm Field (1932) — Neoclassical limestone Doric colonnade pillars along upper deck
+        px(g, sx - 2 * z, Math.max(0, standTopY - 28 * z), Math.max(6, 14 * z), Math.max(12, 30 * z), '#d8cfc0');
+        px(g, sx, Math.max(0, standTopY - 28 * z), Math.max(3, 6 * z), Math.max(12, 30 * z), '#f2ece1');
+        px(g, sx - 4 * z, Math.max(0, standTopY - 30 * z), Math.max(10, 18 * z), Math.max(3, 5 * z), '#b8ae9e');
+      } else if (venueId === 'redwoods') {
+        // Redwood Bay Stadium (1995) — Old-growth timber arches & glass luxury boxes
+        px(g, sx - 2 * z, Math.max(0, standTopY - 22 * z), Math.max(5, 11 * z), Math.max(10, 24 * z), '#6e3f22');
+        px(g, sx + 12 * z, Math.max(0, standTopY - 18 * z), Math.max(24, 52 * z), Math.max(8, 16 * z), '#214059');
+      } else if (venueId === 'roar' || venueId === 'rush') {
+        // Exposed galvanized/riveted steel truss columns
+        px(g, sx, Math.max(0, standTopY - 20 * z), Math.max(4, 8 * z), Math.max(10, 22 * z), '#6c757d');
+      }
+      px(g, sx, Math.max(0, standTopY), Math.max(4, 10 * z), wallBottomY - Math.max(0, standTopY), vt.stair);
+      px(g, sx + Math.max(1, 2 * z), Math.max(0, standTopY), Math.max(2, 6 * z), wallBottomY - Math.max(0, standTopY), vt.stairHi);
     }
 
     const fanStepX = Math.max(5, Math.floor(8.5 * z));
@@ -8515,9 +8863,9 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
 
     if (midDeckY > 0 && midDeckY < wallBottomY - 20 * z) {
       px(g, 0, midDeckY - 5 * z, w, 10 * z, '#090d16');
-      px(g, 0, midDeckY - 4 * z, w, 8 * z, '#162742');
-      px(g, 0, midDeckY - 5 * z, w, 2 * z, '#ffd166');
-      px(g, 0, midDeckY + 4 * z, w, 2 * z, '#ffd166');
+      px(g, 0, midDeckY - 4 * z, w, 8 * z, venueId === 'helarctos' ? '#3d2536' : (venueId === 'riverbear' ? '#004e5c' : '#162742'));
+      px(g, 0, midDeckY - 5 * z, w, 2 * z, vt.rail);
+      px(g, 0, midDeckY + 4 * z, w, 2 * z, vt.rail);
 
       const ledSpacing = Math.max(90, 190 * z);
       const ledScroll = ((nowSec * 45 + camOffsetX * 0.85) % ledSpacing + ledSpacing) % ledSpacing;
@@ -8560,7 +8908,7 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
     }
 
     px(g, 0, wallBottomY - 18 * z, w, 18 * z, '#0d1726');
-    px(g, 0, wallBottomY - 20 * z, w, 3 * z, '#ffd166');
+    px(g, 0, wallBottomY - 20 * z, w, 3 * z, vt.rail);
     const padSpacing = Math.max(60, 140 * z);
     const padOffset = (((camObj.x - 1280) * z) % padSpacing + padSpacing) % padSpacing;
     let padGuard = 0;
@@ -8570,11 +8918,15 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
       px(g, bx + 72 * z, wallBottomY - 15 * z, 54 * z, 12 * z, defT.primary);
       px(g, bx + 74 * z, wallBottomY - 13 * z, 50 * z, 8 * z, '#090d16');
     }
+    // Nickel-Yard Stadium subtle sideline snow drifts
+    if (venueId === 'rush') {
+      px(g, 0, wallBottomY - 4 * z, w, 4 * z, 'rgba(235, 244, 255, 0.72)');
+    }
   }
 
-  // PARALLAX LAYER 4: Turf, Endzones & Sideline Mascots
+  // PARALLAX LAYER 4: Venue-Tuned Turf, Endzones & Sideline Mascots
   const turfTopY = (TUNING.GROUND_Y - 14 - camObj.y) * z + cy;
-  px(g, 0, turfTopY, w, h - turfTopY + 40, '#1e6b34');
+  px(g, 0, turfTopY, w, h - turfTopY + 40, vt.turfA);
 
   const ezL0 = (TUNING.LEFT_ENDZONE_X - camObj.x) * z + cx;
   const ezL1 = (TUNING.PLAY_FIELD_START_X - camObj.x) * z + cx;
@@ -8591,20 +8943,28 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
     const nextSx = (wx + fiveYdPx - camObj.x) * z + cx;
 
     if (yd < 100 && (yd / 5) % 2 === 0) {
-      px(g, sx, turfTopY, nextSx - sx, 64 * z, '#257d3e');
+      px(g, sx, turfTopY, nextSx - sx, 64 * z, vt.turfB);
     }
 
     const lineW = (yd === 0 || yd === 50 || yd === 100) ? Math.max(2, 3 * z) : Math.max(1, 1.5 * z);
     px(g, sx - lineW * 0.5, turfTopY, lineW, 56 * z, '#f8f9fa');
   }
 
+  // Subtle venue turf wear / seams
   const midFieldWorldX = TUNING.PLAY_FIELD_START_X + 50 * TUNING.PIXELS_PER_YARD;
   const midFieldScrX = (midFieldWorldX - camObj.x) * z + cx;
-  // Capitol City Comartiorix (Federal Memorial Coliseum) — authentic 1968 multi-purpose baseball dirt infield across midfield
-  if (GDFFL_TEAMS[teamAIdx] && GDFFL_TEAMS[teamAIdx].hasBaseballDirt) {
+  if (homeVenueT.hasBaseballDirt) {
+    // Federal Memorial Coliseum (1968) — dusty clay baseball infield across midfield
     const dirtW = 240 * z;
     px(g, midFieldScrX - dirtW * 0.5, turfTopY + 3 * z, dirtW, 49 * z, 'rgba(156, 102, 68, 0.72)');
     px(g, midFieldScrX - dirtW * 0.42, turfTopY + 8 * z, dirtW * 0.84, 38 * z, 'rgba(176, 122, 82, 0.55)');
+  } else if (venueId === 'thunder') {
+    // Prairie Storm Field — subtle November mud patches near midfield
+    px(g, midFieldScrX - 110 * z, turfTopY + 18 * z, 220 * z, 18 * z, 'rgba(92, 64, 40, 0.32)');
+  } else if (venueId === 'paw' || venueId === 'thistle') {
+    // First-gen AstroTurf horizontal seam lines
+    px(g, ezL1, turfTopY + 20 * z, ezR0 - ezL1, 1, 'rgba(0, 0, 0, 0.22)');
+    px(g, ezL1, turfTopY + 38 * z, ezR0 - ezL1, 1, 'rgba(0, 0, 0, 0.22)');
   }
   GDFFLCrestEngine.drawMidfieldTurfLogo(g, midFieldScrX, turfTopY, z);
 
@@ -8670,6 +9030,20 @@ function drawProStadiumWorld(g, w, h, camObj, nowMs, includeParticles = true) {
   }
 
   if (includeParticles) {
+    // Subtle venue atmosphere (Atlantic sleet at Nor'easter Bowl, lake-effect snow at Nickel-Yard, bay fog at Redwood Bay)
+    if (venueId === 'roar' || venueId === 'rush') {
+      const flCol = venueId === 'roar' ? 'rgba(205, 228, 250, 0.48)' : 'rgba(255, 255, 255, 0.65)';
+      for (let i = 0; i < 24; i++) {
+        const fx = ((i * 97 + nowSec * (venueId === 'roar' ? 140 : 48)) % (w + 40)) - 20;
+        const fy = ((i * 53 + nowSec * (venueId === 'roar' ? 190 : 72)) % (h + 20)) - 10;
+        px(g, fx, fy, venueId === 'roar' ? 3 : 2, venueId === 'roar' ? 1.5 : 2, flCol);
+      }
+    } else if (venueId === 'redwoods') {
+      const fogDrift = Math.sin(nowSec * 0.4) * 30;
+      px(g, 0, turfTopY - 26 * z, w, 18 * z, 'rgba(210, 228, 242, 0.10)');
+      px(g, fogDrift, turfTopY - 40 * z, w * 0.6, 14 * z, 'rgba(220, 236, 248, 0.08)');
+    }
+
     for (const pt of particles) {
       const pxX = (pt.x - camObj.x) * z + cx;
       const pxY = (pt.y - camObj.y) * z + cy;
@@ -8846,13 +9220,13 @@ function drawFootballAthlete(g, rig, camObj, z, cx, cy) {
   px(g, -10 * z, 5 * z, 20 * z, 4 * z, 'rgba(0,0,0,0.24)');
 
   if (t.emblem === 'paw') {
-    px(g, -5 * z, -5 * z, 2.5 * z, 2.5 * z, '#C60C30');
-    px(g, -2 * z, -2.5 * z, 2.5 * z, 2.5 * z, '#FFB612');
-    px(g, -5 * z, 0, 2.5 * z, 2.5 * z, '#B0B7BC');
+    px(g, -5 * z, -5 * z, 6 * z, 5 * z, '#A5ACAF');
+    px(g, -4 * z, -7 * z, 2 * z, 2 * z, '#FFB612');
+    px(g, -1 * z, -7 * z, 2 * z, 2 * z, '#FFB612');
   } else if (t.emblem === 'thunder') {
-    px(g, -5 * z, -6 * z, 6 * z, 2.5 * z, '#FF5500');
+    px(g, -5 * z, -6 * z, 6 * z, 2.5 * z, '#FF6B00');
     px(g, -3 * z, -3.5 * z, 5 * z, 2.5 * z, '#ffd166');
-    px(g, -4 * z, -1 * z, 4 * z, 2.5 * z, '#005F6B');
+    px(g, -4 * z, -1 * z, 4 * z, 2.5 * z, '#C83E00');
   } else if (t.emblem === 'roar') {
     px(g, -7 * z, -5 * z, 9 * z, 2.2 * z, '#C60C30');
     px(g, -6 * z, -2 * z, 8 * z, 2.2 * z, '#002244');
@@ -8861,7 +9235,7 @@ function drawFootballAthlete(g, rig, camObj, z, cx, cy) {
     px(g, -4 * z, -4 * z, 4 * z, 4 * z, '#FF5964');
   } else if (t.emblem === 'redwoods') {
     px(g, -5 * z, -5 * z, 6 * z, 6 * z, '#AA0000');
-    px(g, -3 * z, -3 * z, 2 * z, 2 * z, '#FFFFFF');
+    px(g, -3 * z, -3 * z, 3 * z, 3 * z, '#69BE28');
   } else {
     px(g, -4.5 * z, -5 * z, 7 * z, 7 * z, t.secondary);
     px(g, -3 * z, -3.5 * z, 4 * z, 4 * z, t.trim);
@@ -9000,6 +9374,9 @@ canvas.addEventListener('pointerdown', (e) => {
   } else if (gamePhase === 'END_GAME_CUTSCENE') {
     e.preventDefault();
     advanceEndGameCutsceneByInput();
+  } else if (gamePhase === 'PLAY_OVER') {
+    e.preventDefault();
+    advanceAfterPlay();
   }
 });
 
