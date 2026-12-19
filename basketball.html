@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>UBA Slam '99: Slam Dunk 1v1 — GDFFL Sports Series</title>
+<title>UBA Slam '97: Slam Dunk 1v1 — GDBC Sports</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -1360,7 +1360,7 @@
   <!-- Persistent Global 16-Bit Broadcast Top Navigation Bar -->
   <nav id="globalDeskBar" aria-label="Broadcast Navigation">
     <a id="btnBackToDesk" href="index.html">◀ BACK TO GRIZZ HACKSAW'S SPORT DESK</a>
-    <span class="desk-bar-tag"><span>●</span> GDtv • UBA '99</span>
+    <span class="desk-bar-tag"><span>●</span> GDBC SPORTS • UBA '97</span>
   </nav>
 
   <canvas id="gameCanvas"></canvas>
@@ -1422,10 +1422,10 @@
     </div>
   </div>
 
-  <!-- GDtv Grizz Hacksaw Post-Play Card -->
+  <!-- GDBC Sports Grizz Hacksaw Post-Play Card -->
   <div id="resultOverlay" class="result-banner-overlay">
     <div class="gdtv-card-header">
-      <span class="gdtv-card-badge">GDtv • <span>GRIZZ HACKSAW</span></span>
+      <span class="gdtv-card-badge">GDBC SPORTS • <span>GRIZZ HACKSAW</span></span>
       <span id="resultTag" style="font-size:8px;color:#7be8ff;font-weight:bold;">COURTSIDE</span>
     </div>
     <div class="gdtv-card-body">
@@ -1468,7 +1468,7 @@
     <canvas id="splashFlareCanvas"></canvas>
     <div id="splashPromptWrap" class="splash-prompt-wrap">
       <button id="btnPressA" class="press-a-prompt" type="button">TAP TO START</button>
-      <div class="splash-sub-credit">© URSUS BASKETBALL ASSOCIATION • GDFFL SERIES</div>
+      <div class="splash-sub-credit">© 1997 URSUS BASKETBALL ASSOCIATION • GDBC SPORTS</div>
     </div>
   </div>
 
@@ -1478,7 +1478,7 @@
       <div class="snes-ea-inner">
         <div class="snes-top-marquee">
           <div class="snes-marquee-titles">
-            <span class="snes-ea-tag">UBA JAM '99 • 16-BIT EDITION</span>
+            <span class="snes-ea-tag">GDBC SPORTS • UBA JAM '97</span>
             <span class="snes-screen-title">TEAM MATCHUP SELECT</span>
           </div>
           <div class="marquee-right-cluster">
@@ -1601,8 +1601,8 @@
     <div class="sound-deck-modal" role="dialog" aria-label="UBA Soundtrack Control">
       <div class="sound-deck-header">
         <div>
-          <div class="sound-deck-title">UBA 16-BIT SOUND DECK</div>
-          <div class="sound-deck-sub">URSUS AUDIO ENGINE • SERIES EDITION</div>
+          <div class="sound-deck-title">UBA '97 16-BIT SOUND DECK</div>
+          <div class="sound-deck-sub">URSUS AUDIO ENGINE • 1997 EDITION</div>
         </div>
         <button id="btnCloseSoundDeck" class="sound-close-btn" type="button">EXIT</button>
       </div>
@@ -2601,7 +2601,7 @@ function drawJerseyPatternDetail(g, t, x, y, w, h) {
     for (let sx = x + 3; sx < x + w - 1; sx += 6) px(g, sx, y, 2, h, '#FF5500');
     px(g, x, y + h - 2, w, 2, '#F4F4F4');
   } else if (e === 'bruins') {
-    // Classic 1999 KG-era knitted evergreen pine-tree trim along hem/collar
+    // Classic 1997 KG-era knitted evergreen pine-tree trim along hem/collar
     for (let tx = x + 1; tx < x + w - 4; tx += 7) {
       g.fillStyle = '#0D1317';
       g.beginPath(); g.moveTo(tx + 3, y + h - 10); g.lineTo(tx, y + h - 1); g.lineTo(tx + 6, y + h - 1); g.closePath(); g.fill();
@@ -2617,7 +2617,7 @@ function drawJerseyPatternDetail(g, t, x, y, w, h) {
     g.beginPath(); g.moveTo(x, y + h * 0.36); g.lineTo(x + w, y + h * 0.62); g.lineTo(x + w, y + h * 0.68); g.lineTo(x, y + h * 0.42); g.closePath(); g.fill();
     g.restore();
   } else if (e === 'fossils') {
-    // 1999 Vince Carter-era jagged pinstripes + bone-white claw slash
+    // 1997 expansion-era jagged pinstripes + bone-white claw slash
     for (let sx = x + 3; sx < x + w - 2; sx += 7) {
       g.strokeStyle = '#008C95'; g.lineWidth = 1.6;
       g.beginPath(); g.moveTo(sx, y); g.lineTo(sx - 2, y + h * 0.5); g.lineTo(sx + 1, y + h); g.stroke();
@@ -4485,7 +4485,7 @@ function drawArenaBackdrop(g, homeT, awayT, nowSec) {
   drawPixelNumber(g, String(game.scores.A), WORLD.CENTER_X - 64, 62, 4, '#ffd166', '#090d16');
   drawPixelNumber(g, String(game.scores.B), WORLD.CENTER_X + 64, 62, 4, '#ffd166', '#090d16');
   g.fillStyle = '#7be8ff'; g.font = 'bold 8px "Courier New", monospace'; g.textAlign = 'center';
-  g.fillText('UBA JAM 99', WORLD.CENTER_X, 66);
+  g.fillText('UBA JAM 97', WORLD.CENTER_X, 66);
 
   // Overhead Spotlight Cones
   g.save();
@@ -4798,7 +4798,7 @@ function drawCoachSprite(g, x, y, team, nowSec, dir = 1) {
   else { px(g, x - 4, y - 50, 2, 2, '#090d16'); px(g, x + 2, y - 50, 2, 2, '#090d16'); }
 }
 
-// Dead-Center Courtside GDtv Media-Press Table (Flanked by Both Teams' Coaches & Mascots!)
+// Dead-Center Courtside GDBC Media-Press Table (Flanked by Both Teams' Coaches & Mascots!)
 function drawGrizzCourtsideTable(g, x, y, nowSec) {
   const bob = Math.sin(nowSec * 8) > 0 ? 1 : 0;
   [-48, 48].forEach((ox, i) => {
@@ -4821,7 +4821,7 @@ function drawGrizzCourtsideTable(g, x, y, nowSec) {
   g.drawImage(bearCrestCanvas, x + 42, y - 20, 22, 22);
   px(g, x - 28, y - 18, 56, 18, '#c92a2a'); px(g, x - 28, y - 18, 56, 2, '#ffd166');
   g.fillStyle = '#fff'; g.font = 'bold 11px "Courier New", monospace'; g.textAlign = 'center';
-  g.fillText('GDtv', x, y - 5);
+  g.fillText('GDBC', x, y - 5);
 }
 
 // Mirrored Left Backcourt Basketball Hoop
@@ -5055,7 +5055,7 @@ function drawCommishCenterCourt(g, midX, groundY, nowSec, walkElapsed) {
   px(g, cx - 10 * s, hy - 7 * s, 20 * s, 2.5 * s, '#090d16');
 }
 
-// Restored Full GDtv Press Box Colour Commentary Desk Scene (Overlooking Live Dimmed Arena!)
+// Restored Full GDBC Sports Press Box Colour Commentary Desk Scene (Overlooking Live Dimmed Arena!)
 function drawPressBoxDeskScene(g, pw, ph, nowSec) {
   g.fillStyle = 'rgba(6, 12, 24, 0.42)';
   g.fillRect(0, 0, pw, ph);
@@ -5101,13 +5101,13 @@ function drawPressBoxDeskScene(g, pw, ph, nowSec) {
   px(g, gx - 25 * s, deskTopY - 8 * s, 3 * s, 9 * s, '#adb5bd'); px(g, gx - 26 * s, deskTopY - 12 * s, 5 * s, 4 * s, '#ffd166');
   px(g, gx + 22 * s, deskTopY - 8 * s, 3 * s, 9 * s, '#adb5bd'); px(g, gx + 21 * s, deskTopY - 12 * s, 5 * s, 4 * s, '#ffd166');
 
-  const panelW = 166, panelH = 48, panelX = Math.floor(gx - panelW * 0.5), panelY = deskTopY + 14;
+  const panelW = 178, panelH = 48, panelX = Math.floor(gx - panelW * 0.5), panelY = deskTopY + 14;
   px(g, panelX - 2, panelY - 2, panelW + 4, panelH + 4, '#050912');
   px(g, panelX, panelY, panelW, panelH, '#0f1c33'); px(g, panelX, panelY, panelW, 2, '#ffd166');
   g.drawImage(bearCrestCanvas, panelX + 8, panelY + 4, 40, 40);
-  px(g, panelX + 58, panelY + 11, 96, 26, '#c92a2a'); px(g, panelX + 58, panelY + 11, 96, 2, '#ffd166');
-  g.fillStyle = '#ffffff'; g.font = 'bold 14px "Courier New", monospace'; g.textAlign = 'center';
-  g.fillText('GDtv LIVE', panelX + 106, panelY + 29);
+  px(g, panelX + 56, panelY + 11, 112, 26, '#c92a2a'); px(g, panelX + 56, panelY + 11, 112, 2, '#ffd166');
+  g.fillStyle = '#ffffff'; g.font = 'bold 12px "Courier New", monospace'; g.textAlign = 'center';
+  g.fillText('GDBC SPORTS', panelX + 112, panelY + 29);
 }
 
 function drawCommentatorPortrait(g, x, y, sz, who, nowSec) {
@@ -5274,9 +5274,9 @@ function drawIntroCutsceneOverlays(g, pw, ph, nowSec) {
   if (st === 0 || st === 3) return;
 
   const bugY = 38;
-  px(g, 10, bugY, 140, 22, '#090d16'); px(g, 11, bugY + 1, 138, 20, '#14213d'); px(g, 11, bugY + 1, 46, 20, '#c92a2a');
+  px(g, 10, bugY, 144, 22, '#090d16'); px(g, 11, bugY + 1, 142, 20, '#14213d'); px(g, 11, bugY + 1, 46, 20, '#c92a2a');
   g.fillStyle = '#ffffff'; g.font = 'bold 9px "Courier New", monospace'; g.textAlign = 'left';
-  g.fillText('GDtv', 19, bugY + 14); g.fillStyle = '#ffd166'; g.fillText('SPORTS LIVE', 62, bugY + 14);
+  g.fillText('GDBC', 19, bugY + 14); g.fillStyle = '#ffd166'; g.fillText('SPORTS LIVE', 62, bugY + 14);
 
   if (st === 1) {
     drawBroadcastBox(g, pw, ph, 'GRIZZ', `GRIZZ HACKSAW • ${awayT.name.toUpperCase()}`, awayT.grizzBio, game.introElapsed, nowSec, game.introPage, true, awayT);
@@ -5288,7 +5288,7 @@ function drawIntroCutsceneOverlays(g, pw, ph, nowSec) {
     drawBroadcastBox(g, pw, ph, 'COMMISH', 'THE COMMISH • CENTER COURT', `Higher ATK/DEF slows your triple-click bar! Lock Jump Height & Strength thresholds to ignite your specialty dunk!`, game.introElapsed, nowSec);
   } else if (st === 6) {
     drawDramaticSplitScreenSwipe(g, pw, ph, game.introElapsed, nowSec, homeT, awayT);
-    drawBroadcastBox(g, pw, ph, 'GRIZZ', 'GRIZZ HACKSAW • GDtv LIVE', `Step to the free-throw line—it's TIP-OFF TIME!`, game.introElapsed, nowSec);
+    drawBroadcastBox(g, pw, ph, 'GRIZZ', 'GRIZZ HACKSAW • GDBC SPORTS', `Step to the free-throw line—it's TIP-OFF TIME!`, game.introElapsed, nowSec);
   }
 }
 
@@ -5304,10 +5304,10 @@ function drawEndGameCutsceneOverlays(g, pw, ph, nowSec) {
     g.fillStyle = '#fff'; g.font = 'bold 12px "Courier New", monospace';
     g.fillText(`FINAL: ${info.winTeam.name} ${info.winScore} - ${info.loseTeam.name} ${info.loseScore}  (*TAP)`, pw * 0.5, by + 64);
   } else {
-    drawBroadcastBox(g, pw, ph, 'GRIZZ', 'GRIZZ HACKSAW • FINAL WRAP',
+    drawBroadcastBox(g, pw, ph, 'GRIZZ', 'GRIZZ HACKSAW • GDBC SPORTS',
       info.isTie
-        ? `What a thriller at ${info.tA.arenaName}! Finished deadlocked ${info.winScore}-${info.loseScore}! Thanks for watching GDtv!`
-        : `Final horn! ${info.winTeam.name} defeats ${info.loseTeam.name} ${info.winScore} to ${info.loseScore}! Tap to return to Team Select!`,
+        ? `What a thriller at ${info.tA.arenaName}! Finished deadlocked ${info.winScore}-${info.loseScore}! Thanks for watching GDBC Sports!`
+        : `Final horn! ${info.winTeam.name} defeats ${info.loseTeam.name} ${info.winScore} to ${info.loseScore} on GDBC Sports! Tap to return to Team Select!`,
       game.endElapsed, nowSec);
   }
 }
@@ -5332,7 +5332,7 @@ function renderWorld(nowMs, dt = 0.016) {
   drawArenaBackdrop(sCtx, homeT, awayT, nowSec);
   drawHardwoodCourt(sCtx, homeT);
 
-  // Far-Sideline Layout: Away Bench + Away Coach + Away Mascot + GDtv Media Table + Home Mascot + Home Coach + Home Bench
+  // Far-Sideline Layout: Away Bench + Away Coach + Away Mascot + GDBC Media Table + Home Mascot + Home Coach + Home Bench
   drawTeamBench(sCtx, 586, 430, awayT, nowSec);
   drawCoachSprite(sCtx, 768, 431, awayT, nowSec, 1);
   drawMascotSprite(sCtx, 834, 431, awayT, nowSec + 0.5, hype);
