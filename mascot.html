@@ -1,1 +1,2302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GDBC MASCOT BLITZ (Secret Unlockable Arcade Mode)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* === GLOBAL RESET & CLEAN LATE-SNES ARCADE VIEWPORT (NO CRT SHELL) === */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; max-height: 100dvh; overflow: hidden;
+    background: #070a11;
+    color: #f4f7fb;
+    font-family: 'Press Start 2P', monospace;
+    user-select: none;
+    touch-action: manipulation;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  }
 
+  /* === TOP NAVIGATION BAR (SNES BEVELED PIXEL BUTTONS) === */
+  .top-nav {
+    width: 100%; max-width: 1200px;
+    padding: 6px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-shrink: 0; z-index: 40;
+    background: linear-gradient(180deg, #161d2b 0%, #0d121c 100%);
+    border-bottom: 2px solid #2b3852;
+  }
+  .top-nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .snes-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(7px, 1.15vw, 9px);
+    line-height: 1.25;
+    padding: 6px 9px;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(180deg, #3c465c 0%, #232a38 100%);
+    border-top: 2px solid #7d8ba8;
+    border-left: 2px solid #6b7894;
+    border-right: 2px solid #0e121a;
+    border-bottom: 3px solid #090d16;
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #05070a, inset 0 1px 0 rgba(255,255,255,0.22);
+    white-space: nowrap;
+    transition: transform 0.06s ease, filter 0.08s ease;
+  }
+  .snes-btn:hover { filter: brightness(1.18); }
+  .snes-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .snes-btn.gold {
+    background: linear-gradient(180deg, #ffda4b 0%, #d48900 100%);
+    color: #111; border-top-color: #fff3ad; border-left-color: #ffe57a;
+    border-right-color: #5a3400; border-bottom-color: #3d2100;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .snes-btn.red {
+    background: linear-gradient(180deg, #d93644 0%, #8c131d 100%);
+    border-top-color: #ff8b94; border-left-color: #ff6b76;
+    border-right-color: #3b060a; border-bottom-color: #240305;
+  }
+  .snes-btn.cyan {
+    background: linear-gradient(180deg, #1aa3c9 0%, #0d5873 100%);
+    border-top-color: #8eeeff; border-left-color: #5ad7f5;
+    border-right-color: #062a38; border-bottom-color: #041a24;
+  }
+  .snes-btn.active { outline: 2px solid #ffe066; }
+
+  /* === CLEAN FULL-FRAME PIXEL GAME STAGE === */
+  .game-stage {
+    flex: 1; width: 100%; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px;
+    position: relative;
+  }
+  .canvas-wrap {
+    position: relative;
+    height: 100%; max-height: 100%;
+    aspect-ratio: 16 / 10;
+    max-width: 100%;
+    background: #06090f;
+    border: 2px solid #2b3852;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.75);
+  }
+  #gameCanvas {
+    width: 100%; height: 100%;
+    display: block;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* === FLOATING MOBILE/DESKTOP ARCADE TAP BUTTON === */
+  #arcadeTapBtn {
+    position: absolute;
+    right: 2.2%; bottom: 18%;
+    z-index: 20;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 1.35vw, 13px);
+    padding: clamp(8px, 1.15vw, 12px) clamp(11px, 1.5vw, 18px);
+    background: linear-gradient(180deg, #ffe25a 0%, #e08d00 65%, #b55e00 100%);
+    color: #120d00;
+    border: 2px solid #fff7c2;
+    border-bottom: 4px solid #5c2e00;
+    border-right: 3px solid #753d00;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7), 0 0 14px rgba(255,215,64,0.45);
+    cursor: pointer;
+    display: none;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+  #arcadeTapBtn:active { transform: translateY(2px); border-bottom-width: 2px; }
+  #arcadeTapBtn.pulse { animation: tapPulse 0.6s infinite alternate; }
+  @keyframes tapPulse {
+    from { filter: brightness(1); transform: scale(1); }
+    to { filter: brightness(1.22); transform: scale(1.05); }
+  }
+
+  /* === ROSTER (36) SCOUTING CLIPBOARD MODAL === */
+  #rosterModal {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 8, 14, 0.88);
+    display: none; align-items: center; justify-content: center;
+    padding: 12px;
+  }
+  #rosterModal.open { display: flex; }
+  .roster-panel {
+    width: 100%; max-width: 1020px; max-height: 90vh;
+    background: #141923;
+    border: 3px solid #7be8ff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px #090d16, 0 20px 60px rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .roster-header {
+    padding: 10px 14px;
+    background: linear-gradient(90deg, #0d2b45 0%, #1b1e2b 60%, #4d1019 100%);
+    border-bottom: 2px solid #7be8ff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .roster-title { font-size: clamp(9px, 1.4vw, 13px); color: #ffe066; }
+  .roster-filters {
+    padding: 8px 12px;
+    background: #0e131b;
+    border-bottom: 2px solid #263145;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .roster-grid {
+    flex: 1; overflow-y: auto; padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .roster-card {
+    background: linear-gradient(180deg, #1d2534 0%, #121722 100%);
+    border: 2px solid #3c4b66;
+    border-radius: 5px;
+    padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+    position: relative;
+  }
+  .roster-card.is-king { border-color: #ffe066; box-shadow: 0 0 12px rgba(255,224,102,0.35); }
+  .roster-card-top { display: flex; gap: 8px; align-items: center; }
+  .roster-portrait {
+    width: 64px; height: 64px; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, #1d2a42 0%, #0b1019 100%);
+    border: 2px solid #536585; border-radius: 4px;
+    image-rendering: pixelated;
+  }
+  .roster-meta { min-width: 0; flex: 1; }
+  .roster-name { font-size: 8px; color: #fff; line-height: 1.3; margin-bottom: 3px; }
+  .roster-team { font-size: 6.5px; color: #9ab3d6; line-height: 1.3; }
+  .league-pill {
+    display: inline-block; font-size: 6px; padding: 2px 4px; border-radius: 2px;
+    margin-top: 3px; color: #fff; border: 1px solid rgba(255,255,255,0.4);
+  }
+  .badge-king, .badge-ko {
+    position: absolute; top: 5px; right: 5px;
+    font-size: 6px; padding: 2px 4px; border-radius: 2px;
+  }
+  .badge-king { background: #ffda4b; color: #111; border: 1px solid #fff; }
+  .badge-ko { background: #1ea853; color: #fff; border: 1px solid #baffd1; top: 20px; }
+  .roster-card:not(.is-king) .badge-ko { top: 5px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; font-size: 6px; color: #dce8ff; }
+  .stat-box { background: #0d121a; border: 1px solid #2b384f; padding: 3px 2px; text-align: center; border-radius: 2px; }
+  .finisher-box {
+    background: #0b0f17; border-left: 3px solid #ff7b00;
+    padding: 4px 6px; font-size: 6px; line-height: 1.45; color: #c7d4e8;
+  }
+  .finisher-box b { color: #ffca3a; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="top-nav">
+    <a class="snes-btn" href="index.html">← Back to Grizz Hacksaw's Sport Desk</a>
+    <div class="top-nav-right">
+      <button class="snes-btn cyan" id="btnRoster">ROSTER (36)</button>
+      <button class="snes-btn" id="btnSfx">SFX: ON</button>
+      <button class="snes-btn" id="btnMusic">MUSIC: ON</button>
+    </div>
+  </nav>
+
+  <!-- CLEAN LATE-SNES GAME STAGE (NO CRT SHELL) -->
+  <main class="game-stage">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="720" height="450"></canvas>
+      <button id="arcadeTapBtn" class="pulse">TAP!</button>
+    </div>
+  </main>
+
+  <!-- ROSTER (36) SCOUTING CLIPBOARD -->
+  <div id="rosterModal">
+    <div class="roster-panel">
+      <div class="roster-header">
+        <div class="roster-title">★ GDBC '97 MASCOT BLITZ — SCOUTING ROSTER (36)</div>
+        <button class="snes-btn red" id="btnCloseRoster">✕ CLOSE</button>
+      </div>
+      <div class="roster-filters" id="rosterFilters">
+        <button class="snes-btn gold active" data-league="ALL">ALL (36)</button>
+        <button class="snes-btn" data-league="NABFL">NABFL (10)</button>
+        <button class="snes-btn" data-league="UBA">UBA (10)</button>
+        <button class="snes-btn" data-league="GDHL">GDHL (8)</button>
+        <button class="snes-btn" data-league="UMLBA">UMLBA (8)</button>
+      </div>
+      <div class="roster-grid" id="rosterGrid"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. COMPLETE 36-MASCOT ROSTER (NABFL, UBA, GDHL, UMLBA)
+  //    Each mascot carries custom jersey patterns, fur highlights, hats,
+  //    props, footwear, stats, sweet-spot tuning, and bespoke finisher VFX.
+  // =========================================================================
+  const LEAGUE_COLORS = {
+    NABFL: '#c60c30',
+    UBA:   '#ff6b00',
+    GDHL:  '#007791',
+    UMLBA: '#0e3386'
+  };
+
+  const MASCOTS = [
+    // --- PART 1: NABFL (10) ---
+    { id:0,  league:'NABFL', name:'Gale-Force Barnaby', team:'Maritime Coastal Roar', c1:'#002244', c2:'#C60C30', c3:'#B0B7BC', fur:'#744c30', muzzle:'#e6cca8', species:'bear', bodyStyle:'stripe', hat:'souwester', prop:'foghorn', foot:'galoshes', brow:'#C60C30', pwr:8, spd:7, sweetPos:24, sweetWidth:13, vfx:'sonic', finisher:"The Nor'easter Foghorn Blast", desc:'Point-blank brass foghorn soundwave blast.', grizzTag:'yellow-booted coastal foghorn clown' },
+    { id:1,  league:'NABFL', name:'Ooga-Booga Bruiser', team:'Metropolitan Neanderthals', c1:'#004C54', c2:'#D9A441', c3:'#5c3822', fur:'#663e26', muzzle:'#d8b38a', species:'caveman', bodyStyle:'pelt', hat:'wildhair', prop:'club', foot:'boots', brow:'#381e0e', pwr:10, spd:6, sweetPos:20, sweetWidth:11, vfx:'uppercut', finisher:'The Megalith Club Homerun', desc:'Two-handed foam war-club uppercut.', grizzTag:'big-city cave-bear with a foam club' },
+    { id:2,  league:'NABFL', name:'Maximus Fur-Ball', team:'Capitol City Comartiorix', c1:'#5A1414', c2:'#FFB612', c3:'#FFFFFF', fur:'#70492e', muzzle:'#e6cca8', species:'bear', bodyStyle:'roman', hat:'centurion', prop:'shield', foot:'sandals', brow:'#111111', pwr:9, spd:7, sweetPos:26, sweetWidth:12, vfx:'ram', finisher:'The Imperial Shield Bash', desc:'Iron shield battering-ram charge.', grizzTag:'broom-headed Roman bear' },
+    { id:3,  league:'NABFL', name:'Rivet-Head Rocky', team:'Blue Ridge Paw', c1:'#161f29', c2:'#FFB612', c3:'#C60C30', fur:'#363640', muzzle:'#8a8076', species:'bear', bodyStyle:'soot', hat:'hardhat', prop:'ibeam', foot:'boots', brow:'#101820', pwr:10, spd:6, sweetPos:18, sweetWidth:11, vfx:'sparks', finisher:'The Foundry I-Beam Clothesline', desc:'Sparks-flying steel I-beam clothesline.', grizzTag:'hard-hat steel-country bruiser' },
+    { id:4,  league:'NABFL', name:'Thor-Bear Sparky', team:'GrizDen Thunder', c1:'#FF6B00', c2:'#C83E00', c3:'#111111', fur:'#ff7714', muzzle:'#ffd7a8', species:'bear', bodyStyle:'bolt', hat:'viking', prop:'hammer', foot:'cleats', brow:'#111111', pwr:9, spd:9, sweetPos:30, sweetWidth:14, vfx:'lightning', finisher:'The Prairie Lightning Hammer', desc:'Leaping foam hammer shockwave bolt.', grizzTag:'blaze-orange Viking with a squeaky hammer' },
+    { id:5,  league:'NABFL', name:'Choo-Choo Charlie Bear', team:'Great Lakes Rush', c1:'#00338D', c2:'#C60C30', c3:'#B0B7BC', fur:'#613f2a', muzzle:'#dec2a0', species:'bear', bodyStyle:'overalls', hat:'engineer', prop:'whistle', foot:'boots', brow:'#C60C30', pwr:9, spd:7, sweetPos:22, sweetWidth:12, vfx:'steam', finisher:'The Iron-Ore Cowcatcher Ram', desc:'Runaway locomotive bulldoze.', grizzTag:'overalls-wearing train whistle menace' },
+    { id:6,  league:'NABFL', name:'Mudbug Mose', team:'Delta River-Bears', c1:'#101820', c2:'#D3BC8D', c3:'#006778', fur:'#634832', muzzle:'#dfc8a4', species:'bear', bodyStyle:'waders', hat:'riverboat', prop:'washboard', foot:'waders', brow:'#D3BC8D', pwr:7, spd:9, sweetPos:34, sweetWidth:14, vfx:'swirl', finisher:'The Bayou Washboard Spin-Out', desc:'Rapid-fire zydeco washboard spin toss.', grizzTag:'washboard-strumming bayou bear' },
+    { id:7,  league:'NABFL', name:'Sunny-Side-Up Sol', team:'Sun Valley Helarctos', c1:'#00A896', c2:'#FF5964', c3:'#FFCA3A', fur:'#f59a42', muzzle:'#ffe4a8', species:'sunbear', bodyStyle:'crescent', hat:'shades_coral', prop:'rays', foot:'sneakers', brow:'#FF5964', pwr:7, spd:10, sweetPos:36, sweetWidth:15, vfx:'solar', finisher:'The Solar Flare Dropkick', desc:'Triple-rope blur two-footed dropkick.', grizzTag:'neon-shades desert sun bear' },
+    { id:8,  league:'NABFL', name:'Roughneck Tex-Bear', team:'San Petrol Thistle', c1:'#4B92DB', c2:'#4B286D', c3:'#C8102E', fur:'#7a502c', muzzle:'#ebd1ae', species:'bear', bodyStyle:'chaps', hat:'stetson', prop:'lasso', foot:'spurs', brow:'#4B286D', pwr:8, spd:8, sweetPos:28, sweetWidth:13, vfx:'lasso', finisher:'The Eight-Second Lasso Toss', desc:'Helicopter-spin lariat fling.', grizzTag:'ten-gallon rodeo grizzly' },
+    { id:9,  league:'NABFL', name:'Sequoia Sam', team:'Harbour Bay Redwoods', c1:'#AA0000', c2:'#B3995D', c3:'#111111', fur:'#734b2e', muzzle:'#e6cba8', species:'bear', bodyStyle:'flannel', hat:'headband', prop:'muscles', foot:'bark', brow:'#AA0000', pwr:10, spd:6, sweetPos:17, sweetWidth:12, vfx:'quake', finisher:'The Timber-Fall Belly Flop', desc:'Camera flex into overhead press-slam.', grizzTag:'camera-flexing redwood bear' },
+
+    // --- PART 2: UBA (10) ---
+    { id:10, league:'UBA', name:'Brutus the Blockhead', team:'GrizDen Griz', c1:'#FF5500', c2:'#111111', c3:'#FFFFFF', fur:'#ff5d0d', muzzle:'#ffd5a3', species:'bear', bodyStyle:'bricks', hat:'flattop', prop:'stamp', foot:'sneakers', brow:'#111111', pwr:9, spd:7, sweetPos:21, sweetWidth:12, vfx:'stamp', finisher:'The Rejected Stamp Spike', desc:'Giant "REJECTED!" stamp forehead spike.', grizzTag:'brick-shouldered stamp-wielding orange bear' },
+    { id:11, league:'UBA', name:'Brrr-nie the Shiver-Bear', team:'Boreal Bruins', c1:'#003366', c2:'#66CCFF', c3:'#FFFFFF', fur:'#b8c2cc', muzzle:'#e6f2ff', species:'icebear', bodyStyle:'knit', hat:'toque', prop:'icicle', foot:'boots', brow:'#003366', pwr:7, spd:9, sweetPos:35, sweetWidth:13, vfx:'ice', finisher:'The Sub-Zero Ice-Block Toss', desc:'Freezes foe solid and bowls them over ropes.', grizzTag:'shivering icicle-snout bruin' },
+    { id:12, league:'UBA', name:'Barnaby Buzz-Bear', team:'Appalachian Growlers', c1:'#16161c', c2:'#FFB612', c3:'#FFFFFF', fur:'#282830', muzzle:'#c49f6c', species:'bear', bodyStyle:'hoopstripe', hat:'beanie', prop:'bball', foot:'sneakers', brow:'#FFB612', pwr:8, spd:9, sweetPos:31, sweetWidth:14, vfx:'dunk', finisher:'The Holler Rim-Rattler Slam', desc:'Basketball tomahawk dunk out of the ring.', grizzTag:'bug-eyed hinged-jaw mountain bear' },
+    { id:13, league:'UBA', name:'Rattlebones Rex', team:'Great Lake Fossils', c1:'#007575', c2:'#663399', c3:'#F5F2EB', fur:'#008c8c', muzzle:'#a8f0e8', species:'bear', bodyStyle:'ribcage', hat:'mohawk', prop:'bones', foot:'sneakers', brow:'#663399', pwr:8, spd:9, sweetPos:33, sweetWidth:13, vfx:'elbow', finisher:'The Extinction Elbow-Drop', desc:'Top-turnbuckle catapult elbow.', grizzTag:'mohawked mini-trampoline cave bear' },
+    { id:14, league:'UBA', name:'Slick Willie Jaws', team:'Metropolitan Trappers', c1:'#0B42A5', c2:'#FFD700', c3:'#7A868C', fur:'#859299', muzzle:'#cdd6db', species:'trapper', bodyStyle:'tracksuit', hat:'beartrap', prop:'chain', foot:'sneakers', brow:'#111111', pwr:9, spd:8, sweetPos:25, sweetWidth:11, vfx:'trap', finisher:'The Bear-Trap Spring Launch', desc:'Plush trap-head snap and backward catapult.', grizzTag:'plush bear-trap-headed villain' },
+    { id:15, league:'UBA', name:'Kermode "High-Roller" Jack', team:'Sun Valley Spirit Bears', c1:'#00A896', c2:'#FF5964', c3:'#FFD700', fur:'#f2f4f7', muzzle:'#ffffff', species:'spiritbear', bodyStyle:'casino', hat:'shades_gold', prop:'dice', foot:'sneakers', brow:'#00A896', pwr:7, spd:9, sweetPos:37, sweetWidth:14, vfx:'dice', finisher:'The Snake-Eyes Dice Roll', desc:'Giant plush dice ankle trip spin-out.', grizzTag:'casino-dice-rolling spirit bear' },
+    { id:16, league:'UBA', name:'Maximus Frostbite', team:'Rocky Mountain Polar Bears', c1:'#1E3A8A', c2:'#4CC9F0', c3:'#FFFFFF', fur:'#eef5ff', muzzle:'#ffffff', species:'polar', bodyStyle:'ski', hat:'goggles', prop:'oxytank', foot:'boots', brow:'#1E3A8A', pwr:9, spd:7, sweetPos:23, sweetWidth:12, vfx:'wind', finisher:'The Avalanche Air-Cannon Blast', desc:'Pressurized oxygen snow-gust blast.', grizzTag:'oxygen-tank polar bear' },
+    { id:17, league:'UBA', name:'Snooze-Alarm Sam', team:'Pacific City Hibernators', c1:'#E03A3E', c2:'#00471B', c3:'#FFFFFF', fur:'#70482c', muzzle:'#e6cba8', species:'bear', bodyStyle:'pajamas', hat:'nightcap', prop:'clock', foot:'hightops', brow:'#E03A3E', pwr:7, spd:10, sweetPos:38, sweetWidth:15, vfx:'windmill', finisher:'The Wake-Up Windmill Kick', desc:'Belt alarm rings, seven-flip windmill kick.', grizzTag:'pajama-wearing nightcap flipper' },
+    { id:18, league:'UBA', name:'Bongo Kahuna', team:'Key Island Tropic Pandas', c1:'#FF5CA8', c2:'#00C49A', c3:'#FFE066', fur:'#f4f4f6', muzzle:'#ffffff', species:'panda', bodyStyle:'hawaiian', hat:'shades_pink', prop:'bazooka', foot:'flipflops', brow:'#FF5CA8', pwr:7, spd:9, sweetPos:34, sweetWidth:14, vfx:'tshirt', finisher:'The Bamboo Bazooka T-Shirt Blast', desc:'Point-blank rolled T-shirt cannon blast.', grizzTag:'Hawaiian-shirted bamboo-cannon panda' },
+    { id:19, league:'UBA', name:'Jazzy Crawdad-Bear', team:'Delta Blues', c1:'#5B2C83', c2:'#FFB81C', c3:'#00843D', fur:'#634229', muzzle:'#e3c7a1', species:'bear', bodyStyle:'mardigras', hat:'porkpie', prop:'sax', foot:'spats', brow:'#FFB81C', pwr:8, spd:8, sweetPos:29, sweetWidth:13, vfx:'confetti', finisher:'The Bourbon Street Brass Riff', desc:'Thunderous sax low note & confetti shockwave.', grizzTag:'saxophone-blasting Mardi Gras bear' },
+
+    // --- PART 3: GDHL (8) ---
+    { id:20, league:'GDHL', name:'Ti-Ours Boum-Boum', team:"Saint Lawrence L'Ours", c1:'#9E1B32', c2:'#F3E9D2', c3:'#0F1E36', fur:'#a82038', muzzle:'#f5dcc4', species:'bear', bodyStyle:'scarf', hat:'tuque', prop:'drum', foot:'skates', brow:'#111111', pwr:8, spd:9, sweetPos:32, sweetWidth:14, vfx:'drum', finisher:'The Sacred Forum Drum-Roll', desc:'Traps foe in giant bass drum & boots it through ropes.', grizzTag:'bass-drum-banging crimson Muppet' },
+    { id:21, league:'GDHL', name:'Brutus Trapper-Jaw', team:'Capitol City Pelts', c1:'#C8102E', c2:'#002868', c3:'#FFFFFF', fur:'#63442c', muzzle:'#e8c9a8', species:'trapper', bodyStyle:'hockeyyoke', hat:'bearskin', prop:'gloves', foot:'skates', brow:'#111111', pwr:10, spd:6, sweetPos:19, sweetWidth:11, vfx:'ram', finisher:'The Capitol Open-Ice Hip Check', desc:'Bone-rattling across-ring hip check.', grizzTag:'bearskin-hatted cartoon villain' },
+    { id:22, league:'GDHL', name:'Polly North-Paw', team:'Boreal Polaris', c1:'#00843D', c2:'#FFB81C', c3:'#FFFFFF', fur:'#009444', muzzle:'#c8f2cf', species:'bear', bodyStyle:'star', hat:'antenna', prop:'sled', foot:'skates', brow:'#111111', pwr:7, spd:9, sweetPos:35, sweetWidth:14, vfx:'sled', finisher:'The North-Star Foam Sled Wipeout', desc:'Belly-first foam toboggan shin ram.', grizzTag:'antenna-headed green foam-sled bear' },
+    { id:23, league:'GDHL', name:'Motor-City Bruin', team:'Great Lakes Blue Bears', c1:'#00205B', c2:'#FFFFFF', c3:'#A2AAAD', fur:'#0c327a', muzzle:'#b8cde8', species:'bear', bodyStyle:'hubcap', hat:'none', prop:'hubcap', foot:'skates', brow:'#C8D2DC', pwr:9, spd:7, sweetPos:24, sweetWidth:12, vfx:'discus', finisher:'The Dynasty Chrome Hubcap Frisbee', desc:'Spinning chrome hubcap discus throw.', grizzTag:'chrome-hubcap-wearing royal blue bear' },
+    { id:24, league:'GDHL', name:'Blaze Yeti-Grizz', team:'Rocky Mountain Chinook', c1:'#C8102E', c2:'#FFFFFF', c3:'#F1BE48', fur:'#edf2f7', muzzle:'#ffffff', species:'yeti', bodyStyle:'flames', hat:'goggles', prop:'siren', foot:'flameboots', brow:'#F1BE48', pwr:8, spd:9, sweetPos:31, sweetWidth:13, vfx:'wind', finisher:'The Chinook Avalanche Siren', desc:'Hand-held siren gale-force windstorm.', grizzTag:'avalanche-siren mountain yeti' },
+    { id:25, league:'GDHL', name:'Frosty Barn-Burner', team:'Athabasca Glaciers', c1:'#004E59', c2:'#4B286D', c3:'#C4CED4', fur:'#dcf5f7', muzzle:'#ffffff', species:'icebear', bodyStyle:'glacier', hat:'visor', prop:'flag', foot:'skates', brow:'#4B286D', pwr:7, spd:10, sweetPos:37, sweetWidth:15, vfx:'cyclone', finisher:'The Checkered-Flag Tornado', desc:'Supersonic checkered-flag mini-cyclone.', grizzTag:'checkered-flag-waving glacier bear' },
+    { id:26, league:'GDHL', name:'Pinchy Claw-Bear', team:'Maritime Claws', c1:'#007A78', c2:'#C8102E', c3:'#FFB81C', fur:'#d41c38', muzzle:'#ffaba6', species:'lobsterbear', bodyStyle:'stripe', hat:'none', prop:'claws', foot:'galoshes', brow:'#111111', pwr:9, spd:8, sweetPos:27, sweetWidth:13, vfx:'slingshot', finisher:'The Atlantic Claw-Clamp Slingshot', desc:'Dual lobster-claw grab and slingshot launch.', grizzTag:'rubber-booted lobster-bear' },
+    { id:27, league:'GDHL', name:'Slippery Sam Sockeye', team:'Cascadia Bay Salmon', c1:'#004B35', c2:'#E04F3E', c3:'#007791', fur:'#e85b4a', muzzle:'#ffb8a8', species:'salmon', bodyStyle:'flannel', hat:'finhelmet', prop:'tail', foot:'skates', brow:'#004B35', pwr:7, spd:10, sweetPos:38, sweetWidth:14, vfx:'tail', finisher:'The Upstream Tail-Whip', desc:'Springing salmon flop into spinning tail-fin kick.', grizzTag:'flannel-wearing kung-fu salmon' },
+
+    // --- PART 4: UMLBA (8) ---
+    { id:28, league:'UMLBA', name:'Captain Barnacle Bear', team:'Sunbelt Pirates', c1:'#16161c', c2:'#FFB81C', c3:'#C8102E', fur:'#664328', muzzle:'#e6caa4', species:'bear', bodyStyle:'pirate', hat:'tricorn', prop:'plank', foot:'pegleg', brow:'#C8102E', pwr:8, spd:8, sweetPos:28, sweetWidth:13, vfx:'plank', finisher:'Walk the Plank Broadside', desc:'Plank diving-board launch into bleachers.', grizzTag:'peg-legged parrot-wearing pirate bear' },
+    { id:29, league:'UMLBA', name:'Bronx-Bomber Bruiser', team:'Metropolitan Empires', c1:'#FFFFFF', c2:'#0C2340', c3:'#FFD700', fur:'#6e4b32', muzzle:'#e8cca8', species:'bear', bodyStyle:'pinstripe', hat:'newsboy', prop:'goldbat', foot:'cleats', brow:'#111111', pwr:10, spd:7, sweetPos:22, sweetWidth:11, vfx:'uppercut', finisher:'The Monument Golden-Bat Swing', desc:'Golden bat line-drive swing.', grizzTag:'smug golden-bat pinstripe bruiser' },
+    { id:30, league:'UMLBA', name:'Chomper Fin-Bear', team:'Harbour Bay Bearsharks', c1:'#006341', c2:'#EFB21E', c3:'#FFFFFF', fur:'#664e3a', muzzle:'#e6cca8', species:'bear', bodyStyle:'stripe', hat:'sharkfin', prop:'fin', foot:'cleats', brow:'#EFB21E', pwr:9, spd:8, sweetPos:26, sweetWidth:13, vfx:'torpedo', finisher:'The Bay-Wave Fin Torpedo', desc:'Headfirst dorsal-fin torpedo dive.', grizzTag:'dorsal-fin-strapped bearshark' },
+    { id:31, league:'UMLBA', name:'Orbit-Bear Buzz', team:'San Petrol Cosmos', c1:'#DCE3EC', c2:'#EB6E1F', c3:'#002D62', fur:'#cfd8e3', muzzle:'#f4f7fb', species:'bear', bodyStyle:'rainbow', hat:'spaceant', prop:'moonboots', foot:'moonboots', brow:'#EB6E1F', pwr:8, spd:9, sweetPos:33, sweetWidth:14, vfx:'stomp', finisher:'The Zero-G Moon-Boot Stomp', desc:'Rafters bounce into meteoric moon-boot stomp.', grizzTag:'silver-foil spacesuit astronaut bear' },
+    { id:32, league:'UMLBA', name:'Ivy-League Benny', team:'Great Lakes Bearcubs', c1:'#0E3386', c2:'#CC3433', c3:'#FFFFFF', fur:'#704728', muzzle:'#ebd0ab', species:'bear', bodyStyle:'vest', hat:'backcap', prop:'broom', foot:'cleats', brow:'#CC3433', pwr:7, spd:8, sweetPos:30, sweetWidth:14, vfx:'sweep', finisher:'The Clean-Sweep Giant Broom', desc:'Giant push-broom canvas sweep.', grizzTag:'backward-cap push-broom bear cub' },
+    { id:33, league:'UMLBA', name:'Buster Silver-Fur', team:'Sun Valley Silverbacks', c1:'#4B286D', c2:'#00A896', c3:'#C49A6C', fur:'#a4acb5', muzzle:'#e6e9ed', species:'silverback', bodyStyle:'stripe', hat:'shades_teal', prop:'atv', foot:'cleats', brow:'#4B286D', pwr:9, spd:8, sweetPos:25, sweetWidth:12, vfx:'atv', finisher:'The Desert ATV Pit-Maneuver', desc:'Warning-track ATV heel clip in turquoise dust.', grizzTag:'wraparound-shades ATV silverback' },
+    { id:34, league:'UMLBA', name:'Boule-de-Neige', team:'Saint Lawrence Le Bois', c1:'#003087', c2:'#FF6600', c3:'#E4002B', fur:'#ff6b14', muzzle:'#ffd9b0', species:'bear', bodyStyle:'tricolor', hat:'pinwheel', prop:'pinwheel', foot:'clogs', brow:'#111111', pwr:7, spd:9, sweetPos:34, sweetWidth:14, vfx:'cyclone', finisher:'The Tricolor Pinwheel Hurricane', desc:'Blinding-speed pinwheel cap suction fling.', grizzTag:'wooden-clogged pinwheel timber bear' },
+    { id:35, league:'UMLBA', name:'Rip-Tide Ronnie', team:'Key Island Surf', c1:'#00A3E0', c2:'#4B286D', c3:'#FF5CA8', fur:'#825636', muzzle:'#edd2ad', species:'bear', bodyStyle:'boardshorts', hat:'none', prop:'surfboard', foot:'flipflops', brow:'#4B286D', pwr:8, spd:9, sweetPos:32, sweetWidth:14, vfx:'wave', finisher:'The Hang-Ten Surfboard Wipeout', desc:'Foam surfboard tidal-wave wipeout.', grizzTag:'surfboard-riding neon-shorts bear' }
+  ];
+
+  // =========================================================================
+  // 2. COLOR SHADING & LATE-SNES 16-BIT PIXEL HELPERS
+  // =========================================================================
+  const shadeCache = new Map();
+  function shadeHex(hex, percent) {
+    const key = hex + '|' + percent;
+    if (shadeCache.has(key)) return shadeCache.get(key);
+    let c = hex.replace('#', '');
+    if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+    const num = parseInt(c, 16);
+    let r = (num >> 16) + percent;
+    let g = ((num >> 8) & 0x00FF) + percent;
+    let b = (num & 0x0000FF) + percent;
+    r = Math.max(0, Math.min(255, Math.round(r)));
+    g = Math.max(0, Math.min(255, Math.round(g)));
+    b = Math.max(0, Math.min(255, Math.round(b)));
+    // Slight RGB555 SNES channel quantization (8-step)
+    r = r & 0xF8; g = g & 0xF8; b = b & 0xF8;
+    const out = '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    shadeCache.set(key, out);
+    return out;
+  }
+
+  function pxRect(c, x, y, w, h, fill, outline = null) {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    if (fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
+    if (outline) { c.strokeStyle = outline; c.lineWidth = 1.5; c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+  }
+
+  // Shaded 16-bit SNES box with top-left highlight & bottom-right shadow bevel
+  function pxShadedBox(c, x, y, w, h, baseCol, outline = '#090d16', hi = 34, sh = -36) {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    c.fillStyle = baseCol;
+    c.fillRect(x, y, w, h);
+    if (w >= 4 && h >= 4) {
+      c.fillStyle = shadeHex(baseCol, hi);
+      c.fillRect(x + 1, y + 1, Math.max(1, w - 3), 2);
+      c.fillRect(x + 1, y + 1, 2, Math.max(1, h - 3));
+      c.fillStyle = shadeHex(baseCol, sh);
+      c.fillRect(x + 2, y + h - 3, Math.max(1, w - 3), 2);
+      c.fillRect(x + w - 3, y + 2, 2, Math.max(1, h - 3));
+    }
+    if (outline) {
+      c.strokeStyle = outline;
+      c.lineWidth = 1.5;
+      c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
+  }
+
+  // =========================================================================
+  // 3. PERSISTENCE (BEST STREAK & DEFEATED KOs)
+  // =========================================================================
+  const LS_KEY = 'gdbc_mascot_blitz_97_v2';
+  let saveData = { bestStreak: 0, koIds: [] };
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.bestStreak === 'number') saveData.bestStreak = parsed.bestStreak;
+      if (Array.isArray(parsed.koIds)) saveData.koIds = parsed.koIds;
+    }
+  } catch (e) {}
+  function persistSave() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(saveData)); } catch (e) {}
+  }
+
+  // =========================================================================
+  // 4. PROCEDURAL 16-BIT WEB AUDIO ENGINE (MUSIC + SFX)
+  // =========================================================================
+  const AudioEngine = {
+    ctx: null,
+    sfxOn: true,
+    musicOn: true,
+    unlocked: false,
+    musicTimer: null,
+    step: 0,
+
+    unlock() {
+      if (this.unlocked && this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.unlocked = true;
+        if (this.musicOn) this.startMusic();
+      } catch (e) {}
+    },
+
+    tone(freq, dur, type = 'square', gain = 0.08, endFreq = null, delay = 0) {
+      if (!this.sfxOn || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+        g.gain.setValueAtTime(gain, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    },
+
+    noise(dur, gain = 0.09, cutoff = 1200, delay = 0) {
+      if (!this.sfxOn || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime + delay;
+        const bufSize = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, now);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(gain, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(f); f.connect(g); g.connect(this.ctx.destination);
+        src.start(now);
+      } catch (e) {}
+    },
+
+    ringBell() {
+      [0, 0.2, 0.4].forEach(d => {
+        this.tone(1046, 0.28, 'triangle', 0.11, 1020, d);
+        this.tone(2093, 0.18, 'sine', 0.06, 2060, d);
+      });
+    },
+    rampHorn() {
+      this.noise(0.5, 0.07, 900);
+      this.tone(196, 0.32, 'sawtooth', 0.08, 293, 0);
+      this.tone(293, 0.42, 'sawtooth', 0.09, 392, 0.14);
+    },
+    meterStart() { this.tone(330, 0.11, 'square', 0.07, 660); },
+    lockPower() { this.tone(523, 0.08, 'square', 0.09, 784); this.tone(1046, 0.06, 'triangle', 0.07, 1046, 0.03); },
+    bullseye() {
+      this.tone(523, 0.16, 'sawtooth', 0.09, 523, 0);
+      this.tone(659, 0.16, 'sawtooth', 0.09, 659, 0.05);
+      this.tone(784, 0.2, 'sawtooth', 0.09, 784, 0.1);
+      this.tone(1046, 0.34, 'square', 0.09, 1046, 0.16);
+    },
+    miss() { this.tone(180, 0.22, 'sawtooth', 0.1, 95); },
+    apexSlowHit() {
+      this.tone(240, 0.55, 'sawtooth', 0.12, 55);
+      this.noise(0.35, 0.14, 900);
+    },
+    ropeTwang() {
+      this.tone(145, 0.25, 'triangle', 0.12, 220);
+      this.tone(220, 0.2, 'sine', 0.08, 95, 0.08);
+    },
+    ragdollThud() {
+      this.noise(0.18, 0.16, 520);
+      this.tone(110, 0.16, 'sine', 0.16, 36);
+    },
+    slamBoards() {
+      this.noise(0.28, 0.19, 1800);
+      this.tone(115, 0.24, 'square', 0.12, 42);
+      this.tone(440, 0.12, 'triangle', 0.07, 180, 0.05);
+    },
+    finisherBoom() {
+      this.noise(0.6, 0.22, 1600);
+      this.tone(160, 0.55, 'sawtooth', 0.16, 34);
+      this.tone(440, 0.24, 'square', 0.11, 880, 0.05);
+      this.tone(120, 0.65, 'sine', 0.2, 26, 0.12);
+    },
+    flashSnap() { this.noise(0.045, 0.045, 3400); },
+    newKingFanfare() {
+      const notes = [392, 523, 659, 784, 659, 784, 1046];
+      const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6, 0.74];
+      notes.forEach((n, i) => {
+        this.tone(n, i === 6 ? 0.55 : 0.14, 'sawtooth', 0.09, n, times[i]);
+        this.tone(n / 2, i === 6 ? 0.55 : 0.14, 'square', 0.05, n / 2, times[i]);
+      });
+    },
+
+    startMusic() {
+      if (this.musicTimer) return;
+      const bass = [73.4, 73.4, 0, 73.4, 87.3, 0, 98.0, 92.5, 73.4, 73.4, 0, 110.0, 98.0, 87.3, 82.4, 73.4];
+      const brass = [0, 293.7, 0, 0, 349.2, 0, 392.0, 0, 0, 293.7, 0, 440.0, 392.0, 0, 329.6, 0];
+      this.musicTimer = setInterval(() => {
+        if (!this.musicOn || !this.ctx || this.ctx.state !== 'running') return;
+        const i = this.step % 16;
+        const now = this.ctx.currentTime;
+        if (bass[i] > 0) {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(bass[i], now);
+          const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620;
+          g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(f); f.connect(g); g.connect(this.ctx.destination);
+          o.start(now); o.stop(now + 0.15);
+        }
+        if (brass[i] > 0) {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'square'; o.frequency.setValueAtTime(brass[i], now);
+          g.gain.setValueAtTime(0.022, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now); o.stop(now + 0.19);
+        }
+        if (i % 4 === 0) {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(125, now); o.frequency.exponentialRampToValueAtTime(36, now + 0.09);
+          g.gain.setValueAtTime(0.075, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.11);
+        } else if (i % 4 === 2) {
+          const bufSize = Math.floor(this.ctx.sampleRate * 0.06);
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let k = 0; k < bufSize; k++) d[k] = Math.random() * 2 - 1;
+          const s = this.ctx.createBufferSource(); s.buffer = buf;
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.03, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          s.connect(g); g.connect(this.ctx.destination); s.start(now);
+        }
+        this.step++;
+      }, 155);
+    },
+    stopMusic() {
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    }
+  };
+
+  // =========================================================================
+  // 5. HIGH-DETAIL LATE-SNES 16-BIT MASCOT ART RENDERER (ALL 36 MASCOTS)
+  //    Modular parts (Torso, Head+Hat, Arm+Prop, Leg+Footwear) so BOTH
+  //    standing sprites AND articulated ragdolls share identical rich pixel art!
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const W = 720, H = 450;
+
+  function drawFootwear(c, m, x, y, isRight) {
+    const O = '#090d16';
+    if (m.foot === 'pegleg' && isRight) {
+      pxShadedBox(c, x + 2, y - 3, 5, 9, '#8b5a2b', O, 28, -32);
+      pxRect(c, x + 2, y + 4, 5, 2, '#4a2e12');
+      return;
+    }
+    if (m.foot === 'galoshes') {
+      pxShadedBox(c, x - 1, y - 4, 12, 9, '#ffe033', O, 35, -36);
+      pxRect(c, x, y - 4, 10, 2, '#c60c30');
+      pxRect(c, x - 1, y + 3, 12, 2, '#1c1f26');
+    } else if (m.foot === 'waders') {
+      pxShadedBox(c, x - 1, y - 4, 12, 9, '#006778', O, 28, -32);
+      pxRect(c, x - 1, y + 3, 12, 2, '#d3bc8d');
+    } else if (m.foot === 'skates') {
+      pxShadedBox(c, x, y - 3, 11, 7, '#1d2430', O, 28, -24);
+      pxRect(c, x + 2, y - 2, 4, 2, '#fff');
+      pxRect(c, x - 1, y + 4, 13, 2, '#dce8f5', O);
+    } else if (m.foot === 'moonboots') {
+      pxShadedBox(c, x - 2, y - 4, 14, 9, '#dce5f0', O, 28, -36);
+      pxRect(c, x, y - 2, 10, 2, '#eb6e1f');
+      pxRect(c, x - 2, y + 3, 14, 2, '#5e6f82');
+    } else if (m.foot === 'clogs') {
+      pxShadedBox(c, x - 1, y - 2, 12, 7, '#a8672b', O, 32, -36);
+      pxRect(c, x + 8, y - 3, 3, 3, '#c48141');
+    } else if (m.foot === 'flipflops') {
+      pxShadedBox(c, x, y - 2, 10, 5, m.fur, O, 24, -24);
+      pxRect(c, x - 1, y + 2, 12, 3, '#ff5ca8', O);
+      pxRect(c, x + 4, y - 1, 3, 3, '#ffe066');
+    } else if (m.foot === 'sandals') {
+      pxShadedBox(c, x, y - 2, 11, 6, m.fur, O, 20, -24);
+      pxRect(c, x, y + 2, 11, 3, '#7d4a22', O);
+      pxRect(c, x + 2, y - 2, 2, 4, '#7d4a22');
+      pxRect(c, x + 6, y - 2, 2, 4, '#7d4a22');
+    } else if (m.foot === 'spurs') {
+      pxShadedBox(c, x, y - 3, 11, 8, '#7a4522', O, 28, -32);
+      pxRect(c, x - 4, y, 4, 3, '#ffd700', O);
+    } else if (m.foot === 'spats') {
+      pxShadedBox(c, x, y - 3, 11, 8, '#f4f6fa', O, 20, -32);
+      pxRect(c, x, y + 2, 11, 3, '#111');
+      pxRect(c, x + 3, y - 1, 2, 2, '#111');
+    } else if (m.foot === 'bark') {
+      pxShadedBox(c, x - 1, y - 5, 11, 9, '#6e3f1d', O, 24, -30);
+      pxRect(c, x + 2, y - 4, 2, 7, '#4a260e');
+      pxRect(c, x + 6, y - 4, 2, 7, '#8f562b');
+    } else if (m.foot === 'flameboots') {
+      pxShadedBox(c, x, y - 4, 11, 9, '#c8102e', O, 30, -30);
+      pxRect(c, x + 1, y - 3, 9, 3, '#f1be48');
+      pxRect(c, x + 3, y - 4, 3, 2, '#ff6b00');
+    } else if (m.foot === 'hightops') {
+      pxShadedBox(c, x, y - 4, 12, 8, '#00471b', O, 28, -28);
+      pxRect(c, x + 1, y - 3, 10, 2, '#e03a3e');
+      pxRect(c, x, y + 3, 12, 2, '#fff');
+    } else {
+      // Sneakers / cleats / boots
+      pxShadedBox(c, x, y - 3, 11, 7, m.c2 === '#FFFFFF' ? m.c1 : m.c2, O, 30, -32);
+      pxRect(c, x + 1, y + 2, 9, 2, '#fff');
+    }
+  }
+
+  function drawTorsoPart(c, m) {
+    const O = '#090d16';
+    // Back Props (shark fin, Viking cape, oxygen tank, parrot)
+    if (m.prop === 'fin' || m.hat === 'sharkfin') {
+      c.fillStyle = '#5f6f7f'; c.strokeStyle = O; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(-11, -12); c.lineTo(-26, -24); c.lineTo(-10, 2); c.closePath();
+      c.fill(); c.stroke();
+      c.fillStyle = '#8b9cad';
+      c.beginPath(); c.moveTo(-12, -12); c.lineTo(-22, -20); c.lineTo(-13, -6); c.closePath();
+      c.fill();
+    }
+    if (m.hat === 'viking') {
+      pxShadedBox(c, -21, -13, 10, 22, '#c60c30', O, 30, -36);
+      pxRect(c, -19, 6, 6, 2, '#ffb612');
+    }
+    if (m.prop === 'oxytank') {
+      pxShadedBox(c, -21, -15, 9, 20, '#4cc9f0', O, 36, -34);
+      pxShadedBox(c, -19, -19, 5, 4, '#cfd8e3', O);
+      pxRect(c, -15, -13, 2, 14, '#ffffff');
+    }
+
+    // Core Shaded Jersey / Torso
+    pxShadedBox(c, -14, -14, 28, 25, m.c1, O, 28, -34);
+
+    // Rich Per-Mascot Torso Patterns
+    const st = m.bodyStyle;
+    if (st === 'stripe' || st === 'hoopstripe') {
+      pxShadedBox(c, -13, -5, 26, 7, m.c2, null, 24, -24);
+      pxRect(c, -13, 2, 26, 3, m.c3);
+      if (st === 'hoopstripe') { pxRect(c, -13, -11, 26, 4, m.c2); pxRect(c, -13, 6, 26, 3, m.c2); }
+    } else if (st === 'pelt') {
+      pxShadedBox(c, -13, -13, 26, 23, '#c98e38', null, 26, -32);
+      // Leopard spots + diagonal strap
+      pxRect(c, -9, -9, 4, 3, '#4a250e'); pxRect(c, 2, -6, 4, 4, '#4a250e');
+      pxRect(c, -4, 1, 5, 3, '#4a250e'); pxRect(c, 6, 3, 4, 3, '#4a250e');
+      pxRect(c, -13, -13, 7, 5, '#004c54');
+    } else if (st === 'roman') {
+      pxShadedBox(c, -12, -12, 24, 15, '#b87b32', O, 36, -36);
+      pxRect(c, -10, -6, 20, 2, '#ffb612');
+      pxRect(c, -10, -2, 20, 2, '#ffb612');
+      pxRect(c, -12, 3, 24, 6, '#5a1414');
+    } else if (st === 'soot') {
+      pxRect(c, -12, -6, 24, 6, '#ffb612');
+      pxRect(c, -8, -11, 5, 4, '#0c0f14');
+      pxRect(c, 4, 2, 6, 4, '#0c0f14');
+      pxRect(c, -2, -5, 4, 4, '#c60c30');
+    } else if (st === 'bolt') {
+      pxRect(c, -13, -6, 26, 6, '#c83e00');
+      c.fillStyle = '#ffe066';
+      c.fillRect(-3, -11, 7, 4); c.fillRect(-6, -7, 8, 4); c.fillRect(-2, -3, 7, 4); c.fillRect(-4, 1, 5, 4);
+    } else if (st === 'overalls') {
+      pxShadedBox(c, -11, -13, 4, 14, '#24529e', O);
+      pxShadedBox(c, 7, -13, 4, 14, '#24529e', O);
+      pxShadedBox(c, -12, -3, 24, 13, '#24529e', O, 24, -28);
+      pxRect(c, -9, -2, 2, 2, '#ffd700'); pxRect(c, 7, -2, 2, 2, '#ffd700');
+      pxRect(c, -5, 0, 10, 6, '#183a75', '#8fb6f0');
+    } else if (st === 'waders') {
+      pxShadedBox(c, -12, -6, 24, 16, '#006778', O, 26, -30);
+      pxRect(c, -9, -13, 3, 9, '#006778'); pxRect(c, 6, -13, 3, 9, '#006778');
+      pxRect(c, -9, -5, 3, 2, '#d3bc8d'); pxRect(c, 6, -5, 3, 2, '#d3bc8d');
+    } else if (st === 'crescent') {
+      pxRect(c, -12, -4, 24, 5, '#ff5964');
+      // Glowing yellow sun-bear chest crescent
+      pxShadedBox(c, -8, -12, 16, 9, '#ffca3a', O, 30, -25);
+      pxRect(c, -5, -13, 10, 4, m.c1);
+    } else if (st === 'chaps') {
+      pxRect(c, -13, -13, 26, 6, '#ffffff');
+      pxRect(c, -12, -4, 24, 5, '#c8102e');
+      pxShadedBox(c, -13, 2, 26, 8, '#7a461e', O, 24, -28);
+      pxRect(c, -3, 3, 6, 4, '#ffd700');
+    } else if (st === 'flannel') {
+      pxShadedBox(c, -13, -13, 26, 23, '#b82222', null, 24, -30);
+      pxRect(c, -13, -9, 26, 3, '#1a1a1f'); pxRect(c, -13, 0, 26, 3, '#1a1a1f');
+      pxRect(c, -8, -13, 3, 23, '#1a1a1f'); pxRect(c, 5, -13, 3, 23, '#1a1a1f');
+      pxRect(c, -3, -13, 6, 23, m.c2);
+    } else if (st === 'bricks') {
+      // Oversized foam brick-wall shoulder pads!
+      pxShadedBox(c, -20, -16, 11, 10, '#b83227', O, 28, -32);
+      pxShadedBox(c, 9, -16, 11, 10, '#b83227', O, 28, -32);
+      pxRect(c, -19, -12, 9, 1, '#e8e0d5'); pxRect(c, 10, -12, 9, 1, '#e8e0d5');
+      pxRect(c, -12, -4, 24, 6, '#111'); pxRect(c, -5, -3, 10, 4, '#fff');
+    } else if (st === 'ribcage') {
+      pxRect(c, -2, -12, 4, 20, '#f5f2eb');
+      for (let ry = -10; ry <= 4; ry += 5) pxShadedBox(c, -11, ry, 22, 3, '#f5f2eb', O, 15, -24);
+    } else if (st === 'tracksuit') {
+      pxRect(c, -1, -13, 2, 23, '#ffffff');
+      pxRect(c, -12, -13, 3, 23, '#ffd700'); pxRect(c, 9, -13, 3, 23, '#ffd700');
+      // Chunky gold chain
+      pxRect(c, -7, -11, 14, 3, '#ffd700', O);
+      pxRect(c, -3, -8, 6, 5, '#ffe066', O);
+    } else if (st === 'pajamas') {
+      for (let px = -12; px <= 10; px += 6) pxRect(c, px, -13, 3, 23, '#00471b');
+      pxRect(c, -12, 5, 24, 4, '#111');
+      pxShadedBox(c, 3, 2, 8, 8, '#ffd700', O); // Belt alarm clock!
+      pxRect(c, 5, 4, 4, 4, '#fff');
+    } else if (st === 'hawaiian') {
+      pxRect(c, -4, -13, 8, 23, '#f4f4f6'); // Unbuttoned fuzzy panda belly
+      pxRect(c, -11, -9, 4, 4, '#ffe066'); pxRect(c, 7, -4, 4, 4, '#00e5ff');
+      pxRect(c, -10, 2, 4, 4, '#00e5ff'); pxRect(c, 8, -11, 3, 3, '#ffe066');
+    } else if (st === 'mardigras') {
+      pxRect(c, -13, -13, 9, 23, '#5b2c83');
+      pxRect(c, -4, -13, 8, 23, '#ffb81c');
+      pxRect(c, 4, -13, 9, 23, '#00843d');
+    } else if (st === 'scarf') {
+      pxRect(c, -13, -4, 26, 6, '#f3e9d2');
+      pxRect(c, -13, -2, 26, 2, '#0f1e36');
+      pxShadedBox(c, -14, -14, 28, 5, '#f3e9d2', O);
+      pxShadedBox(c, 4, -11, 6, 15, '#0f1e36', O);
+      pxRect(c, 5, -8, 4, 3, '#f3e9d2'); pxRect(c, 5, -2, 4, 3, '#f3e9d2');
+    } else if (st === 'hockeyyoke') {
+      pxShadedBox(c, -13, -13, 26, 7, '#ffffff', null, 14, -22);
+      pxRect(c, -13, -6, 26, 3, '#002868');
+      pxRect(c, -13, 4, 26, 4, '#002868');
+      pxShadedBox(c, 5, 3, 9, 9, '#f0ead6', O); // Vintage goalie mask on belt
+    } else if (st === 'hubcap') {
+      pxRect(c, -13, -6, 26, 5, '#ffffff');
+      // Chrome hubcap belt title
+      pxShadedBox(c, -7, 1, 14, 9, '#dce5f0', O, 35, -40);
+      pxRect(c, -3, 3, 6, 5, '#64748b');
+      pxRect(c, -1, 4, 2, 2, '#ffffff');
+    } else if (st === 'pinstripe') {
+      for (let px = -11; px <= 11; px += 4) pxRect(c, px, -13, 1, 23, '#0c2340');
+      pxRect(c, -13, -13, 26, 3, '#0c2340');
+      pxRect(c, -5, -7, 10, 6, '#0c2340');
+    } else if (st === 'rainbow') {
+      pxRect(c, -13, -9, 26, 4, '#c8102e');
+      pxRect(c, -13, -5, 26, 4, '#eb6e1f');
+      pxRect(c, -13, -1, 26, 4, '#ffca3a');
+      pxRect(c, -3, -7, 6, 6, '#002d62');
+    } else if (st === 'vest') {
+      for (let px = -11; px <= 11; px += 4) pxRect(c, px, -13, 1, 23, '#ffffff');
+      pxShadedBox(c, -11, -11, 22, 18, '#0e3386', O);
+      pxRect(c, -5, -8, 10, 10, '#cc3433', '#fff');
+    } else if (st === 'pirate') {
+      pxRect(c, -12, -8, 24, 4, '#ffb81c');
+      pxRect(c, -12, 0, 24, 4, '#c8102e');
+      // Toy parrot on shoulder!
+      pxShadedBox(c, -16, -21, 7, 8, '#16a34a', O);
+      pxRect(c, -16, -21, 4, 3, '#ef4444');
+      pxRect(c, -10, -19, 3, 2, '#fbbf24');
+    } else if (st === 'boardshorts') {
+      pxRect(c, -13, -6, 26, 5, '#4b286d');
+      pxShadedBox(c, -13, 1, 26, 9, '#ff5ca8', O);
+      pxRect(c, -10, 3, 6, 4, '#00e5ff'); pxRect(c, 3, 3, 6, 4, '#ffe066');
+    } else {
+      pxRect(c, -12, -5, 24, 6, m.c2);
+      pxRect(c, -12, 2, 24, 3, m.c3);
+    }
+  }
+
+  function drawHeadPart(c, m, opts = {}) {
+    const O = '#090d16';
+    const hurt = opts.hurt || false;
+    const attack = opts.attack || false;
+    const hatOff = opts.hatOff || false;
+    const t = opts.time || 0;
+
+    // Ears
+    if (m.species !== 'salmon' && m.species !== 'trapper') {
+      const earCol = m.species === 'panda' ? '#14161c' : m.fur;
+      pxShadedBox(c, -17, -25, 9, 9, earCol, O, 28, -32);
+      pxShadedBox(c, 8, -25, 9, 9, earCol, O, 28, -32);
+      pxRect(c, -14, -22, 4, 4, m.species === 'panda' ? '#3a3f4c' : m.muzzle);
+      pxRect(c, 10, -22, 4, 4, m.species === 'panda' ? '#3a3f4c' : m.muzzle);
+    }
+
+    // Spiky Fur Tufts (Yeti / Sun Bear / Glacier / Silverback / Lobster)
+    if (m.species === 'sunbear' || m.species === 'yeti' || m.species === 'icebear' || m.species === 'silverback' || m.species === 'lobsterbear') {
+      const tuftCol = m.species === 'sunbear' ? '#ff5964' : m.species === 'icebear' ? '#66ccff' : m.species === 'lobsterbear' ? '#007a78' : m.fur;
+      pxRect(c, -19, -15, 5, 4, tuftCol, O);
+      pxRect(c, 14, -15, 5, 4, tuftCol, O);
+      pxRect(c, -18, -8, 4, 4, tuftCol, O);
+      pxRect(c, 14, -8, 4, 4, tuftCol, O);
+    }
+
+    // Oversized Muppet Head (4-tone late-SNES shading)
+    pxShadedBox(c, -15, -22, 30, 24, m.fur, O, 34, -38);
+    // Cheek highlights for 16-bit volume
+    pxRect(c, -12, -9, 4, 4, shadeHex(m.fur, 26));
+    pxRect(c, 8, -9, 4, 4, shadeHex(m.fur, -26));
+
+    // Species facial markings
+    if (m.species === 'panda') {
+      pxShadedBox(c, -12, -16, 9, 8, '#14161c', null, 18, -14);
+      pxShadedBox(c, 3, -16, 9, 8, '#14161c', null, 18, -14);
+    }
+    if (m.species === 'spiritbear') {
+      // Turquoise & coral war-paint cheek stripes
+      pxRect(c, -13, -8, 5, 2, '#00a896'); pxRect(c, -13, -5, 5, 2, '#ff5964');
+      pxRect(c, 8, -8, 5, 2, '#00a896'); pxRect(c, 8, -5, 5, 2, '#ff5964');
+    }
+
+    // Muzzle / Snout / Salmon Kype
+    if (m.species === 'salmon') {
+      pxShadedBox(c, 4, -13, 15, 11, '#ff9f94', O, 28, -32);
+      pxRect(c, 15, -5, 4, 4, '#ffd2c8', O); // Hooked kype jaw
+      pxRect(c, -13, -10, 4, 9, '#004b35'); // Gill plate
+    } else {
+      pxShadedBox(c, -8, -10, 18, 10, m.muzzle, O, 22, -26);
+      pxShadedBox(c, 1, -10, 7, 5, '#14161c', O, 34, -10);
+      pxRect(c, 2, -9, 2, 2, '#ffffff'); // Glossy nose glint
+      if (m.species === 'icebear') {
+        // Hanging cartoon icicles!
+        pxRect(c, 2, -5, 2, 6, '#9ce8ff');
+        pxRect(c, 6, -5, 2, 5, '#dff8ff');
+      }
+    }
+
+    // Expressive Hinged Muppet Mouth
+    const jawOpen = hurt ? 7 : attack ? 6 : (m.id === 12 ? 6 : 3);
+    pxRect(c, -5, -4, 13, jawOpen, '#590814', O);
+    if (jawOpen >= 4) {
+      pxRect(c, -3, -3, 9, 2, '#ffffff'); // Upper cartoon teeth
+      pxRect(c, -2, -1 + jawOpen - 3, 7, 2, '#ff5c77'); // Muppet tongue
+    }
+
+    // Eyes
+    if (hurt) {
+      // X-eyes when ragdolled or slammed!
+      c.strokeStyle = '#111'; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-10, -16); c.lineTo(-4, -11); c.moveTo(-4, -16); c.lineTo(-10, -11);
+      c.moveTo(4, -16); c.lineTo(10, -11); c.moveTo(10, -16); c.lineTo(4, -11);
+      c.stroke();
+    } else {
+      pxRect(c, -10, -16, 6, 6, '#ffffff', O);
+      pxRect(c, 4, -16, 6, 6, '#ffffff', O);
+      pxRect(c, -7, -14, 3, 3, '#111');
+      pxRect(c, 6, -14, 3, 3, '#111');
+      pxRect(c, -7, -15, 1, 1, '#fff');
+      pxRect(c, 6, -15, 1, 1, '#fff');
+    }
+
+    // Jagged Velcro Eyebrows
+    c.strokeStyle = m.brow || '#111'; c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(-12, -19); c.lineTo(-3, -15);
+    c.moveTo(12, -19); c.lineTo(3, -15);
+    c.stroke();
+
+    // Glasses / Goggles (stay on head)
+    if (m.hat === 'goggles') {
+      pxShadedBox(c, -13, -21, 26, 7, '#4cc9f0', O, 38, -32);
+      pxRect(c, -10, -19, 7, 3, '#ffffff');
+      pxRect(c, 3, -19, 7, 3, '#ffffff');
+    } else if (m.hat && (m.hat.startsWith('shades') || m.hat === 'visor')) {
+      const shCol = m.hat === 'shades_pink' ? '#ff5ca8' : m.hat === 'shades_teal' ? '#00a896' : m.hat === 'shades_gold' ? '#ffd700' : '#ff5964';
+      pxShadedBox(c, -13, -17, 26, 7, shCol, O, 40, -34);
+      pxRect(c, -10, -15, 6, 2, '#ffffff');
+      pxRect(c, 4, -15, 6, 2, '#ffffff');
+    }
+
+    // Hats / Helmets (pop off during ragdoll throws if hatOff!)
+    if (!hatOff) drawHatGraphic(c, m, t);
+  }
+
+  function drawHatGraphic(c, m, t = 0) {
+    const O = '#090d16';
+    const h = m.hat;
+    if (!h || h === 'none' || h === 'goggles' || h.startsWith('shades') || h === 'visor' || h === 'sharkfin') return;
+    if (h === 'souwester') {
+      pxShadedBox(c, -19, -27, 38, 6, '#ffe033', O, 35, -35);
+      pxShadedBox(c, -12, -35, 24, 9, '#ffd000', O, 35, -35);
+      pxRect(c, -12, -28, 24, 2, '#c60c30');
+    } else if (h === 'wildhair') {
+      pxShadedBox(c, -18, -31, 36, 12, '#472814', O, 24, -26);
+      pxRect(c, -15, -34, 7, 5, '#472814'); pxRect(c, -3, -36, 8, 6, '#5c361d'); pxRect(c, 8, -33, 7, 5, '#472814');
+    } else if (h === 'centurion') {
+      pxShadedBox(c, -15, -28, 30, 9, '#cd853f', O, 40, -38);
+      pxShadedBox(c, -6, -40, 16, 13, '#c60c30', O, 34, -36);
+      pxRect(c, -4, -38, 12, 2, '#ff6b76');
+    } else if (h === 'hardhat') {
+      pxShadedBox(c, -17, -29, 34, 9, '#ffca3a', O, 38, -35);
+      pxShadedBox(c, -4, -32, 8, 5, '#dce5f0', O);
+    } else if (h === 'viking') {
+      pxShadedBox(c, -15, -28, 30, 8, '#a0aab8', O, 36, -34);
+      pxShadedBox(c, -22, -34, 7, 10, '#f4f6fa', O, 22, -24);
+      pxShadedBox(c, 15, -34, 7, 10, '#f4f6fa', O, 22, -24);
+    } else if (h === 'engineer') {
+      pxShadedBox(c, -15, -30, 30, 10, '#2b5ea8', O, 32, -32);
+      for (let sx = -12; sx <= 10; sx += 5) pxRect(c, sx, -29, 2, 8, '#dce8ff');
+      pxRect(c, 10, -24, 9, 3, '#173869', O);
+    } else if (h === 'riverboat') {
+      pxShadedBox(c, -19, -26, 38, 5, '#e8cfa0', O, 26, -28);
+      pxShadedBox(c, -11, -34, 22, 9, '#f0dcaf', O, 26, -28);
+      pxRect(c, -11, -28, 22, 3, '#101820');
+    } else if (h === 'stetson') {
+      pxShadedBox(c, -21, -26, 42, 5, '#f5f5f5', O, 22, -28);
+      pxShadedBox(c, -11, -37, 22, 12, '#ffffff', O, 18, -28);
+      pxRect(c, -11, -28, 22, 3, '#4b286d');
+    } else if (h === 'headband') {
+      pxShadedBox(c, -16, -22, 32, 6, '#aa0000', O, 32, -32);
+      pxRect(c, -3, -21, 6, 4, '#ffb81c');
+    } else if (h === 'flattop') {
+      pxShadedBox(c, -15, -31, 30, 10, '#1a1c24', O, 26, -18);
+    } else if (h === 'toque') {
+      pxShadedBox(c, -15, -31, 30, 11, '#003366', O, 30, -30);
+      pxRect(c, -14, -24, 28, 3, '#66ccff');
+      pxShadedBox(c, -5, -37, 10, 7, '#ffffff', O);
+    } else if (h === 'beanie') {
+      pxShadedBox(c, -15, -29, 30, 9, '#16161c', O, 26, -20);
+      pxRect(c, -14, -26, 28, 3, '#ffb612');
+      pxRect(c, -5, -33, 10, 4, '#ffb612', O);
+    } else if (h === 'mohawk') {
+      pxShadedBox(c, -5, -38, 10, 17, '#7c3aed', O, 36, -34);
+      pxRect(c, -3, -36, 4, 13, '#c084fc');
+    } else if (h === 'beartrap') {
+      // Iconic plush spring-loaded bear-trap head top!
+      pxShadedBox(c, -18, -30, 36, 9, '#7a868c', O, 36, -36);
+      for (let tx = -14; tx <= 10; tx += 7) pxRect(c, tx, -22, 4, 5, '#ffffff', O);
+    } else if (h === 'nightcap') {
+      pxShadedBox(c, -15, -29, 30, 8, '#00471b', O, 28, -28);
+      pxShadedBox(c, -25, -30, 12, 7, '#e03a3e', O);
+      pxShadedBox(c, -28, -28, 5, 5, '#ffffff', O);
+    } else if (h === 'porkpie') {
+      pxShadedBox(c, -18, -26, 36, 5, '#5b2c83', O, 30, -30);
+      pxShadedBox(c, -11, -33, 22, 8, '#6f389e', O, 28, -28);
+      pxRect(c, -11, -28, 22, 3, '#ffb81c');
+    } else if (h === 'tuque') {
+      pxShadedBox(c, -15, -31, 30, 11, '#9e1b32', O, 32, -32);
+      pxRect(c, -14, -25, 28, 3, '#f3e9d2');
+      pxShadedBox(c, -4, -37, 8, 7, '#f3e9d2', O);
+    } else if (h === 'bearskin') {
+      pxShadedBox(c, -16, -38, 32, 18, '#4a301c', O, 28, -30);
+      pxRect(c, -12, -34, 4, 10, '#6e492c'); pxRect(c, 5, -33, 4, 9, '#321e0f');
+    } else if (h === 'antenna') {
+      pxShadedBox(c, -15, -27, 30, 7, '#00843d', O, 30, -30);
+      pxRect(c, -2, -39, 4, 12, '#e8eef5', O);
+      const glow = Math.floor(t * 8) % 2 === 0 ? '#ffe066' : '#ff9f1c';
+      pxShadedBox(c, -5, -44, 10, 7, glow, O);
+    } else if (h === 'finhelmet') {
+      pxShadedBox(c, -15, -28, 30, 8, '#007791', O, 30, -30);
+      pxShadedBox(c, -4, -36, 8, 9, '#004b35', O);
+    } else if (h === 'tricorn') {
+      pxShadedBox(c, -20, -27, 40, 8, '#181a22', O, 26, -18);
+      pxShadedBox(c, -11, -34, 22, 8, '#181a22', O, 26, -18);
+      pxRect(c, -19, -22, 38, 2, '#ffb81c');
+      pxRect(c, -3, -31, 6, 5, '#ffffff');
+    } else if (h === 'newsboy') {
+      pxShadedBox(c, -16, -29, 32, 8, '#0c2340', O, 30, -28);
+      pxRect(c, 8, -24, 10, 3, '#1a3a66', O);
+    } else if (h === 'spaceant') {
+      pxShadedBox(c, -16, -28, 32, 8, '#dce3ec', O, 26, -32);
+      pxRect(c, -2, -38, 4, 10, '#eb6e1f', O);
+      pxShadedBox(c, -4, -42, 8, 5, '#ffca3a', O);
+    } else if (h === 'backcap') {
+      pxShadedBox(c, -15, -28, 30, 7, '#0e3386', O, 32, -30);
+      pxRect(c, -21, -24, 8, 3, '#cc3433', O);
+    } else if (h === 'pinwheel') {
+      pxShadedBox(c, -15, -28, 30, 8, '#003087', O, 30, -28);
+      c.save();
+      c.translate(0, -35);
+      c.rotate(t * 9);
+      pxRect(c, -8, -3, 8, 6, '#ff6600', O);
+      pxRect(c, 0, -3, 8, 6, '#e4002b', O);
+      pxRect(c, -3, -8, 6, 8, '#ffffff', O);
+      pxRect(c, -3, 0, 6, 8, '#003087', O);
+      c.restore();
+    }
+  }
+
+  function drawHandProp(c, m) {
+    const O = '#090d16';
+    const p = m.prop;
+    if (p === 'claws') {
+      pxShadedBox(c, -2, -6, 15, 11, '#d41c38', O, 34, -36);
+      pxShadedBox(c, 6, -10, 9, 6, '#ff4757', O, 28, -30);
+      return;
+    }
+    if (p === 'foghorn') {
+      pxShadedBox(c, 2, -6, 15, 7, '#f0c419', O, 38, -36);
+      pxShadedBox(c, 15, -10, 6, 15, '#ffd94a', O, 42, -34);
+    } else if (p === 'club') {
+      pxShadedBox(c, 2, -20, 8, 25, '#8c5628', O, 32, -34);
+      pxShadedBox(c, 0, -24, 12, 9, '#663a16', O, 28, -30);
+      pxRect(c, 10, -22, 3, 3, '#e8eef5');
+    } else if (p === 'shield') {
+      pxShadedBox(c, 1, -14, 12, 22, '#9aa7b8', O, 38, -36);
+      pxShadedBox(c, 4, -8, 6, 10, '#ffb612', O);
+    } else if (p === 'ibeam') {
+      pxShadedBox(c, -4, -6, 26, 7, '#7f8fa6', O, 32, -34);
+      pxRect(c, -4, -8, 26, 2, '#c8d6e5');
+      pxRect(c, -4, 1, 26, 2, '#353b48');
+    } else if (p === 'hammer') {
+      pxShadedBox(c, 3, -16, 4, 20, '#784820', O);
+      pxShadedBox(c, -2, -25, 15, 10, '#b8c4d0', O, 40, -34);
+      pxRect(c, 2, -22, 6, 4, '#ffe066');
+    } else if (p === 'whistle') {
+      pxShadedBox(c, 2, -6, 12, 8, '#ffd700', O, 36, -34);
+      pxRect(c, 12, -4, 4, 4, '#b8860b');
+    } else if (p === 'washboard') {
+      pxShadedBox(c, 1, -14, 12, 20, '#cfd8e3', O, 32, -32);
+      for (let wy = -11; wy <= 3; wy += 3) pxRect(c, 3, wy, 8, 1, '#5e6f82');
+    } else if (p === 'lasso') {
+      c.strokeStyle = '#e0b973'; c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(11, -12, 8, 5, 0, 0, Math.PI * 2); c.stroke();
+    } else if (p === 'stamp') {
+      pxShadedBox(c, 1, -10, 14, 11, '#d90429', O, 34, -34);
+      pxShadedBox(c, 5, -17, 6, 8, '#2b2d42', O);
+      pxRect(c, 3, -6, 10, 3, '#fff');
+    } else if (p === 'bball') {
+      pxShadedBox(c, 2, -9, 13, 13, '#ff6b00', O, 34, -34);
+      pxRect(c, 2, -3, 13, 2, '#111'); pxRect(c, 8, -9, 2, 13, '#111');
+    } else if (p === 'dice') {
+      pxShadedBox(c, 2, -9, 11, 11, '#ffffff', O, 12, -28);
+      pxRect(c, 4, -7, 2, 2, '#111'); pxRect(c, 9, -2, 2, 2, '#111');
+    } else if (p === 'bazooka') {
+      pxShadedBox(c, -2, -7, 22, 8, '#8fa33e', O, 32, -32);
+      pxRect(c, 17, -8, 4, 10, '#ff5ca8', O);
+    } else if (p === 'sax') {
+      pxShadedBox(c, 2, -10, 6, 15, '#ffb81c', O, 36, -30);
+      pxShadedBox(c, 7, -1, 7, 7, '#ffe066', O);
+    } else if (p === 'drum') {
+      pxShadedBox(c, 1, -10, 15, 16, '#f4f6fa', O, 20, -28);
+      pxRect(c, 1, -10, 15, 4, '#9e1b32'); pxRect(c, 1, 2, 15, 4, '#0f1e36');
+    } else if (p === 'gloves') {
+      pxShadedBox(c, 0, -6, 11, 10, '#e8eef5', O, 20, -28);
+      pxRect(c, 2, -4, 7, 2, '#c8102e');
+    } else if (p === 'sled') {
+      pxShadedBox(c, 0, -14, 11, 22, '#00843d', O, 28, -28);
+      pxRect(c, 3, -10, 5, 14, '#ffb81c');
+    } else if (p === 'flag') {
+      pxRect(c, 3, -24, 3, 28, '#dce5f0', O);
+      pxShadedBox(c, 6, -24, 14, 10, '#ffffff', O);
+      pxRect(c, 6, -24, 7, 5, '#111'); pxRect(c, 13, -19, 7, 5, '#111');
+    } else if (p === 'plank') {
+      pxShadedBox(c, 1, -18, 9, 26, '#8c5628', O, 28, -32);
+      pxRect(c, 3, -14, 2, 18, '#5c3414');
+    } else if (p === 'goldbat') {
+      pxShadedBox(c, 3, -24, 7, 28, '#ffd700', O, 44, -36);
+      pxRect(c, 5, -22, 2, 20, '#fff7ad');
+    } else if (p === 'broom') {
+      pxShadedBox(c, 4, -22, 4, 24, '#9c6b30', O);
+      pxShadedBox(c, -1, -2, 14, 7, '#e9c46a', O, 28, -32);
+    } else if (p === 'surfboard') {
+      pxShadedBox(c, 2, -24, 10, 32, '#00e5ff', O, 34, -34);
+      pxRect(c, 5, -20, 4, 24, '#ff5ca8');
+    } else if (p === 'siren') {
+      pxShadedBox(c, 2, -9, 12, 10, '#c8102e', O, 34, -34);
+      pxRect(c, 12, -7, 4, 6, '#f1be48', O);
+    } else if (p === 'atv') {
+      pxShadedBox(c, 0, -8, 14, 10, '#00a896', O, 30, -30);
+      pxRect(c, 1, 0, 5, 5, '#111'); pxRect(c, 9, 0, 5, 5, '#111');
+    }
+  }
+
+  // Standing / Animated 16-bit Mascot Sprite (uses modular shaded parts)
+  function drawMascotSprite(c, m, cx, cy, scale = 1, opts = {}) {
+    const facing = opts.facing || 1;
+    const t = opts.time || 0;
+    const bounce = opts.bounce || 0;
+    const hurt = opts.hurt || false;
+    const attack = opts.attack || false;
+    const walk = opts.walking || false;
+    const shiver = (m.id === 11) ? Math.sin(t * 48) * 1.4 : 0;
+
+    c.save();
+    c.translate(Math.round(cx + shiver), Math.round(cy + bounce));
+    c.scale(facing * scale, scale);
+
+    const O = '#090d16';
+    const stride = walk ? Math.sin(t * 14) * 5 : Math.sin(t * 6) * 1.2;
+    const armSwing = attack ? -10 : Math.sin(t * 8) * 2.5;
+
+    // Back Arm
+    c.save();
+    c.translate(-15, -26);
+    c.rotate(attack ? -0.5 : Math.sin(t * 7) * 0.14);
+    pxShadedBox(c, -4, -3, 8, 15, m.fur, O, 26, -32);
+    if (m.prop === 'claws') pxShadedBox(c, -9, 6, 12, 10, '#d41c38', O, 30, -32);
+    c.restore();
+
+    // Left & Right Legs + Detailed Footwear
+    pxShadedBox(c, -11, -15 + stride, 8, 12, m.c1, O, 24, -32);
+    drawFootwear(c, m, -12, -5 + stride, false);
+    pxShadedBox(c, 3, -15 - stride, 8, 12, m.c1, O, 24, -32);
+    drawFootwear(c, m, 2, -5 - stride, true);
+
+    // Torso
+    c.save();
+    c.translate(0, -23);
+    drawTorsoPart(c, m);
+    c.restore();
+
+    // Head + Hat
+    c.save();
+    c.translate(0, -37 + (attack ? -2 : 0));
+    c.rotate(attack ? 0.1 : hurt ? -0.18 : 0);
+    drawHeadPart(c, m, { hurt, attack, time: t });
+    c.restore();
+
+    // Front Arm + Handheld Prop
+    c.save();
+    c.translate(14, -27);
+    c.rotate(attack ? -0.75 : armSwing * 0.05);
+    pxShadedBox(c, -4, -3, 8, 15, m.fur, O, 30, -32);
+    if (m.id === 29) pxRect(c, -2, 8, 6, 3, '#ffd700'); // Championship rings!
+    c.translate(2, 9);
+    drawHandProp(c, m);
+    c.restore();
+
+    c.restore();
+  }
+
+  // =========================================================================
+  // 6. FULL ARTICULATED RAGDOLL PHYSICS ENGINE (FOR THROWN LOSING MASCOT)
+  //    Deterministic hierarchical joint physics + spring-damper whip +
+  //    popped-off hat debris + arena bounce collisions (never floats/detaches!).
+  // =========================================================================
+  function createMascotRagdoll(m, x, y, facing, vx, vy) {
+    const dir = vx >= 0 ? 1 : -1;
+    const hasHat = m.hat && m.hat !== 'none' && m.hat !== 'goggles' && !m.hat.startsWith('shades') && m.hat !== 'visor' && m.hat !== 'sharkfin';
+    return {
+      mascot: m,
+      x, y,
+      vx, vy,
+      facing,
+      angle: 0,
+      angVel: dir * (7.5 + Math.random() * 4.5),
+      scale: 1.32,
+      bounced: 0,
+      crossedRope: false,
+      settled: false,
+      // Articulated joint angles & angular velocities relative to torso
+      joints: {
+        head:   { a: -0.3 * dir, w: -dir * 9, min: -0.9, max: 0.9, k: 22, d: 4.5 },
+        lArmU:  { a: -1.4, w: -dir * 14, min: -2.9, max: 1.8, k: 14, d: 3.2 },
+        lArmF:  { a: -0.6, w: -dir * 18, min: -2.2, max: 0.4, k: 16, d: 3.5 },
+        rArmU:  { a: 1.2,  w:  dir * 15, min: -1.8, max: 2.9, k: 14, d: 3.2 },
+        rArmF:  { a: 0.5,  w:  dir * 17, min: -0.4, max: 2.2, k: 16, d: 3.5 },
+        lLegU:  { a: -0.7, w:  dir * 12, min: -1.9, max: 1.6, k: 16, d: 3.6 },
+        lLegF:  { a: 0.8,  w: -dir * 16, min: -0.2, max: 2.3, k: 18, d: 3.8 },
+        rLegU:  { a: 0.9,  w: -dir * 13, min: -1.6, max: 1.9, k: 16, d: 3.6 },
+        rLegF:  { a: 0.7,  w:  dir * 15, min: -0.2, max: 2.3, k: 18, d: 3.8 }
+      },
+      // Popped-off flying hat debris!
+      hatDebris: hasHat ? {
+        x: x, y: y - 48,
+        vx: vx * 0.45 - dir * 55,
+        vy: vy * 0.75 - 120,
+        angle: 0,
+        angVel: -dir * 13
+      } : null
+    };
+  }
+
+  function impulseRagdollJoints(rag, kick) {
+    Object.values(rag.joints).forEach(j => {
+      j.w += (Math.random() - 0.5) * kick;
+    });
+  }
+
+  function updateMascotRagdoll(rag, sDt) {
+    if (!rag) return;
+    const prevVx = rag.vx;
+    const prevVy = rag.vy;
+
+    // Gravity & air drag
+    rag.vy += 640 * sDt;
+    rag.vx *= Math.pow(0.985, sDt * 60);
+    rag.x += rag.vx * sDt;
+    rag.y += rag.vy * sDt;
+    rag.angle += rag.angVel * sDt;
+    rag.angVel *= Math.pow(0.992, sDt * 60);
+
+    // Rope-clip moment as ragdoll sails over left/right ropes!
+    if (!rag.crossedRope && (rag.x > 550 || rag.x < 170)) {
+      rag.crossedRope = true;
+      state.ropeFlex = 1.0;
+      rag.angVel += (rag.vx > 0 ? 4.5 : -4.5);
+      rag.vy -= 55;
+      impulseRagdollJoints(rag, 18);
+      AudioEngine.ropeTwang();
+      spawnParticles(rag.x, rag.y, '#ffffff', 12, 130);
+    }
+
+    // Bounce off Arena Boundaries (West Basketball Stanchion / East Dugout Roof)
+    if (rag.x > W - 36) {
+      rag.x = W - 36;
+      rag.vx = -Math.abs(rag.vx) * 0.52;
+      rag.angVel *= -0.7;
+      impulseRagdollJoints(rag, 22);
+      state.shake = Math.max(state.shake, 9);
+      AudioEngine.slamBoards();
+      spawnParticles(rag.x, rag.y, '#ffb81c', 16, 150);
+    } else if (rag.x < 36) {
+      rag.x = 36;
+      rag.vx = Math.abs(rag.vx) * 0.52;
+      rag.angVel *= -0.7;
+      impulseRagdollJoints(rag, 22);
+      state.shake = Math.max(state.shake, 9);
+      AudioEngine.slamBoards();
+      spawnParticles(rag.x, rag.y, '#7be8ff', 16, 150);
+    }
+
+    // Ringside Floor Bounce & Tumble Settle
+    const floorY = 336;
+    if (rag.y > floorY) {
+      rag.y = floorY;
+      if (Math.abs(rag.vy) > 65) {
+        rag.vy = -Math.abs(rag.vy) * 0.42;
+        rag.vx *= 0.72;
+        rag.angVel *= 0.65;
+        rag.bounced++;
+        impulseRagdollJoints(rag, 20);
+        state.shake = Math.max(state.shake, 7);
+        AudioEngine.ragdollThud();
+        spawnParticles(rag.x, floorY + 8, '#d4dce6', 10, 95);
+      } else {
+        rag.vy = 0;
+        rag.vx *= Math.pow(0.84, sDt * 60);
+        rag.angVel *= Math.pow(0.82, sDt * 60);
+        // Settle flat onto side/back
+        const targetFlat = rag.vx >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        rag.angle += (targetFlat - rag.angle) * Math.min(1, sDt * 6);
+        rag.settled = true;
+      }
+    }
+
+    // Compute torso linear acceleration to whip limbs realistically
+    const ax = (rag.vx - prevVx) / Math.max(0.001, sDt);
+    const ay = (rag.vy - prevVy) / Math.max(0.001, sDt);
+    const whip = Math.max(-28, Math.min(28, (ax * 0.015 - ay * 0.01) + rag.angVel * 0.65));
+
+    // Spring-damper integration + strict anatomical clamping on every joint
+    Object.values(rag.joints).forEach((j, idx) => {
+      const sign = idx % 2 === 0 ? 1 : -1;
+      const accel = -j.k * j.a - j.d * j.w + whip * sign * 0.7;
+      j.w += accel * sDt;
+      j.a += j.w * sDt;
+      if (j.a < j.min) { j.a = j.min; j.w = Math.abs(j.w) * 0.35; }
+      if (j.a > j.max) { j.a = j.max; j.w = -Math.abs(j.w) * 0.35; }
+    });
+
+    // Update popped-off hat debris
+    if (rag.hatDebris) {
+      const hd = rag.hatDebris;
+      hd.vy += 580 * sDt;
+      hd.x += hd.vx * sDt;
+      hd.y += hd.vy * sDt;
+      hd.angle += hd.angVel * sDt;
+      if (hd.y > floorY + 6) {
+        hd.y = floorY + 6;
+        hd.vy = -Math.abs(hd.vy) * 0.38;
+        hd.vx *= 0.75;
+        hd.angVel *= 0.65;
+      }
+    }
+  }
+
+  function drawMascotRagdoll(c, rag) {
+    if (!rag) return;
+    const m = rag.mascot;
+    const j = rag.joints;
+    const O = '#090d16';
+
+    c.save();
+    c.translate(Math.round(rag.x), Math.round(rag.y));
+    c.rotate(rag.angle);
+    c.scale(rag.facing * rag.scale, rag.scale);
+
+    // 1. Back Arm (2-bone articulated)
+    c.save();
+    c.translate(-14, -8);
+    c.rotate(j.lArmU.a);
+    pxShadedBox(c, -4, -2, 8, 10, m.fur, O, 24, -30);
+    c.translate(0, 7);
+    c.rotate(j.lArmF.a);
+    pxShadedBox(c, -3, -1, 7, 9, m.fur, O, 24, -30);
+    if (m.prop === 'claws') pxShadedBox(c, -6, 4, 11, 9, '#d41c38', O);
+    c.restore();
+
+    // 2. Left Leg (2-bone thigh + shin + footwear)
+    c.save();
+    c.translate(-7, 9);
+    c.rotate(j.lLegU.a);
+    pxShadedBox(c, -4, -1, 8, 9, m.c1, O, 24, -30);
+    c.translate(0, 7);
+    c.rotate(j.lLegF.a);
+    pxShadedBox(c, -3, -1, 7, 8, m.c1, O, 22, -28);
+    drawFootwear(c, m, -5, 6, false);
+    c.restore();
+
+    // 3. Right Leg (2-bone thigh + shin + footwear)
+    c.save();
+    c.translate(7, 9);
+    c.rotate(j.rLegU.a);
+    pxShadedBox(c, -4, -1, 8, 9, m.c1, O, 24, -30);
+    c.translate(0, 7);
+    c.rotate(j.rLegF.a);
+    pxShadedBox(c, -3, -1, 7, 8, m.c1, O, 22, -28);
+    drawFootwear(c, m, -5, 6, true);
+    c.restore();
+
+    // 4. Shaded Torso Core
+    drawTorsoPart(c, m);
+
+    // 5. Articulated Muppet Head (hat popped off!)
+    c.save();
+    c.translate(0, -14);
+    c.rotate(j.head.a);
+    drawHeadPart(c, m, { hurt: true, hatOff: !!rag.hatDebris, time: state.time });
+    c.restore();
+
+    // 6. Front Arm (2-bone articulated)
+    c.save();
+    c.translate(14, -8);
+    c.rotate(j.rArmU.a);
+    pxShadedBox(c, -4, -2, 8, 10, m.fur, O, 28, -30);
+    c.translate(0, 7);
+    c.rotate(j.rArmF.a);
+    pxShadedBox(c, -3, -1, 7, 9, m.fur, O, 28, -30);
+    if (m.prop === 'claws') pxShadedBox(c, -3, 4, 11, 9, '#d41c38', O);
+    c.restore();
+
+    c.restore();
+
+    // 7. Tumbling Hat Debris
+    if (rag.hatDebris) {
+      const hd = rag.hatDebris;
+      c.save();
+      c.translate(Math.round(hd.x), Math.round(hd.y));
+      c.rotate(hd.angle);
+      c.scale(rag.facing * rag.scale, rag.scale);
+      c.translate(0, 26);
+      drawHatGraphic(c, m, state.time);
+      c.restore();
+    }
+  }
+
+  // =========================================================================
+  // 7. GRIZZ HACKSAW PORTRAIT & COMMENTARY
+  // =========================================================================
+  function drawGrizzPortrait(c, x, y, w, h, talking, time) {
+    const O = '#090d16';
+    pxRect(c, x, y, w, h, '#102038', '#7be8ff');
+    c.fillStyle = '#183052';
+    for (let i = 0; i < w; i += 8) c.fillRect(x + i, y + 2, 4, h - 4);
+    pxShadedBox(c, x + 7, y + h - 18, w - 14, 17, '#262b36', O);
+    pxRect(c, x + w / 2 - 7, y + h - 18, 14, 15, '#e8eef5', O);
+    pxRect(c, x + w / 2 - 3, y + h - 16, 6, 14, '#c60c30', O);
+    pxRect(c, x + w / 2 - 1, y + h - 10, 2, 6, '#ffca3a');
+    pxShadedBox(c, x + 15, y + 10, 28, 28, '#e8bfa0', O, 24, -26);
+    pxShadedBox(c, x + 14, y + 8, 30, 6, '#9aa5b5', O);
+    pxRect(c, x + 12, y + 12, 5, 10, '#9aa5b5', O);
+    pxRect(c, x + 41, y + 12, 5, 10, '#9aa5b5', O);
+    pxRect(c, x + 19, y + 19, 7, 3, '#111');
+    pxRect(c, x + 32, y + 19, 7, 3, '#111');
+    pxRect(c, x + 18, y + 16, 9, 3, '#6e7685');
+    pxRect(c, x + 31, y + 16, 9, 3, '#6e7685');
+    pxShadedBox(c, x + 17, y + 26, 24, 6, '#6e7685', O);
+    pxRect(c, x + 20, y + 27, 4, 2, '#d8e0eb');
+    const jaw = talking ? (Math.sin(time * 28) > 0 ? 5 : 2) : 1;
+    pxRect(c, x + 24, y + 32, 10, jaw, '#4a0d16');
+    pxShadedBox(c, x + 11, y + 18, 5, 10, '#ffca3a', O);
+    pxRect(c, x + 13, y + 25, 14, 3, '#222');
+    const blink = Math.floor(time * 3) % 2 === 0;
+    pxRect(c, x + 3, y + 3, 24, 9, blink ? '#d90429' : '#5e0814', O);
+    c.fillStyle = '#fff'; c.font = '6px "Press Start 2P", monospace';
+    c.textAlign = 'left';
+    c.fillText('AIR', x + 6, y + 10);
+  }
+
+  const GRIZZ_QUOTES = {
+    boot: "Roll the tape! One clash takes all—keep your chinstrap buckled for GDBC Mascot Blitz!",
+    start: (k) => `One clash, winner takes the crown! ${k.name} holds the squared circle tonight—let's see who survives!`,
+    ramp: (c) => `Here sprints ${c.name} down the ramp! One triple-tap showdown decides the King!`,
+    tap2High: (p) => `${p}% POWER locked! Somebody's trying to launch this clown over the hockey glass!`,
+    tap2Low: (p) => `${p}% power? My grandmother swings harder than that at the bingo hall!`,
+    bullseye: () => `DEAD-CENTER BULLSEYE ON TAP THREE! Camera crew—zoom in for impact!`,
+    miss: () => `Whiffed tap three! Hold onto your hat—this is gonna hurt!`,
+    draw: () => `DEADLOCK! Exact tie at the apex—reset the meter and clash again!`,
+    finisher: (w, l) => {
+      if (w.id === 26) return `Roll the tape! That rubber-booted lobster-bear nailed the apex and hurled ${l.name} over the top rope!`;
+      return `ROLL THE TAPE! ${w.name} unleashes ${w.finisher.toUpperCase()}—${l.name} is flying like a ragdoll!`;
+    },
+    newKing: (w) => `NEW KING CROWNED! ${w.name} stole the throne in one clash—this ${w.grizzTag} runs the ring now!`
+  };
+
+  // =========================================================================
+  // 8. GAME STATE MACHINE (ONE-BATTLE-TAKES-ALL + APEX ZOOM + RAGDOLL KO)
+  // =========================================================================
+  const state = {
+    phase: 'TITLE', // TITLE | ENTRANCE | READY | METER_PWR | METER_ACC | CHARGE | APEX_CLASH | FINISHER_ANIM | TIE_RESET | NEW_KING | WIN_TRANSITION
+    phaseTimer: 0,
+    time: 0,
+    slowMo: 1.0,
+    shake: 0,
+    flash: 0,
+    ropeFlex: 0,
+
+    // Dynamic Camera (Smooth Zoom + Focus)
+    camX: W / 2,
+    camY: 222,
+    camZoom: 1.0,
+    targetCamX: W / 2,
+    targetCamY: 222,
+    targetCamZoom: 1.0,
+
+    king: null,
+    challenger: null,
+    streak: 0,
+    kos: 0,
+    crowns: 1,
+
+    // Triple-tap meter
+    cursor: 0,
+    playerPwr: 0,
+    playerAcc: 0,
+    playerBullseye: false,
+    playerAccLabel: '',
+    aiPwr: 0,
+    aiAcc: 0,
+    aiBullseye: false,
+    kingTotal: 0,
+    chalTotal: 0,
+    clashWinner: null, // 'king' | 'chal' | 'draw'
+
+    // Entity positions & ragdoll
+    kx: 265, ky: 258,
+    cx: 455, cy: 258,
+    kHurt: false, cHurt: false,
+    kAtk: false, cAtk: false,
+    ragdoll: null,
+    loserSide: null, // 'king' | 'chal'
+    vfxTimer: 0,
+    vfxOriginX: 360,
+    vfxOriginY: 230,
+    vfxDir: 1,
+    vfxType: 'sonic',
+    vfxColor1: '#ffe066',
+    vfxColor2: '#ff4d6d',
+
+    // Grizz ticker
+    grizzText: GRIZZ_QUOTES.boot,
+    grizzTalkTimer: 2.8,
+
+    particles: [],
+    flashes: [],
+    rampProgress: 0,
+    apexFlashCooldown: 0
+  };
+
+  function setGrizz(text, dur = 2.8) {
+    state.grizzText = text;
+    state.grizzTalkTimer = dur;
+  }
+
+  function pickRandomMascot(excludeId = -1) {
+    const pool = MASCOTS.filter(m => m.id !== excludeId);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function spawnParticles(x, y, color, count = 14, speed = 150) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = speed * (0.35 + Math.random() * 0.85);
+      state.particles.push({
+        x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 45,
+        life: 0.45 + Math.random() * 0.45, size: 3 + Math.random() * 4, color
+      });
+    }
+  }
+
+  function spawnCameraFlashes(count = 6) {
+    for (let i = 0; i < count; i++) {
+      state.flashes.push({
+        x: 36 + Math.random() * (W - 72),
+        y: 52 + Math.random() * 145,
+        life: 0.14 + Math.random() * 0.14
+      });
+    }
+    AudioEngine.flashSnap();
+  }
+
+  function startNewGame() {
+    AudioEngine.unlock();
+    state.king = pickRandomMascot(-1);
+    state.streak = 0;
+    state.kos = 0;
+    state.crowns = 1;
+    setGrizz(GRIZZ_QUOTES.start(state.king), 3.0);
+    spawnChallenger();
+  }
+
+  function spawnChallenger() {
+    state.challenger = pickRandomMascot(state.king.id);
+    state.kx = 265; state.ky = 258;
+    state.cx = W / 2; state.cy = 94;
+    state.kHurt = false; state.cHurt = false;
+    state.kAtk = false; state.cAtk = false;
+    state.ragdoll = null;
+    state.loserSide = null;
+    state.slowMo = 1.0;
+    state.targetCamX = W / 2;
+    state.targetCamY = 222;
+    state.targetCamZoom = 1.0;
+    state.rampProgress = 0;
+    state.phase = 'ENTRANCE';
+    state.phaseTimer = 1.25;
+    AudioEngine.rampHorn();
+    setGrizz(GRIZZ_QUOTES.ramp(state.challenger), 2.6);
+    updateTapBtn();
+  }
+
+  function updateTapBtn() {
+    const btn = document.getElementById('arcadeTapBtn');
+    const show = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC');
+    btn.style.display = show ? 'block' : 'none';
+    if (state.phase === 'READY') btn.textContent = 'TAP 1!';
+    else if (state.phase === 'METER_PWR') btn.textContent = 'PWR!';
+    else if (state.phase === 'METER_ACC') btn.textContent = 'ACC!';
+  }
+
+  function getBarSpeed() {
+    const spd = state.king ? state.king.spd : 7;
+    return 1.12 - (spd - 6) * 0.06;
+  }
+
+  function handleTap() {
+    AudioEngine.unlock();
+    if (state.phase === 'TITLE') {
+      startNewGame();
+      return;
+    }
+    if (state.phase === 'READY') {
+      state.phase = 'METER_PWR';
+      state.cursor = 0;
+      state.playerPwr = 0;
+      state.playerAcc = 0;
+      state.playerBullseye = false;
+      state.playerAccLabel = '';
+      AudioEngine.meterStart();
+      updateTapBtn();
+      return;
+    }
+    if (state.phase === 'METER_PWR') {
+      state.playerPwr = Math.round(Math.max(10, Math.min(100, state.cursor)));
+      AudioEngine.lockPower();
+      setGrizz(state.playerPwr >= 82 ? GRIZZ_QUOTES.tap2High(state.playerPwr) : GRIZZ_QUOTES.tap2Low(state.playerPwr), 1.8);
+      state.phase = 'METER_ACC';
+      updateTapBtn();
+      return;
+    }
+    if (state.phase === 'METER_ACC') {
+      const sp = state.king.sweetPos;
+      const sw = state.king.sweetWidth;
+      const dist = Math.abs(state.cursor - sp);
+      if (dist <= sw * 0.46) {
+        state.playerAcc = 100;
+        state.playerBullseye = true;
+        state.playerAccLabel = 'BULLSEYE!';
+        AudioEngine.bullseye();
+        setGrizz(GRIZZ_QUOTES.bullseye(), 2.2);
+      } else if (dist <= sw * 1.05) {
+        state.playerAcc = 84;
+        state.playerBullseye = false;
+        state.playerAccLabel = 'CLEAN!';
+        AudioEngine.lockPower();
+      } else if (dist <= sw * 2.1) {
+        state.playerAcc = 56;
+        state.playerBullseye = false;
+        state.playerAccLabel = 'GRAZE';
+        AudioEngine.lockPower();
+      } else {
+        state.playerAcc = 24;
+        state.playerBullseye = false;
+        state.playerAccLabel = 'MISS!';
+        AudioEngine.miss();
+        setGrizz(GRIZZ_QUOTES.miss(), 2.0);
+      }
+
+      // Roll AI challenger scaled fairly by streak
+      const diff = Math.min(20, state.streak * 2.4);
+      state.aiPwr = Math.round(Math.min(100, 44 + diff + Math.random() * 44));
+      const accRoll = Math.random();
+      if (accRoll < 0.20 + state.streak * 0.02) {
+        state.aiAcc = 100; state.aiBullseye = true;
+      } else if (accRoll < 0.56) {
+        state.aiAcc = 80; state.aiBullseye = false;
+      } else if (accRoll < 0.84) {
+        state.aiAcc = 54; state.aiBullseye = false;
+      } else {
+        state.aiAcc = 24; state.aiBullseye = false;
+      }
+
+      state.kingTotal = state.playerPwr + state.playerAcc + state.king.pwr;
+      state.chalTotal = state.aiPwr + state.aiAcc + state.challenger.pwr;
+
+      if (state.kingTotal > state.chalTotal) state.clashWinner = 'king';
+      else if (state.chalTotal > state.kingTotal) state.clashWinner = 'chal';
+      else state.clashWinner = 'draw';
+
+      // Launch into head-on Charge -> Apex Slow-Mo Zoom!
+      state.phase = 'CHARGE';
+      state.phaseTimer = 0.36;
+      state.kAtk = true;
+      state.cAtk = true;
+      updateTapBtn();
+    }
+  }
+
+  function triggerSlowMoFinisher() {
+    if (state.clashWinner === 'draw') {
+      state.phase = 'TIE_RESET';
+      state.phaseTimer = 0.95;
+      state.slowMo = 1.0;
+      state.targetCamX = W / 2;
+      state.targetCamY = 222;
+      state.targetCamZoom = 1.0;
+      state.shake = 7;
+      state.flash = 0.25;
+      spawnParticles(W / 2, 232, '#7be8ff', 18, 170);
+      AudioEngine.ragdollThud();
+      setGrizz(GRIZZ_QUOTES.draw(), 2.2);
+      return;
+    }
+
+    const isKingWin = state.clashWinner === 'king';
+    const winner = isKingWin ? state.king : state.challenger;
+    const loser = isKingWin ? state.challenger : state.king;
+    const dir = isKingWin ? 1 : -1;
+
+    state.phase = 'FINISHER_ANIM';
+    state.phaseTimer = 2.85;
+    state.slowMo = 0.22; // Dramatic slow motion captures the Signature Finisher + Ragdoll throw!
+    state.flash = 0.72;
+    state.shake = 18;
+    state.kAtk = isKingWin;
+    state.cAtk = !isKingWin;
+    state.kHurt = !isKingWin;
+    state.cHurt = isKingWin;
+    state.loserSide = isKingWin ? 'chal' : 'king';
+
+    // Spawn Full Articulated Ragdoll for the losing mascot!
+    const lx = isKingWin ? state.cx : state.kx;
+    const ly = (isKingWin ? state.cy : state.ky) - 26;
+    const launchVx = dir * (275 + winner.pwr * 14);
+    const launchVy = -(335 + winner.pwr * 10);
+    state.ragdoll = createMascotRagdoll(loser, lx, ly, isKingWin ? -1 : 1, launchVx, launchVy);
+
+    // Setup bespoke Signature Finisher VFX
+    state.vfxTimer = 1.1;
+    state.vfxOriginX = isKingWin ? state.kx + 18 : state.cx - 18;
+    state.vfxOriginY = 230;
+    state.vfxDir = dir;
+    state.vfxType = winner.vfx;
+    state.vfxColor1 = winner.c2;
+    state.vfxColor2 = winner.c3;
+
+    AudioEngine.finisherBoom();
+    spawnCameraFlashes(12);
+    spawnParticles(lx, ly, '#ffe066', 28, 220);
+    spawnParticles(lx, ly, winner.c2, 18, 170);
+    setGrizz(GRIZZ_QUOTES.finisher(winner, loser), 3.6);
+  }
+
+  // =========================================================================
+  // 9. UPDATE LOOP (CAMERA ZOOM, APEX SLOW-MO, RAGDOLL PHYSICS)
+  // =========================================================================
+  function update(dt) {
+    state.time += dt;
+    if (state.grizzTalkTimer > 0) state.grizzTalkTimer -= dt;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);
+    if (state.flash > 0) state.flash = Math.max(0, state.flash - dt * 2.1);
+    if (state.ropeFlex > 0) state.ropeFlex = Math.max(0, state.ropeFlex - dt * 2.2);
+    if (state.vfxTimer > 0) state.vfxTimer = Math.max(0, state.vfxTimer - dt * 0.55);
+
+    const sDt = dt * state.slowMo;
+
+    // Smooth dynamic camera interpolation
+    const camRate = Math.min(1, dt * 6.5);
+    state.camX += (state.targetCamX - state.camX) * camRate;
+    state.camY += (state.targetCamY - state.camY) * camRate;
+    state.camZoom += (state.targetCamZoom - state.camZoom) * camRate;
+
+    // Update particles & flashes
+    state.particles = state.particles.filter(p => {
+      p.life -= sDt;
+      p.x += p.vx * sDt;
+      p.y += p.vy * sDt;
+      p.vy += 290 * sDt;
+      return p.life > 0;
+    });
+    state.flashes = state.flashes.filter(f => { f.life -= dt; return f.life > 0; });
+
+    if (state.phase === 'ENTRANCE') {
+      state.phaseTimer -= dt;
+      state.rampProgress = Math.min(1, 1 - state.phaseTimer / 1.25);
+      state.cy = 94 + state.rampProgress * (258 - 94);
+      state.cx = W / 2 + state.rampProgress * (455 - W / 2);
+      if (state.phaseTimer <= 0) {
+        AudioEngine.ringBell();
+        state.phase = 'READY';
+        updateTapBtn();
+      }
+    } else if (state.phase === 'METER_PWR') {
+      state.cursor += dt * 94 * getBarSpeed();
+      if (state.cursor >= 100) { state.cursor = 100; handleTap(); }
+    } else if (state.phase === 'METER_ACC') {
+      state.cursor -= dt * 90 * getBarSpeed();
+      if (state.cursor <= 0) { state.cursor = 0; handleTap(); }
+    } else if (state.phase === 'CHARGE') {
+      // Both mascots sprint head-on into center ring while camera zooms in!
+      state.phaseTimer -= dt;
+      const p = Math.min(1, 1 - state.phaseTimer / 0.36);
+      state.kx = 265 + p * 68;
+      state.cx = 455 - p * 68;
+      state.targetCamX = W / 2;
+      state.targetCamY = 228;
+      state.targetCamZoom = 1.48;
+      if (state.phaseTimer <= 0) {
+        // Enter dramatic Slow-Mo Apex Moment!
+        state.phase = 'APEX_CLASH';
+        state.phaseTimer = 1.22;
+        state.slowMo = 0.10;
+        state.targetCamX = W / 2;
+        state.targetCamY = 224;
+        state.targetCamZoom = 1.84;
+        state.flash = 0.4;
+        state.shake = 8;
+        state.apexFlashCooldown = 0;
+        AudioEngine.apexSlowHit();
+        spawnCameraFlashes(7);
+        spawnParticles(W / 2, 224, '#ffe066', 18, 160);
+      }
+    } else if (state.phase === 'APEX_CLASH') {
+      // Ultra slow-motion crawl right at impact with tight zoom & camera flash barrage!
+      state.phaseTimer -= dt;
+      state.kx += 22 * sDt;
+      state.cx -= 22 * sDt;
+      state.apexFlashCooldown -= dt;
+      if (state.apexFlashCooldown <= 0) {
+        spawnCameraFlashes(3);
+        state.apexFlashCooldown = 0.24;
+      }
+      if (state.phaseTimer <= 0) {
+        triggerSlowMoFinisher();
+      }
+    } else if (state.phase === 'TIE_RESET') {
+      state.phaseTimer -= dt;
+      state.kx += (265 - state.kx) * dt * 5;
+      state.cx += (455 - state.cx) * dt * 5;
+      if (state.phaseTimer <= 0) {
+        state.kAtk = false; state.cAtk = false;
+        state.phase = 'READY';
+        updateTapBtn();
+      }
+    } else if (state.phase === 'FINISHER_ANIM') {
+      state.phaseTimer -= dt;
+      // Ease slow motion slightly from 0.22x -> 0.52x as ragdoll finishes its arc & bounce
+      const progress = Math.min(1, 1 - state.phaseTimer / 2.85);
+      state.slowMo = 0.22 + progress * 0.34;
+      updateMascotRagdoll(state.ragdoll, sDt);
+
+      // Camera stays zoomed in early, then smoothly tracks the flying ragdoll over the ropes!
+      if (state.ragdoll) {
+        const focusX = W / 2 * (1 - progress * 0.55) + state.ragdoll.x * (progress * 0.55);
+        state.targetCamX = Math.max(210, Math.min(W - 210, focusX));
+        state.targetCamY = 226;
+        state.targetCamZoom = 1.56 - progress * 0.42;
+      }
+
+      if (state.phaseTimer <= 0) {
+        state.slowMo = 1.0;
+        state.targetCamX = W / 2;
+        state.targetCamY = 222;
+        state.targetCamZoom = 1.0;
+        AudioEngine.ringBell();
+
+        if (state.loserSide === 'chal') {
+          state.streak++;
+          state.kos++;
+          if (state.streak > saveData.bestStreak) saveData.bestStreak = state.streak;
+          if (!saveData.koIds.includes(state.challenger.id)) saveData.koIds.push(state.challenger.id);
+          persistSave();
+          state.phase = 'WIN_TRANSITION';
+          state.phaseTimer = 1.15;
+        } else {
+          AudioEngine.newKingFanfare();
+          state.king = state.challenger;
+          state.streak = 0;
+          state.crowns++;
+          state.phase = 'NEW_KING';
+          state.phaseTimer = 2.35;
+          setGrizz(GRIZZ_QUOTES.newKing(state.king), 3.4);
+        }
+      }
+    } else if (state.phase === 'WIN_TRANSITION' || state.phase === 'NEW_KING') {
+      state.phaseTimer -= dt;
+      if (state.ragdoll) updateMascotRagdoll(state.ragdoll, dt * 0.6);
+      if (state.phaseTimer <= 0) {
+        spawnChallenger();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 10. BESPOKE SIGNATURE FINISHER 16-BIT VFX
+  // =========================================================================
+  function renderFinisherVFX() {
+    if (state.vfxTimer <= 0) return;
+    const t = 1 - state.vfxTimer / 1.1;
+    const ox = state.vfxOriginX, oy = state.vfxOriginY, d = state.vfxDir;
+    const c1 = state.vfxColor1, c2 = state.vfxColor2;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, state.vfxTimer * 1.4);
+
+    if (state.vfxType === 'sonic' || state.vfxType === 'wind' || state.vfxType === 'steam') {
+      for (let i = 0; i < 4; i++) {
+        const rad = 14 + (t * 140 + i * 24);
+        ctx.strokeStyle = i % 2 === 0 ? '#ffe066' : '#7be8ff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(ox + d * (i * 18), oy, rad * 0.55, d > 0 ? -0.9 : Math.PI - 0.9, d > 0 ? 0.9 : Math.PI + 0.9);
+        ctx.stroke();
+      }
+    } else if (state.vfxType === 'lightning') {
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(ox + d * 40, 60);
+      ctx.lineTo(ox + d * 20, 125);
+      ctx.lineTo(ox + d * 55, 170);
+      ctx.lineTo(ox + d * 30, 235);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (state.vfxType === 'stamp') {
+      pxShadedBox(ctx, ox + d * 12 - 58, oy - 36, 116, 26, '#d90429', '#fff');
+      ctx.fillStyle = '#fff'; ctx.font = '10px "Press Start 2P", monospace';
+      ctx.textAlign = 'center'; ctx.fillText('REJECTED!', ox + d * 12, oy - 18);
+    } else if (state.vfxType === 'ice') {
+      pxShadedBox(ctx, ox + d * 35 - 24, oy - 28, 48, 48, 'rgba(130,232,255,0.55)', '#ffffff');
+    } else if (state.vfxType === 'lasso' || state.vfxType === 'swirl' || state.vfxType === 'cyclone') {
+      ctx.strokeStyle = c1; ctx.lineWidth = 3;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.ellipse(ox + d * 34, oy - 12 + k * 14, 42 - k * 8, 12, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (state.vfxType === 'wave') {
+      pxShadedBox(ctx, ox - 20, oy - 10, 95 * d, 26, '#00c4ff', '#ffffff');
+      pxRect(ctx, ox - 20, oy - 12, 95 * d, 5, '#ffffff');
+    } else {
+      // Dynamic anime-arcade starburst clash slash
+      ctx.strokeStyle = c1; ctx.lineWidth = 4;
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2 + t * 2;
+        const r1 = 10, r2 = 34 + t * 55;
+        ctx.beginPath();
+        ctx.moveTo(ox + Math.cos(ang) * r1, oy + Math.sin(ang) * r1);
+        ctx.lineTo(ox + Math.cos(ang) * r2, oy + Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 11. WORLD & HUD RENDERING (CAMERA-ZOOMED WORLD + CRISP FIXED HUD)
+  // =========================================================================
+  function renderArenaWorld() {
+    // Dark arena ceiling & crowd bowl
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(-160, -120, W + 320, H + 240);
+
+    // Truss spotlights
+    for (let i = 0; i < 5; i++) {
+      const lx = 90 + i * 135;
+      const pulse = 0.08 + Math.sin(state.time * 2.5 + i * 1.3) * 0.035;
+      ctx.fillStyle = `rgba(123,232,255,${pulse})`;
+      ctx.beginPath();
+      ctx.moveTo(lx, 44); ctx.lineTo(lx - 78, 285); ctx.lineTo(lx + 78, 285); ctx.closePath();
+      ctx.fill();
+    }
+
+    // Animated packed crowd
+    for (let row = 0; row < 4; row++) {
+      const y = 66 + row * 17;
+      for (let x = 14; x < W - 14; x += 14) {
+        const wave = Math.sin(state.time * 4 + x * 0.04 + row) > 0.45 ? -2 : 0;
+        const col = (x + row * 7) % 3 === 0 ? '#3a4a6b' : (x % 5 === 0 ? '#6e283b' : '#2d3748');
+        pxRect(ctx, x, y + wave, 9, 10, col);
+      }
+    }
+
+    // Top-center Entrance Ramp
+    pxShadedBox(ctx, W / 2 - 52, 46, 104, 122, '#182233', '#7be8ff');
+    for (let i = 0; i < 6; i++) {
+      const lit = Math.floor(state.time * 10 - i) % 3 === 0;
+      pxRect(ctx, W / 2 - 46, 52 + i * 19, 8, 11, lit ? '#ffe066' : '#3a455a');
+      pxRect(ctx, W / 2 + 38, 52 + i * 19, 8, 11, lit ? '#ffe066' : '#3a455a');
+    }
+
+    // North Hockey Dasher Boards & Plexiglas
+    pxShadedBox(ctx, 76, 144, W - 152, 18, '#e8eef5', '#090d16');
+    pxRect(ctx, 76, 157, W - 152, 4, '#c60c30');
+    pxRect(ctx, 76, 140, W - 152, 4, '#0057b8');
+    pxRect(ctx, 76, 118, W - 152, 22, 'rgba(140,220,255,0.22)', '#8fd8ff');
+
+    // West-Corner Padded Basketball Stanchion (Left)
+    pxShadedBox(ctx, 32, 170, 40, 94, '#1a2f4d', '#090d16');
+    pxRect(ctx, 26, 150, 52, 34, 'rgba(220,240,255,0.78)', '#ffffff');
+    pxRect(ctx, 44, 162, 16, 12, null, '#c60c30');
+    pxRect(ctx, 44, 178, 16, 4, '#ff6b00');
+
+    // East-Corner Baseball Dugout Roof (Right)
+    pxShadedBox(ctx, W - 82, 164, 58, 92, '#1c242e', '#090d16');
+    pxShadedBox(ctx, W - 88, 156, 68, 16, '#394859', '#090d16');
+    pxRect(ctx, W - 88, 170, 68, 5, '#ffb81c');
+
+    // Ringside Floor Apron Background
+    pxRect(ctx, 0, 290, W, 80, '#101622');
+
+    // Elevated Multi-Sport Squared Circle Ring
+    const flex = Math.sin(state.time * 42) * state.ropeFlex * 6;
+    pxShadedBox(ctx, 116, 282, W - 232, 44, '#112240', '#090d16');
+    ctx.fillStyle = '#ffe066'; ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText("GDBC '97  •  MASCOT BLITZ  •  ONE CLASH KO", W / 2, 308);
+
+    // Canvas Mat
+    ctx.fillStyle = '#d4dce6';
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(154, 170); ctx.lineTo(W - 154, 170); ctx.lineTo(W - 116, 282); ctx.lineTo(116, 282); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Subtle Center Emblem
+    ctx.fillStyle = 'rgba(17,34,64,0.16)';
+    ctx.beginPath(); ctx.ellipse(W / 2, 228, 86, 28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(198,12,48,0.28)';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.fillText("MASCOT BLITZ", W / 2, 232);
+
+    // 4 League Corner Medallions
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillStyle = LEAGUE_COLORS.NABFL; ctx.fillText('NABFL', 190, 190);
+    ctx.fillStyle = LEAGUE_COLORS.UBA;   ctx.fillText('UBA', W - 190, 190);
+    ctx.fillStyle = LEAGUE_COLORS.GDHL;  ctx.fillText('GDHL', 158, 270);
+    ctx.fillStyle = LEAGUE_COLORS.UMLBA; ctx.fillText('UMLBA', W - 158, 270);
+
+    // Back Turnbuckles & Ropes
+    const posts = [[152, 138], [W - 152, 138], [114, 242], [W - 114, 242]];
+    posts.forEach(([px, py]) => pxShadedBox(ctx, px - 5, py, 10, 44, '#c60c30', '#090d16'));
+    [0, 11, 22].forEach((off, i) => {
+      const col = i === 0 ? '#c60c30' : i === 1 ? '#ffffff' : '#0057b8';
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(152, 144 + off); ctx.quadraticCurveTo(W / 2, 144 + off + flex, W - 152, 144 + off); ctx.stroke();
+      // Left & Right side ropes
+      ctx.beginPath(); ctx.moveTo(152, 144 + off); ctx.quadraticCurveTo(133 + flex * 0.8, 194 + off, 114, 246 + off); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W - 152, 144 + off); ctx.quadraticCurveTo(W - 133 - flex * 0.8, 194 + off, W - 114, 246 + off); ctx.stroke();
+    });
+
+    // Camera Flashes
+    state.flashes.forEach(f => {
+      const a = Math.min(1, f.life * 6.5);
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.fillRect(f.x - 12, f.y - 2, 24, 4);
+      ctx.fillRect(f.x - 2, f.y - 12, 4, 24);
+      ctx.fillStyle = `rgba(255,244,180,${a * 0.6})`;
+      ctx.fillRect(f.x - 6, f.y - 6, 12, 12);
+    });
+
+    // Standing Mascots (skip whichever one is currently a flying ragdoll!)
+    if (state.king && state.loserSide !== 'king') {
+      drawMascotSprite(ctx, state.king, state.kx, state.ky, 1.38, {
+        facing: 1, time: state.time, hurt: state.kHurt, attack: state.kAtk,
+        walking: state.phase === 'CHARGE',
+        bounce: state.phase === 'READY' ? Math.sin(state.time * 8) * 3 : 0
+      });
+    }
+    if (state.challenger && state.loserSide !== 'chal') {
+      const sc = state.phase === 'ENTRANCE' ? 0.72 + state.rampProgress * 0.66 : 1.38;
+      drawMascotSprite(ctx, state.challenger, state.cx, state.cy, sc, {
+        facing: -1, time: state.time,
+        walking: state.phase === 'ENTRANCE' || state.phase === 'CHARGE',
+        hurt: state.cHurt, attack: state.cAtk,
+        bounce: state.phase === 'READY' ? Math.sin(state.time * 8 + 1.5) * 3 : 0
+      });
+    }
+
+    // Bespoke Finisher VFX
+    renderFinisherVFX();
+
+    // Full Articulated Ragdoll of the Thrown Loser!
+    if (state.ragdoll) {
+      drawMascotRagdoll(ctx, state.ragdoll);
+    }
+
+    // South Foreground Low-Cut Hockey Rail
+    pxRect(ctx, 76, 322, W - 152, 8, 'rgba(140,220,255,0.2)', '#8fd8ff');
+
+    // Particles
+    state.particles.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.size), Math.round(p.size));
+    });
+  }
+
+  function renderHUD() {
+    if (!state.king || !state.challenger) return;
+    const pulse = Math.floor(state.time * 8) % 2 === 0;
+
+    // Top Matchup Banners (One-Battle-Takes-All — No Wear-Down HP Bars!)
+    pxRect(ctx, 6, 4, 294, 48, 'rgba(10,16,28,0.92)', '#ffe066');
+    pxRect(ctx, W - 300, 4, 294, 48, 'rgba(10,16,28,0.92)', '#ff6b76');
+
+    // Center GDBC One-Clash KO Bug
+    pxRect(ctx, W / 2 - 54, 4, 108, 48, '#142038', '#7be8ff');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffe066'; ctx.font = '8px "Press Start 2P", monospace';
+    ctx.fillText('1-CLASH', W / 2, 20);
+    ctx.fillStyle = '#ff4d6d'; ctx.font = '9px "Press Start 2P", monospace';
+    ctx.fillText('TAKES ALL', W / 2, 34);
+    ctx.fillStyle = '#7be8ff'; ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillText("GDBC '97", W / 2, 46);
+
+    // King Left Panel
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText(`👑 ${state.king.name.slice(0, 22)}`, 14, 18);
+    ctx.fillStyle = '#9ab3d6'; ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillText(`[${state.king.league}] PWR:${state.king.pwr} SPD:${state.king.spd} SWP:${state.king.sweetPos}%`, 14, 31);
+    ctx.fillStyle = '#2bff65';
+    ctx.fillText(`STREAK:${state.streak}  BEST:${saveData.bestStreak}  KO:${state.kos}  CRN:${state.crowns}`, 14, 44);
+
+    // Challenger Right Panel
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText(state.challenger.name.slice(0, 23), W - 14, 18);
+    ctx.fillStyle = '#9ab3d6'; ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillText(`${state.challenger.team.slice(0, 25)} [${state.challenger.league}]`, W - 14, 31);
+    ctx.fillStyle = '#ffca3a';
+    ctx.fillText(`PWR:${state.challenger.pwr} • ${state.challenger.finisher.slice(0, 24)}`, W - 14, 44);
+
+    // Apex Slow-Mo Zoom Score Comparison Banner
+    if (state.phase === 'APEX_CLASH') {
+      // Subtle slow-mo speedline corners
+      ctx.strokeStyle = 'rgba(255,224,102,0.28)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 10; i++) {
+        const y = 62 + i * 28;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(36 + (i % 3) * 14, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W, y); ctx.lineTo(W - 36 - (i % 3) * 14, y); ctx.stroke();
+      }
+      pxRect(ctx, W / 2 - 220, 62, 440, 48, 'rgba(9,13,22,0.88)', '#ffe066');
+      ctx.textAlign = 'center';
+      ctx.font = '7.5px "Press Start 2P", monospace';
+      ctx.fillStyle = state.clashWinner === 'king' ? '#2bff65' : '#ffffff';
+      ctx.fillText(`KING: ${state.playerPwr} PWR + ${state.playerAcc} (${state.playerAccLabel}) = ${state.kingTotal}`, W / 2, 79);
+      ctx.fillStyle = state.clashWinner === 'chal' ? '#ff4d6d' : '#ffffff';
+      ctx.fillText(`FOE:  ${state.aiPwr} PWR + ${state.aiAcc} ACC = ${state.chalTotal}`, W / 2, 95);
+      ctx.fillStyle = pulse ? '#ffe066' : '#7be8ff';
+      ctx.font = '6.5px "Press Start 2P", monospace';
+      ctx.fillText('★ SLOW-MO APEX CLASH ★', W / 2, 106);
+    }
+
+    // Tie Reset Notice
+    if (state.phase === 'TIE_RESET') {
+      pxRect(ctx, W / 2 - 170, 88, 340, 34, 'rgba(9,13,22,0.92)', '#7be8ff');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7be8ff'; ctx.font = '10px "Press Start 2P", monospace';
+      ctx.fillText('CLASH TIE! RUN IT BACK!', W / 2, 110);
+    }
+
+    // Slow-Motion Signature Finisher Banner
+    if (state.phase === 'FINISHER_ANIM') {
+      const w = state.loserSide === 'chal' ? state.king : state.challenger;
+      pxRect(ctx, 70, 60, W - 140, 42, 'rgba(198,12,48,0.92)', '#ffe066');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffe066'; ctx.font = '9.5px "Press Start 2P", monospace';
+      ctx.fillText('★ SLOW-MO SIGNATURE FINISHER! ★', W / 2, 78);
+      ctx.fillStyle = '#fff'; ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillText(w.finisher.toUpperCase(), W / 2, 94);
+    }
+
+    // Win Transition Banner
+    if (state.phase === 'WIN_TRANSITION') {
+      pxRect(ctx, W / 2 - 210, 126, 420, 64, 'rgba(10,20,34,0.94)', '#2bff65');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2bff65'; ctx.font = '14px "Press Start 2P", monospace';
+      ctx.fillText('RING-OUT KO!', W / 2, 156);
+      ctx.fillStyle = '#ffe066'; ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillText(`KING DEFENDS THRONE • STREAK: ${state.streak}`, W / 2, 178);
+    }
+
+    // NEW KING CROWNED Broadcast Graphic
+    if (state.phase === 'NEW_KING') {
+      pxRect(ctx, 84, 124, W - 168, 108, 'rgba(12,18,32,0.95)', '#ffe066');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pulse ? '#ffe066' : '#ff4d6d';
+      ctx.font = '16px "Press Start 2P", monospace';
+      ctx.fillText('NEW KING CROWNED!', W / 2, 162);
+      ctx.fillStyle = '#7be8ff'; ctx.font = '8.5px "Press Start 2P", monospace';
+      ctx.fillText(`YOU ARE NOW: ${state.king.name.toUpperCase()}`, W / 2, 190);
+      ctx.fillStyle = '#fff'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText(`${state.king.team} • STREAK RESET TO 0`, W / 2, 212);
+    }
+
+    // Triple-Tap Arcade Timing Bar (Shown when ready / active)
+    if (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') {
+      const bx = 56, by = 330, bw = 472, bh = 30;
+      pxRect(ctx, bx, by, bw, bh, 'rgba(9,15,26,0.94)', '#7be8ff');
+      // Max Power Zone (far right)
+      pxRect(ctx, bx + bw - 62, by + 3, 59, bh - 6, 'rgba(255,89,100,0.45)');
+      pxRect(ctx, bx + bw - 24, by + 3, 21, bh - 6, 'rgba(255,202,58,0.75)');
+      // Custom Bullseye Accuracy Sweet Spot
+      const spX = bx + (state.king.sweetPos / 100) * bw;
+      const swPx = (state.king.sweetWidth / 100) * bw;
+      pxRect(ctx, spX - swPx / 2, by + 3, swPx, bh - 6, pulse ? '#ffe066' : '#2bff65');
+      pxRect(ctx, spX - 2, by + 2, 4, bh - 4, '#ffffff');
+      // Moving Cursor
+      if (state.phase === 'METER_PWR' || state.phase === 'METER_ACC') {
+        const cx = bx + (state.cursor / 100) * (bw - 8);
+        pxRect(ctx, cx, by - 3, 8, bh + 6, '#ffe066', '#090d16');
+      }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fff'; ctx.font = '6.5px "Press Start 2P", monospace';
+      const label = state.phase === 'READY' ? 'TAP 1 / SPACE: START ONE-CLASH TRIPLE-TAP SHOWDOWN!' :
+                    state.phase === 'METER_PWR' ? 'TAP 2: LOCK POWER (FAR RIGHT = 100% MAX)!' :
+                    'TAP 3: NAIL GREEN BULLSEYE SWEET SPOT FOR FINISHER!';
+      ctx.fillText(label, bx + 4, by - 6);
+    }
+  }
+
+  function renderGrizzTicker() {
+    const ty = 374, th = 72;
+    pxRect(ctx, 4, ty, W - 8, th, '#0d1829', '#7be8ff');
+    drawGrizzPortrait(ctx, 10, ty + 6, 58, 60, state.grizzTalkTimer > 0, state.time);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText("GRIZZ HACKSAW  •  GDBC SPORTS '97", 78, ty + 18);
+
+    ctx.fillStyle = '#e8f1ff'; ctx.font = '7px "Press Start 2P", monospace';
+    const words = state.grizzText.split(' ');
+    let line = '', ly = ty + 34;
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (test.length > 54) {
+        ctx.fillText(line, 78, ly);
+        line = w; ly += 13;
+        if (ly > ty + 64) break;
+      } else line = test;
+    }
+    if (line && ly <= ty + 64) ctx.fillText(line, 78, ly);
+  }
+
+  function renderTitleScreen() {
+    renderArenaWorld();
+    ctx.fillStyle = 'rgba(5,8,16,0.72)';
+    ctx.fillRect(0, 0, W, H);
+
+    pxRect(ctx, 96, 58, W - 192, 236, 'rgba(14,22,40,0.95)', '#7be8ff');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff4d6d'; ctx.font = '8px "Press Start 2P", monospace';
+    ctx.fillText('★ GDBC SECRET TAPE // UNLOCKED ★', W / 2, 92);
+
+    ctx.fillStyle = '#090d16'; ctx.font = '34px "Press Start 2P", monospace';
+    ctx.fillText('MASCOT BLITZ', W / 2 + 4, 152);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillText('MASCOT BLITZ', W / 2, 148);
+
+    ctx.fillStyle = '#7be8ff'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText('ONE-BATTLE-TAKES-ALL  •  SLOW-MO RAGDOLL KO', W / 2, 184);
+    ctx.fillStyle = '#fff'; ctx.font = '7px "Press Start 2P", monospace';
+    ctx.fillText('36 MASCOTS  •  4 LEAGUES  •  KING\'S COURT', W / 2, 204);
+
+    if (Math.floor(state.time * 3) % 2 === 0) {
+      ctx.fillStyle = '#ffe066'; ctx.font = '9.5px "Press Start 2P", monospace';
+      ctx.fillText('PRESS ENTER / TAP TO ENTER THE RING', W / 2, 248);
+    }
+    ctx.fillStyle = '#9ab3d6'; ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillText('Win the clash to hurl your foe out — lose and become the new King!', W / 2, 276);
+
+    renderGrizzTicker();
+  }
+
+  function render() {
+    ctx.save();
+    if (state.phase === 'TITLE') {
+      renderTitleScreen();
+    } else {
+      // Apply Dynamic Camera Zoom + Shake strictly to the Arena World!
+      ctx.save();
+      const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+      const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+      ctx.translate(W / 2 + sx, 222 + sy);
+      ctx.scale(state.camZoom, state.camZoom);
+      ctx.translate(-state.camX, -state.camY);
+      renderArenaWorld();
+      ctx.restore();
+
+      // Crisp unzoomed HUD & Grizz Ticker on top
+      renderHUD();
+      renderGrizzTicker();
+    }
+
+    if (state.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, state.flash)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 12. ROSTER (36) SCOUTING CLIPBOARD RENDERER
+  // =========================================================================
+  function renderRoster(filter = 'ALL') {
+    const grid = document.getElementById('rosterGrid');
+    grid.innerHTML = '';
+    const list = filter === 'ALL' ? MASCOTS : MASCOTS.filter(m => m.league === filter);
+    list.forEach(m => {
+      const card = document.createElement('div');
+      const isKing = state.king && state.king.id === m.id;
+      const isKO = saveData.koIds.includes(m.id);
+      card.className = 'roster-card' + (isKing ? ' is-king' : '');
+
+      const port = document.createElement('canvas');
+      port.width = 64; port.height = 64;
+      port.className = 'roster-portrait';
+      const pctx = port.getContext('2d');
+      pctx.imageSmoothingEnabled = false;
+      drawMascotSprite(pctx, m, 32, 59, 0.88, { facing: 1, time: 0 });
+
+      card.innerHTML = `
+        ${isKing ? '<span class="badge-king">👑 KING</span>' : ''}
+        ${isKO ? '<span class="badge-ko">✓ KO</span>' : ''}
+        <div class="roster-card-top">
+          <div class="portrait-slot"></div>
+          <div class="roster-meta">
+            <div class="roster-name">${m.name}</div>
+            <div class="roster-team">${m.team}</div>
+            <span class="league-pill" style="background:${LEAGUE_COLORS[m.league]}">${m.league}</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box">PWR<br>${m.pwr}</div>
+          <div class="stat-box">SPD<br>${m.spd}</div>
+          <div class="stat-box">SWP<br>${m.sweetPos}%</div>
+          <div class="stat-box">ZONE<br>${m.sweetWidth}%</div>
+        </div>
+        <div class="finisher-box"><b>${m.finisher}</b>${m.desc}</div>
+      `;
+      card.querySelector('.portrait-slot').appendChild(port);
+      grid.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // 13. EVENT BINDINGS & MAIN LOOP
+  // =========================================================================
+  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  document.getElementById('arcadeTapBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (document.getElementById('rosterModal').classList.contains('open')) return;
+      e.preventDefault();
+      handleTap();
+    } else if (e.code === 'Escape') {
+      document.getElementById('rosterModal').classList.remove('open');
+    }
+  });
+
+  document.getElementById('btnRoster').addEventListener('click', () => {
+    renderRoster('ALL');
+    document.getElementById('rosterModal').classList.add('open');
+  });
+  document.getElementById('btnCloseRoster').addEventListener('click', () => {
+    document.getElementById('rosterModal').classList.remove('open');
+  });
+  document.querySelectorAll('#rosterFilters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#rosterFilters button').forEach(b => b.classList.remove('active', 'gold'));
+      btn.classList.add('active', 'gold');
+      renderRoster(btn.dataset.league);
+    });
+  });
+
+  document.getElementById('btnSfx').addEventListener('click', (e) => {
+    AudioEngine.unlock();
+    AudioEngine.sfxOn = !AudioEngine.sfxOn;
+    e.target.textContent = `SFX: ${AudioEngine.sfxOn ? 'ON' : 'OFF'}`;
+  });
+  document.getElementById('btnMusic').addEventListener('click', (e) => {
+    AudioEngine.unlock();
+    AudioEngine.musicOn = !AudioEngine.musicOn;
+    e.target.textContent = `MUSIC: ${AudioEngine.musicOn ? 'ON' : 'OFF'}`;
+    if (AudioEngine.musicOn) AudioEngine.startMusic();
+    else AudioEngine.stopMusic();
+  });
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('load', () => {
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
