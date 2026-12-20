@@ -1,0 +1,3847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Grizz Hacksaw's Long Drive Challenge '97 — GDBC Sports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-void: #07101d;
+    --hud-bg: rgba(10, 17, 30, 0.94);
+    --hud-border: #4e80b8;
+    --hud-hi: #7be8ff;
+    --gold: #ffd166;
+    --mint: #5ce6b8;
+    --coral: #ff6b6b;
+    --emerald: #22c55e;
+    --text-main: #f4f8fc;
+    --text-dim: #98b2cc;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --desk-bar-h: 32px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: "Courier New", Courier, monospace;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Persistent Global 16-Bit Broadcast Top Navigation Bar */
+  #globalDeskBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--desk-bar-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: calc(8px + var(--safe-left));
+    padding-right: calc(8px + var(--safe-right));
+    background: linear-gradient(180deg, #1b2a47 0%, #0d1629 65%, #070d1a 100%);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 90;
+    pointer-events: auto;
+  }
+
+  #btnBackToDesk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    background: linear-gradient(180deg, #21375c 0%, #101e36 100%);
+    border: 2px solid var(--hud-hi);
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78%;
+    touch-action: manipulation;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  #btnBackToDesk:hover {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2c4a7a 0%, #172a4a 100%);
+    color: #ffffff;
+  }
+
+  .desk-bar-tag {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 6.5px;
+    color: #7be8ff;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .desk-bar-tag span { color: var(--coral); }
+
+  /* Top Broadcast Scorebug & Live Control Cluster */
+  .top-hud-wrapper {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 4px + var(--safe-top));
+    left: calc(6px + var(--safe-left));
+    right: calc(6px + var(--safe-right));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 18;
+    transition: opacity 0.25s ease;
+  }
+
+  .top-hud-wrapper.hud-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .top-bar-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .scorebug {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--gold);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    max-width: 100%;
+    border-radius: 4px;
+  }
+
+  .league-badge {
+    background: #143622;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 8px;
+    font-weight: bold;
+    padding: 2px 5px;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+    border-radius: 2px;
+  }
+
+  .golfer-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    border: 1px solid #3c5c82;
+    background: #0d1829;
+    min-width: 0;
+    border-radius: 2px;
+  }
+
+  .flag-swatch {
+    width: 20px;
+    height: 13px;
+    flex-shrink: 0;
+    border: 1px solid #090d16;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .golfer-name {
+    font-size: 10px;
+    font-weight: bold;
+    color: #fff;
+    white-space: nowrap;
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .role-chip {
+    font-size: 7.5px;
+    font-weight: bold;
+    padding: 1px 4px;
+    background: #16243b;
+    border: 1px solid #3c5c82;
+    border-radius: 2px;
+  }
+
+  .role-chip.is-p1 { color: #00e5ff; border-color: #00e5ff; }
+  .role-chip.is-cpu { color: #ffd166; border-color: #b45309; }
+
+  .balls-dots {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 2px;
+  }
+
+  .ball-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid #090d16;
+    background: #24354e;
+  }
+
+  .ball-dot.ready { background: #ffffff; box-shadow: 0 0 3px rgba(255,255,255,0.7); }
+  .ball-dot.used-good { background: #5ce6b8; }
+  .ball-dot.used-ob { background: #ff5c5c; }
+
+  .right-hud-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .top-control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    pointer-events: auto;
+  }
+
+  .pixel-icon-btn {
+    background: var(--hud-bg);
+    border: 2px solid #76a4d1;
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hud-hi);
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 0 7px;
+    min-height: 26px;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .pixel-icon-btn:hover { border-color: var(--gold); background: #192b45; }
+  .pixel-icon-btn:active { transform: translateY(1px); }
+  .pixel-icon-btn.active-toggle { border-color: var(--mint); color: var(--mint); }
+
+  .hud-stats {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+    padding: 3px 7px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 4px;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+  }
+
+  .metric-lbl { font-size: 7px; color: var(--text-dim); text-transform: uppercase; }
+  .metric-val { font-size: 9.5px; font-weight: bold; color: var(--hud-hi); }
+  .metric-val.gold { color: var(--gold); }
+  .metric-val.mint { color: var(--mint); }
+  .metric-val.coral { color: var(--coral); }
+
+  /* Collapsible Right-Side Live Bracket & Heat Table Tower */
+  .bracket-tower-panel {
+    pointer-events: auto;
+    width: 232px;
+    background: rgba(8, 14, 26, 0.91);
+    border: 2px solid #5a89bf;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .bracket-tower-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    background: linear-gradient(90deg, #1b3154 0%, #0e192d 100%);
+    border-bottom: 1px solid var(--gold);
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 5.8px;
+    color: var(--gold);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .bracket-tower-body {
+    display: flex;
+    flex-direction: column;
+    padding: 2px 0;
+  }
+
+  .bracket-tower-panel.collapsed .bracket-tower-body {
+    display: none;
+  }
+
+  .heat-subhdr {
+    font-size: 7px;
+    font-weight: bold;
+    color: #7be8ff;
+    background: rgba(30, 58, 102, 0.45);
+    padding: 2px 6px;
+    letter-spacing: 0.5px;
+    border-top: 1px solid rgba(78, 128, 184, 0.25);
+  }
+
+  .heat-row {
+    display: grid;
+    grid-template-columns: 16px 1fr 48px 34px;
+    align-items: center;
+    gap: 3px;
+    padding: 2.5px 6px;
+    font-size: 8.5px;
+    border-bottom: 1px solid rgba(78, 128, 184, 0.18);
+    color: #dbeafe;
+  }
+
+  .heat-row:last-child { border-bottom: none; }
+  .heat-row.is-active { background: rgba(255, 209, 102, 0.20); color: #fff; font-weight: bold; }
+  .heat-row.is-player { box-shadow: inset 3px 0 0 #00e5ff; }
+  .heat-row.is-adv { color: #5ce6b8; }
+  .heat-row.is-elim { opacity: 0.5; color: #ff8c8c; }
+  .heat-mini-flag { width: 15px; height: 10px; border: 1px solid #090d16; image-rendering: pixelated; }
+  .heat-tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 8px; }
+  .heat-best { text-align: right; color: #ffd166; font-weight: bold; font-size: 8.5px; }
+  .heat-stat { text-align: right; font-size: 7px; font-weight: bold; color: #98b2cc; }
+  .heat-row.is-adv .heat-stat { color: #5ce6b8; }
+  .heat-row.is-elim .heat-stat { color: #ff6b6b; }
+
+  /* On-Air Live NPC Swing / Ball-Flight Telemetry Banner */
+  .flight-banner {
+    position: fixed;
+    left: calc(8px + var(--safe-left));
+    bottom: calc(8px + var(--safe-bottom));
+    background: rgba(10, 17, 30, 0.92);
+    border: 2px solid var(--hud-hi);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.85);
+    padding: 5px 10px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 19;
+    border-radius: 4px;
+    pointer-events: auto;
+  }
+
+  .flight-banner.visible { display: flex; }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff4d4d;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    animation: snesBlink 0.9s steps(2, start) infinite;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Triple-Tap Driver Power & Sweet-Spot Accuracy Bar (Series Unified!) */
+  .bottom-meter-dock {
+    position: fixed;
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    bottom: calc(6px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 22;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .bottom-meter-dock.hidden {
+    opacity: 0;
+    transform: translateY(130%);
+  }
+
+  .turn-banner {
+    align-self: center;
+    background: rgba(10, 17, 30, 0.94);
+    border: 2px solid var(--gold);
+    padding: 3px 10px;
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    max-width: 100%;
+    border-radius: 3px;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .meter-shell {
+    flex: 1;
+    background: rgba(7, 11, 20, 0.62);
+    border: 2px solid #7be8ff;
+    padding: 3px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .meter-track {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  /* Unified GDBC 10%-20% Mint Sweet Spot (80-93% Playable Fade/Draw, Gold Core >93% Dead-Center Laser!) */
+  .accuracy-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10%;
+    width: 10%;
+    background: rgba(92, 230, 184, 0.26);
+    border-left: 2px solid #5ce6b8;
+    border-right: 2px solid #5ce6b8;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .laser-core {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 13.25%;
+    width: 3.5%;
+    background: rgba(255, 209, 102, 0.36);
+    border-left: 1px solid rgba(255, 209, 102, 0.9);
+    border-right: 1px solid rgba(255, 209, 102, 0.9);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .accuracy-bullseye {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 14.7%;
+    width: 0.6%;
+    min-width: 2px;
+    background: #ffffff;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .meter-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: #ffffff;
+    border: 1px solid #090d16;
+    z-index: 5;
+    opacity: 0;
+  }
+
+  .meter-marker.active { opacity: 1; }
+
+  .tap-action-btn {
+    min-height: 40px;
+    min-width: 130px;
+    background: linear-gradient(180deg, #ffe08a 0%, #ffd166 60%, #e6a800 100%);
+    border: 2px solid #ffffff;
+    color: #09101d;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 12px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 0 #050911;
+    border-radius: 4px;
+    touch-action: manipulation;
+  }
+
+  .tap-action-btn:active { transform: translateY(2px); }
+
+  /* Fade Curtain & Skip Intro */
+  .screen-fade-curtain {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 55;
+    transition: opacity 0.45s ease;
+  }
+
+  .screen-fade-curtain.fade-solid { opacity: 1; }
+
+  .skip-intro-btn {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 10px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    z-index: 50;
+    background: rgba(10, 17, 30, 0.92);
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    padding: 8px 10px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #000000;
+    display: none;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .skip-intro-btn.visible { display: block; }
+
+  /* Post-Swing & Bracket Update Broadcast Card (Grizz Hacksaw Solo!) */
+  .result-banner-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + var(--safe-bottom));
+    transform: translateX(-50%);
+    width: min(96vw, 620px);
+    background: rgba(9, 15, 28, 0.97);
+    border: 3px solid var(--gold);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.92), inset 0 0 0 2px #1d3557;
+    z-index: 28;
+    text-align: left;
+    display: none;
+    pointer-events: auto;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+
+  .result-banner-overlay.show { display: block; }
+
+  .gdbc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #9b1c1c 0%, #14213d 62%, #0b1326 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 5px 10px;
+    gap: 8px;
+  }
+
+  .gdbc-card-badge {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .gdbc-card-badge span { color: var(--gold); }
+
+  .gdbc-score-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: #060b16;
+    border-bottom: 1px solid #2e4568;
+    padding: 5px 10px;
+    text-align: center;
+  }
+
+  .gdbc-stat-cell .lbl { font-size: 6.8px; color: #98b2cc; text-transform: uppercase; }
+  .gdbc-stat-cell .val { font-size: 11px; font-weight: bold; color: #7be8ff; }
+  .gdbc-stat-cell .val.gold { color: #ffd166; }
+  .gdbc-stat-cell .val.mint { color: #5ce6b8; }
+  .gdbc-stat-cell .val.coral { color: #ff6b6b; }
+
+  .gdbc-card-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 11px;
+  }
+
+  .gdbc-portrait {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border: 2px solid #7be8ff;
+    background: #0b192e;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border-radius: 3px;
+  }
+
+  .comment-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #f4f8fc;
+  }
+
+  .comment-speaker {
+    font-size: 8px;
+    font-weight: bold;
+    color: #ffd166;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+  }
+
+  .gdbc-card-footer {
+    display: flex;
+    gap: 6px;
+    padding: 0 11px 10px;
+  }
+
+  .primary-modal-btn {
+    background: linear-gradient(180deg, #7cf2cb 0%, #5ce6b8 65%, #2bbf8e 100%);
+    color: #061712;
+    border: 2px solid #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    min-height: 36px;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 #050911;
+    touch-action: manipulation;
+  }
+
+  .secondary-modal-btn {
+    background: #172742;
+    color: #ffd166;
+    border: 2px solid #ffd166;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: bold;
+    min-height: 36px;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 4px;
+    touch-action: manipulation;
+  }
+
+  .primary-modal-btn:active, .secondary-modal-btn:active { transform: translateY(1px); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.90);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    pointer-events: auto;
+    padding: calc(var(--desk-bar-h) + 6px + var(--safe-top)) calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-left));
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  /* BuffaloHyde Creative Pre-Game Loading Splash (Zero Football Logo!) */
+  .splash-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--desk-bar-h) + 12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+    z-index: 65;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .splash-backdrop.open { display: flex; }
+
+  .splash-prod-logo-wrap {
+    width: min(74vw, 50vh, 320px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 67;
+    pointer-events: none;
+  }
+
+  #bhProductionLogoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #splashFlareCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 66;
+  }
+
+  .bh-loading-wrap {
+    margin-top: 10px;
+    width: min(68vw, 280px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 67;
+  }
+
+  .bh-loading-track {
+    width: 100%;
+    height: 10px;
+    background: #0c1220;
+    border: 2px solid #00A8A8;
+    padding: 1px;
+  }
+
+  .bh-loading-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00A8A8 0%, #58F8F0 55%, #E63946 100%);
+    transition: width 0.08s linear;
+  }
+
+  .bh-loading-label {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7px;
+    color: #98d8d8;
+    letter-spacing: 0.8px;
+  }
+
+  .splash-prompt-wrap {
+    margin-top: 14px;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 67;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .splash-prompt-wrap.visible { opacity: 1; }
+
+  .press-a-prompt {
+    background: transparent;
+    border: none;
+    color: #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: clamp(12px, 3.4vw, 18px);
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    text-shadow: 0 0 10px rgba(255, 209, 102, 0.8), 2px 2px 0 #143d25;
+    cursor: pointer;
+    padding: 8px 16px;
+    animation: snesBlink 1.05s steps(2, start) infinite;
+  }
+
+  .splash-sub-credit {
+    font-size: 9px;
+    color: #8fa3ba;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  @keyframes snesBlink {
+    0%, 62% { opacity: 1; }
+    63%, 100% { opacity: 0.12; }
+  }
+
+  /* 1997 Champion & Long Drive Grid Venue Select Screen */
+  .setup-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    max-height: calc(100dvh - var(--desk-bar-h) - 12px - var(--safe-top) - var(--safe-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(180deg, #0c221d 0%, #07131e 60%, #040912 100%);
+    border: 3px solid #bcc8d8;
+    box-shadow: inset 0 0 0 2px #2d4c3e, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
+    padding: 7px 9px 9px;
+    color: #f4f8fc;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    border-radius: 6px;
+  }
+
+  .setup-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .snes-top-marquee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(180deg, #1b4332 0%, #0f261e 58%, #071411 100%);
+    border: 2px solid #7d9e90;
+    box-shadow: inset 0 2px 0 #d5f2e4, 0 3px 0 #04070e;
+    padding: 6px 9px;
+    border-radius: 4px;
+  }
+
+  .snes-marquee-titles { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+  .snes-ea-tag { font-size: 6px; color: #ffd166; letter-spacing: 0.7px; }
+  .snes-screen-title { font-size: clamp(9px, 2.2vw, 12.5px); color: #fff; text-shadow: 2px 2px 0 #000; }
+
+  .marquee-right-cluster { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .snes-jukebox-pill {
+    background: linear-gradient(180deg, #5b21b6 0%, #3b0764 100%);
+    border: 2px solid #00e5cc;
+    color: #00e5cc;
+    font-family: inherit;
+    font-size: 6px;
+    padding: 5px 6px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .snes-qtr-pill {
+    background: #060a14;
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-size: 5.8px;
+    padding: 4px 6px;
+    line-height: 1.3;
+    text-align: center;
+    border-radius: 3px;
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 6px;
+  }
+
+  .scout-wing {
+    background: linear-gradient(180deg, #102032 0%, #09131f 100%);
+    border: 2px solid #51688a;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 4px;
+  }
+
+  .scout-wing.player-wing { border-color: #00e5ff; }
+  .scout-wing.venue-wing { border-color: #ffd166; }
+
+  .wing-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 5.8px;
+    color: #7be8ff;
+    background: #060c18;
+    padding: 3px 5px;
+    border-bottom: 1px solid #304769;
+  }
+
+  .wing-hdr.gold { color: #ffd166; }
+
+  .preview-canvas {
+    width: 100%;
+    height: 120px;
+    background: #0a1426;
+    border: 2px solid #354c6e;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    border-radius: 3px;
+  }
+
+  .stat-box {
+    background: #060b16;
+    border: 1px solid #2e4568;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: 2px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 22px;
+    align-items: center;
+    gap: 4px;
+    font-size: 5.8px;
+  }
+
+  .stat-row .lbl { color: #cbd5e1; text-align: left; }
+  .seg-track { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; height: 6px; }
+  .seg { background: #172338; border: 1px solid #09101c; }
+  .seg.pwr { background: #ff922b; }
+  .seg.swg { background: #00e5ff; }
+  .seg.acc { background: #5ce6b8; }
+  .stat-row .num { color: #ffd166; text-align: right; }
+
+  .kit-caption {
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    color: #dbeafe;
+    text-align: left;
+    line-height: 1.25;
+  }
+
+  .grids-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 6px;
+  }
+
+  .grid-bay {
+    background: linear-gradient(180deg, #0b1936 0%, #060d20 100%);
+    border: 2px solid #5c85d6;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 4px;
+  }
+
+  .grid-bay-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 5.6px;
+    color: #ffd166;
+    padding: 0 2px;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .venue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .tile-btn {
+    position: relative;
+    background: linear-gradient(180deg, #162b5c 0%, #0a1430 100%);
+    border: 2px solid #4c6ea8;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #e2e8f0;
+    min-height: 50px;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .tile-btn:hover { border-color: #fff; background: #214085; }
+  .tile-btn.selected {
+    border-color: #00e5ff;
+    box-shadow: inset 0 0 0 1px #ffd166, 0 0 10px rgba(0, 229, 255, 0.45);
+    background: linear-gradient(180deg, #1c4166 0%, #0d2138 100%);
+  }
+
+  .tile-btn.selected-venue {
+    border-color: #ffd166;
+    box-shadow: inset 0 0 0 1px #ffffff, 0 0 10px rgba(255, 209, 102, 0.45);
+    background: linear-gradient(180deg, #4f3a12 0%, #241908 100%);
+  }
+
+  .tile-flag { width: 40px; height: 22px; border: 1px solid #090d16; image-rendering: pixelated; }
+  .tile-name { font-size: 5.5px; color: #fff; line-height: 1.2; text-align: center; }
+  .tile-sub { font-family: "Courier New", monospace; font-size: 8px; color: #98b2cc; }
+  .p1-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #00e5ff;
+    color: #050a14;
+    font-size: 4.8px;
+    padding: 1px 3px;
+    border: 1px solid #090d16;
+    display: none;
+  }
+  .tile-btn.selected .p1-badge { display: block; }
+
+  .controls-bar {
+    background: #060a14;
+    border: 2px solid #4d658a;
+    padding: 4px 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    border-radius: 4px;
+  }
+
+  .menu-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 7px;
+    background: #0d1628;
+    border: 1px solid #2e4366;
+    color: #98b2cc;
+    font-family: inherit;
+    font-size: 5.6px;
+    cursor: pointer;
+    min-height: 28px;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .menu-toggle-btn:hover { border-color: #ffd166; color: #fff; }
+  .menu-toggle-btn .val { color: #ffd166; }
+
+  .launch-heat-btn {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    min-height: 38px;
+    padding: 8px;
+    background: linear-gradient(180deg, #1b6b43 0%, #0d3a24 100%);
+    border: 2px solid #5ce6b8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: clamp(9px, 2.3vw, 11px);
+    text-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+    border-radius: 4px;
+    box-shadow: 0 3px 0 #040a07;
+    touch-action: manipulation;
+  }
+
+  .launch-heat-btn:hover {
+    background: linear-gradient(180deg, #d9651c 0%, #993808 100%);
+    border-color: #ffd166;
+  }
+
+  /* Sound Deck Modal */
+  .sound-deck-modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(180deg, #1b0b38 0%, #0d132b 58%, #060a17 100%);
+    border: 3px solid #00e5cc;
+    box-shadow: inset 0 0 0 2px #7b2cbf, 0 12px 32px rgba(0, 0, 0, 0.92);
+    padding: 12px 14px;
+    color: #f4f8fc;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    border-radius: 6px;
+  }
+
+  .sound-deck-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7b2cbf; padding-bottom: 8px; margin-bottom: 10px; }
+  .sound-deck-title { font-size: 9.5px; color: #00e5cc; }
+  .sound-deck-sub { font-size: 6px; color: #d0bfff; margin-top: 3px; }
+  .sound-close-btn { background: #2b0f4c; border: 2px solid #ff6b6b; color: #fff; font-family: inherit; font-size: 8px; padding: 5px 8px; cursor: pointer; border-radius: 3px; }
+  .sound-lcd-panel { background: #050914; border: 2px solid #3c5c82; padding: 8px 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; border-radius: 3px; }
+  .sound-lcd-row { display: flex; align-items: center; justify-content: space-between; font-size: 7px; color: #ffd166; }
+  .sound-step-strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .sound-step-led { height: 7px; background: #142238; border: 1px solid #243b5e; }
+  .sound-step-led.active { background: #00e5cc; border-color: #fff; box-shadow: 0 0 6px #00e5cc; }
+  .sound-track-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .sound-track-btn { width: 100%; background: linear-gradient(90deg, #161f38 0%, #241142 100%); border: 2px solid #51688a; color: #e2e8f0; font-family: inherit; font-size: 7.5px; padding: 9px 10px; cursor: pointer; display: flex; justify-content: space-between; border-radius: 3px; }
+  .sound-track-btn.active-track { background: linear-gradient(90deg, #007f73 0%, #5b21b6 100%); border-color: #ffd166; color: #fff; }
+  .sound-transport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sound-ctrl-btn { background: #122038; border: 2px solid #00e5cc; color: #00e5cc; font-family: inherit; font-size: 7px; min-height: 34px; cursor: pointer; border-radius: 3px; }
+  .sound-ctrl-btn.warn { border-color: #ffd166; color: #ffd166; }
+  .sound-ctrl-btn.stop { border-color: #ff6b6b; color: #ff6b6b; }
+
+  /* Mobile Responsive Rules */
+  @media (max-width: 760px) {
+    :root { --desk-bar-h: 28px; }
+    #btnBackToDesk { font-size: 5.5px; padding: 3px 6px; max-width: 74%; }
+    .desk-bar-tag { font-size: 5px; }
+    .top-bar-row { flex-direction: column; align-items: stretch; gap: 3px; }
+    .scorebug { justify-content: space-between; padding: 3px 5px; gap: 4px; }
+    .golfer-name { max-width: 104px; font-size: 9px; }
+    .right-hud-group { justify-content: space-between; width: 100%; }
+    .hud-stats { flex: 1; justify-content: space-around; gap: 4px; padding: 2px 5px; }
+    .pixel-icon-btn { min-height: 24px; padding: 0 5px; font-size: 8px; }
+    .bracket-tower-panel { width: 186px; }
+    .heat-row { grid-template-columns: 14px 1fr 42px 28px; font-size: 7.5px; padding: 2px 4px; }
+    .meter-track { height: 32px; }
+    .tap-action-btn { min-width: 104px; font-size: 10px; padding: 0 8px; }
+    .showcase-grid, .grids-row { grid-template-columns: 1fr; gap: 4px; }
+    .preview-canvas { height: 92px; }
+    .tile-btn { min-height: 40px; padding: 3px; }
+    .tile-flag { width: 32px; height: 18px; }
+    .gdbc-portrait { width: 40px; height: 40px; }
+    .comment-text { font-size: 9.5px; }
+    .controls-bar { grid-template-columns: repeat(2, 1fr); }
+    .controls-bar #rowToggleSfx { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <!-- Persistent Global 16-Bit Broadcast Top Navigation Bar -->
+  <nav id="globalDeskBar" aria-label="Broadcast Navigation">
+    <a id="btnBackToDesk" href="index.html">◀ BACK TO GRIZZ HACKSAW'S SPORT DESK</a>
+    <span class="desk-bar-tag"><span>●</span> GDBC SPORTS • DRIVE '97</span>
+  </nav>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Fade-to-Black Transition Curtain -->
+  <div id="fadeCurtain" class="screen-fade-curtain"></div>
+
+  <!-- Skip Intro Button -->
+  <button id="btnSkipIntro" class="skip-intro-btn" type="button">SKIP INTRO ►►</button>
+
+  <!-- Top Broadcast Scorebug, Shot Clock & Collapsible Bracket Tower -->
+  <div id="topHudWrapper" class="top-hud-wrapper hud-hidden">
+    <div class="top-bar-row">
+      <div class="scorebug">
+        <span class="league-badge" id="hudRoundBadge">SEMI A</span>
+        <div class="golfer-pill">
+          <canvas id="hudFlagSwatch" class="flag-swatch" width="24" height="15"></canvas>
+          <span id="hudGolferName" class="golfer-name">Hank Kowalski</span>
+          <span id="hudRoleChip" class="role-chip is-p1">1P</span>
+          <div id="hudBallDots" class="balls-dots"></div>
+        </div>
+        <span id="hudVenueShort" style="font-size:8.5px;color:#ffd166;font-weight:bold;">IRON-HRBR</span>
+      </div>
+
+      <div class="right-hud-group">
+        <div class="top-control-cluster">
+          <button id="btnMatchup" class="pixel-icon-btn" type="button">MENU</button>
+          <button id="btnRestart" class="pixel-icon-btn" type="button">RESET</button>
+          <button id="btnAutoNpc" class="pixel-icon-btn" type="button" title="Toggle Auto-Advance on NPC Broadcast Cards">AUTO:OFF</button>
+          <button id="btnSoundDeck" class="pixel-icon-btn" type="button" style="border-color:#00e5cc;color:#00e5cc;">MUSIC</button>
+          <button id="btnAudio" class="pixel-icon-btn" type="button">SFX:ON</button>
+        </div>
+
+        <div class="hud-stats">
+          <div class="metric">
+            <span class="metric-lbl">CLOCK</span>
+            <span id="hudClock" class="metric-val gold">45s</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">WIND</span>
+            <span id="hudWind" class="metric-val mint">0.0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">CHS</span>
+            <span id="hudSpeed" class="metric-val">0 MPH</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">DIST</span>
+            <span id="hudDist" class="metric-val gold">---.- YDS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Live Elimination Bracket Tower -->
+    <div id="bracketTowerPanel" class="bracket-tower-panel">
+      <div id="bracketTowerToggle" class="bracket-tower-hdr">
+        <span id="bracketTowerTitle">1997 BRACKET • SEMI A</span>
+        <span id="bracketTowerChevron">▼</span>
+      </div>
+      <div id="bracketTowerBody" class="bracket-tower-body"></div>
+    </div>
+  </div>
+
+  <!-- On-Air Live NPC / Ball-Flight Telemetry Banner -->
+  <div id="flightBanner" class="flight-banner">
+    <span class="live-dot"></span>
+    <span id="flightBannerText" style="font-size:10px;font-weight:bold;color:#ffd166;">LIVE LASER TRACK</span>
+    <button id="btnFastFwd" class="pixel-icon-btn" type="button" style="min-height:22px;font-size:8px;border-color:#ffd166;color:#ffd166;">2X ►►</button>
+  </div>
+
+  <!-- Post-Swing & Heat Advancement Broadcast Card (Grizz Hacksaw Solo!) -->
+  <div id="resultOverlay" class="result-banner-overlay">
+    <div class="gdbc-card-header">
+      <span class="gdbc-card-badge">GDBC SPORTS • <span>LONG DRIVE '97</span></span>
+      <span id="resultTag" style="font-size:8px;color:#5ce6b8;font-weight:bold;">LASER BULLET!</span>
+    </div>
+    <div class="gdbc-score-strip">
+      <div class="gdbc-stat-cell"><div class="lbl">DRIVE</div><div id="resDist" class="val gold">414.2 YDS</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">CARRY / ROLL</div><div id="resCarryRoll" class="val">374 / +40</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">SPD / FACE</div><div id="resMeters" class="val mint">95% / 96%</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">HEAT BEST</div><div id="resBest" class="val gold">414.2 YDS</div></div>
+    </div>
+    <div class="gdbc-card-body">
+      <canvas id="resGrizzCanvas" class="gdbc-portrait" width="48" height="48"></canvas>
+      <div class="comment-text">
+        <div class="comment-speaker">GRIZZ HACKSAW • LIVE FROM THE TEE BOX</div>
+        <div id="resGrizzQuote">"Now THAT is a pure titanium laser right down the pipe!"</div>
+      </div>
+    </div>
+    <div class="gdbc-card-footer">
+      <button id="btnNextSwing" class="primary-modal-btn" type="button" style="flex:1;">NEXT BALL [TAP]</button>
+      <button id="btnAltAction" class="secondary-modal-btn" type="button" style="display:none;">MENU</button>
+    </div>
+  </div>
+
+  <!-- Series-Unified Transparent Triple-Tap Driver Gauge -->
+  <div id="bottomMeterDock" class="bottom-meter-dock hidden">
+    <div id="turnBanner" class="turn-banner">TEE BOX: TAP 1 TO INITIATE BACKSWING</div>
+    <div class="meter-row">
+      <div id="meterShell" class="meter-shell">
+        <div id="meterTrack" class="meter-track">
+          <div class="accuracy-zone"></div>
+          <div class="laser-core"></div>
+          <div class="accuracy-bullseye"></div>
+          <div id="powerLockMarker" class="meter-marker" style="left:0%;"></div>
+          <div id="accSweepMarker" class="meter-marker" style="left:0%;"></div>
+        </div>
+      </div>
+      <button id="btnTapAction" class="tap-action-btn" type="button">TAP 1: BACKSWING</button>
+    </div>
+  </div>
+
+  <!-- BuffaloHyde Creative Pre-Game Loading Splash (No Football Logo) -->
+  <div id="splashModal" class="splash-backdrop open" role="dialog" aria-label="BuffaloHyde Creative Loading Screen">
+    <div class="splash-prod-logo-wrap">
+      <canvas id="bhProductionLogoCanvas" width="360" height="360" aria-label="BuffaloHyde Creative Production Logo"></canvas>
+    </div>
+    <div class="bh-loading-wrap">
+      <div class="bh-loading-track"><div id="bhLoadingFill" class="bh-loading-fill"></div></div>
+      <div id="bhLoadingLabel" class="bh-loading-label">LOADING TEE BOX...</div>
+    </div>
+    <canvas id="splashFlareCanvas"></canvas>
+    <div id="splashPromptWrap" class="splash-prompt-wrap">
+      <button id="btnPressA" class="press-a-prompt" type="button">TAP TO START</button>
+      <div class="splash-sub-credit">© 1997 GDBC SPORTS • NO MASCOTS PERMITTED</div>
+    </div>
+  </div>
+
+  <!-- 1997 Champion & Long Drive Grid Venue Select Screen -->
+  <div id="setupModal" class="modal-backdrop">
+    <div class="setup-modal-card">
+      <div class="setup-inner">
+        <div class="snes-top-marquee">
+          <div class="snes-marquee-titles">
+            <span class="snes-ea-tag">GDBC SPORTS • NO MASCOTS ALLOWED</span>
+            <span class="snes-screen-title">GRIZZ'S LONG DRIVE '97</span>
+          </div>
+          <div class="marquee-right-cluster">
+            <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">♪ TRACKS</button>
+            <div class="snes-qtr-pill">3-BALL HEATS<br />ELIMINATION</div>
+          </div>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="scout-wing player-wing">
+            <div class="wing-hdr">
+              <span id="scoutTeamName">TEAM WOODLANDS</span>
+              <span id="scoutChampName" style="color:#ffd166;">H. KOWALSKI</span>
+            </div>
+            <canvas id="previewChampCanvas" class="preview-canvas" width="280" height="122"></canvas>
+            <div class="stat-box">
+              <div class="stat-row"><span class="lbl">PWR</span><div id="statPwr" class="seg-track"></div><span id="numPwr" class="num">10</span></div>
+              <div class="stat-row"><span class="lbl">SWG</span><div id="statSwg" class="seg-track"></div><span id="numSwg" class="num">8</span></div>
+              <div class="stat-row"><span class="lbl">ACC</span><div id="statAcc" class="seg-track"></div><span id="numAcc" class="num">8</span></div>
+            </div>
+            <div id="scoutKitDesc" class="kit-caption">Blaze orange, kelly green &amp; ice white 1990s geometric polo, khaki slacks &amp; white visor.</div>
+          </div>
+
+          <div class="scout-wing venue-wing">
+            <div class="wing-hdr gold">
+              <span id="scoutVenueName">IRON-HARBOR PRAIRIE GRID</span>
+              <span id="scoutVenueWidth" style="color:#7be8ff;">52YD WIDE</span>
+            </div>
+            <canvas id="previewVenueCanvas" class="preview-canvas" width="280" height="122"></canvas>
+            <div class="stat-box">
+              <div class="stat-row"><span class="lbl">WIND</span><div id="statWind" class="seg-track"></div><span id="numWind" class="num">HIGH</span></div>
+              <div class="stat-row"><span class="lbl">ROLL</span><div id="statRoll" class="seg-track"></div><span id="numRoll" class="num">6</span></div>
+              <div class="stat-row"><span class="lbl">HAZ</span><div id="venueHazTxt" style="color:#ff8c8c;text-align:left;font-size:5.6px;">SHIPPING DOCKS</div><span id="numGridW" class="num">26</span></div>
+            </div>
+            <div id="scoutVenueDesc" class="kit-caption">Wide wind-swept Rust Belt grass grid lined with white OB stakes alongside lakefront docks.</div>
+          </div>
+        </div>
+
+        <div class="grids-row">
+          <div class="grid-bay">
+            <div class="grid-bay-hdr">
+              <span>SELECT CHAMPION (1P + 5 NPC)</span>
+              <span>6 REGIONS</span>
+            </div>
+            <div id="teamGrid" class="team-grid"></div>
+          </div>
+          <div class="grid-bay" style="border-color:#ffd166;">
+            <div class="grid-bay-hdr">
+              <span>SELECT 1997 GRID VENUE</span>
+              <span>4 RANGES</span>
+            </div>
+            <div id="venueGrid" class="venue-grid"></div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button id="rowToggleFormat" class="menu-toggle-btn" type="button">
+            <span>FORMAT</span><span id="txtFormat" class="val">BRACKET (6→4)</span>
+          </button>
+          <button id="rowToggleAuto" class="menu-toggle-btn" type="button">
+            <span>NPC CARDS</span><span id="txtAuto" class="val">TAP TO NEXT</span>
+          </button>
+          <button id="rowToggleSfx" class="menu-toggle-btn" type="button">
+            <span>AUDIO</span><span id="txtSfx" class="val">ON</span>
+          </button>
+          <button id="btnStartEvent" class="launch-heat-btn" type="button">
+            ★ STEP TO THE TEE — START 1997 CHAMPIONSHIP ★
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 90s Teal & Purple Chiptune Sound Deck Modal -->
+  <div id="soundDeckModal" class="modal-backdrop">
+    <div class="sound-deck-modal" role="dialog" aria-label="Long Drive Sound Deck">
+      <div class="sound-deck-header">
+        <div>
+          <div class="sound-deck-title">GDBC 16-BIT SOUND DECK</div>
+          <div class="sound-deck-sub">URSUS AUDIO ENGINE • LONG DRIVE '97</div>
+        </div>
+        <button id="btnCloseSoundDeck" class="sound-close-btn" type="button">EXIT</button>
+      </div>
+      <div class="sound-lcd-panel">
+        <div class="sound-lcd-row">
+          <span id="deckNowPlaying">▶ FAIRWAY VELVET FUNK</span>
+          <span id="deckBpmReadout">98 BPM</span>
+        </div>
+        <div class="sound-lcd-row" style="color:#7be8ff;">
+          <span id="deckBarStep">BAR 1/8 • STEP 01</span>
+          <span id="deckMixReadout">MIX: MENU</span>
+        </div>
+        <div id="deckStepStrip" class="sound-step-strip"></div>
+      </div>
+      <div class="sound-track-list">
+        <button id="btnTrackFunk" class="sound-track-btn active-track" type="button">
+          <span>01. FAIRWAY VELVET FUNK</span>
+          <span style="color:#ffd166;">BROADCAST GROOVE</span>
+        </button>
+        <button id="btnTrackRock" class="sound-track-btn" type="button">
+          <span>02. TITANIUM DRIVE ROCK</span>
+          <span style="color:#00e5cc;">CHAMPIONSHIP FINALS</span>
+        </button>
+      </div>
+      <div class="sound-transport-grid">
+        <button id="btnDeckVolToggle" class="sound-ctrl-btn" type="button">MIX: MENU</button>
+        <button id="btnDeckFadeOut" class="sound-ctrl-btn warn" type="button">FADE OUT</button>
+        <button id="btnDeckStop" class="sound-ctrl-btn stop" type="button">■ STOP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initGDBCLongDrive() {
+'use strict';
+
+// ============================================================================
+// 1. THE 6 REGIONAL LONG DRIVE CHAMPIONS & 1997 POLO KITS (ZERO MASCOTS!)
+// ============================================================================
+const GOLFERS = [
+  {
+    id: 0, code: 'WLD', teamName: 'Team WOODLANDS', shortName: 'WOODLANDS',
+    coalition: 'GrizDen + Great Lakes + Boreal + Saint Lawrence',
+    name: 'Hank Kowalski', nickname: 'The Lumberjack', lastName: 'KOWALSKI',
+    poloBase: '#FF5500', poloAccent1: '#00843D', poloAccent2: '#FFFFFF', collar: '#FFFFFF',
+    pants: '#c7b28a', shoeMain: '#f8fafc', shoeAccent: '#111827',
+    headgear: 'visor_white', sunglasses: false, hair: '#6b4226', hairStyle: 'mullet',
+    upturnedCollar: false, shorts: false, skin: '#f1c27d', poloPattern: 'geo',
+    flagType: 'woodlands',
+    stats: { pwr: 10, swg: 8, acc: 8 },
+    kitDesc: 'Blaze Orange, Kelly Green & Ice White 90s geometric polo, pleated khaki slacks, mullet & white leather visor.',
+    npc: { pwrMin: 0.78, pwrMax: 0.99, highP: 0.34, avgP: 0.44 }
+  },
+  {
+    id: 1, code: 'NTE', teamName: 'Team NORTHEASTER', shortName: 'NORTHEASTER',
+    coalition: 'Metropolitan + Capitol City + Maritime',
+    name: 'Sterling Vance', nickname: 'Wall St. Whacker', lastName: 'VANCE',
+    poloBase: '#0B2265', poloAccent1: '#C60C30', poloAccent2: '#FFB612', collar: '#FFB612',
+    pants: '#f4f6f8', shoeMain: '#f8fafc', shoeAccent: '#090d16',
+    headgear: 'cap_navy', sunglasses: false, hair: '#1e1610', hairStyle: 'short',
+    upturnedCollar: false, shorts: false, skin: '#c68642', poloPattern: 'colorblock',
+    flagType: 'northeaster',
+    stats: { pwr: 9, swg: 9, acc: 9 },
+    kitDesc: 'Empire Royal Blue, Lighthouse Red & Senate Gold color-blocked pique polo, white slacks & saddle shoes.',
+    npc: { pwrMin: 0.80, pwrMax: 0.98, highP: 0.40, avgP: 0.45 }
+  },
+  {
+    id: 2, code: 'PLT', teamName: 'Team PLATEAU', shortName: 'PLATEAU',
+    coalition: 'Sun Valley + Rocky Mountain + Athabasca',
+    name: 'Canyon Miller', nickname: 'Thin Air', lastName: 'MILLER',
+    poloBase: '#00A896', poloAccent1: '#16263E', poloAccent2: '#FFCA3A', collar: '#16263E',
+    pants: '#16263E', shoeMain: '#16263E', shoeAccent: '#FFCA3A',
+    headgear: 'none', sunglasses: true, hair: '#4a3525', hairStyle: 'flattop',
+    upturnedCollar: false, shorts: false, skin: '#e8ba8b', poloPattern: 'zigzag',
+    flagType: 'plateau',
+    stats: { pwr: 10, swg: 9, acc: 7 },
+    kitDesc: 'Desert Turquoise, Summit Navy & Solar Gold 90s zigzag polo, dark navy trousers & wraparound sport shades.',
+    npc: { pwrMin: 0.82, pwrMax: 1.00, highP: 0.31, avgP: 0.43 }
+  },
+  {
+    id: 3, code: 'PAC', teamName: 'Team PACIFIC', shortName: 'PACIFIC',
+    coalition: 'Cascadia Bay + Harbor Bay',
+    name: 'Sequoia Brooks', nickname: 'Big Timber', lastName: 'BROOKS',
+    poloBase: '#004B35', poloAccent1: '#007791', poloAccent2: '#AA0000', collar: '#AA0000',
+    pants: '#f4f6f8', shoeMain: '#ffffff', shoeAccent: '#004B35',
+    headgear: 'cap_crimson', sunglasses: false, hair: '#3b2416', hairStyle: 'short',
+    upturnedCollar: false, shorts: false, skin: '#e0ac69', poloPattern: 'stripe',
+    flagType: 'pacific',
+    stats: { pwr: 8, swg: 10, acc: 9 },
+    kitDesc: 'Old-Growth Cedar Green, Misty Blue & Redwood Crimson knit polo, white trousers & crimson cap.',
+    npc: { pwrMin: 0.76, pwrMax: 0.95, highP: 0.44, avgP: 0.44 }
+  },
+  {
+    id: 4, code: 'STH', teamName: 'Team SOUTHERN', shortName: 'SOUTHERN',
+    coalition: 'Appalachian + Sunbelt + San Petrol',
+    name: 'Tex Calhoun', nickname: 'The Oil-Boom', lastName: 'CALHOUN',
+    poloBase: '#4B92DB', poloAccent1: '#FFB612', poloAccent2: '#C8102E', collar: '#FFFFFF',
+    pants: '#9aa4b2', shoeMain: '#f8fafc', shoeAccent: '#4B92DB',
+    headgear: 'visor_white', sunglasses: false, hair: '#64748b', hairStyle: 'short',
+    upturnedCollar: false, shorts: false, skin: '#d9a473', poloPattern: 'swstripe',
+    flagType: 'southern',
+    stats: { pwr: 9, swg: 8, acc: 9 },
+    kitDesc: 'Derrick Sky Blue, Foundry Gold & Cannonball Red Southwestern-stripe polo, stone slacks & white visor.',
+    npc: { pwrMin: 0.77, pwrMax: 0.96, highP: 0.39, avgP: 0.45 }
+  },
+  {
+    id: 5, code: 'GLF', teamName: 'Team GULF COAST', shortName: 'GULF COAST',
+    coalition: 'Key Island + Delta',
+    name: 'Beau Delgado', nickname: 'Bayou Bomber', lastName: 'DELGADO',
+    poloBase: '#FF4D8D', poloAccent1: '#00A3E0', poloAccent2: '#4B2E83', collar: '#4B2E83',
+    pants: '#f8fafc', shoeMain: '#00A3E0', shoeAccent: '#FF4D8D',
+    headgear: 'none', sunglasses: false, hair: '#1e1610', hairStyle: 'slick',
+    upturnedCollar: true, shorts: true, skin: '#c68642', poloPattern: 'neon',
+    flagType: 'gulfcoast',
+    stats: { pwr: 9, swg: 9, acc: 8 },
+    kitDesc: 'Flamingo Pink, Atlantic Teal & Mardi Gras Purple neon resort polo, white shorts & upturned collar swagger.',
+    npc: { pwrMin: 0.78, pwrMax: 0.98, highP: 0.30, avgP: 0.40 }
+  }
+];
+
+// ============================================================================
+// 2. THE 4 OFFICIAL LONG DRIVE GRID VENUES (ZERO GREENS, ZERO HOLES)
+// ============================================================================
+const VENUES = [
+  {
+    id: 'greatlakes',
+    name: 'Iron-Harbor Prairie Grid',
+    shortName: 'IRON-HRBR',
+    city: 'Great Lakes',
+    halfGridW: 26, // 52 yds wide
+    windStat: 9, rollStat: 6,
+    windRange: [-18, 18], windLabel: 'HIGH',
+    tailwindBase: 0,
+    rollMult: 1.0,
+    hazardLabel: 'SHIPPING DOCKS',
+    obType: 'DOCKS',
+    turfA: '#2d7d3f', turfB: '#256c35', roughCol: '#596b38',
+    desc: 'Wide wind-swept Rust Belt grass grid alongside industrial lakefront docks. Swirling crosswinds punish misses.',
+    grizzNote: `"Welcome to my house on the Great Lakes shore—no greens, no putters, just one tee box and four hundred yards of prairie wind! Keep your chinstrap buckled and square the clubface on tap three, or that lake breeze will blow your ball straight into the shipping docks!"`
+  },
+  {
+    id: 'metropolitan',
+    name: 'Midtown Caged Range',
+    shortName: 'MIDTOWN',
+    city: 'Metropolitan',
+    halfGridW: 23, // 46 yds wide steel cage
+    windStat: 1, rollStat: 7,
+    windRange: [0, 0], windLabel: 'ZERO',
+    tailwindBase: 0,
+    rollMult: 1.06,
+    hazardLabel: 'STEEL NETTING',
+    obType: 'CAGE',
+    turfA: '#236b43', turfB: '#1c5937', roughCol: '#374151',
+    desc: '150-foot steel-and-mesh cage wedged between Manhattan skyscrapers! Zero wind—wild misses clang off side nets.',
+    grizzNote: `"Leave it to Metropolitan to build a giant steel birdcage right in the middle of downtown skyscrapers! There’s zero wind inside this concrete canyon, so step up to the tee and swing out of your shoes—just don’t rattle the side netting on tap three!"`
+  },
+  {
+    id: 'sunvalley',
+    name: 'Sonora Casino Strip Grid',
+    shortName: 'SUN VLLY',
+    city: 'Sun Valley',
+    halfGridW: 24, // 48 yds wide
+    windStat: 4, rollStat: 10,
+    windRange: [-6, 6], windLabel: 'DRY',
+    tailwindBase: 4,
+    rollMult: 1.58, // Hard-baked desert fairway rollout!
+    hazardLabel: 'RED BOULDERS',
+    obType: 'DESERT',
+    turfA: '#1d8a4b', turfB: '#17753f', roughCol: '#c27b48',
+    desc: 'Emerald Bermuda strip on hard-baked desert floor beside neon casinos. Clean lasers roll past 420 yards!',
+    grizzNote: `"Down in Sun Valley, the desert air is thin and the turf is harder than a parking lot—nail a clean laser down the center grid and watch that ball roll past four hundred and twenty yards! Just keep the casino high-rollers behind the ropes while the golfers are swinging!"`
+  },
+  {
+    id: 'keyisland',
+    name: 'Coral Breeze Oceanfront',
+    shortName: 'KEY ISLE',
+    city: 'Key Island',
+    halfGridW: 20, // Narrow 40-yd coastal peninsula!
+    windStat: 7, rollStat: 7,
+    windRange: [-8, 8], windLabel: 'TAIL',
+    tailwindBase: 19, // Huge steady ocean tailwind!
+    rollMult: 1.05,
+    hazardLabel: 'OCEAN SURF',
+    obType: 'OCEAN',
+    turfA: '#239455', turfB: '#1d7e47', roughCol: '#e9ddc2',
+    desc: 'Narrow turquoise-flanked peninsula with a steady ocean tailwind. Hook or slice and it splashes with barracudas!',
+    grizzNote: `"Look at that turquoise water framing both sides of the Key Island grid—one twitch of the wrists on tap three and your golf ball is swimming with the barracudas! Pure risk, pure reward, and zero room for tentative swings!"`
+  }
+];
+
+const CONSTANTS = {
+  SWEET_CENTER: 0.15,
+  SWEET_HALF: 0.05,
+  HEAT_CLOCK_SEC: 45,
+  MAX_GRID_Z: 485
+};
+
+function wrap(i, n) { return ((i % n) + n) % n; }
+
+function computeAccuracy(cursorPos) {
+  const dist = Math.abs(cursorPos - CONSTANTS.SWEET_CENTER);
+  if (dist <= CONSTANTS.SWEET_HALF) {
+    return Math.min(1.0, 1.0 - (dist / CONSTANTS.SWEET_HALF) * 0.20);
+  }
+  return Math.max(0.08, 0.79 - (dist - CONSTANTS.SWEET_HALF) * 1.45);
+}
+
+function getTier(acc) {
+  const pct = Math.round(acc * 100);
+  if (pct > 93) return 'HIGH';
+  if (pct >= 80) return 'AVG';
+  return 'LOW';
+}
+
+// ============================================================================
+// 3. URSUS AUDIO ENGINE: FAIRWAY VELVET FUNK & TITANIUM DRIVE ROCK
+// ============================================================================
+const FAIRWAY_FUNK_SCORE = (() => {
+  const N = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const FREQ = {};
+  for (let o = 1; o <= 7; o++) for (let i = 0; i < 12; i++) FREQ[`${N[i]}${o}`] = +(440 * Math.pow(2, ((o + 1) * 12 + i - 69) / 12)).toFixed(2);
+  const mk = (bars) => { const a = new Array(128).fill(null); for (let b = 0; b < 8; b++) for (const e of (bars[b] || [])) a[b * 16 + e.s] = e; return a; };
+  const CHORDS = { Dm9: ['F4','A4','C5','E5'], G13: ['F4','A4','B4','E5'], CM9: ['E4','G4','B4','D5'], A7: ['G4','C#5','E5'] };
+  return {
+    TITLE: 'Fairway Velvet Funk', ID: 'fairwayFunk', BPM: 98, SWING: 0.16, TOTAL: 128, FREQ, CHORDS,
+    lead: mk([
+      [{s:0,n:'A4',len:3},{s:4,n:'C5',len:2},{s:6,n:'E5',len:4},{s:12,n:'D5',len:2},{s:14,n:'C5',len:2}],
+      [{s:0,n:'B4',len:3},{s:4,n:'D5',len:2},{s:8,n:'F5',len:3},{s:12,n:'E5',len:2},{s:14,n:'D5',len:2}],
+      [{s:0,n:'C5',len:4},{s:6,n:'B4',len:2},{s:8,n:'G4',len:4},{s:14,n:'A4',len:2}],
+      [{s:0,n:'A4',len:3},{s:4,n:'G4',len:2},{s:8,n:'E4',len:4},{s:12,n:'G4',len:2},{s:14,n:'A4',len:2}],
+      [{s:0,n:'F5',len:3},{s:4,n:'E5',len:2},{s:6,n:'D5',len:3},{s:10,n:'C5',len:2},{s:12,n:'D5',len:4}],
+      [{s:0,n:'G5',len:3},{s:4,n:'F5',len:2},{s:6,n:'E5',len:3},{s:10,n:'D5',len:2},{s:12,n:'B4',len:4}],
+      [{s:0,n:'E5',len:3},{s:4,n:'D5',len:2},{s:6,n:'C5',len:3},{s:10,n:'B4',len:2},{s:12,n:'C5',len:4}],
+      [{s:0,n:'D5',len:2},{s:3,n:'C#5',len:2},{s:6,n:'A4',len:4},{s:12,n:'G4',len:2},{s:14,n:'E4',len:2}]
+    ]),
+    bass: mk([
+      [{s:0,n:'D2',len:2},{s:3,n:'D3',len:1},{s:6,n:'A2',len:2},{s:8,n:'D2',len:2},{s:12,n:'C3',len:2},{s:14,n:'A2',len:2}],
+      [{s:0,n:'G2',len:2},{s:3,n:'G3',len:1},{s:6,n:'D3',len:2},{s:8,n:'G2',len:2},{s:12,n:'F2',len:2},{s:14,n:'E2',len:2}],
+      [{s:0,n:'C2',len:2},{s:3,n:'C3',len:1},{s:6,n:'G2',len:2},{s:8,n:'C2',len:2},{s:12,n:'B1',len:2},{s:14,n:'G1',len:2}],
+      [{s:0,n:'A1',len:2},{s:3,n:'A2',len:1},{s:6,n:'E2',len:2},{s:8,n:'A1',len:2},{s:12,n:'B1',len:2},{s:14,n:'C#2',len:2}],
+      [{s:0,n:'D2',len:2},{s:3,n:'D3',len:1},{s:6,n:'F2',len:2},{s:8,n:'A2',len:2},{s:12,n:'C3',len:2},{s:14,n:'A2',len:2}],
+      [{s:0,n:'G2',len:2},{s:3,n:'G3',len:1},{s:6,n:'B2',len:2},{s:8,n:'G2',len:2},{s:12,n:'F2',len:2},{s:14,n:'D2',len:2}],
+      [{s:0,n:'C2',len:2},{s:3,n:'C3',len:1},{s:6,n:'E2',len:2},{s:8,n:'G2',len:2},{s:12,n:'C3',len:2},{s:14,n:'B2',len:2}],
+      [{s:0,n:'A1',len:2},{s:4,n:'A2',len:2},{s:8,n:'G2',len:2},{s:12,n:'F2',len:2},{s:14,n:'E2',len:2}]
+    ]),
+    chords: mk([
+      [{s:2,c:'Dm9',len:2},{s:10,c:'Dm9',len:2}],[{s:2,c:'G13',len:2},{s:10,c:'G13',len:2}],
+      [{s:2,c:'CM9',len:2},{s:10,c:'CM9',len:2}],[{s:2,c:'A7',len:2},{s:10,c:'A7',len:2}],
+      [{s:2,c:'Dm9',len:2},{s:10,c:'Dm9',len:2}],[{s:2,c:'G13',len:2},{s:10,c:'G13',len:2}],
+      [{s:2,c:'CM9',len:2},{s:10,c:'CM9',len:2}],[{s:0,c:'A7',len:3},{s:8,c:'A7',len:3}]
+    ]),
+    drums: mk(Array.from({length:8}, (_, b) => b === 7
+      ? [{s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:6,h:['K']},{s:8,h:['S']},{s:10,h:['K']},{s:12,h:['S']},{s:14,h:['K','S']},{s:15,h:['S']}]
+      : [{s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:6,h:['O']},{s:7,h:['K']},{s:8,h:['H']},{s:10,h:['K','H']},{s:12,h:['S','H']},{s:14,h:['H']}]))
+  };
+})();
+
+const TITANIUM_ROCK_SCORE = (() => {
+  const FREQ = FAIRWAY_FUNK_SCORE.FREQ;
+  const mk = (bars) => { const a = new Array(128).fill(null); for (let b = 0; b < 8; b++) for (const e of (bars[b] || [])) a[b * 16 + e.s] = e; return a; };
+  const riff = (n1, n2, n3) => [{s:0,n:n1,len:2},{s:2,n:n1,len:1},{s:3,n:n2,len:2},{s:6,n:n3,len:2},{s:8,n:n1,len:2},{s:10,n:n2,len:2},{s:12,n:n3,len:3}];
+  const chug = (n) => Array.from({length:16}, (_, s) => ({s, n: s % 4 === 0 ? n : n, len: 1}));
+  return {
+    TITLE: 'Titanium Drive Rock', ID: 'titaniumRock', BPM: 132, SWING: 0, TOTAL: 128, FREQ, CHORDS: {},
+    lead: mk([
+      riff('E4','G4','A4'), riff('E4','B4','A4'), riff('C4','E4','G4'), riff('D4','F#4','A4'),
+      riff('E4','G4','B4'), riff('G4','A4','B4'), [{s:0,n:'C5',len:2},{s:4,n:'D5',len:2},{s:8,n:'E5',len:4},{s:12,n:'D5',len:4}],
+      [{s:0,n:'B4',len:2},{s:2,n:'A4',len:2},{s:4,n:'G4',len:2},{s:6,n:'A4',len:2},{s:8,n:'E5',len:4},{s:12,n:'B4',len:4}]
+    ]),
+    bass: mk([chug('E2'), chug('E2'), chug('C2'), chug('D2'), chug('E2'), chug('G2'), chug('C2'), chug('B1')]),
+    chords: mk(Array.from({length:8}, () => [])),
+    drums: mk(Array.from({length:8}, (_, b) => b === 6
+      ? Array.from({length:16}, (_, s) => ({s, h: s % 4 === 0 ? ['K','S','O'] : ['S']}))
+      : [{s:0,h:['K','O']},{s:2,h:['H']},{s:4,h:['K','S']},{s:6,h:['H']},{s:8,h:['K','O']},{s:10,h:['K']},{s:12,h:['K','S']},{s:14,h:['O']}]))
+  };
+})();
+
+const UrsusAudioEngine = (() => {
+  let ctx = null, bus = null, noiseBuf = null, timer = null, playing = false, muted = false;
+  let score = FAIRWAY_FUNK_SCORE, step = 0, nextT = 0, volMode = 'FULL';
+  const VOL = { FULL: 0.16, BACKGROUND: 0.075 };
+
+  function ensure(sharedCtx) {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = sharedCtx || new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    bus = ctx.createGain(); bus.gain.value = muted ? 0 : VOL[volMode]; bus.connect(ctx.destination);
+    const len = ctx.sampleRate * 0.8;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  function tone(f, dur, t0, type, peak) {
+    if (!ctx || !bus || !f) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function drum(code, t0) {
+    if (!ctx || !bus) return;
+    if (code === 'K') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(40, t0 + 0.12);
+      g.gain.setValueAtTime(0.45, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+      o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 0.15);
+    } else if (code === 'S' && noiseBuf) {
+      tone(200, 0.07, t0, 'triangle', 0.22);
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.9;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.22, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      n.connect(bp); bp.connect(g); g.connect(bus); n.start(t0); n.stop(t0 + 0.10);
+    } else if (noiseBuf) {
+      const dur = code === 'O' ? 0.09 : 0.026;
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+      const g = ctx.createGain(); g.gain.setValueAtTime(code === 'O' ? 0.09 : 0.05, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      n.connect(hp); hp.connect(g); g.connect(bus); n.start(t0); n.stop(t0 + dur + 0.02);
+    }
+  }
+
+  function tick() {
+    if (!playing || !ctx) return;
+    while (nextT < ctx.currentTime + 0.11) {
+      const base = 60 / score.BPM / 4;
+      const d = score.SWING ? (step % 2 === 0 ? base * (1 + score.SWING) : base * (1 - score.SWING)) : base;
+      const l = score.lead[step], b = score.bass[step], ch = score.chords[step], dr = score.drums[step];
+      if (l) tone(score.FREQ[l.n], Math.max(0.05, l.len * d * 0.85), nextT, score.ID === 'titaniumRock' ? 'sawtooth' : 'triangle', score.ID === 'titaniumRock' ? 0.13 : 0.16);
+      if (b) tone(score.FREQ[b.n], Math.max(0.04, b.len * d * 0.72), nextT, score.ID === 'titaniumRock' ? 'square' : 'triangle', 0.24);
+      if (ch && score.CHORDS[ch.c]) for (const nm of score.CHORDS[ch.c]) tone(score.FREQ[nm], ch.len * d * 0.8, nextT, 'sine', 0.045);
+      if (dr) for (const h of dr.h) drum(h, nextT);
+      nextT += d;
+      step = (step + 1) % score.TOTAL;
+    }
+  }
+
+  function applyGain() {
+    if (!bus || !ctx) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(muted ? 0 : VOL[volMode], ctx.currentTime, 0.04);
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    step = 0;
+    if (bus && ctx) bus.gain.setValueAtTime(0, ctx.currentTime);
+  }
+
+  return {
+    unlockAudio: ensure,
+    playTrack(key, opts = {}) {
+      stop(); ensure(opts.sharedCtx); if (!ctx) return;
+      score = key === 'titaniumRock' ? TITANIUM_ROCK_SCORE : FAIRWAY_FUNK_SCORE;
+      volMode = opts.volMode === 'BACKGROUND' ? 'BACKGROUND' : 'FULL';
+      applyGain(); step = 0; nextT = ctx.currentTime + 0.03; playing = true;
+      timer = setInterval(tick, 25);
+    },
+    stop,
+    fadeOut(sec = 1.0) {
+      if (!playing || !ctx || !bus) { stop(); return; }
+      bus.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + sec);
+      setTimeout(stop, Math.ceil(sec * 1000) + 40);
+    },
+    setVolumeMode(m) { if (VOL[m] !== undefined) { volMode = m; if (playing) applyGain(); } },
+    setMuted(m) { muted = !!m; if (playing) applyGain(); },
+    isPlaying: () => playing,
+    getStatus: () => ({ isPlaying: playing, trackId: score.ID, title: score.TITLE, bpm: score.BPM, currentStep: step, volMode })
+  };
+})();
+
+// ============================================================================
+// 4. GOLF & LONG DRIVE WEB AUDIO SFX (TITANIUM PING, NET CLANG, OCEAN SPLASH)
+// ============================================================================
+const GolfAudio = (() => {
+  let ctx = null, master = null, muted = false, noiseBuf = null;
+
+  function ensureStarted() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.50; master.connect(ctx.destination);
+    const len = ctx.sampleRate * 1.4;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    UrsusAudioEngine.unlockAudio(ctx);
+    UrsusAudioEngine.setMuted(muted);
+  }
+
+  function tone(type, f1, f2, dur, vol = 0.16, delay = 0) {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t0);
+    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function noise(freq, q, dur, vol = 0.22, delay = 0) {
+    if (!ctx || muted || !noiseBuf) return;
+    const t0 = ctx.currentTime + delay;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  return {
+    ensureStarted,
+    getContext: () => ctx,
+    isMuted: () => muted,
+    toggleMute() {
+      ensureStarted(); muted = !muted;
+      if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.50, ctx.currentTime, 0.03);
+      UrsusAudioEngine.setMuted(muted);
+      const b = document.getElementById('btnAudio'); if (b) b.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+      const s = document.getElementById('txtSfx'); if (s) s.textContent = muted ? 'OFF' : 'ON';
+    },
+    tap: (step) => { ensureStarted(); const f = [440, 659.25, 880][step % 3]; tone('square', f, f * 1.12, 0.055, 0.13); },
+    whoosh: (pwr = 0.8) => { ensureStarted(); noise(650 + pwr * 450, 1.4, 0.22, 0.22 + pwr * 0.12); },
+    titaniumPing: (tier) => {
+      ensureStarted();
+      // Iconic oversized 1997 titanium driver CRACK + metallic harmonic ring!
+      const vol = tier === 'HIGH' ? 0.36 : (tier === 'AVG' ? 0.28 : 0.20);
+      noise(1800, 0.9, 0.09, 0.36);
+      tone('triangle', tier === 'HIGH' ? 1480 : 1240, 980, 0.26, vol);
+      tone('sine', tier === 'HIGH' ? 2840 : 2260, 2100, 0.32, vol * 0.55);
+      tone('sine', 165, 55, 0.12, 0.30);
+    },
+    turfBounce: (strength = 0.6) => { ensureStarted(); tone('sine', 110, 42, 0.11, 0.22 * strength); noise(550, 1.4, 0.06, 0.12 * strength); },
+    cageClang: () => {
+      ensureStarted();
+      tone('square', 420, 180, 0.24, 0.26);
+      tone('sawtooth', 890, 520, 0.28, 0.18, 0.02);
+      noise(2800, 1.5, 0.26, 0.24);
+    },
+    oceanSplash: () => {
+      ensureStarted();
+      noise(1200, 0.7, 0.42, 0.34);
+      tone('sine', 380, 95, 0.18, 0.18);
+    },
+    rockClack: () => {
+      ensureStarted();
+      tone('square', 680, 260, 0.09, 0.22);
+      noise(2200, 2.0, 0.08, 0.20);
+    },
+    laserMeasure: () => {
+      ensureStarted();
+      tone('sine', 1046.5, 1318.5, 0.11, 0.14);
+      tone('sine', 1568, 2093, 0.18, 0.12, 0.09);
+    },
+    crowdCheer: () => { ensureStarted(); noise(900, 0.65, 0.55, 0.22); [523.25, 659.25, 783.99].forEach((f, i) => tone('square', f, f, 0.12, 0.07, i * 0.06)); },
+    crowdGroan: () => { ensureStarted(); tone('sawtooth', 180, 105, 0.42, 0.16); noise(520, 0.9, 0.35, 0.14); },
+    clockTick: () => { tone('square', 920, 740, 0.03, 0.08); },
+    typeTick: () => { tone('square', 740, 620, 0.02, 0.03); },
+    cameraFlash: () => { noise(4200, 2.4, 0.028, 0.055); },
+    fanfare: () => { ensureStarted(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('square', f, f, 0.18, 0.13, i * 0.085)); }
+  };
+})();
+
+// ============================================================================
+// 5. BUFFALOHYDE CREATIVE 16-BIT SPLASH LOGO ENGINE (ZERO FOOTBALL LOGO!)
+// ============================================================================
+const BuffaloHydeLogoEngine = (() => {
+  const W = 360, H = 360;
+  const baseC = document.createElement('canvas'); baseC.width = W; baseC.height = H;
+  const bc = baseC.getContext('2d', { willReadFrequently: true });
+  const frameC = document.createElement('canvas'); frameC.width = W; frameC.height = H;
+  const fc = frameC.getContext('2d', { willReadFrequently: true });
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const SPARKS = [{x:285,y:153,p:0,c:'#FFF'},{x:180,y:85,p:1.4,c:'#FF9AA2'},{x:155,y:40,p:2.7,c:'#58F8F0'},{x:205,y:40,p:4.1,c:'#58F8F0'},{x:256,y:256,p:5.2,c:'#FFF'}];
+  let built = false;
+  const q5 = (v) => Math.round((Math.round((Math.max(0, Math.min(255, v)) / 255) * 31) / 31) * 255);
+  const poly = (c, pts, fill, stroke, lw = 2) => {
+    c.save(); c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+  const circ = (c, x, y, r, fill, stroke, lw = 2) => {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+  const petal = (c, x, y, a, len, w, fill, stroke, lw = 1.3) => {
+    c.save(); c.translate(x, y); c.rotate(a); c.beginPath();
+    c.moveTo(0, 0); c.bezierCurveTo(len*0.35,-w,len*0.85,-w*0.85,len,0); c.bezierCurveTo(len*0.85,w*0.85,len*0.35,w,0,0); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+
+  function build() {
+    bc.clearRect(0, 0, W, H);
+    const sx = 180, sy = 126, sr = 104;
+    circ(bc, sx, sy, sr + 2, '#07090C');
+    bc.save(); bc.beginPath(); bc.moveTo(sx, sy); bc.arc(sx, sy, sr, Math.PI*0.5, Math.PI*1.5); bc.closePath(); bc.fillStyle = '#00A8A8'; bc.fill(); bc.restore();
+    bc.save(); bc.beginPath(); bc.moveTo(sx, sy); bc.arc(sx, sy, sr, -Math.PI*0.5, Math.PI*0.5); bc.closePath(); bc.fillStyle = '#B81D24'; bc.fill(); bc.restore();
+    const g = bc.createRadialGradient(sx, sy - 12, 10, sx, sy, sr - 6);
+    g.addColorStop(0, '#22262A'); g.addColorStop(1, '#101214');
+    circ(bc, sx, sy, sr - 6, g, '#090A0C', 1.5);
+
+    bc.save(); bc.beginPath(); bc.arc(sx, sy, sr - 7, 0, Math.PI * 2); bc.clip();
+    [{x:155,y:42},{x:205,y:42}].forEach(r => { circ(bc, r.x, r.y, 11, '#C82028', '#0D0F12', 1.2); circ(bc, r.x, r.y, 6.5, '#00A8A8'); circ(bc, r.x, r.y + 1, 3.2, '#262B2E'); });
+    [{x:102,y:132},{x:258,y:132}].forEach(d => { for (let i = 0; i < 10; i++) petal(bc, d.x, d.y, (i/10)*Math.PI*2, 15, 3.4, '#141618', '#C82028'); circ(bc, d.x, d.y, 4.8, '#141618', '#00A8A8', 1.3); });
+    [[-11,-10],[11,-10],[-11,10],[11,10]].forEach(([ox,oy]) => circ(bc, 180+ox, 88+oy, 13.5, '#384040', '#00A8A8', 2.2));
+    circ(bc, 180, 88, 9.5, '#C82028', '#0D0F12', 2);
+    bc.restore();
+
+    const bison = [[166,121],[184,108],[204,99],[225,99],[244,107],[260,121],[274,136],[292,148],[307,158],[315,169],[315,185],[307,198],[293,203],[286,217],[281,210],[275,215],[269,211],[265,232],[261,253],[262,261],[247,261],[235,244],[232,224],[228,229],[225,221],[194,212],[167,212],[184,241],[188,257],[172,257],[162,247],[144,212],[116,228],[104,235],[113,255],[116,263],[97,263],[85,242],[81,208],[75,218],[71,207],[78,183],[96,154],[111,136],[140,129]];
+    poly(bc, bison, '#07090C', '#07090C', 6.5);
+    poly(bc, bison, '#0C0E11', '#00A8A8', 4.2);
+    bc.save(); bc.beginPath(); bc.moveTo(bison[0][0], bison[0][1]);
+    for (let i = 1; i < bison.length; i++) bc.lineTo(bison[i][0], bison[i][1]); bc.closePath(); bc.clip();
+    bc.fillStyle = '#191E24'; bc.fillRect(68, 96, 155, 174);
+    bc.strokeStyle = '#00A8A8'; bc.lineWidth = 3;
+    bc.beginPath(); bc.moveTo(196,102); bc.lineTo(215,138); bc.lineTo(228,154); bc.lineTo(217,168); bc.lineTo(225,182); bc.lineTo(232,224); bc.stroke();
+    poly(bc, [[232,241],[243,247],[252,244],[263,256],[263,263],[246,263]], '#B8F0F0', '#00A8A8', 2.2);
+    bc.restore();
+    poly(bc, [[284,148],[291,159],[292,169],[285,173],[278,170],[275,161],[279,154]], '#C7F1EF', '#00A8A8', 2.4);
+
+    bc.save(); bc.textAlign = 'center'; bc.textBaseline = 'middle';
+    bc.font = 'bold 21px "Press Start 2P", monospace';
+    bc.fillStyle = '#07090C'; for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 3; oy++) bc.fillText('BUFFALOHYDE', 180+ox, 296+oy);
+    bc.fillStyle = '#AD1C21'; bc.fillText('BUFFALOHYDE', 180, 296);
+    bc.font = 'bold 12px "Press Start 2P", monospace';
+    bc.fillStyle = '#07090C'; for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) bc.fillText('CREATIVE', 180+ox, 325+oy);
+    bc.fillStyle = '#E8F4F4'; bc.fillText('CREATIVE', 180, 325);
+    bc.fillStyle = '#00A8A8'; bc.fillRect(68, 323, 34, 3); bc.fillStyle = '#AD1C21'; bc.fillRect(258, 323, 34, 3);
+    bc.restore();
+
+    const img = bc.getImageData(0, 0, W, H), d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i+3] < 128) { d[i+3] = 0; continue; }
+      d[i+3] = 255;
+      const thr = (BAYER[y&3][x&3] - 7.5) * 0.95;
+      d[i] = q5(d[i]+thr); d[i+1] = q5(d[i+1]+thr); d[i+2] = q5(d[i+2]+thr);
+    }
+    bc.putImageData(img, 0, 0);
+    built = true;
+  }
+
+  return {
+    buildMasterLogoSprite: build,
+    renderFrame(targetCtx, elapsed) {
+      if (!targetCtx) return;
+      if (!built) build();
+      fc.clearRect(0, 0, W, H);
+      fc.globalAlpha = Math.floor(Math.min(1, elapsed / 0.72) * 8) / 8;
+      fc.drawImage(baseC, 0, 0);
+      fc.globalAlpha = 1;
+      const periodic = (elapsed - 0.65) % 4.5;
+      if (elapsed > 0.65 && periodic >= 0 && periodic < 0.75) {
+        const pos = -140 + (periodic / 0.75) * 620;
+        fc.save(); fc.globalCompositeOperation = 'source-atop';
+        fc.fillStyle = 'rgba(220,255,252,0.34)';
+        fc.beginPath(); fc.moveTo(pos,0); fc.lineTo(pos+24,0); fc.lineTo(pos-136,H); fc.lineTo(pos-160,H); fc.closePath(); fc.fill();
+        fc.restore();
+      }
+      if (elapsed >= 0.72) {
+        for (const sp of SPARKS) {
+          if (Math.sin(elapsed * 3.2 + sp.p) > 0.65) {
+            fc.fillStyle = sp.c; fc.fillRect(sp.x-1, sp.y, 3, 1); fc.fillRect(sp.x, sp.y-1, 1, 3);
+          }
+        }
+      }
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.clearRect(0, 0, W, H);
+      targetCtx.drawImage(frameC, 0, 0);
+    }
+  };
+})();
+
+// ============================================================================
+// 6. PIXEL HELPERS, SUPER-COALITION FLAGS, 1997 POLO PATTERNS & GRIZZ DESK
+// ============================================================================
+function px(g, x, y, w, h, color) {
+  g.fillStyle = color;
+  g.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+}
+
+function drawRegionalFlag(g, flagType, x, y, w, h) {
+  const ox = Math.floor(x), oy = Math.floor(y), fw = Math.ceil(w), fh = Math.ceil(h);
+  px(g, ox, oy, fw, fh, '#090d16');
+  if (flagType === 'woodlands') {
+    const b = Math.floor(fh / 3);
+    px(g, ox, oy, fw, b, '#00843D');
+    px(g, ox, oy + b, fw, b, '#FF5500');
+    px(g, ox, oy + b * 2, fw, fh - b * 2, '#9E1B32');
+    px(g, ox, oy + b - 1, fw, 2, '#FFFFFF');
+    px(g, ox, oy + b * 2 - 1, fw, 2, '#FFFFFF');
+    const cx = ox + Math.floor(fw * 0.5), cy = oy + Math.floor(fh * 0.5);
+    px(g, cx - 3, cy - 1, 7, 2, '#FFFFFF'); px(g, cx - 1, cy - 3, 2, 7, '#FFFFFF');
+  } else if (flagType === 'northeaster') {
+    px(g, ox, oy, fw, fh * 0.5, '#0B2265');
+    px(g, ox, oy + fh * 0.5, fw, fh * 0.5, '#002244');
+    px(g, ox + Math.floor(fw * 0.36), oy, 4, fh, '#FFFFFF');
+    px(g, ox, oy + Math.floor(fh * 0.5) - 2, fw, 4, '#FFFFFF');
+    px(g, ox + 3, oy + 2, 3, 3, '#C60C30');
+    px(g, ox + fw - 7, oy + 2, 3, 3, '#FFB612');
+    px(g, ox + fw - 7, oy + fh - 5, 3, 3, '#C60C30');
+  } else if (flagType === 'plateau') {
+    px(g, ox, oy, fw, fh, '#16263E');
+    g.fillStyle = '#00A896';
+    g.beginPath(); g.moveTo(ox, oy + fh); g.lineTo(ox + fw * 0.5, oy + fh * 0.2); g.lineTo(ox + fw, oy + fh); g.closePath(); g.fill();
+    g.fillStyle = '#FF5964';
+    g.beginPath(); g.moveTo(ox + fw * 0.2, oy + fh); g.lineTo(ox + fw * 0.5, oy + fh * 0.45); g.lineTo(ox + fw * 0.8, oy + fh); g.closePath(); g.fill();
+    px(g, ox + fw * 0.5 - 3, oy + 2, 6, 5, '#FFCA3A');
+  } else if (flagType === 'pacific') {
+    const b = Math.floor(fh / 3);
+    px(g, ox, oy, fw, b, '#007791');
+    px(g, ox, oy + b, fw, b, '#FFFFFF');
+    px(g, ox, oy + b * 2, fw, fh - b * 2, '#004B35');
+    px(g, ox + fw * 0.5 - 3, oy + b + 1, 6, Math.max(3, b - 2), '#AA0000');
+  } else if (flagType === 'southern') {
+    const hoist = Math.floor(fw * 0.34);
+    px(g, ox, oy, hoist, fh, '#4B92DB');
+    px(g, ox + hoist, oy, fw - hoist, Math.floor(fh / 2), '#FFB612');
+    px(g, ox + hoist, oy + Math.floor(fh / 2), fw - hoist, Math.ceil(fh / 2), '#C8102E');
+    px(g, ox + Math.floor(hoist * 0.5) - 2, oy + Math.floor(fh * 0.5) - 2, 4, 4, '#FFFFFF');
+  } else {
+    px(g, ox, oy, fw, fh, '#4B2E83');
+    g.fillStyle = '#00A3E0';
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + fw * 0.65, oy); g.lineTo(ox + fw * 0.2, oy + fh); g.lineTo(ox, oy + fh); g.closePath(); g.fill();
+    g.fillStyle = '#FF4D8D';
+    g.beginPath(); g.moveTo(ox + fw, oy); g.lineTo(ox + fw, oy + fh); g.lineTo(ox + fw * 0.55, oy + fh); g.closePath(); g.fill();
+    px(g, ox + fw * 0.5 - 3, oy + fh * 0.5 - 2, 6, 4, '#FFB612');
+  }
+  g.strokeStyle = 'rgba(9,13,22,0.75)'; g.lineWidth = 1; g.strokeRect(ox + 0.5, oy + 0.5, fw - 1, fh - 1);
+}
+
+// 1997 Golf Polo Pattern Renderer (Shared by Preview Card & Live Behind-The-Tee Golfer!)
+function drawPoloPattern(g, gf, x, y, w, h) {
+  px(g, x, y, w, h, gf.poloBase);
+  if (gf.poloPattern === 'geo') {
+    // 1990s oversized geometric diamonds & blocks (Woodlands)
+    for (let dx = x + 3; dx < x + w - 4; dx += 12) {
+      g.fillStyle = gf.poloAccent1;
+      g.beginPath(); g.moveTo(dx + 4, y + 6); g.lineTo(dx + 8, y + h * 0.45); g.lineTo(dx + 4, y + h - 6); g.lineTo(dx, y + h * 0.45); g.closePath(); g.fill();
+      px(g, dx + 2, y + h * 0.4, 4, 4, gf.poloAccent2);
+    }
+    px(g, x, y + h * 0.22, w, 3, gf.poloAccent2);
+  } else if (gf.poloPattern === 'colorblock') {
+    // Bold East Coast color-block panels (Northeaster)
+    px(g, x, y + h * 0.34, w, Math.max(3, h * 0.22), gf.poloAccent1);
+    px(g, x, y + h * 0.56, w, Math.max(2, h * 0.14), gf.poloAccent2);
+    px(g, x + w * 0.22, y + h * 0.34, Math.max(2, w * 0.12), h * 0.66, gf.poloAccent2);
+  } else if (gf.poloPattern === 'zigzag') {
+    // Loud 1990s Southwest zigzag bands (Plateau)
+    for (let bx = x; bx < x + w - 4; bx += 10) {
+      g.fillStyle = gf.poloAccent1;
+      g.beginPath(); g.moveTo(bx, y + h * 0.45); g.lineTo(bx + 5, y + h * 0.24); g.lineTo(bx + 10, y + h * 0.45); g.lineTo(bx + 10, y + h * 0.60); g.lineTo(bx + 5, y + h * 0.40); g.lineTo(bx, y + h * 0.60); g.closePath(); g.fill();
+      px(g, bx, y + h * 0.64, 10, Math.max(2, h * 0.10), gf.poloAccent2);
+    }
+  } else if (gf.poloPattern === 'stripe') {
+    // Classic West Coast chest stripes (Pacific)
+    px(g, x, y + h * 0.25, w, Math.max(3, h * 0.16), gf.poloAccent1);
+    px(g, x, y + h * 0.47, w, Math.max(2, h * 0.10), gf.poloAccent2);
+    px(g, x, y + h * 0.65, w, Math.max(2, h * 0.10), '#ffffff');
+  } else if (gf.poloPattern === 'swstripe') {
+    // Vibrant Southwestern stripes (Southern)
+    px(g, x, y + h * 0.18, w, Math.max(3, h * 0.16), gf.poloAccent1);
+    px(g, x, y + h * 0.34, w, Math.max(3, h * 0.16), gf.poloAccent2);
+    px(g, x, y + h * 0.50, w, 2, '#ffffff');
+  } else {
+    // Loud neon resort slashes (Gulf Coast)
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.strokeStyle = gf.poloAccent1; g.lineWidth = Math.max(4, h * 0.18);
+    g.beginPath(); g.moveTo(x - 4, y + h * 0.85); g.lineTo(x + w + 4, y + h * 0.15); g.stroke();
+    g.strokeStyle = gf.poloAccent2; g.lineWidth = Math.max(2, h * 0.09);
+    g.beginPath(); g.moveTo(x - 4, y + h * 0.65); g.lineTo(x + w + 4, y - h * 0.05); g.stroke();
+    g.restore();
+  }
+  // Subtle cylindrical side shading
+  px(g, x, y, Math.max(2, w * 0.1), h, 'rgba(255,255,255,0.16)');
+  px(g, x + w - Math.max(2, w * 0.12), y, Math.max(2, w * 0.12), h, 'rgba(0,0,0,0.22)');
+}
+
+// Grizz Hacksaw Portrait Thumbnail (Crimson blazer, gold tie, headset, handlebar mustache, cyan-glint glasses)
+function drawGrizzPortrait(g, x, y, sz, nowSec) {
+  const s = Math.max(2, Math.floor(sz / 24));
+  px(g, x, y, sz, sz, '#0b192e');
+  px(g, x + 2, y + 2, sz - 4, sz - 4, '#1d3557');
+  const cx = x + Math.floor(sz * 0.5), by = y + sz - 2, bob = Math.sin(nowSec * 14) > 0 ? 1 : 0;
+
+  px(g, cx - 10*s, by - 8*s, 20*s, 8*s, '#090d16');
+  px(g, cx - 9*s, by - 7*s, 18*s, 7*s, '#c92a2a');
+  px(g, cx - 3*s, by - 7*s, 6*s, 7*s, '#ffffff');
+  px(g, cx - 1*s, by - 6*s, 2*s, 6*s, '#ffd166');
+  px(g, cx - 7*s, by - 18*s, 14*s, 11*s, '#090d16');
+  px(g, cx - 6*s, by - 17*s, 12*s, 10*s, '#f1c27d');
+  px(g, cx - 7*s, by - 21*s, 14*s, 5*s, '#6c757d');
+  px(g, cx - 7*s, by - 20*s, 14*s, 1*s, '#090d16');
+  px(g, cx - 9*s, by - 16*s, 3*s, 6*s, '#090d16'); px(g, cx - 8*s, by - 15*s, 2*s, 4*s, '#ffd166');
+  px(g, cx + 6*s, by - 16*s, 3*s, 6*s, '#090d16'); px(g, cx + 6*s, by - 15*s, 2*s, 4*s, '#ffd166');
+  px(g, cx - 5*s, by - 15*s, 4*s, 3*s, '#090d16'); px(g, cx + 1*s, by - 15*s, 4*s, 3*s, '#090d16');
+  px(g, cx - 4*s, by - 15*s, 2*s, 1*s, '#7be8ff'); px(g, cx + 2*s, by - 15*s, 2*s, 1*s, '#7be8ff');
+  px(g, cx - 4*s, by - 11*s, 8*s, 2*s, '#343a40');
+  px(g, cx - 5*s, by - 10*s, 2*s, 2*s, '#343a40'); px(g, cx + 3*s, by - 10*s, 2*s, 2*s, '#343a40');
+  px(g, cx - 2*s, by - 9*s, 4*s, (1 + bob)*s, '#660708');
+  px(g, cx + 6*s, by - 12*s, 1*s, 3*s, '#adb5bd'); px(g, cx + 2*s, by - 9*s, 5*s, 1.5*s, '#adb5bd');
+}
+
+// Seamless Full Upper-Body Grizz Hacksaw in Swivel Chair behind the Marquee GDBC Desk
+function drawGrizzPressBoxDesk(g, pw, ph, nowSec, isSpeaking = true) {
+  g.fillStyle = 'rgba(6, 14, 26, 0.34)';
+  g.fillRect(0, 0, pw, ph);
+
+  const topBeamY = 28;
+  const deskTopY = Math.floor(ph * 0.52);
+  const s = Math.max(2.2, Math.min(3.5, pw / 210));
+  const x = Math.floor(pw * 0.5);
+
+  px(g, 0, 0, pw, topBeamY + 18, '#090f1d');
+  px(g, 0, topBeamY + 16, pw, 3, '#4e80b8');
+  px(g, 0, topBeamY + 18, 12, deskTopY - (topBeamY + 18), '#0d1729');
+  px(g, pw - 12, topBeamY + 18, 12, deskTopY - (topBeamY + 18), '#0d1729');
+  g.save();
+  g.strokeStyle = 'rgba(180, 238, 255, 0.14)'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(pw * 0.16, topBeamY + 22); g.lineTo(pw * 0.10, deskTopY - 2); g.moveTo(pw * 0.84, topBeamY + 22); g.lineTo(pw * 0.90, deskTopY - 2); g.stroke();
+  g.restore();
+
+  const talkOpen = isSpeaking && Math.sin(nowSec * 14) > -0.15;
+  const breath = Math.round(Math.sin(nowSec * 2.4) * s * 0.35);
+  const gesture = isSpeaking ? Math.round(Math.abs(Math.sin(nowSec * 6.5)) * 2.5 * s) : 0;
+
+  // Leather swivel chair
+  const chW = 28 * s, chH = 38 * s;
+  px(g, x - chW * 0.5 - s, deskTopY - chH - s, chW + 2 * s, chH + 3 * s, '#090d16');
+  px(g, x - chW * 0.5, deskTopY - chH, chW, chH + 2 * s, '#1e293b');
+  px(g, x - chW * 0.5 + s, deskTopY - chH + s, chW - 2 * s, 2.5 * s, '#ffd166');
+
+  const shY = deskTopY - 21 * s + breath;
+  // Crimson suit shoulders & torso
+  px(g, x - 13 * s, shY, 26 * s, deskTopY - shY + 2 * s, '#090d16');
+  px(g, x - 10 * s, shY - 1.5 * s, 20 * s, 3 * s, '#090d16');
+  px(g, x - 12 * s, shY + s, 24 * s, deskTopY - shY + s, '#c92a2a');
+  px(g, x - 9 * s, shY - 0.5 * s, 18 * s, 3 * s, '#c92a2a');
+  px(g, x - 12 * s, shY + 3 * s, 3 * s, deskTopY - shY - 2 * s, '#961c1c');
+  px(g, x + 9 * s, shY + 3 * s, 3 * s, deskTopY - shY - 2 * s, '#961c1c');
+  px(g, x - 4.5 * s, shY - 0.5 * s, 9 * s, 15 * s, '#f8fafc');
+  px(g, x - 1.6 * s, shY + 1.5 * s, 3.2 * s, 3 * s, '#ffd166');
+  px(g, x - 1.1 * s, shY + 4.5 * s, 2.2 * s, 15 * s, '#ffd166');
+  px(g, x + 5.5 * s, shY + 8 * s, 2.2 * s, 2.2 * s, '#ffd166');
+
+  // Resting arms + gesturing right hand
+  px(g, x - 16 * s, shY + 2 * s, 5 * s, 14 * s, '#090d16');
+  px(g, x - 15 * s, shY + 3 * s, 3.5 * s, 12 * s, '#961c1c');
+  px(g, x - 15 * s, deskTopY - 4.5 * s, 11 * s, 5.5 * s, '#090d16');
+  px(g, x - 14 * s, deskTopY - 3.6 * s, 9 * s, 3.8 * s, '#c92a2a');
+  px(g, x - 4.5 * s, deskTopY - 3.5 * s, 3.8 * s, 3.6 * s, '#f1c27d');
+
+  px(g, x + 11 * s, shY + 2 * s, 5 * s, 14 * s, '#090d16');
+  px(g, x + 11.5 * s, shY + 3 * s, 3.5 * s, 12 * s, '#961c1c');
+  px(g, x + 4 * s, deskTopY - 4.5 * s - gesture, 11 * s, 5.5 * s, '#090d16');
+  px(g, x + 5 * s, deskTopY - 3.6 * s - gesture, 9 * s, 3.8 * s, '#c92a2a');
+  px(g, x + 0.7 * s, deskTopY - 3.5 * s - gesture, 3.8 * s, 3.6 * s, '#f1c27d');
+
+  // Neck & Head
+  px(g, x - 3.6 * s, shY - 5.5 * s, 7.2 * s, 6.5 * s, '#090d16');
+  px(g, x - 2.8 * s, shY - 5 * s, 5.6 * s, 5.8 * s, '#f1c27d');
+  const hy = shY - 17 * s;
+  px(g, x - 7.5 * s, hy, 15 * s, 13 * s, '#090d16');
+  px(g, x - 6.5 * s, hy + s, 13 * s, 11 * s, '#f1c27d');
+  px(g, x - 7.5 * s, hy - 3.5 * s, 15 * s, 5.5 * s, '#090d16');
+  px(g, x - 6.8 * s, hy - 2.8 * s, 13.6 * s, 4 * s, '#6c757d');
+  px(g, x - 5.8 * s, hy - 2.4 * s, 11.6 * s, 1.3 * s, '#adb5bd');
+  px(g, x - 9.2 * s, hy + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+  px(g, x - 8.5 * s, hy + 3.2 * s, 1.8 * s, 4 * s, '#ffd166');
+  px(g, x + 6.4 * s, hy + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+  px(g, x + 6.8 * s, hy + 3.2 * s, 1.8 * s, 4 * s, '#ffd166');
+  px(g, x - 5.5 * s, hy + 3.2 * s, 4.4 * s, 3 * s, '#090d16');
+  px(g, x + 1.1 * s, hy + 3.2 * s, 4.4 * s, 3 * s, '#090d16');
+  px(g, x - 4.7 * s, hy + 3.7 * s, 2 * s, 1 * s, '#7be8ff');
+  px(g, x + 1.9 * s, hy + 3.7 * s, 2 * s, 1 * s, '#7be8ff');
+  px(g, x - 4.5 * s, hy + 7.5 * s, 9 * s, 1.8 * s, '#343a40');
+  px(g, x - 5.2 * s, hy + 8.6 * s, 2.2 * s, 1.8 * s, '#343a40');
+  px(g, x + 3 * s, hy + 8.6 * s, 2.2 * s, 1.8 * s, '#343a40');
+  px(g, x - 2 * s, hy + 9.4 * s, 4 * s, (talkOpen ? 1.8 : 0.9) * s, '#660708');
+  px(g, x + 6.5 * s, hy + 6.5 * s, 0.9 * s, 3.2 * s, '#adb5bd');
+  px(g, x + 2.5 * s, hy + 9 * s, 4.5 * s, 0.9 * s, '#adb5bd');
+  px(g, x + 1.5 * s, hy + 8.6 * s, 1.7 * s, 1.7 * s, '#212529');
+
+  // Desk facade + cue cards + twin chrome mics + GDBC Long Drive emblem
+  px(g, 0, deskTopY, pw, ph - deskTopY, '#080e1a');
+  px(g, 0, deskTopY, pw, 5, '#7be8ff'); px(g, 0, deskTopY + 5, pw, 3, '#ffd166'); px(g, 0, deskTopY + 8, pw, 16, '#14213d');
+  px(g, x + 16 * s, deskTopY - 5, 28, 7, '#090d16'); px(g, x + 16 * s + 2, deskTopY - 4, 24, 5, '#f8fafc');
+  [[x - 22 * s], [x + 22 * s]].forEach(([mx]) => {
+    px(g, mx - 5, deskTopY - 3, 10, 4, '#475569'); px(g, mx - 2, deskTopY - 22, 4, 20, '#cbd5e1');
+    px(g, mx - 5, deskTopY - 29, 10, 8, '#090d16'); px(g, mx - 4, deskTopY - 28, 8, 6, '#ffd166');
+  });
+
+  const panelW = Math.min(220, Math.max(152, Math.floor(pw * 0.42)));
+  const panelH = 40, panelX = Math.floor(x - panelW * 0.5), panelY = deskTopY + 18;
+  px(g, panelX - 2, panelY - 2, panelW + 4, panelH + 4, '#050912');
+  px(g, panelX, panelY, panelW, panelH, '#0f1c33'); px(g, panelX, panelY, panelW, 3, '#ffd166');
+  px(g, panelX + 8, panelY + 8, panelW - 16, 24, '#143622'); px(g, panelX + 8, panelY + 8, panelW - 16, 2, '#ffd166');
+  g.fillStyle = '#ffffff'; g.font = `bold ${panelW < 180 ? 8.5 : 10.5}px "Courier New", monospace`; g.textAlign = 'center';
+  g.fillText('GDBC LONG DRIVE', x, panelY + 24);
+
+  // Top-left live bug
+  const bugY = topBeamY + 24;
+  px(g, 10, bugY, 140, 20, '#090d16'); px(g, 11, bugY + 1, 138, 18, '#14213d'); px(g, 11, bugY + 1, 44, 18, '#c92a2a');
+  g.fillStyle = '#fff'; g.font = 'bold 8.5px "Courier New", monospace'; g.textAlign = 'left';
+  g.fillText('GDBC', 18, bugY + 13); g.fillStyle = '#ffd166'; g.fillText("DRIVE '97", 62, bugY + 13);
+}
+
+function drawDialogueBox(g, pw, ph, title, fullQuote, elapsed, nowSec) {
+  const isNarrow = pw < 520;
+  const fontSize = isNarrow ? 9.5 : 11.5;
+  const lineH = isNarrow ? 13 : 16;
+  const boxW = Math.min(pw - 16, 740);
+  const portSz = isNarrow ? 44 : 58;
+  const padX = isNarrow ? 8 : 11;
+  const textXOff = portSz + padX * 2;
+  const textW = boxW - textXOff - 12;
+
+  g.font = `bold ${fontSize}px "Courier New", monospace`;
+  const words = fullQuote.split(' '), lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (g.measureText(test).width > textW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  const visLines = lines.slice(0, isNarrow ? 6 : 5);
+  const totalTxt = visLines.join(' ');
+  const chars = Math.min(totalTxt.length, Math.floor(elapsed * 60) + 12);
+  if (chars > game.typeChars && chars % 3 === 0) GolfAudio.typeTick();
+  game.typeChars = chars;
+
+  const boxH = Math.max(portSz + 22, 34 + visLines.length * lineH + 16);
+  const bx = Math.floor((pw - boxW) * 0.5), by = ph - boxH - 8;
+  px(g, bx - 3, by - 3, boxW + 6, boxH + 6, '#090d16');
+  px(g, bx, by, boxW, boxH, 'rgba(10, 17, 30, 0.96)');
+  px(g, bx, by, boxW, 4, '#ffd166'); px(g, bx, by + boxH - 3, boxW, 3, '#7be8ff');
+  drawGrizzPortrait(g, bx + padX, by + 10, portSz, nowSec);
+
+  const tx = bx + textXOff;
+  px(g, tx, by + 8, textW, 18, '#9b1c1c');
+  g.fillStyle = '#ffd166'; g.font = `bold ${isNarrow ? 8.5 : 10}px "Courier New", monospace`; g.textAlign = 'left';
+  g.fillText(title, tx + 6, by + 20);
+  g.fillStyle = '#fff'; g.font = `bold ${fontSize}px "Courier New", monospace`;
+  let rem = chars;
+  for (let i = 0; i < visLines.length; i++) {
+    if (rem <= 0) break;
+    g.fillText(visLines[i].slice(0, rem), tx + 2, by + 39 + i * lineH);
+    rem -= visLines[i].length + 1;
+  }
+  if (Math.sin(nowSec * 6.5) > -0.3) {
+    g.fillStyle = '#ffd166'; g.font = 'bold 9px "Courier New", monospace'; g.textAlign = 'right';
+    g.fillText(game.phase === 'END_WRAP' ? '*TAP TO RETURN ►' : '*TAP FOR NEXT ►', bx + boxW - 10, by + boxH - 7);
+  }
+}
+
+// Setup Screen Live Previews
+function renderChampionPreview(gf) {
+  const c = document.getElementById('previewChampCanvas'); if (!c) return;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = c.width, h = c.height;
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0a1f36'); bg.addColorStop(0.68, '#1b4965'); bg.addColorStop(1, '#256c35');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  px(g, 0, h - 20, w, 20, '#1f6e38'); px(g, 0, h - 20, w, 3, '#a7f3d0');
+
+  // Regional Flag flying proudly on right
+  px(g, 168, 18, 4, h - 38, '#64748b');
+  drawRegionalFlag(g, gf.flagType, 172, 20, 84, 50);
+  g.fillStyle = '#ffd166'; g.font = 'bold 7.5px "Press Start 2P", monospace'; g.textAlign = 'center';
+  g.fillText(gf.nickname.toUpperCase(), 214, 88);
+  g.fillStyle = '#7be8ff'; g.font = 'bold 8px "Courier New", monospace';
+  g.fillText('1997 CHAMPION', 214, 102);
+
+  // Oversized 1997 Titanium Driver resting over shoulder
+  const cx = 82, by = h - 8;
+  g.save(); g.translate(cx - 26, by - 54); g.rotate(-0.34);
+  px(g, -2, -46, 4, 82, '#090d16'); px(g, -1, -44, 2, 78, '#cbd5e1');
+  px(g, -9, -52, 16, 12, '#090d16'); px(g, -7, -50, 12, 8, '#94a3b8'); px(g, -5, -49, 8, 3, '#e2e8f0');
+  g.restore();
+
+  // Slacks / White Shorts
+  px(g, cx - 24, by - 18, 48, 20, '#090d16');
+  px(g, cx - 22, by - 16, 44, 18, gf.pants);
+  px(g, cx - 22, by - 16, 44, 4, '#1e293b'); px(g, cx - 5, by - 16, 10, 4, '#ffd166'); // belt buckle
+
+  // 1997 Golf Polo torso & ribbed collar (upturned swagger for Beau Delgado!)
+  px(g, cx - 28, by - 66, 56, 50, '#090d16');
+  drawPoloPattern(g, gf, cx - 26, by - 64, 52, 46);
+  // Short polo sleeves + skin forearms
+  px(g, cx - 41, by - 63, 15, 22, '#090d16'); px(g, cx - 39, by - 61, 11, 18, gf.poloBase);
+  px(g, cx - 39, by - 42, 11, 18, gf.skin);
+  px(g, cx + 26, by - 63, 15, 22, '#090d16'); px(g, cx + 28, by - 61, 11, 18, gf.poloBase);
+  px(g, cx + 28, by - 42, 11, 18, gf.skin);
+
+  if (gf.upturnedCollar) {
+    px(g, cx - 18, by - 73, 36, 11, '#090d16'); px(g, cx - 16, by - 71, 32, 8, gf.collar);
+  } else {
+    px(g, cx - 16, by - 67, 32, 7, '#090d16'); px(g, cx - 14, by - 66, 28, 5, gf.collar);
+  }
+
+  // Head + Hairstyle (including Hank's mullet!) + Visor/Cap/Sunglasses
+  px(g, cx - 16, by - 98, 32, 30, '#090d16');
+  if (gf.hairStyle === 'mullet') {
+    px(g, cx - 21, by - 88, 6, 22, gf.hair); px(g, cx + 15, by - 88, 6, 22, gf.hair);
+  }
+  px(g, cx - 14, by - 96, 28, 26, gf.skin);
+  px(g, cx - 16, by - 102, 32, 10, gf.hair);
+  if (gf.headgear === 'visor_white') {
+    px(g, cx - 16, by - 96, 32, 6, '#090d16'); px(g, cx - 15, by - 95, 30, 4, '#ffffff');
+    px(g, cx - 10, by - 91, 24, 4, '#090d16'); px(g, cx - 9, by - 90, 22, 2, '#e2e8f0');
+  } else if (gf.headgear === 'cap_navy') {
+    px(g, cx - 17, by - 104, 34, 14, '#090d16'); px(g, cx - 15, by - 102, 30, 11, '#0B2265'); px(g, cx - 9, by - 93, 24, 4, '#C60C30');
+  } else if (gf.headgear === 'cap_crimson') {
+    px(g, cx - 17, by - 104, 34, 14, '#090d16'); px(g, cx - 15, by - 102, 30, 11, '#AA0000'); px(g, cx - 9, by - 93, 24, 4, '#004B35');
+  }
+
+  if (gf.sunglasses) {
+    px(g, cx - 13, by - 86, 26, 7, '#090d16'); px(g, cx - 11, by - 85, 10, 4, '#00A896'); px(g, cx + 1, by - 85, 10, 4, '#00A896');
+  } else {
+    px(g, cx - 7, by - 85, 4, 4, '#090d16'); px(g, cx + 3, by - 85, 4, 4, '#090d16');
+  }
+  px(g, cx - 6, by - 75, 12, 3, '#4a1812'); px(g, cx - 5, by - 74, 10, 1, '#fff');
+}
+
+function renderVenuePreview(venue) {
+  const c = document.getElementById('previewVenueCanvas'); if (!c) return;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = c.width, h = c.height;
+  if (venue.id === 'greatlakes') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#334155'); bg.addColorStop(0.5, '#64748b'); bg.addColorStop(1, '#596b38');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    px(g, 16, 18, 12, 46, '#1e293b'); px(g, 24, 14, 52, 6, '#94a3b8'); // crane
+    px(g, 186, 28, 36, 30, '#991b1b'); px(g, 224, 34, 38, 24, '#1d4ed8'); // containers
+  } else if (venue.id === 'metropolitan') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#090d24'); bg.addColorStop(1, '#1e3a8a');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    [[12,10,32],[50,24,26],[206,12,34],[244,26,28]].forEach(([bx,by,bw]) => {
+      px(g, bx, by, bw, 60 - by + 20, '#0f172a');
+      for (let wy = by + 5; wy < 62; wy += 8) for (let wx = bx + 4; wx < bx + bw - 5; wx += 7) px(g, wx, wy, 3, 4, '#ffe066');
+    });
+    g.strokeStyle = 'rgba(203,213,225,0.45)'; g.lineWidth = 1;
+    for (let x = 76; x <= 204; x += 12) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 68); g.stroke(); }
+    for (let y = 16; y <= 60; y += 14) { g.beginPath(); g.moveTo(76, y); g.lineTo(204, y); g.stroke(); }
+  } else if (venue.id === 'sunvalley') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#451a03'); bg.addColorStop(0.45, '#ea580c'); bg.addColorStop(1, '#c27b48');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    px(g, 18, 22, 48, 36, '#581c87'); px(g, 20, 24, 44, 8, '#FFCA3A'); // neon casino
+    px(g, 214, 24, 46, 34, '#0f766e'); px(g, 216, 26, 42, 8, '#FF5964');
+    g.fillStyle = '#9a3412'; g.beginPath(); g.moveTo(0, 58); g.lineTo(84, 34); g.lineTo(132, 58); g.closePath(); g.fill();
+  } else {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0284c7'); bg.addColorStop(0.46, '#38bdf8'); bg.addColorStop(1, '#0891b2');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    px(g, 0, 52, w, h - 52, '#06b6d4'); // turquoise surf
+    // White coral sand peninsula
+    g.fillStyle = '#efe2c6'; g.beginPath(); g.moveTo(92, h); g.lineTo(126, 52); g.lineTo(154, 52); g.lineTo(188, h); g.closePath(); g.fill();
+    [32, 246].forEach(tx => { px(g, tx, 28, 5, 34, '#78350f'); px(g, tx - 10, 22, 24, 8, '#16a34a'); });
+  }
+
+  // Mini perspective fairway grid & white OB stakes!
+  g.fillStyle = venue.turfA;
+  g.beginPath(); g.moveTo(46, h); g.lineTo(128, 54); g.lineTo(152, 54); g.lineTo(234, h); g.closePath(); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(46, h); g.lineTo(128, 54); g.moveTo(234, h); g.lineTo(152, 54); g.stroke();
+  [68, 86, 104].forEach((ly, i) => {
+    const t = (ly - 54) / (h - 54);
+    const hw = 12 + t * 82;
+    g.strokeStyle = venue.id === 'metropolitan' ? '#fde047' : 'rgba(255,255,255,0.65)';
+    g.lineWidth = i === 0 ? 1.5 : 2;
+    g.beginPath(); g.moveTo(140 - hw, ly); g.lineTo(140 + hw, ly); g.stroke();
+  });
+}
+
+// ============================================================================
+// 7. TOURNAMENT BRACKET STATE, TRIPLE-TAP PHYSICS & BALLISTICS ENGINE
+// ============================================================================
+const game = {
+  phase: 'SPLASH', // SPLASH | SETUP | INTRO_CUTSCENE | READY_TEE | NPC_READY | DOWNSWING | BALL_FLIGHT | BALL_ROLL | SWING_RESULT | HEAT_RESULT | ELIMINATED | CHAMPION | END_WRAP
+  splashElapsed: 0,
+  splashPromptShown: false,
+  selectedGolferId: 0,
+  selectedVenueId: 0,
+  fullBracket: true, // true = Heat A (3) + Heat B (3) -> 4-Man Final; false = 6-Man Final!
+  autoNpc: false,
+  fastFwd: false,
+  // Cutscene state
+  introStage: 0,
+  introElapsed: 0,
+  endElapsed: 0,
+  typeChars: 0,
+  // Bracket data
+  bracketStage: 'SEMI_A', // SEMI_A | SEMI_B | FINAL | SUDDEN_DEATH
+  heatParticipants: [], // [{ id, golfer, balls: [], best: 0, eliminated: false, advancing: false }]
+  semiAResults: [],
+  semiBResults: [],
+  finalResults: [],
+  activeSlotIdx: 0, // Index inside current heatParticipants
+  activeBallIdx: 0, // 0, 1, 2
+  shotClock: CONSTANTS.HEAT_CLOCK_SEC,
+  clockLastSec: CONSTANTS.HEAT_CLOCK_SEC,
+  isPlayerSwing: true,
+  // Triple-Tap Meter State
+  meterStep: 0,
+  meterPos: 0,
+  meterDir: 1,
+  meterReturnSpeed: 0.9,
+  lockedPwr: 0.85,
+  lockedAcc: 0.92,
+  lockedSignedErr: 0,
+  windX: 0, // Negative blows left, positive blows right (in mph)
+  tailwind: 0,
+  // Golfer animation & Ball 3D World State (units = yards!)
+  swingPhase: 'ADDRESS', // ADDRESS | BACKSWING | DOWNSWING | FOLLOW
+  swingTimer: 0,
+  impactDone: false,
+  ball: { x: 0, y: 0.05, z: 0, vx: 0, vy: 0, vz: 0, curveAccel: 0, landed: false, resting: false, carryZ: 0, rollZ: 0, ob: false, obReason: '', cageHit: false, netFlash: 0, bounces: 0 },
+  tracer: [],
+  particles: [],
+  flashes: [],
+  clouds: [],
+  cam: { x: 0, y: 24, z: -42, zoom: 1.0 },
+  shake: 0,
+  hitstop: 0,
+  slowScale: 1.0,
+  postLandingTimer: 0,
+  lastResult: null,
+  championEntry: null,
+  champTrophyTimer: 0
+};
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const snesBuf = document.createElement('canvas');
+const sCtx = snesBuf.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+sCtx.imageSmoothingEnabled = false;
+
+function getVenue() { return VENUES[wrap(game.selectedVenueId, VENUES.length)]; }
+
+function initClouds() {
+  game.clouds = Array.from({ length: 10 }, (_, i) => ({
+    x: i * 115 - 60, y: 22 + (i % 3) * 24, w: 46 + (i % 4) * 18, h: 12 + (i % 2) * 5, spd: 5 + (i % 3) * 3
+  }));
+}
+
+function makeParticipant(id) {
+  return { id, golfer: GOLFERS[id], balls: [], best: 0, status: 'IN' };
+}
+
+function setupTournament() {
+  const npcs = GOLFERS.map(g => g.id).filter(id => id !== game.selectedGolferId);
+  for (let i = npcs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [npcs[i], npcs[j]] = [npcs[j], npcs[i]];
+  }
+  game.semiAResults = [];
+  game.semiBResults = [];
+  game.finalResults = [];
+  game.championEntry = null;
+
+  if (game.fullBracket) {
+    game.bracketStage = 'SEMI_A';
+    // Put player in slot 1 (second hitter) so an NPC sets a target first & one chases!
+    game.heatParticipants = [makeParticipant(npcs[0]), makeParticipant(game.selectedGolferId), makeParticipant(npcs[1])];
+    game.semiBQueue = [npcs[2], npcs[3], npcs[4]];
+  } else {
+    game.bracketStage = 'FINAL';
+    const order = [npcs[0], npcs[1], npcs[2], game.selectedGolferId, npcs[3], npcs[4]];
+    game.heatParticipants = order.map(makeParticipant);
+  }
+  game.activeSlotIdx = 0;
+  game.activeBallIdx = 0;
+  renderBracketTowerUI();
+}
+
+function getStageLabel() {
+  if (game.bracketStage === 'SEMI_A') return 'SEMI A';
+  if (game.bracketStage === 'SEMI_B') return 'SEMI B';
+  if (game.bracketStage === 'SUDDEN_DEATH') return 'SUDDEN DEATH';
+  return 'FINAL';
+}
+
+function renderBracketTowerUI() {
+  const body = document.getElementById('bracketTowerBody');
+  const title = document.getElementById('bracketTowerTitle');
+  if (!body || !title) return;
+  title.textContent = `1997 BRACKET • ${getStageLabel()}`;
+  body.innerHTML = '';
+
+  const renderGroup = (label, list, showActive) => {
+    const sh = document.createElement('div');
+    sh.className = 'heat-subhdr';
+    sh.textContent = label;
+    body.appendChild(sh);
+    list.forEach((p, idx) => {
+      const r = document.createElement('div');
+      const isAct = showActive && idx === game.activeSlotIdx && (game.phase !== 'HEAT_RESULT' && game.phase !== 'CHAMPION');
+      const isP1 = p.id === game.selectedGolferId;
+      r.className = 'heat-row' + (isAct ? ' is-active' : '') + (isP1 ? ' is-player' : '') + (p.status === 'ADV' ? ' is-adv' : '') + (p.status === 'ELIM' ? ' is-elim' : '');
+      const fl = document.createElement('canvas'); fl.className = 'heat-mini-flag'; fl.width = 16; fl.height = 10;
+      drawRegionalFlag(fl.getContext('2d'), p.golfer.flagType, 0, 0, 16, 10);
+      const nm = document.createElement('span'); nm.className = 'heat-tname'; nm.textContent = p.golfer.lastName + (isP1 ? '★' : '');
+      const bt = document.createElement('span'); bt.className = 'heat-best'; bt.textContent = p.balls.length ? (p.best > 0 ? `${p.best.toFixed(1)}` : 'OB') : '---';
+      const st = document.createElement('span'); st.className = 'heat-stat';
+      st.textContent = p.status === 'ADV' ? 'ADV' : (p.status === 'ELIM' ? 'OUT' : (p.status === 'CHAMP' ? 'WIN' : `${p.balls.length}/${game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3}`));
+      r.append(fl, nm, bt, st);
+      body.appendChild(r);
+    });
+  };
+
+  if (game.bracketStage === 'SEMI_A') {
+    renderGroup('SEMIFINAL HEAT A (TOP 2 ADV)', game.heatParticipants, true);
+  } else if (game.bracketStage === 'SEMI_B') {
+    renderGroup('SEMI A (COMPLETE)', game.semiAResults, false);
+    renderGroup('SEMIFINAL HEAT B (TOP 2 ADV)', game.heatParticipants, true);
+  } else {
+    renderGroup(game.bracketStage === 'SUDDEN_DEATH' ? 'SUDDEN-DEATH TIEBREAKER' : 'CHAMPIONSHIP FINAL (TOP 1)', game.heatParticipants, true);
+  }
+}
+
+function updateTopHUD() {
+  const p = game.heatParticipants[game.activeSlotIdx];
+  if (!p) return;
+  const v = getVenue();
+  const fg = document.getElementById('hudFlagSwatch').getContext('2d');
+  fg.imageSmoothingEnabled = false;
+  drawRegionalFlag(fg, p.golfer.flagType, 0, 0, 24, 15);
+  document.getElementById('hudGolferName').textContent = `${p.golfer.name}`;
+  document.getElementById('hudRoundBadge').textContent = getStageLabel();
+  const chip = document.getElementById('hudRoleChip');
+  chip.textContent = game.isPlayerSwing ? '1P' : 'CPU';
+  chip.className = 'role-chip ' + (game.isPlayerSwing ? 'is-p1' : 'is-cpu');
+  document.getElementById('hudVenueShort').textContent = v.shortName;
+
+  const dotsEl = document.getElementById('hudBallDots');
+  dotsEl.innerHTML = '';
+  const totalBalls = game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3;
+  for (let i = 0; i < totalBalls; i++) {
+    const d = document.createElement('span');
+    let cls = 'ball-dot ready';
+    if (i < p.balls.length) cls = 'ball-dot ' + (p.balls[i].ob ? 'used-ob' : 'used-good');
+    d.className = cls;
+    dotsEl.appendChild(d);
+  }
+
+  document.getElementById('hudClock').textContent = `${Math.max(0, Math.ceil(game.shotClock))}s`;
+  document.getElementById('hudClock').className = 'metric-val ' + (game.shotClock <= 10 ? 'coral' : 'gold');
+  const windStr = v.id === 'metropolitan'
+    ? '0.0 CAGE'
+    : v.id === 'keyisland'
+      ? `↑${Math.round(game.tailwind)} TAIL`
+      : `${game.windX >= 0 ? '→' : '←'}${Math.abs(game.windX).toFixed(0)} MPH`;
+  document.getElementById('hudWind').textContent = windStr;
+}
+
+function rollConditionsForSwing() {
+  const v = getVenue();
+  if (v.id === 'metropolitan') {
+    game.windX = 0; game.tailwind = 0;
+  } else if (v.id === 'keyisland') {
+    game.windX = +((Math.random() * 2 - 1) * 7.5).toFixed(1);
+    game.tailwind = +(v.tailwindBase + (Math.random() - 0.3) * 8).toFixed(1);
+  } else {
+    game.windX = +((Math.random() * 2 - 1) * v.windRange[1]).toFixed(1);
+    game.tailwind = v.tailwindBase;
+  }
+}
+
+function startActiveSwing() {
+  const p = game.heatParticipants[game.activeSlotIdx];
+  if (!p) return;
+  game.isPlayerSwing = p.id === game.selectedGolferId;
+  game.swingPhase = 'ADDRESS';
+  game.swingTimer = 0;
+  game.impactDone = false;
+  game.ball = { x: 0, y: 0.08, z: 0, vx: 0, vy: 0, vz: 0, curveAccel: 0, landed: false, resting: false, carryZ: 0, rollZ: 0, ob: false, obReason: '', cageHit: false, netFlash: 0, bounces: 0 };
+  game.tracer = [];
+  game.particles = [];
+  game.slowScale = 1.0;
+  game.postLandingTimer = 0;
+  game.fastFwd = false;
+  document.getElementById('btnFastFwd').textContent = '2X ►►';
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('hudSpeed').textContent = '0 MPH';
+  document.getElementById('hudDist').textContent = '---.- YDS';
+
+  // Reset shot clock at the start of each golfer's 3-ball heat
+  if (game.activeBallIdx === 0) {
+    game.shotClock = game.bracketStage === 'SUDDEN_DEATH' ? 20 : CONSTANTS.HEAT_CLOCK_SEC;
+    game.clockLastSec = Math.ceil(game.shotClock);
+  }
+  rollConditionsForSwing();
+  updateTopHUD();
+  renderBracketTowerUI();
+
+  if (game.isPlayerSwing) {
+    game.phase = 'READY_TEE';
+    game.meterStep = 0; game.meterPos = 0; game.meterDir = 1;
+    document.getElementById('bottomMeterDock').classList.remove('hidden');
+    document.getElementById('flightBanner').classList.remove('visible');
+    updateMeterUI();
+  } else {
+    // NPC locks in realistic power & accuracy silently off-screen
+    const npc = p.golfer.npc;
+    game.lockedPwr = +(npc.pwrMin + Math.random() * (npc.pwrMax - npc.pwrMin)).toFixed(2);
+    const r = Math.random();
+    if (r < npc.highP) {
+      game.lockedAcc = +(0.94 + Math.random() * 0.06).toFixed(2);
+      game.lockedSignedErr = (Math.random() - 0.5) * 0.024;
+    } else if (r < npc.highP + npc.avgP) {
+      game.lockedAcc = +(0.80 + Math.random() * 0.13).toFixed(2);
+      game.lockedSignedErr = (Math.random() < 0.5 ? -1 : 1) * (0.022 + Math.random() * 0.025);
+    } else {
+      game.lockedAcc = +(0.45 + Math.random() * 0.32).toFixed(2);
+      game.lockedSignedErr = (Math.random() < 0.5 ? -1 : 1) * (0.08 + Math.random() * 0.14);
+    }
+    game.phase = 'NPC_READY';
+    game.swingTimer = 0.85;
+    document.getElementById('bottomMeterDock').classList.add('hidden');
+    document.getElementById('flightBanner').classList.add('visible');
+    document.getElementById('flightBannerText').textContent = `NPC ON TEE: ${p.golfer.name.toUpperCase()} (BALL ${game.activeBallIdx + 1})`;
+  }
+}
+
+function updateMeterUI() {
+  const p = game.heatParticipants[game.activeSlotIdx];
+  const banner = document.getElementById('turnBanner');
+  const tapBtn = document.getElementById('btnTapAction');
+  const pLock = document.getElementById('powerLockMarker');
+  const aCur = document.getElementById('accSweepMarker');
+  const bNum = game.activeBallIdx + 1;
+
+  if (game.meterStep === 0) {
+    banner.textContent = `${p.golfer.name.toUpperCase()} • BALL ${bNum}: TAP 1 TO START BACKSWING`;
+    tapBtn.textContent = 'TAP 1: BACKSWING';
+    pLock.classList.remove('active'); aCur.classList.remove('active');
+  } else if (game.meterStep === 1) {
+    banner.textContent = `TAP 2: LOCK DRIVER SPEED (${Math.round(game.meterPos * 100)}%)`;
+    tapBtn.textContent = 'TAP 2: POWER!';
+    pLock.classList.add('active'); pLock.style.left = `calc(${Math.round(game.meterPos * 100)}% - 5px)`;
+    aCur.classList.remove('active');
+  } else {
+    banner.textContent = `TAP 3: GOLD CORE (>93% LASER) • MINT (FADE/DRAW) • MISS = OB!`;
+    tapBtn.textContent = 'TAP 3: STRIKE!';
+    pLock.classList.add('active'); pLock.style.left = `calc(${Math.round(game.lockedPwr * 100)}% - 5px)`;
+    aCur.classList.add('active'); aCur.style.left = `calc(${Math.round(game.meterPos * 100)}% - 5px)`;
+  }
+}
+
+function handleTap() {
+  GolfAudio.ensureStarted();
+  if (game.phase === 'SPLASH') { dismissSplashToMenu(); return; }
+  if (game.phase === 'INTRO_CUTSCENE') {
+    GolfAudio.tap(1);
+    if (game.introStage === 1) { game.introStage = 2; game.introElapsed = 0; game.typeChars = 0; }
+    else finishIntro();
+    return;
+  }
+  if (game.phase === 'SWING_RESULT') { advanceAfterSwingCard(); return; }
+  if (game.phase === 'HEAT_RESULT') { advanceAfterHeatCard(); return; }
+  if (game.phase === 'ELIMINATED') { startSetupScreen(); return; }
+  if (game.phase === 'CHAMPION') {
+    GolfAudio.tap(1);
+    game.phase = 'END_WRAP'; game.endElapsed = 0; game.typeChars = 0;
+    return;
+  }
+  if (game.phase === 'END_WRAP') { GolfAudio.tap(2); startSetupScreen(); return; }
+  if (game.phase !== 'READY_TEE') return;
+
+  GolfAudio.tap(game.meterStep);
+  if (game.meterStep === 0) {
+    game.meterStep = 1; game.meterPos = 0.04; game.meterDir = 1;
+    game.swingPhase = 'BACKSWING';
+    updateMeterUI();
+  } else if (game.meterStep === 1) {
+    game.lockedPwr = Math.max(0.10, Math.min(1.0, game.meterPos));
+    game.meterReturnSpeed = 0.56 + game.lockedPwr * 0.80;
+    game.meterStep = 2; game.meterDir = -1;
+    updateMeterUI();
+  } else {
+    game.lockedAcc = computeAccuracy(game.meterPos);
+    game.lockedSignedErr = game.meterPos - CONSTANTS.SWEET_CENTER;
+    document.getElementById('bottomMeterDock').classList.add('hidden');
+    initiateDownswing();
+  }
+}
+
+function initiateDownswing() {
+  game.phase = 'DOWNSWING';
+  game.swingPhase = 'DOWNSWING';
+  game.swingTimer = 0;
+  game.impactDone = false;
+  GolfAudio.whoosh(game.lockedPwr);
+  if (!game.isPlayerSwing) {
+    document.getElementById('flightBanner').classList.add('visible');
+    document.getElementById('flightBannerText').textContent = `NPC: ${game.heatParticipants[game.activeSlotIdx].golfer.lastName} — ${Math.round(game.lockedPwr * 100)}% PWR`;
+  } else {
+    document.getElementById('flightBanner').classList.add('visible');
+    document.getElementById('flightBannerText').textContent = `LIVE TRACER — ${Math.round(game.lockedPwr * 100)}% PWR`;
+  }
+}
+
+// Launch 3D ballistics calibrated straight to 370-430+ yard real 1997 Long Drive distances!
+function launchGolfBall() {
+  const p = game.heatParticipants[game.activeSlotIdx];
+  const gf = p.golfer;
+  const v = getVenue();
+  const tier = getTier(game.lockedAcc);
+  const pwr = game.lockedPwr;
+  const sideDir = game.lockedSignedErr < 0 ? -1 : 1; // -1 = left hook/pull, +1 = right slice/push
+
+  // Clubhead speed display (MPH)
+  const chsMph = Math.round(108 + pwr * 44 + (gf.stats.pwr - 7) * 2.2);
+  document.getElementById('hudSpeed').textContent = `${chsMph} MPH`;
+
+  // Target carry yards (before wind/rollout)
+  // High accuracy laser pierces farther with lower spin & massive roll; low accuracy loses carry to spin hook/slice
+  const statBoost = (gf.stats.pwr - 8) * 5.5 + (gf.stats.swg - 8) * 3.0;
+  const baseCarry = (tier === 'HIGH' ? 302 + pwr * 98 : (tier === 'AVG' ? 286 + pwr * 88 : 258 + pwr * 78)) + statBoost;
+  const targetCarry = Math.max(220, baseCarry + game.tailwind * 1.15);
+
+  // Use crisp fixed flight duration ~3.15s..3.75s to solve exact launch velocities cleanly!
+  const gAcc = 30.0; // yards/s^2 gravity scaled for snappy arcade hangtime
+  const flightT = tier === 'HIGH' ? (2.95 + pwr * 0.45) : (3.15 + pwr * 0.50);
+  const vz = targetCarry / flightT;
+  // High accuracy = lower piercing laser apex; Avg/Low = higher floaty ball affected more by wind
+  const vy = 0.5 * gAcc * flightT * (tier === 'HIGH' ? 0.90 : 1.04) * (tier === 'HIGH' ? 1.11 : 0.96);
+
+  // Compute lateral displacement at landing strictly matching the tier spec:
+  // HIGH (>93%): Dead-center laser bullet (±3.5 yds max inside center line!)
+  // AVG (80-93%): Playable power fade/draw cleanly inside white OB stakes!
+  // LOW (<80%): Violent duck-hook or banana-slice sailing PAST white OB stakes!
+  let targetLandX = 0;
+  if (tier === 'HIGH') {
+    targetLandX = sideDir * (Math.random() * 2.8) + game.windX * 0.14;
+  } else if (tier === 'AVG') {
+    const safeEdge = v.halfGridW - 3.6;
+    const mag = 5.5 + ((0.93 - game.lockedAcc) / 0.13) * Math.max(5.5, safeEdge - 6.0);
+    targetLandX = Math.max(-safeEdge, Math.min(safeEdge, sideDir * mag + game.windX * 0.24));
+  } else {
+    // Guaranteed OB miss!
+    const obExtra = 9 + Math.random() * 16 + (0.80 - game.lockedAcc) * 18;
+    targetLandX = sideDir * (v.halfGridW + obExtra);
+  }
+
+  // Split lateral offset into slight initial launch push + dramatic mid-air hook/slice curve!
+  const initXFrac = 0.22;
+  const vx = (targetLandX * initXFrac) / flightT;
+  const curveAccel = (2 * targetLandX * (1 - initXFrac)) / (flightT * flightT);
+
+  game.ball = {
+    x: 0, y: 0.15, z: 0,
+    vx, vy, vz,
+    curveAccel,
+    gAcc,
+    tier,
+    landed: false, resting: false,
+    carryZ: 0, rollZ: 0,
+    ob: false, obReason: '', cageHit: false, netFlash: 0, bounces: 0,
+    sideDir
+  };
+  game.tracer = [{ x: 0, y: 0.15, z: 0 }];
+  GolfAudio.titaniumPing(tier);
+  game.hitstop = 0.032; // Crisp impact freeze-pop!
+  game.shake = tier === 'HIGH' ? 7 : 4;
+  spawnSparks(0, 0.2, 0, tier === 'HIGH' ? '#ffd166' : '#ffffff', 12);
+}
+
+function spawnSparks(wx, wy, wz, col, count) {
+  for (let i = 0; i < count; i++) {
+    game.particles.push({
+      x: wx, y: wy, z: wz,
+      vx: (Math.random() - 0.5) * 14, vy: 2 + Math.random() * 12, vz: (Math.random() - 0.5) * 10,
+      col, sz: 2 + (i % 3), life: 0.45 + Math.random() * 0.45
+    });
+  }
+}
+
+function finishCurrentBall() {
+  const p = game.heatParticipants[game.activeSlotIdx];
+  const b = game.ball;
+  const v = getVenue();
+  const totalYds = b.ob ? 0 : +(b.z).toFixed(1);
+  const carryYds = b.ob ? 0 : +(b.carryZ).toFixed(1);
+  const rollYds = b.ob ? 0 : Math.max(0, +(totalYds - carryYds).toFixed(1));
+  const spdPct = Math.round(game.lockedPwr * 100);
+  const accPct = Math.round(game.lockedAcc * 100);
+
+  p.balls.push({ yds: totalYds, carry: carryYds, roll: rollYds, ob: b.ob, tier: b.tier });
+  if (!b.ob && totalYds > p.best) p.best = totalYds;
+  renderBracketTowerUI();
+  updateTopHUD();
+
+  // Grizz Hacksaw Live Reactions!
+  const nm = p.golfer.name;
+  let tag = 'PLAYABLE', quote = '';
+  if (b.ob) {
+    tag = 'OB SCRATCH (0 YDS)!';
+    GolfAudio.crowdGroan();
+    if (v.obType === 'CAGE') quote = `"CLANG!! ${nm} just tried to tear down the Metropolitan side netting! That ball ricocheted straight back onto 42nd Street for a zero-yard scratch!"`;
+    else if (v.obType === 'OCEAN') quote = `"Splash!! One twitch of the wrists on tap three and ${nm}'s ball is sleeping with the Key Island barracudas! Zero yards on the board!"`;
+    else if (v.obType === 'DOCKS') quote = `"Oh, that ${game.windX < 0 ? 'left' : 'right'} lake gale ate that swing alive! ${nm} sliced it straight into the Iron-Harbor shipping docks—scratch!"`;
+    else quote = `"Yeesh! Wild banana miss off the desert boulders out in Sun Valley—zero yards! Keep your head down on tap three, kid!"`;
+  } else if (b.tier === 'HIGH') {
+    tag = totalYds >= 420 ? '420+ MONSTER!' : 'LASER BULLET!';
+    GolfAudio.laserMeasure(); GolfAudio.crowdCheer();
+    quote = v.id === 'sunvalley'
+      ? `"Stop the presses!! ${nm} hit a dead-center low-spin laser that rolled like it was on asphalt—${totalYds.toFixed(1)} yards on the laser grid!"`
+      : `"Now THAT is textbook 1997 long drive!! ${totalYds.toFixed(1)} yards right down the heart of the ${v.city} grid—and zero mascots anywhere in sight!"`;
+  } else {
+    tag = b.sideDir < 0 ? 'POWER DRAW' : 'POWER FADE';
+    GolfAudio.laserMeasure();
+    quote = `"Not quite dead-center on tap three, but that ${b.sideDir < 0 ? 'power draw' : 'power fade'} stayed inside the white stakes for ${totalYds.toFixed(1)} yards. Keeps the pressure on!"`;
+  }
+
+  document.getElementById('resultTag').textContent = tag;
+  document.getElementById('resultTag').style.color = b.ob ? '#ff6b6b' : (b.tier === 'HIGH' ? '#ffd166' : '#5ce6b8');
+  document.getElementById('resDist').textContent = b.ob ? '0.0 (OB)' : `${totalYds.toFixed(1)} YDS`;
+  document.getElementById('resDist').className = 'val ' + (b.ob ? 'coral' : 'gold');
+  document.getElementById('resCarryRoll').textContent = b.ob ? b.obReason : `${carryYds.toFixed(0)} / +${rollYds.toFixed(0)}`;
+  document.getElementById('resMeters').textContent = `${spdPct}% / ${accPct}%`;
+  document.getElementById('resBest').textContent = p.best > 0 ? `${p.best.toFixed(1)} YDS` : '0.0 (OB)';
+  document.getElementById('resGrizzQuote').textContent = quote;
+
+  const gc = document.getElementById('resGrizzCanvas').getContext('2d');
+  gc.imageSmoothingEnabled = false;
+  drawGrizzPortrait(gc, 0, 0, 48, performance.now() * 0.001);
+
+  const totalBalls = game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3;
+  const isHeatLastBall = (game.activeBallIdx >= totalBalls - 1) && (game.activeSlotIdx >= game.heatParticipants.length - 1);
+  document.getElementById('btnNextSwing').textContent = isHeatLastBall
+    ? `SEE ${getStageLabel()} RESULTS ►`
+    : (game.activeBallIdx < totalBalls - 1 ? `BALL ${game.activeBallIdx + 2} OF ${totalBalls} [TAP]` : `NEXT GOLFER [TAP]`);
+  document.getElementById('btnAltAction').style.display = 'none';
+  document.getElementById('flightBanner').classList.remove('visible');
+  document.getElementById('resultOverlay').classList.add('show');
+
+  game.phase = 'SWING_RESULT';
+  game.swingTimer = game.autoNpc && !game.isPlayerSwing ? 1.85 : 0;
+}
+
+function advanceAfterSwingCard() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  const p = game.heatParticipants[game.activeSlotIdx];
+  const totalBalls = game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3;
+
+  // Next ball for same golfer (unless shot clock expired!)
+  if (game.activeBallIdx < totalBalls - 1 && game.shotClock > 0) {
+    game.activeBallIdx += 1;
+    startActiveSwing();
+    return;
+  }
+  // Fill remaining balls as timeout scratch if clock hit 0
+  while (p.balls.length < totalBalls) {
+    p.balls.push({ yds: 0, carry: 0, roll: 0, ob: true, tier: 'LOW' });
+  }
+  // Next golfer in current heat
+  if (game.activeSlotIdx < game.heatParticipants.length - 1) {
+    game.activeSlotIdx += 1;
+    game.activeBallIdx = 0;
+    startActiveSwing();
+    return;
+  }
+  // Heat finished! Evaluate advancement / tiebreaker / champion
+  resolveCompletedHeat();
+}
+
+function resolveCompletedHeat() {
+  const sorted = game.heatParticipants.slice().sort((a, b) => b.best - a.best);
+  const v = getVenue();
+
+  if (game.bracketStage === 'SEMI_A' || game.bracketStage === 'SEMI_B') {
+    const advCount = 2;
+    sorted.forEach((p, idx) => { p.status = idx < advCount ? 'ADV' : 'ELIM'; });
+    if (game.bracketStage === 'SEMI_A') game.semiAResults = sorted;
+    else game.semiBResults = sorted;
+    renderBracketTowerUI();
+
+    const p1Entry = sorted.find(e => e.id === game.selectedGolferId);
+    const p1Elim = game.bracketStage === 'SEMI_A' && p1Entry && p1Entry.status === 'ELIM';
+
+    document.getElementById('resultTag').textContent = `${getStageLabel()} COMPLETE!`;
+    document.getElementById('resultTag').style.color = p1Elim ? '#ff6b6b' : '#5ce6b8';
+    document.getElementById('resDist').textContent = `${sorted[0].best.toFixed(1)} YDS`;
+    document.getElementById('resCarryRoll').textContent = sorted[0].golfer.lastName;
+    document.getElementById('resMeters').textContent = `TOP 2 ADV`;
+    document.getElementById('resBest').textContent = `${sorted[1].best.toFixed(1)} (#2)`;
+    document.getElementById('resGrizzQuote').textContent = p1Elim
+      ? `"Tough break out there—${p1Entry.golfer.name} is eliminated from ${getStageLabel()}! ${sorted[0].golfer.lastName} and ${sorted[1].golfer.lastName} move on to the Championship Final!"`
+      : `"That wraps up ${getStageLabel()} at ${v.city}! ${sorted[0].golfer.lastName} (${sorted[0].best.toFixed(1)}) and ${sorted[1].golfer.lastName} (${sorted[1].best.toFixed(1)}) punch their tickets to the Championship Final!"`;
+    document.getElementById('btnNextSwing').textContent = game.bracketStage === 'SEMI_A' ? 'START SEMIFINAL HEAT B ►' : 'START CHAMPIONSHIP FINAL ►';
+    const alt = document.getElementById('btnAltAction');
+    if (p1Elim) {
+      alt.style.display = 'block';
+      alt.textContent = 'RETRY';
+      alt.onclick = () => launchEvent();
+    } else {
+      alt.style.display = 'none';
+    }
+    document.getElementById('resultOverlay').classList.add('show');
+    game.phase = 'HEAT_RESULT';
+    return;
+  }
+
+  // Championship Final or Sudden-Death resolution!
+  if (sorted.length > 1 && sorted[0].best === sorted[1].best) {
+    // TIE! Trigger Sudden-Death 1-Ball Shootout between tied leaders!
+    const topMark = sorted[0].best;
+    const tied = sorted.filter(e => e.best === topMark).map(e => ({ id: e.id, golfer: e.golfer, balls: [], best: 0, status: 'IN' }));
+    game.bracketStage = 'SUDDEN_DEATH';
+    game.heatParticipants = tied;
+    game.activeSlotIdx = 0;
+    game.activeBallIdx = 0;
+    renderBracketTowerUI();
+    document.getElementById('resultTag').textContent = 'DEADLOCK! SUDDEN DEATH!';
+    document.getElementById('resultTag').style.color = '#ffd166';
+    document.getElementById('resDist').textContent = `${topMark.toFixed(1)} TIE`;
+    document.getElementById('resCarryRoll').textContent = `${tied.length} GOLFERS`;
+    document.getElementById('resMeters').textContent = '1-BALL KO';
+    document.getElementById('resBest').textContent = 'OVERTIME';
+    document.getElementById('resGrizzQuote').textContent = `"Unbelievable! We are tied at ${topMark.toFixed(1)} yards! Step back up to the tee for a 1-ball Sudden-Death shootout—no room for error!"`;
+    document.getElementById('btnNextSwing').textContent = 'START SUDDEN-DEATH ►';
+    document.getElementById('btnAltAction').style.display = 'none';
+    document.getElementById('resultOverlay').classList.add('show');
+    game.phase = 'HEAT_RESULT';
+    return;
+  }
+
+  // Crown the 1997 Long Drive Champion!
+  sorted.forEach((p, idx) => { p.status = idx === 0 ? 'CHAMP' : 'ELIM'; });
+  game.championEntry = sorted[0];
+  game.finalResults = sorted;
+  renderBracketTowerUI();
+  game.phase = 'CHAMPION';
+  game.champTrophyTimer = 0;
+  GolfAudio.fanfare();
+}
+
+function advanceAfterHeatCard() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  if (game.bracketStage === 'SEMI_A') {
+    game.bracketStage = 'SEMI_B';
+    game.heatParticipants = game.semiBQueue.map(makeParticipant);
+    game.activeSlotIdx = 0; game.activeBallIdx = 0;
+    startActiveSwing();
+  } else if (game.bracketStage === 'SEMI_B') {
+    const finalists = [
+      game.semiAResults[0], game.semiAResults[1],
+      game.semiBResults[0], game.semiBResults[1]
+    ].map(e => makeParticipant(e.id));
+    game.bracketStage = 'FINAL';
+    game.heatParticipants = finalists;
+    game.activeSlotIdx = 0; game.activeBallIdx = 0;
+    startActiveSwing();
+  } else {
+    // Already prepared for Sudden-Death tiebreaker
+    startActiveSwing();
+  }
+}
+
+// ============================================================================
+// 8. SIMULATION UPDATE LOOP (CAMERA TRACKING, SHOT CLOCK, BALL PHYSICS)
+// ============================================================================
+function updateSimulation(rawDt) {
+  for (const cl of game.clouds) {
+    cl.x += cl.spd * rawDt;
+    if (cl.x > 1060) cl.x = -cl.w - 40;
+  }
+  for (let i = game.flashes.length - 1; i >= 0; i--) {
+    game.flashes[i].life -= rawDt;
+    if (game.flashes[i].life <= 0) game.flashes.splice(i, 1);
+  }
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const pt = game.particles[i];
+    pt.x += pt.vx * rawDt; pt.y += pt.vy * rawDt; pt.z += pt.vz * rawDt;
+    pt.vy -= 18 * rawDt; pt.life -= rawDt;
+    if (pt.life <= 0) game.particles.splice(i, 1);
+  }
+  game.shake = Math.max(0, game.shake - 22 * rawDt);
+  if (game.ball.netFlash > 0) game.ball.netFlash = Math.max(0, game.ball.netFlash - rawDt * 2.5);
+
+  if (game.phase === 'SPLASH') {
+    game.splashElapsed += rawDt;
+    const pct = Math.min(100, Math.round((game.splashElapsed / 0.90) * 100));
+    document.getElementById('bhLoadingFill').style.width = `${pct}%`;
+    document.getElementById('bhLoadingLabel').textContent = pct >= 100 ? 'READY ON THE TEE!' : `LOADING TEE BOX... ${pct}%`;
+    if (!game.splashPromptShown && game.splashElapsed >= 0.90) {
+      game.splashPromptShown = true;
+      document.getElementById('splashPromptWrap').classList.add('visible');
+    }
+    return;
+  }
+
+  if (game.phase === 'INTRO_CUTSCENE') {
+    game.introElapsed += rawDt;
+    if (game.introStage === 0 && game.introElapsed >= 0.55) {
+      document.getElementById('fadeCurtain').classList.remove('fade-solid');
+      game.introStage = 1; game.introElapsed = 0; game.typeChars = 0;
+    }
+    return;
+  }
+
+  if (game.phase === 'END_WRAP') {
+    game.endElapsed += rawDt;
+    return;
+  }
+
+  if (game.phase === 'CHAMPION') {
+    game.champTrophyTimer += rawDt;
+    return;
+  }
+
+  if (game.phase === 'READY_TEE') {
+    // Tick heat shot clock while player stands over the ball
+    game.shotClock = Math.max(0, game.shotClock - rawDt);
+    const curSec = Math.ceil(game.shotClock);
+    if (curSec < game.clockLastSec) {
+      game.clockLastSec = curSec;
+      if (curSec <= 10 && curSec > 0) GolfAudio.clockTick();
+      document.getElementById('hudClock').textContent = `${curSec}s`;
+      document.getElementById('hudClock').className = 'metric-val ' + (curSec <= 10 ? 'coral' : 'gold');
+    }
+    if (game.shotClock <= 0) {
+      document.getElementById('bottomMeterDock').classList.add('hidden');
+      game.ball.ob = true; game.ball.obReason = 'SHOT CLOCK'; game.ball.tier = 'LOW';
+      finishCurrentBall();
+      return;
+    }
+    if (game.meterStep === 1) {
+      game.meterPos += game.meterDir * 0.84 * rawDt;
+      if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      else if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      updateMeterUI();
+    } else if (game.meterStep === 2) {
+      game.meterPos += game.meterDir * game.meterReturnSpeed * rawDt;
+      if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      else if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      updateMeterUI();
+    }
+    return;
+  }
+
+  if (game.phase === 'NPC_READY') {
+    game.swingTimer -= rawDt;
+    if (game.swingTimer <= 0) initiateDownswing();
+    return;
+  }
+
+  if (game.phase === 'SWING_RESULT' && game.autoNpc && !game.isPlayerSwing) {
+    game.swingTimer -= rawDt;
+    if (game.swingTimer <= 0) advanceAfterSwingCard();
+    return;
+  }
+
+  const dtMult = (!game.isPlayerSwing && game.fastFwd && (game.phase === 'DOWNSWING' || game.phase === 'BALL_FLIGHT' || game.phase === 'BALL_ROLL')) ? 2.0 : 1.0;
+  if (game.hitstop > 0) { game.hitstop -= rawDt; return; }
+  const dt = rawDt * dtMult * game.slowScale;
+  const venue = getVenue();
+
+  if (game.phase === 'DOWNSWING') {
+    game.swingTimer += dt;
+    if (!game.impactDone && game.swingTimer >= 0.24) {
+      game.impactDone = true;
+      launchGolfBall();
+      game.swingPhase = 'FOLLOW';
+      game.phase = 'BALL_FLIGHT';
+    }
+    return;
+  }
+
+  if (game.phase === 'BALL_FLIGHT') {
+    const b = game.ball;
+    // Slight subtle slow-mo dramatic flair when crossing 390+ yds on a laser!
+    const nearMonster = b.tier === 'HIGH' && b.z > 350 && b.y < 22;
+    game.slowScale += ((nearMonster ? 0.62 : 1.0) - game.slowScale) * Math.min(1, rawDt * 6);
+
+    b.vx += b.curveAccel * dt;
+    b.vy -= b.gAcc * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.z += b.vz * dt;
+    game.tracer.push({ x: b.x, y: b.y, z: b.z });
+    if (game.tracer.length > 90) game.tracer.shift();
+    if (b.z > 200 && Math.random() < 0.08) game.flashes.push({ x: 80 + Math.random() * 680, y: 120 + Math.random() * 90, life: 0.16, r: 8 });
+    document.getElementById('hudDist').textContent = `${Math.max(0, b.z).toFixed(1)} YDS`;
+
+    // Metropolitan 150-ft steel side netting instant OB ricochet!
+    if (venue.obType === 'CAGE' && Math.abs(b.x) >= venue.halfGridW) {
+      b.x = Math.sign(b.x) * (venue.halfGridW - 0.5);
+      b.vx = -b.vx * 0.42; b.vz *= 0.28; b.curveAccel = 0;
+      b.ob = true; b.cageHit = true; b.obReason = 'STEEL NET'; b.netFlash = 1.0;
+      game.shake = 10;
+      GolfAudio.cageClang();
+      spawnSparks(b.x, b.y, b.z, '#ffe066', 18);
+      game.phase = 'BALL_ROLL';
+      game.postLandingTimer = 1.25;
+      return;
+    }
+
+    // Touchdown on Turf or OB Surface!
+    if (b.y <= 0.08 && b.vy < 0) {
+      b.y = 0.08;
+      b.landed = true;
+      b.carryZ = b.z;
+
+      if (Math.abs(b.x) >= venue.halfGridW) {
+        b.ob = true;
+        b.obReason = venue.hazardLabel;
+        if (venue.obType === 'OCEAN') {
+          b.vx = 0; b.vz = 0; b.vy = 0; b.resting = true;
+          GolfAudio.oceanSplash();
+          spawnSparks(b.x, 0.2, b.z, '#7dd3fc', 26);
+          spawnSparks(b.x, 0.4, b.z, '#ffffff', 16);
+        } else if (venue.obType === 'DESERT') {
+          b.vy = Math.abs(b.vy) * 0.35; b.vz *= 0.42;
+          GolfAudio.rockClack();
+          spawnSparks(b.x, 0.2, b.z, '#d97706', 18);
+        } else if (venue.obType === 'DOCKS') {
+          b.vy = 0; b.vz *= 0.2;
+          GolfAudio.cageClang();
+          spawnSparks(b.x, 0.2, b.z, '#cbd5e1', 16);
+        } else {
+          b.vy = 0; b.vz *= 0.2;
+        }
+        game.phase = 'BALL_ROLL';
+        game.postLandingTimer = 1.15;
+        return;
+      }
+
+      // Clean In-Bounds Fairway Bounce & Venue-Scaled Low-Spin Rollout!
+      GolfAudio.turfBounce(0.9);
+      spawnSparks(b.x, 0.1, b.z, '#e6f7d4', 10);
+      b.bounces = 1;
+      const laserBonus = b.tier === 'HIGH' ? 1.48 : 0.85;
+      b.vy = Math.min(9.5, Math.abs(b.vy) * 0.30);
+      b.vz = b.vz * (0.34 + 0.16 * laserBonus) * venue.rollMult;
+      b.vx *= 0.28;
+      b.curveAccel = 0;
+      game.phase = 'BALL_ROLL';
+      game.postLandingTimer = 0;
+    }
+    return;
+  }
+
+  if (game.phase === 'BALL_ROLL') {
+    const b = game.ball;
+    game.slowScale += (1.0 - game.slowScale) * Math.min(1, rawDt * 6);
+    if (!b.resting) {
+      if (b.y > 0.08 || b.vy > 0) {
+        b.vy -= 28 * dt;
+        b.y += b.vy * dt;
+        if (b.y <= 0.08) {
+          b.y = 0.08;
+          if (b.bounces < 2 && Math.abs(b.vy) > 3.0) {
+            b.bounces += 1; b.vy = Math.abs(b.vy) * 0.32; GolfAudio.turfBounce(0.45);
+          } else { b.vy = 0; }
+        }
+      }
+      const friction = b.ob ? 42 : (venue.id === 'sunvalley' ? 16.5 : 27);
+      b.vz = Math.max(0, b.vz - friction * dt);
+      b.vx *= Math.pow(0.18, dt);
+      b.x += b.vx * dt;
+      b.z = Math.min(CONSTANTS.MAX_GRID_Z - 15, b.z + b.vz * dt);
+      if (b.z > 0 && !b.ob) document.getElementById('hudDist').textContent = `${b.z.toFixed(1)} YDS`;
+      if (b.y <= 0.1 && b.vz > 6 && Math.random() < 0.35) {
+        spawnSparks(b.x, 0.1, b.z, venue.id === 'sunvalley' ? '#eab308' : '#ffffff', 1);
+      }
+      if (b.vz < 0.8 && b.y <= 0.1) { b.resting = true; b.vz = 0; }
+    } else {
+      game.postLandingTimer += rawDt;
+      if (game.postLandingTimer >= 0.75) {
+        game.slowScale = 1.0;
+        finishCurrentBall();
+      }
+    }
+    if (b.resting === false && game.postLandingTimer > 0) {
+      game.postLandingTimer -= rawDt;
+      if (game.postLandingTimer <= 0 && b.ob) finishCurrentBall();
+    }
+  }
+}
+
+// ============================================================================
+// 9. BEHIND-THE-TEE 2.5D PERSPECTIVE PROJECTION & VENUE RENDERER
+// ============================================================================
+function updateCamera(rawDt) {
+  let tx = 0, ty = 24, tz = -42;
+  if (game.phase === 'BALL_FLIGHT' || game.phase === 'BALL_ROLL') {
+    const chaseZ = Math.max(-42, Math.min(310, game.ball.z - 92));
+    tx = game.ball.x * 0.42;
+    ty = Math.max(15, 22 - (game.ball.z / 420) * 6);
+    tz = chaseZ;
+  } else if (game.phase === 'SWING_RESULT' && game.ball.z > 30) {
+    tx = game.ball.x * 0.45;
+    ty = 17;
+    tz = Math.max(-42, Math.min(310, game.ball.z - 84));
+  }
+  const k = Math.min(1, rawDt * 4.6);
+  game.cam.x += (tx - game.cam.x) * k;
+  game.cam.y += (ty - game.cam.y) * k;
+  game.cam.z += (tz - game.cam.z) * k;
+}
+
+function project(wx, wy, wz, pw, ph) {
+  const dz = wz - game.cam.z;
+  if (dz < 1.5) return null;
+  const horizonY = ph * 0.25;
+  const focal = 680 * (ph / 460);
+  const scale = focal / dz;
+  return {
+    sx: pw * 0.5 + (wx - game.cam.x) * scale,
+    sy: horizonY + (game.cam.y - wy) * scale,
+    scale
+  };
+}
+
+function drawQuad(g, p1, p2, p3, p4, fillCol) {
+  if (!p1 || !p2 || !p3 || !p4) return;
+  g.fillStyle = fillCol;
+  g.beginPath(); g.moveTo(p1.sx, p1.sy); g.lineTo(p2.sx, p2.sy); g.lineTo(p3.sx, p3.sy); g.lineTo(p4.sx, p4.sy); g.closePath(); g.fill();
+}
+
+function drawVenueSkyAndHorizon(g, venue, pw, ph, nowSec) {
+  const hy = Math.floor(ph * 0.25);
+  if (venue.id === 'greatlakes') {
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#1e293b'); sk.addColorStop(1, '#64748b');
+    g.fillStyle = sk; g.fillRect(0, 0, pw, hy);
+    // Lakefront industrial docks, shipping cranes & containers on horizon
+    px(g, pw * 0.06, hy - 54, 14, 54, '#0f172a'); px(g, pw * 0.07, hy - 58, 72, 6, '#334155');
+    px(g, pw * 0.80, hy - 34, 48, 34, '#991b1b'); px(g, pw * 0.86, hy - 26, 46, 26, '#1d4ed8');
+    px(g, pw * 0.22, hy - 20, pw * 0.54, 20, '#334155');
+    px(g, 0, hy - 4, pw, 4, '#0284c7'); // Great Lake water line!
+  } else if (venue.id === 'metropolitan') {
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#040814'); sk.addColorStop(1, '#1e3a8a');
+    g.fillStyle = sk; g.fillRect(0, 0, pw, hy);
+    // Towering Manhattan skyscrapers framing the 150-ft steel birdcage
+    const blds = [[0,18,68],[74,40,46],[124,6,56],[pw-180,14,58],[pw-118,36,48],[pw-66,10,66]];
+    blds.forEach(([bx, by, bw], idx) => {
+      px(g, bx, by, bw, hy - by + 20, idx % 2 === 0 ? '#0b1224' : '#131d38');
+      for (let wy = by + 8; wy < hy + 10; wy += 12) for (let wx = bx + 6; wx < bx + bw - 8; wx += 11) {
+        if (((wx + wy + idx) & 3) !== 0) px(g, wx, wy, 4, 5, '#fde047');
+      }
+    });
+  } else if (venue.id === 'sunvalley') {
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#451a03'); sk.addColorStop(0.55, '#c2410c'); sk.addColorStop(1, '#fdba74');
+    g.fillStyle = sk; g.fillRect(0, 0, pw, hy);
+    // Desert red-rock mesas & neon casino resort skyline
+    g.fillStyle = '#7c2d12'; g.beginPath(); g.moveTo(0, hy); g.lineTo(pw*0.2, hy-34); g.lineTo(pw*0.36, hy); g.lineTo(pw*0.64, hy); g.lineTo(pw*0.8, hy-38); g.lineTo(pw, hy); g.closePath(); g.fill();
+    px(g, pw * 0.08, hy - 48, 64, 48, '#3b0764'); px(g, pw * 0.09, hy - 46, 62, 9, Math.sin(nowSec * 5) > 0 ? '#FFCA3A' : '#FF5964');
+    px(g, pw * 0.80, hy - 52, 68, 52, '#0f766e'); px(g, pw * 0.81, hy - 50, 66, 9, Math.sin(nowSec * 5 + 1.5) > 0 ? '#00e5cc' : '#FFCA3A');
+  } else {
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#0284c7'); sk.addColorStop(1, '#7dd3fc');
+    g.fillStyle = sk; g.fillRect(0, 0, pw, hy);
+    px(g, pw * 0.78, 20, 26, 26, '#fef08a');
+    px(g, 0, hy - 14, pw, 14, '#0891b2'); // Atlantic ocean horizon
+  }
+
+  for (const cl of game.clouds) {
+    if (venue.id === 'metropolitan') continue;
+    px(g, cl.x, cl.y, cl.w, cl.h, 'rgba(255,255,255,0.42)');
+  }
+}
+
+function drawPerspectiveFairway(g, venue, pw, ph, nowSec) {
+  const hy = Math.floor(ph * 0.25);
+  // Rough / Ocean / Sand / Concrete apron filling below horizon
+  px(g, 0, hy, pw, ph - hy, venue.roughCol);
+  if (venue.id === 'keyisland') {
+    // Shimmering animated ocean surf outside coral sand
+    px(g, 0, hy, pw, ph - hy, '#0891b2');
+    for (let y = hy + 6; y < ph; y += 16) {
+      const sh = Math.sin(nowSec * 3.5 + y * 0.2) * 14;
+      px(g, sh, y, 42, 2, 'rgba(255,255,255,0.4)');
+      px(g, pw - 50 - sh, y, 42, 2, 'rgba(255,255,255,0.4)');
+    }
+  }
+
+  const zStart = Math.max(0, Math.floor(game.cam.z + 2));
+  const hw = venue.halfGridW;
+  const bandStep = 25;
+
+  // Render far-to-near fairway stripes (25-yd alternating mowed turf bands!)
+  for (let z = 475; z >= zStart; z -= bandStep) {
+    const z0 = Math.max(zStart, z), z1 = z + bandStep;
+    const isAlt = (Math.floor(z / bandStep) % 2) === 0;
+    // Key Island white coral sand border around fairway
+    if (venue.id === 'keyisland') {
+      drawQuad(g,
+        project(-hw - 8, 0, z0, pw, ph), project(hw + 8, 0, z0, pw, ph),
+        project(hw + 8, 0, z1, pw, ph), project(-hw - 8, 0, z1, pw, ph),
+        '#efe2c6');
+    }
+    drawQuad(g,
+      project(-hw, 0, z0, pw, ph), project(hw, 0, z0, pw, ph),
+      project(hw, 0, z1, pw, ph), project(-hw, 0, z1, pw, ph),
+      isAlt ? venue.turfA : venue.turfB);
+  }
+
+  // Painted Yardage Grid Stripes every 25 yards (300, 325, 350, 375, 400, 425, 450!)
+  [100, 200, 250, 300, 325, 350, 375, 400, 425, 450].forEach(z => {
+    const pL = project(-hw, 0.02, z, pw, ph), pR = project(hw, 0.02, z, pw, ph);
+    if (!pL || !pR) return;
+    const isMajor = z >= 300;
+    g.strokeStyle = z === 400 ? '#ffd166' : (isMajor ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.38)');
+    g.lineWidth = z === 400 ? Math.max(2, pL.scale * 1.1) : Math.max(1, pL.scale * 0.55);
+    g.beginPath(); g.moveTo(pL.sx, pL.sy); g.lineTo(pR.sx, pR.sy); g.stroke();
+
+    // Yardage painted / neon signboards beside the grid!
+    if (isMajor && pL.sy > hy + 4 && pL.sy < ph - 12) {
+      const fSize = Math.max(7, Math.min(18, Math.round(pL.scale * 3.8)));
+      g.font = `bold ${fSize}px "Press Start 2P", monospace`;
+      g.textAlign = 'right';
+      g.fillStyle = '#090d16'; g.fillText(`${z}`, pL.sx - 6 + 1, pL.sy + 1);
+      g.fillStyle = z === 400 ? '#ffd166' : '#ffffff'; g.fillText(`${z}`, pL.sx - 6, pL.sy);
+      g.textAlign = 'left';
+      g.fillStyle = '#090d16'; g.fillText(`${z}`, pR.sx + 6 + 1, pR.sy + 1);
+      g.fillStyle = z === 400 ? '#ffd166' : '#ffffff'; g.fillText(`${z}`, pR.sx + 6, pR.sy);
+    }
+  });
+
+  // Crisp Dashed Center Aim Line down the grid
+  for (let z = zStart; z < 470; z += 18) {
+    const p1 = project(0, 0.02, z, pw, ph), p2 = project(0, 0.02, z + 9, pw, ph);
+    if (p1 && p2) {
+      g.strokeStyle = 'rgba(255, 255, 255, 0.35)'; g.lineWidth = Math.max(1, p1.scale * 0.3);
+      g.beginPath(); g.moveTo(p1.sx, p1.sy); g.lineTo(p2.sx, p2.sy); g.stroke();
+    }
+  }
+
+  // White Out-of-Bounds Stakes & Venue Side Landmarks (NO MASCOTS ANYWHERE!)
+  for (let z = 30; z <= 460; z += 30) {
+    [-hw, hw].forEach((sx, sideIdx) => {
+      const base = project(sx, 0, z, pw, ph);
+      const top = project(sx, 2.2, z, pw, ph);
+      if (base && top && base.sy > hy && base.sy < ph + 20) {
+        g.strokeStyle = '#090d16'; g.lineWidth = Math.max(2, base.scale * 0.65);
+        g.beginPath(); g.moveTo(base.sx, base.sy); g.lineTo(top.sx, top.sy); g.stroke();
+        g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, base.scale * 0.38);
+        g.beginPath(); g.moveTo(base.sx, base.sy); g.lineTo(top.sx, top.sy); g.stroke();
+      }
+
+      // Venue side props!
+      if (venue.id === 'metropolitan') {
+        // Towering 150-ft steel-and-mesh cage stanchions + overhead yellow distance banners!
+        const poleTop = project(sx, 50, z, pw, ph);
+        if (base && poleTop) {
+          g.strokeStyle = (game.ball.netFlash > 0 && Math.sign(game.ball.x) === Math.sign(sx)) ? '#ffe066' : 'rgba(148,163,184,0.58)';
+          g.lineWidth = Math.max(1, base.scale * 0.7);
+          g.beginPath(); g.moveTo(base.sx, base.sy); g.lineTo(poleTop.sx, poleTop.sy); g.stroke();
+        }
+        if (sideIdx === 0 && (z === 300 || z === 350 || z === 400 || z === 450)) {
+          const bL = project(-hw, 36, z, pw, ph), bR = project(hw, 36, z, pw, ph);
+          if (bL && bR) {
+            g.strokeStyle = 'rgba(253,224,71,0.75)'; g.lineWidth = Math.max(2, bL.scale * 0.7);
+            g.beginPath(); g.moveTo(bL.sx, bL.sy); g.lineTo(bR.sx, bR.sy); g.stroke();
+            px(g, (bL.sx + bR.sx) * 0.5 - 16, bL.sy - 6, 32, 12, '#fde047');
+            g.fillStyle = '#090d16'; g.font = 'bold 7px "Courier New", monospace'; g.textAlign = 'center';
+            g.fillText(`${z}`, (bL.sx + bR.sx) * 0.5, bL.sy + 3);
+          }
+        }
+      } else if (venue.id === 'keyisland' && (z % 60 === 0)) {
+        const treeBase = project(sx + (sx < 0 ? -9 : 9), 0, z, pw, ph);
+        const treeTop = project(sx + (sx < 0 ? -9 : 9), 11, z, pw, ph);
+        if (treeBase && treeTop) {
+          g.strokeStyle = '#78350f'; g.lineWidth = Math.max(2, treeBase.scale * 1.1);
+          g.beginPath(); g.moveTo(treeBase.sx, treeBase.sy); g.lineTo(treeTop.sx, treeTop.sy); g.stroke();
+          px(g, treeTop.sx - treeBase.scale * 4, treeTop.sy - treeBase.scale * 1.5, treeBase.scale * 8, treeBase.scale * 2.5, '#16a34a');
+        }
+      } else if (venue.id === 'sunvalley' && (z % 90 === 0)) {
+        // Red desert boulders + neon yardage towers
+        const rB = project(sx + (sx < 0 ? -8 : 8), 0, z, pw, ph);
+        if (rB && rB.sy > hy && rB.sy < ph) {
+          const rs = Math.max(4, rB.scale * 4.5);
+          px(g, rB.sx - rs, rB.sy - rs * 0.8, rs * 2, rs * 0.9, '#9a3412');
+          px(g, rB.sx - rs * 0.7, rB.sy - rs * 0.9, rs * 1.4, rs * 0.35, '#ea580c');
+        }
+      } else if (venue.id === 'greatlakes' && (z % 60 === 0)) {
+        // Small wooden spectator bleachers flanking the lower landing grid (zero mascots)
+        const bPt = project(sx + (sx < 0 ? -12 : 12), 0, z, pw, ph);
+        if (bPt && bPt.sy > hy && bPt.sy < ph - 8 && z < 160) {
+          const bw = Math.max(10, bPt.scale * 10);
+          px(g, bPt.sx - bw * 0.5, bPt.sy - bw * 0.5, bw, bw * 0.5, '#78350f');
+        }
+      }
+    });
+  }
+
+  // Great Lakes swirling wind streaks across viewport!
+  if (venue.id === 'greatlakes' && Math.abs(game.windX) > 3) {
+    const dir = game.windX >= 0 ? 1 : -1;
+    g.strokeStyle = 'rgba(226,242,255,0.28)'; g.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      const wy = hy + 28 + i * 38;
+      const wx = ((nowSec * 90 * dir + i * 160) % (pw + 120) + (pw + 120)) % (pw + 120) - 60;
+      g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + 34 * dir, wy); g.stroke();
+    }
+  }
+
+  // Draw glowing best-mark laser line of the current leader in the heat!
+  const leader = game.heatParticipants.reduce((m, e) => e.best > (m ? m.best : 0) ? e : m, null);
+  if (leader && leader.best > 10) {
+    const lL = project(-hw, 0.05, leader.best, pw, ph), lR = project(hw, 0.05, leader.best, pw, ph);
+    if (lL && lR) {
+      g.strokeStyle = 'rgba(0, 229, 255, 0.85)'; g.lineWidth = Math.max(2, lL.scale * 0.55);
+      g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(lL.sx, lL.sy); g.lineTo(lR.sx, lR.sy); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#00e5ff'; g.font = 'bold 8px "Press Start 2P", monospace'; g.textAlign = 'center';
+      g.fillText(`LEAD: ${leader.golfer.lastName} ${leader.best.toFixed(1)}`, (lL.sx + lR.sx) * 0.5, lL.sy - 5);
+    }
+  }
+}
+
+// Foreground Behind-the-Tee Hero Golfer with Smooth Backswing -> Downswing -> Follow-Through!
+function drawTeeBoxGolfer(g, gf, pw, ph, nowSec) {
+  // Slide golfer out of center smoothly once ball flies downrange
+  const fadeAway = game.phase === 'BALL_FLIGHT' || game.phase === 'BALL_ROLL' || game.phase === 'SWING_RESULT';
+  if (fadeAway && game.cam.z > 20) return;
+
+  const teeY = ph - 78;
+  const gx = Math.floor(pw * 0.5) - 52;
+  const gy = teeY;
+  const s = Math.max(1.0, Math.min(1.26, ph / 420));
+
+  // Elevated tee box turf mat & wooden tee markers
+  px(g, 0, teeY - 12, pw, ph - (teeY - 12), 'rgba(22, 85, 42, 0.55)');
+  px(g, gx + 48 * s, teeY - 2, 10 * s, 4, '#090d16'); // rubber tee base
+  if (game.ball.z < 0.2) {
+    px(g, gx + 51 * s, teeY - 10 * s, 6 * s, 6 * s, '#090d16');
+    px(g, gx + 52 * s, teeY - 9 * s, 4 * s, 4 * s, '#ffffff');
+  }
+  // Wooden flanking tee markers (NO mascots!)
+  px(g, gx - 58 * s, teeY - 6, 12, 8, '#090d16'); px(g, gx - 56 * s, teeY - 4, 8, 4, '#ffd166');
+  px(g, gx + 128 * s, teeY - 6, 12, 8, '#090d16'); px(g, gx + 130 * s, teeY - 4, 8, 4, '#ffd166');
+
+  // Compute swing coil progress
+  let coil = 0; // 0 = address, -1 = max backswing, +1 = max follow-through
+  if (game.swingPhase === 'BACKSWING') {
+    coil = -Math.min(1, game.meterStep === 1 ? game.meterPos : game.lockedPwr);
+  } else if (game.swingPhase === 'DOWNSWING') {
+    const t = Math.min(1, game.swingTimer / 0.24);
+    coil = -game.lockedPwr + t * (game.lockedPwr + 0.15);
+  } else if (game.swingPhase === 'FOLLOW') {
+    coil = Math.min(1, 0.15 + Math.min(0.85, game.ball.z / 30));
+  } else {
+    coil = Math.sin(nowSec * 2.5) * 0.03;
+  }
+
+  // Contact shadow
+  px(g, gx - 26 * s, gy - 3, 52 * s, 8, 'rgba(0,0,0,0.42)');
+
+  g.save();
+  g.translate(gx, gy);
+  g.scale(s, s);
+
+  // Legs (Slacks or Beau Delgado's white shorts!) + Golf Saddle Shoes
+  px(g, -18, -40, 14, 34, '#090d16'); px(g, -16, -38, 10, gf.shorts ? 18 : 30, gf.pants);
+  if (gf.shorts) px(g, -16, -20, 10, 12, gf.skin);
+  px(g, 4, -40, 14, 34, '#090d16'); px(g, 6, -38, 10, gf.shorts ? 18 : 30, gf.pants);
+  if (gf.shorts) px(g, 6, -20, 10, 12, gf.skin);
+  px(g, -20, -8, 18, 9, '#090d16'); px(g, -18, -6, 14, 5, gf.shoeMain); px(g, -14, -6, 6, 5, gf.shoeAccent);
+  px(g, 2, -8, 18, 9, '#090d16'); px(g, 4, -6, 14, 5, gf.shoeMain); px(g, 8, -6, 6, 5, gf.shoeAccent);
+
+  // Torso (1997 Polo seen from behind-the-tee angled slightly toward ball)
+  g.save();
+  g.translate(0, -40);
+  g.rotate(coil * -0.18);
+  px(g, -22, -46, 44, 48, '#090d16');
+  drawPoloPattern(g, gf, -20, -44, 40, 44);
+  if (gf.upturnedCollar) { px(g, -14, -50, 28, 8, '#090d16'); px(g, -12, -48, 24, 5, gf.collar); }
+  else { px(g, -13, -45, 26, 5, '#090d16'); px(g, -11, -44, 22, 3, gf.collar); }
+
+  // Head + Hair (including Hank's mullet!) + Cap/Visor
+  px(g, -13, -72, 26, 26, '#090d16');
+  if (gf.hairStyle === 'mullet') px(g, -15, -56, 30, 16, gf.hair);
+  px(g, -11, -70, 22, 22, gf.hair);
+  if (gf.headgear === 'visor_white') { px(g, -12, -65, 24, 5, '#ffffff'); }
+  else if (gf.headgear === 'cap_navy') { px(g, -13, -73, 26, 12, '#0B2265'); }
+  else if (gf.headgear === 'cap_crimson') { px(g, -13, -73, 26, 12, '#AA0000'); }
+
+  // Arms & Oversized 1997 Titanium Driver Arc!
+  const clubAng = -0.78 + coil * -1.45;
+  g.save();
+  g.translate(10, -34);
+  g.rotate(clubAng);
+  // Arms gripping shaft
+  px(g, -5, -4, 12, 24, '#090d16'); px(g, -3, -2, 8, 20, gf.skin);
+  // Graphite shaft + oversized gleaming titanium driver head!
+  px(g, -2, 16, 4, 48, '#090d16'); px(g, -1, 17, 2, 46, '#cbd5e1');
+  px(g, -8, 60, 18, 12, '#090d16'); px(g, -6, 62, 14, 8, '#94a3b8'); px(g, -4, 63, 8, 3, '#f8fafc');
+  g.restore();
+
+  g.restore();
+  g.restore();
+}
+
+function drawWorld(nowMs, rawDt) {
+  const nowSec = nowMs * 0.001;
+  const pw = snesBuf.width, ph = snesBuf.height;
+  const venue = getVenue();
+  const activeParticipant = game.heatParticipants[game.activeSlotIdx] || { golfer: GOLFERS[game.selectedGolferId] };
+
+  updateCamera(rawDt);
+
+  const shX = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+  const shY = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+
+  sCtx.save();
+  sCtx.clearRect(0, 0, pw, ph);
+  sCtx.translate(shX, shY);
+
+  drawVenueSkyAndHorizon(sCtx, venue, pw, ph, nowSec);
+  drawPerspectiveFairway(sCtx, venue, pw, ph, nowSec);
+
+  // Glowing Ball Tracer Arc!
+  if (game.tracer.length > 1 && game.phase !== 'CHAMPION' && game.phase !== 'SETUP') {
+    const col = game.ball.tier === 'HIGH' ? '#ffd166' : (game.ball.ob ? '#ff6b6b' : '#7be8ff');
+    sCtx.strokeStyle = col; sCtx.lineWidth = 2.5;
+    sCtx.beginPath();
+    let started = false;
+    for (let i = 0; i < game.tracer.length; i++) {
+      const p = project(game.tracer[i].x, game.tracer[i].y * 1.15, game.tracer[i].z, pw, ph);
+      if (!p) continue;
+      if (!started) { sCtx.moveTo(p.sx, p.sy); started = true; }
+      else sCtx.lineTo(p.sx, p.sy);
+    }
+    sCtx.stroke();
+  }
+
+  // Ball Ground Shadow & Golf Ball Sprite
+  if ((game.phase === 'BALL_FLIGHT' || game.phase === 'BALL_ROLL' || game.phase === 'SWING_RESULT') && game.ball.z >= 0) {
+    const sh = project(game.ball.x, 0.02, game.ball.z, pw, ph);
+    const bp = project(game.ball.x, game.ball.y * 1.15, game.ball.z, pw, ph);
+    if (sh) {
+      const sr = Math.max(2, Math.min(9, sh.scale * 0.9));
+      px(sCtx, sh.sx - sr, sh.sy - sr * 0.4, sr * 2, sr * 0.8, 'rgba(0,0,0,0.45)');
+    }
+    if (bp) {
+      const br = Math.max(2.5, Math.min(8, bp.scale * 0.95));
+      px(sCtx, bp.sx - br - 1, bp.sy - br - 1, br * 2 + 2, br * 2 + 2, '#090d16');
+      px(sCtx, bp.sx - br, bp.sy - br, br * 2, br * 2, '#ffffff');
+    }
+  }
+
+  // Spark / Turf / Ocean Splash / Net Clang Particles
+  for (const pt of game.particles) {
+    const pp = project(pt.x, pt.y, pt.z, pw, ph);
+    if (pp) px(sCtx, pp.sx - pt.sz * 0.5, pp.sy - pt.sz * 0.5, pt.sz, pt.sz, pt.col);
+  }
+  for (const fl of game.flashes) {
+    const a = Math.max(0, fl.life / 0.16);
+    sCtx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+    sCtx.fillRect(fl.x - fl.r, fl.y - 1.5, fl.r * 2, 3);
+    sCtx.fillRect(fl.x - 1.5, fl.y - fl.r, 3, fl.r * 2);
+  }
+
+  // Behind-the-tee Hero Golfer!
+  if (game.phase !== 'CHAMPION' && game.phase !== 'END_WRAP' && game.phase !== 'INTRO_CUTSCENE') {
+    drawTeeBoxGolfer(sCtx, activeParticipant.golfer, pw, ph, nowSec);
+  }
+
+  // Screen-Space Broadcast Overlays (Intro, Championship Trophy, Final Wrap!)
+  if (game.phase === 'INTRO_CUTSCENE' && (game.introStage === 1 || game.introStage === 2)) {
+    drawGrizzPressBoxDesk(sCtx, pw, ph, nowSec, true);
+    const quote = game.introStage === 1
+      ? venue.grizzNote
+      : `"Welcome to the marquee event on GDBC Sports! All 6 regional champions, timed 3-ball heats, oversized titanium drivers—and best of all, ZERO cartoon mascots within five miles of this tee box! Hit TAP 3 in the gold core for a laser bullet!"`;
+    drawDialogueBox(sCtx, pw, ph,
+      game.introStage === 1 ? `GRIZZ HACKSAW • ${venue.city.toUpperCase()}` : `GRIZZ HACKSAW • 1997 RULES BRIEFING`,
+      quote, game.introElapsed, nowSec);
+  } else if (game.phase === 'CHAMPION' && game.championEntry) {
+    const ch = game.championEntry;
+    sCtx.fillStyle = 'rgba(6, 14, 24, 0.55)'; sCtx.fillRect(0, 0, pw, ph);
+    // Gleaming golden Long Drive Titanium Cup Trophy beside Champion!
+    const cx = Math.floor(pw * 0.5), by = Math.floor(ph * 0.62);
+    px(sCtx, cx + 62, by - 22, 38, 22, '#090d16'); px(sCtx, cx + 66, by - 18, 30, 14, '#78350f');
+    px(sCtx, cx + 76, by - 46, 10, 24, '#ffd166');
+    px(sCtx, cx + 62, by - 82, 38, 38, '#090d16'); px(sCtx, cx + 65, by - 79, 32, 32, '#ffd166');
+    px(sCtx, cx + 69, by - 74, 8, 22, '#fef9c3');
+    // Champion portrait
+    drawRegionalFlag(sCtx, ch.golfer.flagType, cx - 122, by - 128, 72, 42);
+    renderHeroTrophyCard(sCtx, cx - 18, by, ch.golfer);
+    const bw = Math.min(pw - 24, 620), bh = 122, bx = Math.floor((pw - bw) * 0.5), bby = ph - bh - 12;
+    px(sCtx, bx - 3, bby - 3, bw + 6, bh + 6, '#090d16');
+    px(sCtx, bx, bby, bw, bh, 'rgba(10,17,30,0.96)'); px(sCtx, bx, bby, bw, 4, '#ffd166');
+    sCtx.textAlign = 'center'; sCtx.fillStyle = '#ffd166'; sCtx.font = `bold ${pw < 500 ? 11 : 14}px "Press Start 2P", monospace`;
+    sCtx.fillText(`1997 CHAMPION: ${ch.golfer.lastName}!`, pw * 0.5, bby + 28);
+    sCtx.fillStyle = '#5ce6b8'; sCtx.font = 'bold 12px "Courier New", monospace';
+    sCtx.fillText(`${ch.golfer.name} (${ch.golfer.teamName}) — ${ch.best.toFixed(1)} YARDS!`, pw * 0.5, bby + 54);
+    sCtx.fillStyle = '#ffffff'; sCtx.font = 'bold 10px "Courier New", monospace';
+    game.finalResults.slice(0, 4).forEach((e, idx) => {
+      const fx = pw * 0.5 + (idx < 2 ? -bw * 0.24 : bw * 0.24);
+      const fy = bby + 76 + (idx % 2) * 16;
+      sCtx.fillText(`${idx + 1}. ${e.golfer.lastName} (${e.golfer.code}) — ${e.best.toFixed(1)} yds`, fx, fy);
+    });
+    sCtx.fillStyle = '#ffd166'; sCtx.font = 'bold 9px "Courier New", monospace';
+    sCtx.fillText('*TAP FOR GDBC BROADCAST WRAP ►', pw * 0.5, bby + bh - 8);
+  } else if (game.phase === 'END_WRAP' && game.championEntry) {
+    const ch = game.championEntry;
+    drawGrizzPressBoxDesk(sCtx, pw, ph, nowSec, true);
+    drawDialogueBox(sCtx, pw, ph, 'GRIZZ HACKSAW • FINAL WRAP',
+      `"What a night on GDBC Sports! ${ch.golfer.name} brings the Titanium Cup back to ${ch.golfer.teamName} with a monster ${ch.best.toFixed(1)}-yard drive at ${venue.name}! Zero gimmicks, zero mascots—tap to return to the 1997 menu!"`,
+      game.endElapsed, nowSec);
+  }
+
+  sCtx.restore();
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(snesBuf, 0, 0, pw, ph, 0, 0, canvas.width, canvas.height);
+}
+
+function renderHeroTrophyCard(g, cx, by, gf) {
+  px(g, cx - 24, by - 46, 48, 46, '#090d16'); px(g, cx - 21, by - 43, 42, 40, gf.pants);
+  px(g, cx - 28, by - 94, 56, 50, '#090d16'); drawPoloPattern(g, gf, cx - 26, by - 92, 52, 46);
+  px(g, cx - 16, by - 126, 32, 30, '#090d16'); px(g, cx - 14, by - 124, 28, 26, gf.skin);
+  px(g, cx - 16, by - 130, 32, 10, gf.hair);
+  if (gf.headgear === 'visor_white') px(g, cx - 16, by - 124, 32, 6, '#ffffff');
+  else if (gf.headgear === 'cap_navy') px(g, cx - 17, by - 132, 34, 14, '#0B2265');
+  else if (gf.headgear === 'cap_crimson') px(g, cx - 17, by - 132, 34, 14, '#AA0000');
+  px(g, cx - 7, by - 114, 4, 4, '#090d16'); px(g, cx + 3, by - 114, 4, 4, '#090d16');
+  px(g, cx - 6, by - 104, 12, 3, '#fff');
+}
+
+// ============================================================================
+// 10. SETUP GRIDS, SPLASH FX, SOUND DECK, CONTROLS & BOOTSTRAP
+// ============================================================================
+function startSetupScreen() {
+  game.phase = 'SETUP';
+  document.getElementById('setupModal').classList.add('open');
+  document.getElementById('topHudWrapper').classList.add('hud-hidden');
+  document.getElementById('bottomMeterDock').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('flightBanner').classList.remove('visible');
+  syncSetupUI();
+  UrsusAudioEngine.playTrack('fairwayFunk', { volMode: 'FULL', sharedCtx: GolfAudio.getContext() });
+}
+
+function launchEvent() {
+  GolfAudio.ensureStarted();
+  GolfAudio.tap(2);
+  setupTournament();
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('topHudWrapper').classList.add('hud-hidden');
+  document.getElementById('fadeCurtain').classList.add('fade-solid');
+  document.getElementById('btnSkipIntro').classList.add('visible');
+  UrsusAudioEngine.playTrack('titaniumRock', { volMode: 'BACKGROUND', sharedCtx: GolfAudio.getContext() });
+  game.phase = 'INTRO_CUTSCENE';
+  game.introStage = 0; game.introElapsed = 0; game.typeChars = 0;
+}
+
+function finishIntro() {
+  if (game.phase !== 'INTRO_CUTSCENE') return;
+  document.getElementById('fadeCurtain').classList.remove('fade-solid');
+  document.getElementById('btnSkipIntro').classList.remove('visible');
+  document.getElementById('topHudWrapper').classList.remove('hud-hidden');
+  GolfAudio.laserMeasure();
+  startActiveSwing();
+}
+
+function renderStatBar(elId, val, cls) {
+  const el = document.getElementById(elId); if (!el) return;
+  el.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const s = document.createElement('div');
+    s.className = 'seg' + (i <= val ? ` ${cls}` : '');
+    el.appendChild(s);
+  }
+}
+
+function buildSetupGrids() {
+  const tg = document.getElementById('teamGrid'); tg.innerHTML = '';
+  GOLFERS.forEach((gf, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tile-btn'; btn.dataset.idx = String(idx);
+    const badge = document.createElement('span'); badge.className = 'p1-badge'; badge.textContent = '1P';
+    const fc = document.createElement('canvas'); fc.className = 'tile-flag'; fc.width = 40; fc.height = 22;
+    drawRegionalFlag(fc.getContext('2d'), gf.flagType, 0, 0, 40, 22);
+    const nm = document.createElement('span'); nm.className = 'tile-name'; nm.textContent = gf.shortName;
+    const sb = document.createElement('span'); sb.className = 'tile-sub'; sb.textContent = gf.lastName;
+    btn.append(badge, fc, nm, sb);
+    btn.addEventListener('click', () => { GolfAudio.ensureStarted(); GolfAudio.tap(0); game.selectedGolferId = idx; syncSetupUI(); });
+    tg.appendChild(btn);
+  });
+
+  const vg = document.getElementById('venueGrid'); vg.innerHTML = '';
+  VENUES.forEach((v, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tile-btn'; btn.dataset.vidx = String(idx);
+    const nm = document.createElement('span'); nm.className = 'tile-name'; nm.textContent = v.city.toUpperCase();
+    const sb = document.createElement('span'); sb.className = 'tile-sub'; sb.textContent = `${v.shortName} • ${v.halfGridW * 2}YD`;
+    btn.append(nm, sb);
+    btn.addEventListener('click', () => { GolfAudio.ensureStarted(); GolfAudio.tap(1); game.selectedVenueId = idx; syncSetupUI(); });
+    vg.appendChild(btn);
+  });
+}
+
+function syncSetupUI() {
+  const gf = GOLFERS[game.selectedGolferId];
+  const v = getVenue();
+  document.getElementById('scoutTeamName').textContent = gf.teamName.toUpperCase();
+  document.getElementById('scoutChampName').textContent = gf.name.toUpperCase();
+  document.getElementById('scoutKitDesc').textContent = gf.kitDesc;
+  renderStatBar('statPwr', gf.stats.pwr, 'pwr'); document.getElementById('numPwr').textContent = gf.stats.pwr;
+  renderStatBar('statSwg', gf.stats.swg, 'swg'); document.getElementById('numSwg').textContent = gf.stats.swg;
+  renderStatBar('statAcc', gf.stats.acc, 'acc'); document.getElementById('numAcc').textContent = gf.stats.acc;
+  renderChampionPreview(gf);
+
+  document.getElementById('scoutVenueName').textContent = v.name.toUpperCase();
+  document.getElementById('scoutVenueWidth').textContent = `${v.halfGridW * 2}YD WIDE`;
+  document.getElementById('scoutVenueDesc').textContent = v.desc;
+  document.getElementById('venueHazTxt').textContent = v.hazardLabel;
+  document.getElementById('numGridW').textContent = `${v.halfGridW}x2`;
+  document.getElementById('numWind').textContent = v.windLabel;
+  renderStatBar('statWind', v.windStat, 'swg');
+  renderStatBar('statRoll', v.rollStat, 'pwr'); document.getElementById('numRoll').textContent = v.rollStat;
+  renderVenuePreview(v);
+
+  document.querySelectorAll('#teamGrid .tile-btn').forEach(el => el.classList.toggle('selected', parseInt(el.dataset.idx, 10) === game.selectedGolferId));
+  document.querySelectorAll('#venueGrid .tile-btn').forEach(el => el.classList.toggle('selected-venue', parseInt(el.dataset.vidx, 10) === game.selectedVenueId));
+
+  document.getElementById('txtFormat').textContent = game.fullBracket ? 'BRACKET (6→4)' : '6-MAN FINAL';
+  document.getElementById('txtAuto').textContent = game.autoNpc ? 'AUTO 1.8S' : 'TAP TO NEXT';
+  document.getElementById('txtSfx').textContent = GolfAudio.isMuted() ? 'OFF' : 'ON';
+  document.getElementById('btnAutoNpc').textContent = game.autoNpc ? 'AUTO:ON' : 'AUTO:OFF';
+  document.getElementById('btnAutoNpc').classList.toggle('active-toggle', game.autoNpc);
+}
+
+function renderSplashFX() {
+  if (game.phase !== 'SPLASH') return;
+  const bh = document.getElementById('bhProductionLogoCanvas');
+  if (bh) BuffaloHydeLogoEngine.renderFrame(bh.getContext('2d'), game.splashElapsed);
+  const fl = document.getElementById('splashFlareCanvas'); if (!fl) return;
+  if (fl.width !== window.innerWidth || fl.height !== window.innerHeight) { fl.width = window.innerWidth; fl.height = window.innerHeight; }
+  const fg = fl.getContext('2d'); fg.clearRect(0, 0, fl.width, fl.height);
+  if (game.splashElapsed > 0.15 && game.splashElapsed < 0.85) {
+    const a = Math.sin(((game.splashElapsed - 0.15) / 0.70) * Math.PI) * 0.35;
+    fg.fillStyle = `rgba(0,168,168,${a.toFixed(3)})`;
+    fg.fillRect(0, fl.height * 0.42 - 12, fl.width, 24);
+  }
+}
+
+function dismissSplashToMenu() {
+  if (game.phase !== 'SPLASH') return;
+  GolfAudio.ensureStarted(); GolfAudio.fanfare();
+  document.getElementById('splashModal').classList.remove('open');
+  startSetupScreen();
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  canvas.height = Math.max(200, Math.floor(window.innerHeight * dpr));
+  const aspect = Math.max(0.55, Math.min(2.3, canvas.width / Math.max(1, canvas.height)));
+  snesBuf.height = 460;
+  snesBuf.width = Math.max(360, Math.min(1060, Math.round(460 * aspect)));
+}
+
+function bindEvents() {
+  document.getElementById('splashModal').addEventListener('pointerdown', (e) => { e.preventDefault(); dismissSplashToMenu(); });
+  document.getElementById('btnPressA').addEventListener('click', (e) => { e.stopPropagation(); dismissSplashToMenu(); });
+  document.getElementById('btnSkipIntro').addEventListener('click', () => { GolfAudio.tap(1); finishIntro(); });
+
+  document.getElementById('rowToggleFormat').addEventListener('click', () => { game.fullBracket = !game.fullBracket; GolfAudio.tap(0); syncSetupUI(); });
+  document.getElementById('rowToggleAuto').addEventListener('click', () => { game.autoNpc = !game.autoNpc; GolfAudio.tap(0); syncSetupUI(); });
+  document.getElementById('rowToggleSfx').addEventListener('click', () => { GolfAudio.toggleMute(); syncSetupUI(); });
+  document.getElementById('btnStartEvent').addEventListener('click', launchEvent);
+
+  document.getElementById('btnTapAction').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  document.getElementById('meterShell').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  document.getElementById('btnNextSwing').addEventListener('click', () => { GolfAudio.tap(1); handleTap(); });
+  canvas.addEventListener('pointerdown', () => {
+    if (game.phase === 'INTRO_CUTSCENE' || game.phase === 'CHAMPION' || game.phase === 'END_WRAP') handleTap();
+  });
+
+  document.getElementById('btnMatchup').addEventListener('click', () => { GolfAudio.tap(0); startSetupScreen(); });
+  document.getElementById('btnRestart').addEventListener('click', () => { GolfAudio.tap(1); launchEvent(); });
+  document.getElementById('btnAutoNpc').addEventListener('click', () => { game.autoNpc = !game.autoNpc; GolfAudio.tap(0); syncSetupUI(); });
+  document.getElementById('btnAudio').addEventListener('click', () => GolfAudio.toggleMute());
+  document.getElementById('btnFastFwd').addEventListener('click', () => {
+    game.fastFwd = !game.fastFwd;
+    document.getElementById('btnFastFwd').textContent = game.fastFwd ? '1X ►' : '2X ►►';
+  });
+  document.getElementById('bracketTowerToggle').addEventListener('click', () => {
+    const p = document.getElementById('bracketTowerPanel');
+    p.classList.toggle('collapsed');
+    document.getElementById('bracketTowerChevron').textContent = p.classList.contains('collapsed') ? '◄' : '▼';
+  });
+
+  // Sound Deck Wiring
+  const dm = document.getElementById('soundDeckModal');
+  const strip = document.getElementById('deckStepStrip');
+  const leds = Array.from({ length: 16 }, () => { const d = document.createElement('div'); d.className = 'sound-step-led'; strip.appendChild(d); return d; });
+  const refreshDeck = () => {
+    if (!dm.classList.contains('open')) return;
+    const st = UrsusAudioEngine.getStatus();
+    document.getElementById('deckNowPlaying').textContent = st.isPlaying ? `▶ ${st.title.toUpperCase()}` : '■ STOPPED';
+    document.getElementById('deckBpmReadout').textContent = `${st.bpm} BPM`;
+    document.getElementById('deckBarStep').textContent = `BAR ${Math.floor(st.currentStep / 16) + 1}/8 • STEP ${String((st.currentStep % 16) + 1).padStart(2, '0')}`;
+    document.getElementById('deckMixReadout').textContent = `MIX: ${st.volMode === 'FULL' ? 'MENU' : 'TEE'}`;
+    document.getElementById('btnTrackFunk').classList.toggle('active-track', st.isPlaying && st.trackId === 'fairwayFunk');
+    document.getElementById('btnTrackRock').classList.toggle('active-track', st.isPlaying && st.trackId === 'titaniumRock');
+    leds.forEach((l, i) => l.classList.toggle('active', st.isPlaying && i === (st.currentStep % 16)));
+  };
+  const openDeck = () => { GolfAudio.ensureStarted(); GolfAudio.tap(0); dm.classList.add('open'); refreshDeck(); };
+  document.getElementById('btnSoundDeck').addEventListener('click', openDeck);
+  document.getElementById('btnMenuSoundDeck').addEventListener('click', openDeck);
+  document.getElementById('btnCloseSoundDeck').addEventListener('click', () => dm.classList.remove('open'));
+  document.getElementById('btnTrackFunk').addEventListener('click', () => { UrsusAudioEngine.playTrack('fairwayFunk', { volMode: 'FULL', sharedCtx: GolfAudio.getContext() }); refreshDeck(); });
+  document.getElementById('btnTrackRock').addEventListener('click', () => { UrsusAudioEngine.playTrack('titaniumRock', { volMode: 'BACKGROUND', sharedCtx: GolfAudio.getContext() }); refreshDeck(); });
+  document.getElementById('btnDeckVolToggle').addEventListener('click', () => { UrsusAudioEngine.setVolumeMode(UrsusAudioEngine.getStatus().volMode === 'FULL' ? 'BACKGROUND' : 'FULL'); refreshDeck(); });
+  document.getElementById('btnDeckFadeOut').addEventListener('click', () => { UrsusAudioEngine.fadeOut(1.0); refreshDeck(); });
+  document.getElementById('btnDeckStop').addEventListener('click', () => { UrsusAudioEngine.stop(); refreshDeck(); });
+  setInterval(refreshDeck, 80);
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (game.phase === 'INTRO_CUTSCENE' && e.key === 'Escape') { finishIntro(); return; }
+    if (e.code === 'Space' || e.key === 'Enter' || k === 'x') {
+      e.preventDefault();
+      if (!e.repeat) handleTap();
+    } else if (k === 'm') GolfAudio.toggleMute();
+  });
+}
+
+let lastMs = performance.now();
+function loop(nowMs) {
+  const dt = Math.min(0.05, (nowMs - lastMs) / 1000);
+  lastMs = nowMs;
+  updateSimulation(dt);
+  drawWorld(nowMs, dt);
+  renderSplashFX();
+  requestAnimationFrame(loop);
+}
+
+window.onload = function () {
+  try {
+    BuffaloHydeLogoEngine.buildMasterLogoSprite();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        BuffaloHydeLogoEngine.buildMasterLogoSprite();
+        syncSetupUI();
+      });
+    }
+    initClouds();
+    buildSetupGrids();
+    game.heatParticipants = [makeParticipant(0)];
+    resizeCanvas();
+    bindEvents();
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    requestAnimationFrame(loop);
+  } catch (err) {
+    console.error('GDBC Long Drive init error:', err);
+  }
+};
+})();
+</script>
+</body>
+</html>
