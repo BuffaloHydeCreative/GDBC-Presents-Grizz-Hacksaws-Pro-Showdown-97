@@ -96,17 +96,106 @@
         radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* Top Broadcast HUD Bar */
+    /* Secret Mascot Blitz Dither-Fade Canvas */
+    #dither-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    /* Invisible clickable hotspot over the coffee mug on the broadcast desk */
+    #coffee-hotspot {
+      position: absolute;
+      left: 69.2%;
+      top: 60%;
+      width: 5.5%;
+      height: 7.5%;
+      min-width: 34px;
+      min-height: 34px;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: none;
+    }
+
+    #coffee-hotspot.active {
+      display: block;
+    }
+
+    /* Off-screen Producer Yell Banner */
+    #producer-banner {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 36;
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      border: 3px solid #fef08a;
+      box-shadow: 0 4px 0 #000;
+      color: #fef08a;
+      font-size: clamp(8px, 1.4vw, 11px);
+      padding: 6px 14px;
+      letter-spacing: 0.06em;
+      text-shadow: 2px 2px 0 #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    #producer-banner.active {
+      opacity: 1;
+    }
+
+    /* Mascot Blitz Monitor Override Style */
+    .crt-monitor-btn.mascot-blitz .screen {
+      background: linear-gradient(180deg, #7c2d12 0%, #1c1917 100%) !important;
+    }
+
+    .crt-monitor-btn.mascot-blitz .league-code {
+      color: #fa9440 !important;
+    }
+
+    .crt-monitor-btn.mascot-blitz {
+      border-color: #fa9440;
+      box-shadow: 0 6px 0 #020305, 0 0 14px rgba(250, 148, 64, 0.45), inset 0 0 0 2px #000;
+    }
+
+    /* Static interference flicker when returning from Mascot Blitz */
+    .crt-monitor-btn.static-recover .screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.45) 0px,
+        rgba(0, 0, 0, 0.35) 2px,
+        rgba(255, 255, 255, 0.25) 4px
+      );
+      animation: static-jitter 0.12s steps(2) infinite;
+      pointer-events: none;
+    }
+
+    @keyframes static-jitter {
+      0%   { opacity: 0.85; transform: translateY(0); }
+      50%  { opacity: 0.35; transform: translateY(-2px); }
+      100% { opacity: 0.75; transform: translateY(2px); }
+    }
+
     #top-hud {
       position: absolute;
-      top: 8px;
-      left: 10px;
-      right: 10px;
-      z-index: 30;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 32;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       pointer-events: none;
     }
 
@@ -563,6 +652,12 @@
       <!-- 16-bit Pixel Studio & Animated Grizz Hacksaw Canvas -->
       <canvas id="studio-canvas" width="480" height="270"></canvas>
 
+      <!-- Secret Clickable Coffee Mug Hotspot -->
+      <button id="coffee-hotspot" type="button" aria-label="Steaming Coffee Cup"></button>
+
+      <!-- Producer Off-Screen Shout Banner -->
+      <div id="producer-banner">PRODUCER: "GONE TO COMMERCIAL!"</div>
+
       <!-- Top Broadcast Overlay -->
       <div id="top-hud">
         <div class="live-badge">
@@ -675,6 +770,9 @@
         <div class="tune-sub" id="tune-sub">STAND BY</div>
       </div>
 
+      <!-- 16-Bit Dither-Fade Canvas for Secret Mascot Blitz Transition -->
+      <canvas id="dither-canvas" width="160" height="90"></canvas>
+
       <!-- CRT Scanlines Overlay -->
       <div id="crt-overlay"></div>
     </div>
@@ -708,6 +806,18 @@
     const tuneCurtain = document.getElementById('tune-curtain');
     const tuneTitleEl = document.getElementById('tune-title');
     const tuneSubEl = document.getElementById('tune-sub');
+    const coffeeHotspot = document.getElementById('coffee-hotspot');
+    const producerBanner = document.getElementById('producer-banner');
+    const ditherCanvas = document.getElementById('dither-canvas');
+    const ditherCtx = ditherCanvas.getContext('2d');
+    ditherCtx.imageSmoothingEnabled = false;
+
+    // Cache original monitor HTML so we can toggle Mascot Blitz and restore cleanly
+    const ORIGINAL_MONITORS = monitorBtns.map((btn) => ({
+      screenHTML: btn.querySelector('.screen').innerHTML,
+      screenBg: btn.querySelector('.screen').style.background,
+      bezelText: btn.querySelector('.bezel-label').textContent
+    }));
 
     // =========================================================================
     // 2. LEAGUE DATA & GRIZZ HACKSAW BROADCAST COMMENTARY
@@ -784,7 +894,16 @@
       talkingTimer: 0,
       blinkTimer: 2.2,
       muted: false,
-      tuning: false
+      tuning: false,
+      // Secret Mascot Blitz Coffee-Cup Sequence
+      // 'idle' | 'producer' | 'spill' | 'grizz_exit' | 'mascot_enter' | 'mascot_point' | 'dither_out' | 'return_recover'
+      secretPhase: 'idle',
+      secretTimer: 0,
+      grizzX: 240,
+      mascotX: -50,
+      mascotMode: false,
+      ditherProgress: 0,
+      staticRecoverTimer: 0
     };
 
     function getCurrentLeague() {
@@ -865,6 +984,90 @@
       playNote(783.99, 0.26, 0.26, 'sawtooth', 0.09);
     }
 
+    function playSpillSfx() {
+      playNote(190, 0.00, 0.10, 'sawtooth', 0.12);
+      playNote(140, 0.06, 0.14, 'square',   0.10);
+      playNote(95,  0.14, 0.22, 'sawtooth', 0.11);
+    }
+
+    function playMascotStingSfx() {
+      playNote(330, 0.00, 0.08, 'square', 0.09);
+      playNote(440, 0.08, 0.08, 'square', 0.09);
+      playNote(554, 0.16, 0.08, 'square', 0.10);
+      playNote(659, 0.24, 0.22, 'sawtooth', 0.11);
+    }
+
+    function applyMascotBlitzMonitors(enable) {
+      state.mascotMode = enable;
+      monitorBtns.forEach((btn, idx) => {
+        const screen = btn.querySelector('.screen');
+        const bezel = btn.querySelector('.bezel-label');
+        if (enable) {
+          btn.classList.add('mascot-blitz');
+          btn.classList.remove('static-recover');
+          screen.style.background = 'linear-gradient(180deg, #7c2d12 0%, #1c1917 100%)';
+          screen.innerHTML = `
+            <span class="ch-tag">CH 0${idx + 1}</span>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" fill="#ee7428" stroke="#000" stroke-width="1.5"/>
+              <path d="M12 4a8 8 0 0 1 0 16z" fill="#282d36"/>
+              <polygon points="8,10 11,10 9.5,12" fill="#000"/>
+              <polygon points="13,10 16,10 14.5,12" fill="#fa9440"/>
+              <rect x="9" y="14" width="6" height="2" fill="#fff"/>
+            </svg>
+            <div class="league-code">MASCOT</div>
+            <div class="league-sub" style="display:block;color:#fde68a;">BLITZ</div>
+          `;
+          bezel.textContent = 'MASCOT.HTML';
+        } else {
+          btn.classList.remove('mascot-blitz');
+          screen.style.background = ORIGINAL_MONITORS[idx].screenBg;
+          screen.innerHTML = ORIGINAL_MONITORS[idx].screenHTML;
+          bezel.textContent = ORIGINAL_MONITORS[idx].bezelText;
+        }
+      });
+    }
+
+    function triggerCoffeeEasterEgg() {
+      if (!state.started || state.tuning || state.secretPhase !== 'idle') return;
+      state.secretPhase = 'producer';
+      state.secretTimer = 0;
+      coffeeHotspot.classList.remove('active');
+      producerBanner.classList.add('active');
+      playSpillSfx();
+      chyronRoleEl.textContent = 'COMMERCIAL BREAK';
+      setGrizzQuote('"...Hey! Watch the coffee—OW!! HOT! HOT! I\'m going off-air, do NOT cut the desk!"');
+    }
+
+    function launchMascotBlitz() {
+      if (state.tuning) return;
+      state.tuning = true;
+      state.secretPhase = 'dither_out';
+      state.ditherProgress = 0;
+      playTuneInSfx();
+      try {
+        sessionStorage.setItem('gdbc_returned_from_mascot', '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function renderDitherFade(progress) {
+      const w = ditherCanvas.width;
+      const h = ditherCanvas.height;
+      ditherCtx.clearRect(0, 0, w, h);
+      if (progress <= 0) return;
+      ditherCtx.fillStyle = '#000000';
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const threshold = BEAR_BAYER_4X4[y & 3][x & 3] / 16.0;
+          if (progress > threshold) {
+            ditherCtx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+
     // =========================================================================
     // 5. BROADCAST UI, LEAGUE SELECTION & INPUT HANDLERS
     // =========================================================================
@@ -908,12 +1111,38 @@
       splashOverlay.classList.add('hidden');
       monitorGrid.classList.add('active');
       lowerThird.classList.add('active');
+      coffeeHotspot.classList.add('active');
       playBroadcastFanfare();
-      selectLeague(state.leagueIndex, false);
+
+      // Check if returning from secret mascot.html room
+      let returnedFromMascot = false;
+      try {
+        if (sessionStorage.getItem('gdbc_returned_from_mascot') === '1') {
+          returnedFromMascot = true;
+          sessionStorage.removeItem('gdbc_returned_from_mascot');
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+
+      if (returnedFromMascot) {
+        state.secretPhase = 'return_recover';
+        state.staticRecoverTimer = 3.2;
+        monitorBtns.forEach((btn) => btn.classList.add('static-recover'));
+        chyronRoleEl.textContent = 'GDBC SPORTS DESK • LIVE';
+        leagueMetaEl.textContent = 'SIGNAL RECOVERING — BIG FOUR SPORTS';
+        setGrizzQuote('"Why does it smell like mascot over here?! ...And who touched my scouting notes?!"');
+      } else {
+        selectLeague(state.leagueIndex, false);
+      }
     }
 
     function tuneIntoSelectedLeague() {
       if (!state.started || state.tuning) return;
+      if (state.mascotMode) {
+        launchMascotBlitz();
+        return;
+      }
       state.tuning = true;
       const league = getCurrentLeague();
       playTuneInSfx();
@@ -944,6 +1173,10 @@
     // League monitor buttons (tap once to select, tap selected monitor again to tune in)
     monitorBtns.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
+        if (state.mascotMode) {
+          launchMascotBlitz();
+          return;
+        }
         if (!state.started) {
           startBroadcast();
           selectLeague(idx, false);
@@ -957,9 +1190,9 @@
       });
     });
 
+    coffeeHotspot.addEventListener('click', triggerCoffeeEasterEgg);
     btnTune.addEventListener('click', tuneIntoSelectedLeague);
     btnRant.addEventListener('click', nextGrizzTake);
-
     btnMute.addEventListener('click', () => {
       state.muted = !state.muted;
       btnMute.textContent = state.muted ? 'SFX: OFF' : 'SFX: ON';
@@ -1426,14 +1659,18 @@
       pxRect(x + 20, y + 56, 4, 4, '#ccd4dc');
     }
 
-    function drawGrizzHacksaw(cx, cy, t, talking, blinking) {
-      const bob = Math.sin(t * 2.4) > 0.35 ? -1 : 0;
+    function drawGrizzHacksaw(cx, cy, t, talking, blinking, standing = false, spilled = false) {
+      const bob = standing
+        ? (Math.floor(t * 10) % 2 === 0 ? -2 : 0)
+        : (Math.sin(t * 2.4) > 0.35 ? -1 : 0);
       const y = cy + bob;
 
-      // Chair back behind Grizz
-      pxRect(cx - 26, y - 30, 52, 46, '#0f172a');
-      pxRect(cx - 24, y - 28, 48, 42, '#1e293b');
-      pxRect(cx - 22, y - 26, 44, 4, '#334155');
+      // Chair back behind Grizz (only when seated at the desk)
+      if (!standing) {
+        pxRect(cx - 26, y - 30, 52, 46, '#0f172a');
+        pxRect(cx - 24, y - 28, 48, 42, '#1e293b');
+        pxRect(cx - 22, y - 26, 44, 4, '#334155');
+      }
 
       // Shoulders & Suit Jacket (GrizDen charcoal broadcast blazer)
       pxRect(cx - 32, y - 6, 64, 34, '#0a0c0f'); // outline
@@ -1447,8 +1684,30 @@
       pxRect(cx - 4, y - 4, 8, 4, '#a2360e');
       pxRect(cx - 1, y + 4, 2, 2, '#ccd4dc'); // silver tie bar
 
+      // Hot coffee stain on shirt/tie during the commercial-break spill
+      if (spilled) {
+        pxRect(cx - 7, y + 6, 15, 14, '#5c2d16');
+        pxRect(cx - 4, y + 10, 9, 10, '#3b1c0e');
+      }
+
       // Burnt-orange & chrome GDBC lapel pin
       pxRect(cx + 14, y + 6, 4, 4, '#fa9440');
+
+      // Secret gag: no pants behind the desk — Fruit-of-the-Loom style underwear & legs!
+      if (standing) {
+        pxRect(cx - 18, y + 26, 36, 14, '#0a0c0f');
+        pxRect(cx - 16, y + 28, 32, 10, '#f8fafc');
+        pxRect(cx - 16, y + 28, 32, 3, '#cbd5e1'); // elastic waistband
+        pxRect(cx - 4,  y + 28, 8, 3, '#3b82f6');  // blue waistband label
+        pxRect(cx - 2,  y + 34, 4, 4, '#cbd5e1');  // brief seam
+        const step = Math.sin(t * 14) * 5;
+        pxRect(cx - 12, y + 38, 8, 18 + step, '#d99b72');
+        pxRect(cx + 4,  y + 38, 8, 18 - step, '#d99b72');
+        pxRect(cx - 12, y + 54 + step, 8, 8, '#1e293b');
+        pxRect(cx + 4,  y + 54 - step, 8, 8, '#1e293b');
+        pxRect(cx - 14, y + 62 + step, 12, 5, '#0a0c0f');
+        pxRect(cx + 2,  y + 62 - step, 12, 5, '#0a0c0f');
+      }
 
       // Human Head, Neck & Ears (warm tan broadcast complexion)
       pxRect(cx - 7, y - 9, 14, 6, '#d99b72'); // neck
@@ -1553,6 +1812,64 @@
 
       pxRect(334, 165, 10, 10, '#da5e1c');
       pxRect(344, 167, 3, 6, '#eef4fa');
+
+      // Animated steam wisps rising from the clickable coffee mug
+      if (state.secretPhase === 'idle' || state.secretPhase === 'return_recover') {
+        const sShift = Math.floor(state.time * 6) % 6;
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+        ctx.fillRect(336, 159 - sShift, 2, 4);
+        ctx.fillRect(340, 157 - ((sShift + 3) % 6), 2, 4);
+      }
+    }
+
+    function drawGrizDenMascotAtDesk(cx, cy, t, pointing) {
+      const bob = Math.sin(t * 5) > 0 ? -1 : 0;
+      const y = cy + bob;
+
+      // Chair back behind mascot
+      pxRect(cx - 26, y - 30, 52, 46, '#0f172a');
+      pxRect(cx - 24, y - 28, 48, 42, '#1e293b');
+
+      // Mascot Torso (#00 GrizDen burnt-orange & charcoal jersey)
+      pxRect(cx - 28, y - 6, 56, 36, '#0a0c0f');
+      pxRect(cx - 26, y - 4, 26, 32, '#da5e1c');
+      pxRect(cx,      y - 4, 26, 32, '#282d36');
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('00', cx, y + 16);
+
+      // Oversized Split Grizzly Bear Mascot Head
+      pxRect(cx - 22, y - 42, 44, 38, '#0a0c0f');
+      // Rounded grizzly ears
+      pxRect(cx - 26, y - 48, 12, 12, '#0a0c0f');
+      pxRect(cx - 24, y - 46, 8, 8, '#da5e1c');
+      pxRect(cx + 14, y - 48, 12, 12, '#0a0c0f');
+      pxRect(cx + 16, y - 46, 8, 8, '#282d36');
+      // Split orange/charcoal face
+      pxRect(cx - 20, y - 40, 20, 34, '#ee7428');
+      pxRect(cx,      y - 40, 20, 34, '#282d36');
+      // Fierce geometric brows & eyes
+      pxRect(cx - 15, y - 31, 10, 4, '#0a0c0f');
+      pxRect(cx + 5,  y - 31, 10, 4, '#fa9440');
+      pxRect(cx - 12, y - 26, 5, 4, '#0a0c0f');
+      pxRect(cx + 7,  y - 26, 5, 4, '#fa9440');
+      // Snout & diamond nose
+      pxRect(cx - 8, y - 21, 16, 11, '#cbd5e1');
+      pxRect(cx - 4, y - 20, 8, 4, '#0a0c0f');
+      // Grinning mascot mouth with white fangs
+      pxRect(cx - 9, y - 13, 18, 5, '#0a0c0f');
+      pxRect(cx - 7, y - 13, 3, 3, '#fff');
+      pxRect(cx + 4, y - 13, 3, 3, '#fff');
+
+      // Cool point right at the camera (since mascots don't talk!)
+      if (pointing) {
+        const pulse = Math.sin(t * 14) > 0 ? 1 : 0;
+        pxRect(cx + 22, y - 2, 14, 14, '#0a0c0f');
+        pxRect(cx + 24, y, 10, 10, '#ee7428');
+        pxRect(cx + 26 + pulse, y - 8, 4, 8, '#f8fafc'); // pointing index finger
+        pxRect(cx + 28, y - 13, 4, 4, '#fef08a'); // twinkle spark
+      }
     }
 
     // =========================================================================
@@ -1593,10 +1910,67 @@
         }
       }
 
+      // Advance Secret Mascot Blitz Cutscene
+      if (state.secretPhase !== 'idle') {
+        state.secretTimer += dt;
+        if (state.secretPhase === 'producer' && state.secretTimer >= 1.55) {
+          state.secretPhase = 'grizz_exit';
+          state.secretTimer = 0;
+          producerBanner.classList.remove('active');
+        } else if (state.secretPhase === 'grizz_exit') {
+          state.grizzX += dt * 190;
+          if (state.grizzX > 520) {
+            state.secretPhase = 'mascot_enter';
+            state.secretTimer = 0;
+            state.mascotX = -60;
+            playMascotStingSfx();
+            applyMascotBlitzMonitors(true);
+            chyronRoleEl.textContent = 'GRIZDEN MASCOT • SILENT';
+            leagueMetaEl.textContent = 'ALL CHANNELS — MASCOT.HTML';
+            setGrizzQuote('"... ... ..." (Points straight at the camera. It\'s Mascot Blitz!)');
+          }
+        } else if (state.secretPhase === 'mascot_enter') {
+          state.mascotX = Math.min(240, state.mascotX + dt * 210);
+          if (state.mascotX >= 240) {
+            state.secretPhase = 'mascot_point';
+            state.secretTimer = 0;
+          }
+        } else if (state.secretPhase === 'mascot_point' && state.secretTimer >= 2.2) {
+          launchMascotBlitz();
+        } else if (state.secretPhase === 'dither_out') {
+          state.ditherProgress = Math.min(1.15, state.ditherProgress + dt * 1.45);
+          renderDitherFade(state.ditherProgress);
+          if (state.ditherProgress >= 1.15) {
+            try {
+              window.location.href = 'mascot.html';
+            } catch (e) {
+              // Ignore sandbox redirect issues
+            }
+          }
+        } else if (state.secretPhase === 'return_recover') {
+          state.staticRecoverTimer -= dt;
+          if (state.staticRecoverTimer <= 0) {
+            state.secretPhase = 'idle';
+            monitorBtns.forEach((btn) => btn.classList.remove('static-recover'));
+            selectLeague(state.leagueIndex, false);
+          }
+        }
+      }
+
       const league = getCurrentLeague();
       drawStudioBackground(league, state.time);
-      drawGrizzHacksaw(240, 152, state.time, state.talkingTimer > 0, isBlinking);
-      drawBroadcastDesk(league);
+
+      if (state.secretPhase === 'grizz_exit') {
+        // Draw desk first so Grizz walks off-right IN FULL VIEW wearing only his Fruit-of-the-Loom underwear!
+        drawBroadcastDesk(league);
+        drawGrizzHacksaw(state.grizzX, 152, state.time, false, false, true, true);
+      } else if (state.secretPhase === 'mascot_enter' || state.secretPhase === 'mascot_point' || state.secretPhase === 'dither_out') {
+        drawGrizDenMascotAtDesk(state.mascotX, 152, state.time, state.secretPhase === 'mascot_point' || state.secretPhase === 'dither_out');
+        drawBroadcastDesk(league);
+      } else {
+        drawGrizzHacksaw(240, 152, state.time, state.talkingTimer > 0, isBlinking, false, state.secretPhase === 'producer');
+        drawBroadcastDesk(league);
+      }
 
       requestAnimationFrame(loop);
     }
