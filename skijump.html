@@ -1,0 +1,4521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>GDBC Alpine Ski Jump '97 — Grizz Hacksaw's Pro Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-void: #07101f;
+    --hud-bg: rgba(10, 17, 30, 0.94);
+    --hud-border: #4e80b8;
+    --hud-hi: #7be8ff;
+    --gold: #ffd166;
+    --mint: #5ce6b8;
+    --coral: #ff6b6b;
+    --ice: #ccefff;
+    --text-main: #f4f8fc;
+    --text-dim: #98b2cc;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --desk-bar-h: 32px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: "Courier New", Courier, monospace;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Persistent Global 16-Bit Broadcast Top Navigation Bar */
+  #globalDeskBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--desk-bar-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    padding-left: calc(8px + var(--safe-left));
+    padding-right: calc(8px + var(--safe-right));
+    background: linear-gradient(180deg, #1b2a47 0%, #0d1629 65%, #070d1a 100%);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 90;
+    pointer-events: auto;
+  }
+
+  #btnBackToDesk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    background: linear-gradient(180deg, #21375c 0%, #101e36 100%);
+    border: 2px solid var(--hud-hi);
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78%;
+    touch-action: manipulation;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  #btnBackToDesk:hover {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2c4a7a 0%, #172a4a 100%);
+    color: #ffffff;
+  }
+
+  .desk-bar-tag {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 6.5px;
+    color: #7be8ff;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .desk-bar-tag span { color: var(--coral); }
+
+  /* Top Broadcast Scorebug & Live Control Cluster */
+  .top-hud-wrapper {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 4px + var(--safe-top));
+    left: calc(6px + var(--safe-left));
+    right: calc(6px + var(--safe-right));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 18;
+    transition: opacity 0.25s ease;
+  }
+
+  .top-hud-wrapper.hud-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .top-bar-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .scorebug {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--gold);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    max-width: 100%;
+    border-radius: 3px;
+  }
+
+  .league-badge {
+    background: #1c2f4a;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 8px;
+    font-weight: bold;
+    padding: 2px 4px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .jumper-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    border: 1px solid #3c5c82;
+    background: #0d1829;
+    min-width: 0;
+  }
+
+  .flag-swatch {
+    width: 20px;
+    height: 13px;
+    flex-shrink: 0;
+    border: 1px solid #090d16;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .jumper-name {
+    font-size: 10px;
+    font-weight: bold;
+    color: #fff;
+    white-space: nowrap;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .role-chip {
+    font-size: 7.5px;
+    font-weight: bold;
+    padding: 1px 4px;
+    background: #16243b;
+    border: 1px solid #3c5c82;
+  }
+
+  .role-chip.is-p1 { color: #00e5ff; border-color: #00e5ff; }
+  .role-chip.is-cpu { color: #ffd166; border-color: #b45309; }
+
+  .right-hud-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .top-control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    pointer-events: auto;
+  }
+
+  .pixel-icon-btn {
+    background: var(--hud-bg);
+    border: 2px solid #76a4d1;
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hud-hi);
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 0 7px;
+    min-height: 26px;
+    border-radius: 2px;
+    touch-action: manipulation;
+  }
+
+  .pixel-icon-btn:hover { border-color: var(--gold); background: #192b45; }
+  .pixel-icon-btn:active { transform: translateY(1px); }
+  .pixel-icon-btn.active-toggle { border-color: var(--mint); color: var(--mint); }
+
+  .hud-stats {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+    padding: 3px 7px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 3px;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+  }
+
+  .metric-lbl { font-size: 7px; color: var(--text-dim); text-transform: uppercase; }
+  .metric-val { font-size: 9.5px; font-weight: bold; color: var(--hud-hi); }
+  .metric-val.gold { color: var(--gold); }
+  .metric-val.mint { color: var(--mint); }
+  .metric-val.coral { color: var(--coral); }
+
+  /* Live 6-Team Heat Standings Table (Right Side Broadcast Tower) */
+  .heat-table-panel {
+    pointer-events: auto;
+    width: 214px;
+    background: rgba(8, 14, 26, 0.90);
+    border: 2px solid #5a89bf;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .heat-table-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 6px;
+    background: linear-gradient(90deg, #1b3154 0%, #0e192d 100%);
+    border-bottom: 1px solid var(--gold);
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 6px;
+    color: var(--gold);
+    cursor: pointer;
+  }
+
+  .heat-table-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .heat-table-panel.collapsed .heat-table-rows {
+    display: none;
+  }
+
+  .heat-row {
+    display: grid;
+    grid-template-columns: 16px 18px 1fr 38px 38px;
+    align-items: center;
+    gap: 3px;
+    padding: 2.5px 5px;
+    font-size: 8.5px;
+    border-bottom: 1px solid rgba(78, 128, 184, 0.22);
+    color: #dbeafe;
+  }
+
+  .heat-row:last-child { border-bottom: none; }
+  .heat-row.is-active { background: rgba(255, 209, 102, 0.20); color: #fff; font-weight: bold; }
+  .heat-row.is-player { box-shadow: inset 3px 0 0 #00e5ff; }
+  .heat-row.is-leader .heat-rank { color: #ffd166; font-weight: bold; }
+  .heat-rank { font-weight: bold; color: #98b2cc; text-align: center; }
+  .heat-mini-flag { width: 16px; height: 10px; border: 1px solid #090d16; image-rendering: pixelated; }
+  .heat-tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 8px; }
+  .heat-dist { text-align: right; color: #7be8ff; font-size: 8px; }
+  .heat-pts { text-align: right; color: #ffd166; font-weight: bold; font-size: 8.5px; }
+
+  /* On-Air Live Flight Telemetry Badge (Shown during NPC runs / live flight) */
+  .flight-banner {
+    position: fixed;
+    left: calc(8px + var(--safe-left));
+    bottom: calc(8px + var(--safe-bottom));
+    background: rgba(10, 17, 30, 0.90);
+    border: 2px solid var(--hud-hi);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.85);
+    padding: 5px 10px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 19;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .flight-banner.visible { display: flex; }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff4d4d;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    animation: snesBlink 0.9s steps(2, start) infinite;
+  }
+
+  /* Bottom Triple-Click Speed & Telemark Precision Meter (Series Match!) */
+  .bottom-meter-dock {
+    position: fixed;
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    bottom: calc(6px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 22;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .bottom-meter-dock.hidden {
+    opacity: 0;
+    transform: translateY(130%);
+  }
+
+  .turn-banner {
+    align-self: center;
+    background: rgba(10, 17, 30, 0.94);
+    border: 2px solid var(--gold);
+    padding: 3px 10px;
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    max-width: 100%;
+    border-radius: 2px;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .meter-shell {
+    flex: 1;
+    background: rgba(7, 11, 20, 0.60);
+    border: 2px solid #7be8ff;
+    padding: 3px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .meter-track {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  /* Unified GDBC 10%–20% Mint Sweet Spot (80–93% AVG, inner gold 13.25%–16.75% = >93% HIGH Telemark!) */
+  .accuracy-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10%;
+    width: 10%;
+    background: rgba(92, 230, 184, 0.26);
+    border-left: 2px solid #5ce6b8;
+    border-right: 2px solid #5ce6b8;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .telemark-core {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 13.25%;
+    width: 3.5%;
+    background: rgba(255, 209, 102, 0.34);
+    border-left: 1px solid rgba(255, 209, 102, 0.85);
+    border-right: 1px solid rgba(255, 209, 102, 0.85);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .accuracy-bullseye {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 14.7%;
+    width: 0.6%;
+    min-width: 2px;
+    background: #ffffff;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .meter-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: #ffffff;
+    border: 1px solid #090d16;
+    z-index: 5;
+    opacity: 0;
+  }
+
+  .meter-marker.active { opacity: 1; }
+
+  .tap-action-btn {
+    min-height: 40px;
+    min-width: 126px;
+    background: #ffd166;
+    border: 2px solid #ffffff;
+    color: #09101d;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 12px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 0 #050911;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .tap-action-btn:active { transform: translateY(2px); }
+
+  /* Fade Curtain & Skip Intro */
+  .screen-fade-curtain {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 55;
+    transition: opacity 0.45s ease;
+  }
+
+  .screen-fade-curtain.fade-solid { opacity: 1; }
+
+  .skip-intro-btn {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 10px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    z-index: 50;
+    background: rgba(10, 17, 30, 0.92);
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    padding: 8px 10px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #000000;
+    display: none;
+    border-radius: 2px;
+  }
+
+  .skip-intro-btn.visible { display: block; }
+
+  /* Post-Jump Broadcast Card (Grizz Hacksaw + Jean-Baptiste Bernard) */
+  .result-banner-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + var(--safe-bottom));
+    transform: translateX(-50%);
+    width: min(96vw, 660px);
+    background: rgba(9, 15, 28, 0.97);
+    border: 3px solid var(--gold);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.92), inset 0 0 0 2px #1d3557;
+    z-index: 28;
+    text-align: left;
+    display: none;
+    pointer-events: auto;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  .result-banner-overlay.show { display: block; }
+
+  .gdbc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #9b1c1c 0%, #14213d 62%, #0b1326 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 5px 10px;
+    gap: 8px;
+  }
+
+  .gdbc-card-badge {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7.5px;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .gdbc-card-badge span { color: var(--gold); }
+
+  .gdbc-score-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: #060b16;
+    border-bottom: 1px solid #2e4568;
+    padding: 5px 10px;
+    text-align: center;
+  }
+
+  .gdbc-stat-cell .lbl { font-size: 7px; color: #98b2cc; text-transform: uppercase; }
+  .gdbc-stat-cell .val { font-size: 11px; font-weight: bold; color: #7be8ff; }
+  .gdbc-stat-cell .val.gold { color: #ffd166; }
+  .gdbc-stat-cell .val.mint { color: #5ce6b8; }
+  .gdbc-stat-cell .val.coral { color: #ff6b6b; }
+
+  .gdbc-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .comment-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .gdbc-portrait {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 2px solid #7be8ff;
+    background: #0b192e;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border-radius: 2px;
+  }
+
+  .gdbc-portrait.jbb-frame { border-color: #ff6b6b; }
+
+  .comment-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 10.5px;
+    line-height: 1.32;
+    color: #f4f8fc;
+  }
+
+  .comment-speaker {
+    font-size: 8px;
+    font-weight: bold;
+    color: #ffd166;
+    letter-spacing: 0.4px;
+    margin-bottom: 1px;
+  }
+
+  .comment-speaker.jbb { color: #7be8ff; }
+
+  .gdbc-card-footer {
+    display: flex;
+    gap: 6px;
+    padding: 0 10px 8px;
+  }
+
+  .primary-modal-btn {
+    background: var(--mint);
+    color: #061712;
+    border: 2px solid #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    min-height: 36px;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .primary-modal-btn:active { transform: translateY(1px); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.90);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    pointer-events: auto;
+    padding: calc(var(--desk-bar-h) + 6px + var(--safe-top)) calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-left));
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  /* BuffaloHyde Creative Pre-Game Loading Splash (NO Football Logo!) */
+  .splash-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--desk-bar-h) + 12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+    z-index: 65;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .splash-backdrop.open { display: flex; }
+
+  .splash-prod-logo-wrap {
+    width: min(74vw, 50vh, 320px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 67;
+    pointer-events: none;
+  }
+
+  #bhProductionLogoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #splashFlareCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 66;
+  }
+
+  .bh-loading-wrap {
+    margin-top: 10px;
+    width: min(68vw, 280px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 67;
+  }
+
+  .bh-loading-track {
+    width: 100%;
+    height: 10px;
+    background: #0c1220;
+    border: 2px solid #00A8A8;
+    padding: 1px;
+  }
+
+  .bh-loading-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00A8A8 0%, #58F8F0 55%, #E63946 100%);
+    transition: width 0.08s linear;
+  }
+
+  .bh-loading-label {
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: 7px;
+    color: #98d8d8;
+    letter-spacing: 0.8px;
+  }
+
+  .splash-prompt-wrap {
+    margin-top: 14px;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 67;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .splash-prompt-wrap.visible { opacity: 1; }
+
+  .press-a-prompt {
+    background: transparent;
+    border: none;
+    color: #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: clamp(12px, 3.4vw, 18px);
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    text-shadow: 0 0 10px rgba(123, 232, 255, 0.85), 2px 2px 0 #163a5f;
+    cursor: pointer;
+    padding: 8px 16px;
+    animation: snesBlink 1.05s steps(2, start) infinite;
+  }
+
+  .splash-sub-credit {
+    font-size: 9px;
+    color: #8fa3ba;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  @keyframes snesBlink {
+    0%, 62% { opacity: 1; }
+    63%, 100% { opacity: 0.12; }
+  }
+
+  /* =========================================================================
+     1997 SNES JUMPER & VENUE HEAT SELECT SCREEN
+     ========================================================================= */
+  .setup-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    max-height: calc(100dvh - var(--desk-bar-h) - 12px - var(--safe-top) - var(--safe-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(180deg, #0b1c3d 0%, #071024 60%, #040812 100%);
+    border: 3px solid #bcc8d8;
+    box-shadow: inset 0 0 0 2px #2d3b52, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
+    padding: 7px 9px 9px;
+    color: #f4f8fc;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    border-radius: 4px;
+  }
+
+  .setup-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .snes-top-marquee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(180deg, #243b5e 0%, #121f38 55%, #09101f 100%);
+    border: 2px solid #7d92b0;
+    box-shadow: inset 0 2px 0 #d5e1f2, 0 3px 0 #04070e;
+    padding: 5px 9px;
+  }
+
+  .snes-marquee-titles { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+  .snes-ea-tag { font-size: 6px; color: #7be8ff; letter-spacing: 0.7px; }
+  .snes-screen-title { font-size: clamp(9px, 2.2vw, 13px); color: #fff; text-shadow: 2px 2px 0 #000; }
+
+  .marquee-right-cluster { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .snes-jukebox-pill {
+    background: linear-gradient(180deg, #5b21b6 0%, #3b0764 100%);
+    border: 2px solid #00e5cc;
+    color: #00e5cc;
+    font-family: inherit;
+    font-size: 6px;
+    padding: 5px 6px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .snes-qtr-pill {
+    background: #060a14;
+    border: 2px solid #ffd166;
+    color: #ffd166;
+    font-size: 6px;
+    padding: 4px 5px;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* Two-Column Scouting Showcase (Jumper + Cowichan Kit | Venue Preview) */
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 6px;
+  }
+
+  .scout-wing {
+    background: linear-gradient(180deg, #101f3b 0%, #091224 100%);
+    border: 2px solid #51688a;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 3px;
+  }
+
+  .scout-wing.player-wing { border-color: #00e5ff; }
+  .scout-wing.venue-wing { border-color: #ffd166; }
+
+  .wing-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6px;
+    color: #7be8ff;
+    background: #060c18;
+    padding: 3px 5px;
+    border-bottom: 1px solid #304769;
+  }
+
+  .wing-hdr.gold { color: #ffd166; }
+
+  .preview-canvas {
+    width: 100%;
+    height: 118px;
+    background: #0a1426;
+    border: 2px solid #354c6e;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+
+  .stat-box {
+    background: #060b16;
+    border: 1px solid #2e4568;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 18px;
+    align-items: center;
+    gap: 4px;
+    font-size: 5.8px;
+  }
+
+  .stat-row .lbl { color: #cbd5e1; text-align: left; }
+  .seg-track { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; height: 6px; }
+  .seg { background: #172338; border: 1px solid #09101c; }
+  .seg.spd { background: #ff922b; }
+  .seg.air { background: #00e5ff; }
+  .seg.bal { background: #5ce6b8; }
+  .stat-row .num { color: #ffd166; text-align: right; }
+
+  .kit-caption {
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    color: #dbeafe;
+    text-align: left;
+    line-height: 1.25;
+  }
+
+  /* 3x2 Super-Coalition Flag Grid + 2x2 Venue Grid */
+  .grids-row {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 6px;
+  }
+
+  .grid-bay {
+    background: linear-gradient(180deg, #0b1940 0%, #060d24 100%);
+    border: 2px solid #5c85d6;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 3px;
+  }
+
+  .grid-bay-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 5.8px;
+    color: #ffd166;
+    padding: 0 2px;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .venue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .tile-btn {
+    position: relative;
+    background: linear-gradient(180deg, #162b5c 0%, #0a1430 100%);
+    border: 2px solid #4c6ea8;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #e2e8f0;
+    min-height: 48px;
+    border-radius: 2px;
+    touch-action: manipulation;
+  }
+
+  .tile-btn:hover { border-color: #fff; background: #214085; }
+  .tile-btn.selected {
+    border-color: #00e5ff;
+    box-shadow: inset 0 0 0 1px #ffd166, 0 0 10px rgba(0, 229, 255, 0.45);
+    background: linear-gradient(180deg, #1c4166 0%, #0d2138 100%);
+  }
+
+  .tile-btn.selected-venue {
+    border-color: #ffd166;
+    box-shadow: inset 0 0 0 1px #ffffff, 0 0 10px rgba(255, 209, 102, 0.45);
+    background: linear-gradient(180deg, #4f3a12 0%, #241908 100%);
+  }
+
+  .tile-flag { width: 42px; height: 24px; border: 1px solid #090d16; image-rendering: pixelated; }
+  .tile-name { font-size: 5.5px; color: #fff; line-height: 1.2; text-align: center; }
+  .tile-sub { font-family: "Courier New", monospace; font-size: 8px; color: #98b2cc; }
+  .p1-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #00e5ff;
+    color: #050a14;
+    font-size: 4.8px;
+    padding: 1px 3px;
+    border: 1px solid #090d16;
+    display: none;
+  }
+  .tile-btn.selected .p1-badge { display: block; }
+
+  .controls-bar {
+    background: #060a14;
+    border: 2px solid #4d658a;
+    padding: 4px 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .menu-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 7px;
+    background: #0d1628;
+    border: 1px solid #2e4366;
+    color: #98b2cc;
+    font-family: inherit;
+    font-size: 5.8px;
+    cursor: pointer;
+    min-height: 28px;
+    border-radius: 2px;
+  }
+
+  .menu-toggle-btn:hover { border-color: #ffd166; color: #fff; }
+  .menu-toggle-btn .val { color: #ffd166; }
+
+  .launch-heat-btn {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    min-height: 38px;
+    padding: 8px;
+    background: linear-gradient(180deg, #1b5c3e 0%, #0d3322 100%);
+    border: 2px solid #5ce6b8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: clamp(9px, 2.3vw, 11px);
+    text-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .launch-heat-btn:hover {
+    background: linear-gradient(180deg, #d9651c 0%, #993808 100%);
+    border-color: #ffd166;
+  }
+
+  /* Sound Deck Modal */
+  .sound-deck-modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(180deg, #1b0b38 0%, #0d132b 58%, #060a17 100%);
+    border: 3px solid #00e5cc;
+    box-shadow: inset 0 0 0 2px #7b2cbf, 0 12px 32px rgba(0, 0, 0, 0.92);
+    padding: 12px 14px;
+    color: #f4f8fc;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    border-radius: 4px;
+  }
+
+  .sound-deck-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7b2cbf; padding-bottom: 8px; margin-bottom: 10px; }
+  .sound-deck-title { font-size: 9.5px; color: #00e5cc; }
+  .sound-deck-sub { font-size: 6px; color: #d0bfff; margin-top: 3px; }
+  .sound-close-btn { background: #2b0f4c; border: 2px solid #ff6b6b; color: #fff; font-family: inherit; font-size: 8px; padding: 5px 8px; cursor: pointer; }
+  .sound-lcd-panel { background: #050914; border: 2px solid #3c5c82; padding: 8px 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sound-lcd-row { display: flex; align-items: center; justify-content: space-between; font-size: 7px; color: #ffd166; }
+  .sound-step-strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .sound-step-led { height: 7px; background: #142238; border: 1px solid #243b5e; }
+  .sound-step-led.active { background: #00e5cc; border-color: #fff; box-shadow: 0 0 6px #00e5cc; }
+  .sound-track-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .sound-track-btn { width: 100%; background: linear-gradient(90deg, #161f38 0%, #241142 100%); border: 2px solid #51688a; color: #e2e8f0; font-family: inherit; font-size: 7.5px; padding: 9px 10px; cursor: pointer; display: flex; justify-content: space-between; }
+  .sound-track-btn.active-track { background: linear-gradient(90deg, #007f73 0%, #5b21b6 100%); border-color: #ffd166; color: #fff; }
+  .sound-transport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sound-ctrl-btn { background: #122038; border: 2px solid #00e5cc; color: #00e5cc; font-family: inherit; font-size: 7px; min-height: 34px; cursor: pointer; }
+  .sound-ctrl-btn.warn { border-color: #ffd166; color: #ffd166; }
+  .sound-ctrl-btn.stop { border-color: #ff6b6b; color: #ff6b6b; }
+
+  /* Mobile Responsive Rules */
+  @media (max-width: 760px) {
+    :root { --desk-bar-h: 28px; }
+    #btnBackToDesk { font-size: 5.5px; padding: 3px 6px; max-width: 74%; }
+    .desk-bar-tag { font-size: 5px; }
+    .top-bar-row { flex-direction: column; align-items: stretch; gap: 3px; }
+    .scorebug { justify-content: space-between; padding: 3px 5px; }
+    .jumper-name { max-width: 112px; font-size: 9px; }
+    .right-hud-group { justify-content: space-between; width: 100%; }
+    .hud-stats { flex: 1; justify-content: space-around; gap: 4px; padding: 2px 5px; }
+    .pixel-icon-btn { min-height: 24px; padding: 0 5px; font-size: 8px; }
+    .heat-table-panel { width: 170px; }
+    .heat-row { grid-template-columns: 14px 14px 1fr 32px 32px; font-size: 7.5px; padding: 2px 4px; }
+    .meter-track { height: 32px; }
+    .tap-action-btn { min-width: 102px; font-size: 10px; padding: 0 8px; }
+    .showcase-grid, .grids-row { grid-template-columns: 1fr; gap: 4px; }
+    .preview-canvas { height: 92px; }
+    .tile-btn { min-height: 40px; padding: 3px; }
+    .tile-flag { width: 32px; height: 18px; }
+    .gdbc-portrait { width: 36px; height: 36px; }
+    .comment-text { font-size: 9.5px; }
+    .controls-bar { grid-template-columns: repeat(2, 1fr); }
+    .controls-bar #rowToggleSfx { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <!-- Persistent Global 16-Bit Broadcast Top Navigation Bar -->
+  <nav id="globalDeskBar" aria-label="Broadcast Navigation">
+    <a id="btnBackToDesk" href="index.html">◀ BACK TO GRIZZ HACKSAW'S SPORT DESK</a>
+    <span class="desk-bar-tag"><span>●</span> GDBC SPORTS • SKI '97</span>
+  </nav>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Fade-to-Black Transition Curtain -->
+  <div id="fadeCurtain" class="screen-fade-curtain"></div>
+
+  <!-- Skip Intro Button -->
+  <button id="btnSkipIntro" class="skip-intro-btn" type="button">SKIP INTRO ►►</button>
+
+  <!-- Top Broadcast Scorebug, Telemetry & Collapsible Live Heat Standings Table -->
+  <div id="topHudWrapper" class="top-hud-wrapper hud-hidden">
+    <div class="top-bar-row">
+      <div class="scorebug">
+        <span class="league-badge">SKI '97</span>
+        <div class="jumper-pill">
+          <canvas id="hudFlagSwatch" class="flag-swatch" width="24" height="15"></canvas>
+          <span id="hudJumperName" class="jumper-name">Soren Tremblay</span>
+          <span id="hudRoleChip" class="role-chip is-p1">1P</span>
+        </div>
+        <span id="hudVenueShort" style="font-size:8.5px;color:#ffd166;font-weight:bold;">X-PIPE</span>
+      </div>
+
+      <div class="right-hud-group">
+        <div class="top-control-cluster">
+          <button id="btnMatchup" class="pixel-icon-btn" type="button">MENU</button>
+          <button id="btnRestartHeat" class="pixel-icon-btn" type="button">HEAT</button>
+          <button id="btnAutoNpc" class="pixel-icon-btn" type="button" title="Toggle Auto-Advance on NPC Broadcast Cards">AUTO:OFF</button>
+          <button id="btnSoundDeck" class="pixel-icon-btn" type="button" style="border-color:#00e5cc;color:#00e5cc;">MUSIC</button>
+          <button id="btnAudio" class="pixel-icon-btn" type="button">SFX:ON</button>
+        </div>
+
+        <div class="hud-stats">
+          <div class="metric">
+            <span class="metric-lbl">RUN</span>
+            <span id="hudRunNum" class="metric-val gold">1 / 6</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">WIND</span>
+            <span id="hudWind" class="metric-val mint">+0.8 m/s</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">KM/H</span>
+            <span id="hudSpeed" class="metric-val">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">DIST</span>
+            <span id="hudDist" class="metric-val gold">--.- m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live 6-Team Heat Table Scoring Panel -->
+    <div id="heatTablePanel" class="heat-table-panel">
+      <div id="heatTableToggle" class="heat-table-hdr">
+        <span id="heatTableTitle">HEAT STANDINGS (6)</span>
+        <span id="heatTableChevron">▼</span>
+      </div>
+      <div id="heatTableRows" class="heat-table-rows"></div>
+    </div>
+  </div>
+
+  <!-- On-Air Live NPC Flight Banner -->
+  <div id="flightBanner" class="flight-banner">
+    <span class="live-dot"></span>
+    <span id="flightBannerText" style="font-size:10px;font-weight:bold;color:#ffd166;">NPC RUN — LIVE FEED</span>
+    <button id="btnFastFwd" class="pixel-icon-btn" type="button" style="min-height:22px;font-size:8px;border-color:#ffd166;color:#ffd166;">2X ►►</button>
+  </div>
+
+  <!-- Post-Jump Broadcast Card (Grizz Hacksaw & Jean-Baptiste Bernard) -->
+  <div id="resultOverlay" class="result-banner-overlay">
+    <div class="gdbc-card-header">
+      <span class="gdbc-card-badge">GDBC SPORTS • <span>SKI JUMP '97</span></span>
+      <span id="resultTag" style="font-size:8px;color:#5ce6b8;font-weight:bold;">TELEMARK!</span>
+    </div>
+    <div class="gdbc-score-strip">
+      <div class="gdbc-stat-cell"><div class="lbl">DISTANCE</div><div id="resDist" class="val gold">102.4 m</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">SPD / BAL</div><div id="resMeters" class="val">94% / 96%</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">STYLE (3J)</div><div id="resStyle" class="val mint">57.5</div></div>
+      <div class="gdbc-stat-cell"><div class="lbl">TOTAL / RNK</div><div id="resTotal" class="val gold">136.2 (#1)</div></div>
+    </div>
+    <div class="gdbc-card-body">
+      <div class="comment-row">
+        <canvas id="resGrizzCanvas" class="gdbc-portrait" width="48" height="48"></canvas>
+        <div class="comment-text">
+          <div class="comment-speaker">GRIZZ HACKSAW</div>
+          <div id="resGrizzQuote">"Textbook Cowichan wool and a locked-in Telemark!"</div>
+        </div>
+      </div>
+      <div class="comment-row">
+        <canvas id="resJbbCanvas" class="gdbc-portrait jbb-frame" width="48" height="48"></canvas>
+        <div class="comment-text">
+          <div class="comment-speaker jbb">JEAN-BAPTISTE BERNARD</div>
+          <div id="resJbbQuote">"Magnifique, mon ami!"</div>
+        </div>
+      </div>
+    </div>
+    <div class="gdbc-card-footer">
+      <button id="btnNextRun" class="primary-modal-btn" type="button" style="flex:1;">NEXT JUMPER [TAP]</button>
+    </div>
+  </div>
+
+  <!-- Series-Matched Transparent Triple-Tap Bar (At the Starting Bar) -->
+  <div id="bottomMeterDock" class="bottom-meter-dock hidden">
+    <div id="turnBanner" class="turn-banner">STARTING BAR: TAP 1 TO START SPEED &amp; TELEMARK METER</div>
+    <div class="meter-row">
+      <div id="meterShell" class="meter-shell">
+        <div id="meterTrack" class="meter-track">
+          <div class="accuracy-zone"></div>
+          <div class="telemark-core"></div>
+          <div class="accuracy-bullseye"></div>
+          <div id="powerLockMarker" class="meter-marker" style="left:0%;"></div>
+          <div id="accSweepMarker" class="meter-marker" style="left:0%;"></div>
+        </div>
+      </div>
+      <button id="btnTapAction" class="tap-action-btn" type="button">TAP 1: START</button>
+    </div>
+  </div>
+
+  <!-- BuffaloHyde Creative Pre-Game Loading Splash (No Football Logo) -->
+  <div id="splashModal" class="splash-backdrop open" role="dialog" aria-label="BuffaloHyde Creative Loading Screen">
+    <div class="splash-prod-logo-wrap">
+      <canvas id="bhProductionLogoCanvas" width="360" height="360" aria-label="BuffaloHyde Creative Production Logo"></canvas>
+    </div>
+    <div class="bh-loading-wrap">
+      <div class="bh-loading-track"><div id="bhLoadingFill" class="bh-loading-fill"></div></div>
+      <div id="bhLoadingLabel" class="bh-loading-label">LOADING ALPINE HILL...</div>
+    </div>
+    <canvas id="splashFlareCanvas"></canvas>
+    <div id="splashPromptWrap" class="splash-prompt-wrap">
+      <button id="btnPressA" class="press-a-prompt" type="button">TAP TO START</button>
+      <div class="splash-sub-credit">© 1997 GDBC SPORTS • ALPINE WINTER CIRCUIT</div>
+    </div>
+  </div>
+
+  <!-- 1997 Heat Select Screen: 6 Super-Coalition Teams & 4 Official Venues -->
+  <div id="setupModal" class="modal-backdrop">
+    <div class="setup-modal-card">
+      <div class="setup-inner">
+        <div class="snes-top-marquee">
+          <div class="snes-marquee-titles">
+            <span class="snes-ea-tag">GDBC SPORTS • 1997 WINTER CIRCUIT</span>
+            <span class="snes-screen-title">ALPINE SKI JUMP '97</span>
+          </div>
+          <div class="marquee-right-cluster">
+            <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">♪ TRACKS</button>
+            <div class="snes-qtr-pill">6-TEAM HEAT<br />ALL RUNS LIVE</div>
+          </div>
+        </div>
+
+        <div class="showcase-grid">
+          <!-- Selected Team Jumper & Cowichan Wool Kit Showcase -->
+          <div class="scout-wing player-wing">
+            <div class="wing-hdr">
+              <span id="scoutTeamName">TEAM WOODLANDS</span>
+              <span id="scoutJumperName" style="color:#ffd166;">S. TREMBLAY</span>
+            </div>
+            <canvas id="previewJumperCanvas" class="preview-canvas" width="280" height="122"></canvas>
+            <div class="stat-box">
+              <div class="stat-row"><span class="lbl">SPD</span><div id="statSpd" class="seg-track"></div><span id="numSpd" class="num">9</span></div>
+              <div class="stat-row"><span class="lbl">AIR</span><div id="statAir" class="seg-track"></div><span id="numAir" class="num">8</span></div>
+              <div class="stat-row"><span class="lbl">BAL</span><div id="statBal" class="seg-track"></div><span id="numBal" class="num">9</span></div>
+            </div>
+            <div id="scoutKitDesc" class="kit-caption">Ice White, Blaze Orange &amp; Kelly Green Cowichan pine sweater.</div>
+          </div>
+
+          <!-- Selected Venue Hill Profile Showcase -->
+          <div class="scout-wing venue-wing">
+            <div class="wing-hdr gold">
+              <span id="scoutVenueName">MAMMOTH X-PIPE RIDGE</span>
+              <span id="scoutVenueK" style="color:#7be8ff;">K-95m</span>
+            </div>
+            <canvas id="previewVenueCanvas" class="preview-canvas" width="280" height="122"></canvas>
+            <div class="stat-box">
+              <div class="stat-row"><span class="lbl">SLOPE</span><div id="statSlope" class="seg-track"></div><span id="numSlope" class="num">7</span></div>
+              <div class="stat-row"><span class="lbl">KICK</span><div id="statKick" class="seg-track"></div><span id="numKick" class="num">10</span></div>
+              <div class="stat-row"><span class="lbl">YEAR</span><div style="color:#5ce6b8;text-align:left;font-size:6px;" id="venueTagTxt">X-GAMES '97</div><span id="numWindBase" class="num">HIGH</span></div>
+            </div>
+            <div id="scoutVenueDesc" class="kit-caption">Massive quarter-pipe kicker launches wool jumpers straight skyward!</div>
+          </div>
+        </div>
+
+        <div class="grids-row">
+          <div class="grid-bay">
+            <div class="grid-bay-hdr">
+              <span>SELECT YOUR REGION (1P + 5 NPC)</span>
+              <span>6 TEAMS</span>
+            </div>
+            <div id="teamGrid" class="team-grid"></div>
+          </div>
+          <div class="grid-bay" style="border-color:#ffd166;">
+            <div class="grid-bay-hdr">
+              <span>SELECT 1997 VENUE</span>
+              <span>4 HILLS</span>
+            </div>
+            <div id="venueGrid" class="venue-grid"></div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button id="rowToggleFormat" class="menu-toggle-btn" type="button">
+            <span>FORMAT</span><span id="txtFormat" class="val">1-JUMP HEAT</span>
+          </button>
+          <button id="rowToggleAuto" class="menu-toggle-btn" type="button">
+            <span>NPC CARDS</span><span id="txtAuto" class="val">TAP TO NEXT</span>
+          </button>
+          <button id="rowToggleSfx" class="menu-toggle-btn" type="button">
+            <span>AUDIO</span><span id="txtSfx" class="val">ON</span>
+          </button>
+          <button id="btnStartHeat" class="launch-heat-btn" type="button">
+            ★ DROP IN — START 6-TEAM HEAT ★
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 90s Teal & Purple Chiptune Sound Deck Modal -->
+  <div id="soundDeckModal" class="modal-backdrop">
+    <div class="sound-deck-modal" role="dialog" aria-label="Alpine Sound Deck">
+      <div class="sound-deck-header">
+        <div>
+          <div class="sound-deck-title">GDBC 16-BIT SOUND DECK</div>
+          <div class="sound-deck-sub">URSUS AUDIO ENGINE • WINTER '97</div>
+        </div>
+        <button id="btnCloseSoundDeck" class="sound-close-btn" type="button">EXIT</button>
+      </div>
+      <div class="sound-lcd-panel">
+        <div class="sound-lcd-row">
+          <span id="deckNowPlaying">▶ ALPINE COWICHAN FUNK</span>
+          <span id="deckBpmReadout">104 BPM</span>
+        </div>
+        <div class="sound-lcd-row" style="color:#7be8ff;">
+          <span id="deckBarStep">BAR 1/8 • STEP 01</span>
+          <span id="deckMixReadout">MIX: MENU</span>
+        </div>
+        <div id="deckStepStrip" class="sound-step-strip"></div>
+      </div>
+      <div class="sound-track-list">
+        <button id="btnTrackAlpine" class="sound-track-btn active-track" type="button">
+          <span>01. ALPINE COWICHAN FUNK</span>
+          <span style="color:#ffd166;">WINTER GROOVE</span>
+        </button>
+        <button id="btnTrackXGames" class="sound-track-btn" type="button">
+          <span>02. POWDER SUMMIT TECHNO</span>
+          <span style="color:#00e5cc;">X-GAMES HOUSE</span>
+        </button>
+      </div>
+      <div class="sound-transport-grid">
+        <button id="btnDeckVolToggle" class="sound-ctrl-btn" type="button">MIX: MENU</button>
+        <button id="btnDeckFadeOut" class="sound-ctrl-btn warn" type="button">FADE OUT</button>
+        <button id="btnDeckStop" class="sound-ctrl-btn stop" type="button">■ STOP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initGDBCAlpineSkiJump() {
+'use strict';
+
+// ============================================================================
+// 1. THE 6 SUPER-COALITION JUMPERS & VINTAGE WOOL UNIFORMS
+// ============================================================================
+const SKI_TEAMS = [
+  {
+    id: 0, code: 'WLD', name: 'Team WOODLANDS', shortName: 'WOODLANDS',
+    coalition: 'GrizDen + Great Lakes + Boreal + Saint Lawrence',
+    jumper: 'Soren Tremblay', lastName: 'TREMBLAY', bib: '1',
+    sweaterBase: '#FFFFFF', sweaterAccent1: '#FF5500', sweaterAccent2: '#00843D',
+    trousers: '#0B3B24', helmetMain: '#FF5500', helmetStripe: '#FFFFFF', helmetType: 'bubble',
+    skin: '#f2c79d', knitStyle: 'woodlands',
+    flagType: 'woodlands',
+    colors: ['#00843D', '#FF5500', '#9E1B32', '#FFFFFF'],
+    stats: { spd: 9, air: 8, bal: 9 },
+    kitDesc: 'Ice White, Blaze Orange & Kelly Green Cowichan pine & North Star wool sweater, blaze-orange helmet.',
+    npcBase: { spdMin: 0.78, spdMax: 0.98, accHighChance: 0.42, accAvgChance: 0.44 }
+  },
+  {
+    id: 1, code: 'NTE', name: 'Team NORTHEASTER', shortName: 'NORTHEASTER',
+    coalition: 'Metropolitan + Capitol City + Maritime',
+    jumper: 'Alistair Cabot', lastName: 'CABOT', bib: '2',
+    sweaterBase: '#0B2265', sweaterAccent1: '#C60C30', sweaterAccent2: '#FFB612',
+    trousers: '#081744', helmetMain: '#FFFFFF', helmetStripe: '#0B2265', helmetType: 'leather',
+    skin: '#f1c27d', knitStyle: 'northeaster',
+    flagType: 'northeaster',
+    colors: ['#0B2265', '#C60C30', '#FFB612', '#FFFFFF'],
+    stats: { spd: 8, air: 9, bal: 8 },
+    kitDesc: 'Empire Royal Blue Nordic cable-knit sweater with red & gold snowflake bands, white-and-navy helmet.',
+    npcBase: { spdMin: 0.76, spdMax: 0.96, accHighChance: 0.36, accAvgChance: 0.46 }
+  },
+  {
+    id: 2, code: 'PLT', name: 'Team PLATEAU', shortName: 'PLATEAU',
+    coalition: 'Sun Valley + Rocky Mountain + Athabasca',
+    jumper: 'Denali Vance', lastName: 'VANCE', bib: '3',
+    sweaterBase: '#16263E', sweaterAccent1: '#00A896', sweaterAccent2: '#FFCA3A',
+    trousers: '#0D192B', helmetMain: '#00A896', helmetStripe: '#FFCA3A', helmetType: 'striped',
+    skin: '#d9a473', knitStyle: 'plateau',
+    flagType: 'plateau',
+    colors: ['#16263E', '#00A896', '#FFCA3A', '#FF5964'],
+    stats: { spd: 9, air: 10, bal: 7 },
+    kitDesc: 'Summit Navy Cowichan knit with turquoise & solar-gold mountain peaks, striped vintage helmet.',
+    npcBase: { spdMin: 0.80, spdMax: 0.99, accHighChance: 0.38, accAvgChance: 0.40 }
+  },
+  {
+    id: 3, code: 'PAC', name: 'Team PACIFIC', shortName: 'PACIFIC',
+    coalition: 'Cascadia Bay + Harbor Bay',
+    jumper: 'Kieran Douglas', lastName: 'DOUGLAS', bib: '4',
+    sweaterBase: '#004B35', sweaterAccent1: '#007791', sweaterAccent2: '#FFFFFF',
+    trousers: '#5C3A21', helmetMain: '#AA0000', helmetStripe: '#FFFFFF', helmetType: 'bubble',
+    skin: '#e8ba8b', knitStyle: 'pacific',
+    flagType: 'pacific',
+    colors: ['#004B35', '#007791', '#FFFFFF', '#AA0000'],
+    stats: { spd: 10, air: 8, bal: 8 },
+    kitDesc: 'Old-Growth Cedar Green Cowichan pullover with eagle-and-salmon bands, crimson-and-white helmet.',
+    npcBase: { spdMin: 0.82, spdMax: 0.99, accHighChance: 0.36, accAvgChance: 0.44 }
+  },
+  {
+    id: 4, code: 'STH', name: 'Team SOUTHERN', shortName: 'SOUTHERN',
+    coalition: 'Appalachian / Blue Ridge + Sunbelt + San Petrol',
+    jumper: 'Boone Calhoun', lastName: 'CALHOUN', bib: '5',
+    sweaterBase: '#4B92DB', sweaterAccent1: '#FFB612', sweaterAccent2: '#C8102E',
+    trousers: '#16191D', helmetMain: '#FFB612', helmetStripe: '#111111', helmetType: 'striped',
+    skin: '#e0ac69', knitStyle: 'southern',
+    flagType: 'southern',
+    colors: ['#4B92DB', '#FFB612', '#C8102E', '#FFFFFF'],
+    stats: { spd: 8, air: 8, bal: 9 },
+    kitDesc: 'Derrick Sky Blue Appalachian weave with lone-star & ridge stripes, gold-and-black retro helmet.',
+    npcBase: { spdMin: 0.75, spdMax: 0.95, accHighChance: 0.40, accAvgChance: 0.44 }
+  },
+  {
+    id: 5, code: 'GLF', name: 'Team GULF COAST', shortName: 'GULF COAST',
+    coalition: 'Key Island + Delta',
+    jumper: 'Beau Thibodeaux', lastName: 'THIBODEAUX', bib: '6',
+    sweaterBase: '#4B2E83', sweaterAccent1: '#00A3E0', sweaterAccent2: '#FF4D8D',
+    trousers: '#341D5E', helmetMain: '#00A3E0', helmetStripe: '#FF4D8D', helmetType: 'bubble',
+    skin: '#c68642', knitStyle: 'gulfcoast',
+    flagType: 'gulfcoast',
+    colors: ['#4B2E83', '#00A3E0', '#FF4D8D', '#FFB612'],
+    stats: { spd: 8, air: 9, bal: 7 },
+    kitDesc: 'Tropical Mardi Gras Purple wool knit with palm & Fleur-de-Lis snowflakes, bright teal helmet.',
+    npcBase: { spdMin: 0.74, spdMax: 0.97, accHighChance: 0.28, accAvgChance: 0.36 }
+  }
+];
+
+// ============================================================================
+// 2. THE 4 OFFICIAL 1997 GDBC WINTER CIRCUIT SKI JUMP VENUES
+// ============================================================================
+const VENUES = [
+  {
+    id: 'rocky',
+    name: 'Mammoth X-Pipe Ridge',
+    shortName: 'X-PIPE',
+    city: 'Rocky Mountain',
+    tag: "X-GAMES '97",
+    kPoint: 95,
+    slopeStat: 7, kickStat: 10, windLabel: 'HIGH',
+    inrunAccel: 1.00,
+    maxInrunSpd: 458,
+    kickerAngleDeg: 31, // Quarter-pipe upward launch!
+    popMult: 1.24,
+    liftFactor: 0.145,
+    pxPerMeter: 9.2,
+    landOffsetX: 1365,
+    balBonus: 0.0,
+    desc: 'Moderate slope, massive quarter-pipe kicker! Launching wool jumpers dizzyingly skyward for extreme hangtime.',
+    grizzIntro: `"Get me off this mountain before my ears bleed! They’ve got loud skate-punk music blasting out of giant speakers and a quarter-pipe ramp launching guys fifty feet straight up in heavy wool sweaters—it’s a circus, not winter sports!"`,
+    jbbIntro: `"Ha! Look at Grizz holding his ears, mes amis! C'est génial! Watch Denali Vance fly straight into the clouds like a rocket ship—if he miss his Telemark landing on tap three, he gonna bounce all the way back to Denver, tabarnak!"`
+  },
+  {
+    id: 'cascadia',
+    name: 'ABICS Legacy Jump',
+    shortName: 'ABICS 87',
+    city: 'Cascadia Bay',
+    tag: '1987 LEGACY',
+    kPoint: 105,
+    slopeStat: 10, kickStat: 7, windLabel: 'MISTY',
+    inrunAccel: 1.30,
+    maxInrunSpd: 538,
+    kickerAngleDeg: 17.5, // Blazing fast flat-ish competition lip
+    popMult: 1.04,
+    liftFactor: 0.162,
+    pxPerMeter: 9.4,
+    landOffsetX: 1410,
+    balBonus: 0.0,
+    desc: 'Built for the 1987 ABICS Games. Refrigerated, glass-smooth ice tracks generate blinding downhill velocity!',
+    grizzIntro: `"Now THIS is how winter sports are supposed to look! Ten years after hosting the 1987 ABICS Games, Cascadia Bay’s refrigerated tracks are faster than a greased puck—pure speed, classic Cowichan wool, and zero X-Games nonsense!"`,
+    jbbIntro: `"Oui, Grizz, that 1987 ABICS tower is a masterpiece—look how fast the skis whistle down that slick ice! You blink your eyes at the lip, mon ami, and you miss the whole flight!"`
+  },
+  {
+    id: 'appalachian',
+    name: 'Blue Ridge Hearthside',
+    shortName: 'HEARTH',
+    city: 'Appalachian',
+    tag: 'TRADITION',
+    kPoint: 90,
+    slopeStat: 6, kickStat: 6, windLabel: 'CALM',
+    inrunAccel: 0.96,
+    maxInrunSpd: 446,
+    kickerAngleDeg: 19.5,
+    popMult: 1.02,
+    liftFactor: 0.148,
+    pxPerMeter: 9.2,
+    landOffsetX: 1350,
+    balBonus: 0.025, // Cozy forgiving hill rewards clean rhythm!
+    desc: 'Unpretentious A-frame lodge hill with glowing stone firepits. Rewards smooth rhythm & clean Telemark landings.',
+    grizzIntro: `"No neon banners, no concrete towers—just a honest Blue Ridge hill, a roaring firepit at the lodge, and folks who appreciate a clean two-ski landing! Roll the tape on Appalachian—this is winter tradition at its finest."`,
+    jbbIntro: `"Ah, it smell like maple woodsmoke and hot apple cider down by the lodge, eh! Very cozy, very nice—just don't get too relaxed on the landing slope or you gonna end up face-first in the snowbank!"`
+  },
+  {
+    id: 'metropolitan',
+    name: 'Central Park Tunnel',
+    shortName: 'TUNNEL',
+    city: 'Metropolitan',
+    tag: 'INDOOR/OUT',
+    kPoint: 100,
+    slopeStat: 9, kickStat: 8, windLabel: 'SWIRL',
+    inrunAccel: 1.20,
+    maxInrunSpd: 505,
+    kickerAngleDeg: 21.0,
+    popMult: 1.10,
+    liftFactor: 0.152,
+    pxPerMeter: 9.3,
+    landOffsetX: 1390,
+    balBonus: 0.0,
+    desc: 'Refrigerated indoor snow tube bursting straight out into Manhattan skyscrapers & Central Park meadows!',
+    grizzIntro: `"Leave it to Metropolitan to build an indoor refrigerator tunnel right in the middle of downtown skyscrapers and pump out fake snow! It’s slick, it’s fast, and the skyline looks great on our satellite feed—even if the snow came out of a machine!"`,
+    jbbIntro: `"Incroyable! One second you are inside a dark freezer tunnel, the next second—POOF!—you shoot out into the bright city lights with skyscrapers all around you, eh! Just watch out for the pigeons on your way down!"`
+  }
+];
+
+// ============================================================================
+// 3. WORLD COORDINATES & PIECEWISE SMOOTH SKI JUMP HILL GEOMETRY
+// ============================================================================
+const WORLD = {
+  W: 2420,
+  H: 1060,
+  START_X: 158,
+  LIP_X: 738,
+  KNOLL_X: 895,
+  OUTRUN_START_X: 1940,
+  HAY_X: 2245,
+  OUTRUN_Y: 938,
+  GRAVITY: 385,
+  SWEET_CENTER: 0.15,
+  SWEET_HALF: 0.05
+};
+
+// Continuous hill height y(x) — lower y is higher up in the sky!
+function getHillSurface(x, venue) {
+  const isXPipe = venue.id === 'rocky';
+  // Start bar deck (flat mini ledge)
+  if (x <= 185) {
+    return { y: 216, slopeDyDx: 0.25, zone: 'START' };
+  }
+  // Steep In-Run chute (185 -> 610)
+  if (x < 605) {
+    const t = (x - 185) / 420;
+    const ease = t < 0.15 ? 0.45 * (t / 0.15) : (t > 0.85 ? 0.45 : 0.45 + 0.35 * Math.sin((t - 0.15) / 0.70 * Math.PI));
+    const y0 = 216, y1 = 492;
+    const u = t * t * (3 - 2 * t) * 0.18 + t * 0.82;
+    const y = y0 + (y1 - y0) * u;
+    const slope = ((y1 - y0) / 420) * (0.82 + 0.18 * 6 * t * (1 - t));
+    return { y, slopeDyDx: slope, zone: 'INRUN' };
+  }
+  // Kicker Transition Curve -> Launch Lip (605 -> 738)
+  if (x <= WORLD.LIP_X) {
+    const t = (x - 605) / (WORLD.LIP_X - 605);
+    const lipTargetSlope = -Math.tan((venue.kickerAngleDeg * Math.PI) / 180);
+    // Smooth curve bending from downward (+0.45) to upward (lipTargetSlope)
+    const startY = 492;
+    const lipY = isXPipe ? 430 : (venue.id === 'cascadia' ? 488 : 476);
+    const len = WORLD.LIP_X - 605;
+    const s0 = 0.56;
+    const s1 = lipTargetSlope;
+    // Cubic Hermite interpolation for silky seamless kicker!
+    const h00 = 2 * t * t * t - 3 * t * t + 1;
+    const h10 = t * t * t - 2 * t * t + t;
+    const h01 = -2 * t * t * t + 3 * t * t;
+    const h11 = t * t * t - t * t;
+    const y = h00 * startY + h10 * (s0 * len) + h01 * lipY + h11 * (s1 * len);
+    const dh00 = 6 * t * t - 6 * t;
+    const dh10 = 3 * t * t - 4 * t + 1;
+    const dh01 = -6 * t * t + 6 * t;
+    const dh11 = 3 * t * t - 2 * t;
+    const dyDx = (dh00 * startY + dh10 * (s0 * len) + dh01 * lipY + dh11 * (s1 * len)) / len;
+    return { y, slopeDyDx: dyDx, zone: 'KICKER' };
+  }
+  // Vertical Drop-Face Below Kicker Table (738 -> 895)
+  if (x < WORLD.KNOLL_X) {
+    const t = (x - WORLD.LIP_X) / (WORLD.KNOLL_X - WORLD.LIP_X);
+    const tableY = isXPipe ? 430 : (venue.id === 'cascadia' ? 488 : 476);
+    // Vertical cliff wall falling to 548 knoll shoulder
+    const y = tableY + 120 * Math.pow(Math.min(1, t), 0.58);
+    return { y, slopeDyDx: 0.42, zone: 'TABLE' };
+  }
+  // Main Landing Slope (895 -> 1780)
+  if (x < 1780) {
+    const t = (x - WORLD.KNOLL_X) / (1780 - WORLD.KNOLL_X);
+    const yStart = (isXPipe ? 430 : (venue.id === 'cascadia' ? 488 : 476)) + 120;
+    const yEnd = 892;
+    const y = yStart + (yEnd - yStart) * t;
+    const dyDx = (yEnd - yStart) / (1780 - WORLD.KNOLL_X);
+    return { y, slopeDyDx: dyDx, zone: 'LANDING' };
+  }
+  // Smooth Curved Outrun Transition Flare (1780 -> 1990)
+  if (x < 1990) {
+    const t = (x - 1780) / 210;
+    const y0 = 892, y1 = WORLD.OUTRUN_Y;
+    const ease = 1 - (1 - t) * (1 - t);
+    const y = y0 + (y1 - y0) * ease;
+    const dyDx = ((y1 - y0) / 210) * (2 * (1 - t));
+    return { y, slopeDyDx: dyDx, zone: 'FLARE' };
+  }
+  // Flat Outrun into Hay Bales (1990 -> end)
+  return { y: WORLD.OUTRUN_Y, slopeDyDx: 0, zone: 'OUTRUN' };
+}
+
+function getDistanceMetersAtX(x, venue) {
+  const m = (x - WORLD.LIP_X) / venue.pxPerMeter;
+  return Math.max(0, m);
+}
+
+function getKPointX(venue) {
+  return WORLD.LIP_X + venue.kPoint * venue.pxPerMeter;
+}
+
+// Accuracy mapping matching our series sweet spot [0.10, 0.20]:
+// Center bullseye (0.1325..0.1675) -> >93% (HIGH / Clean Telemark)
+// Outer green band (0.10..0.1325 or 0.1675..0.20) -> 80%..93% (AVG / Stomp)
+// Outside green band -> <80% (LOW / Yard-Sale Ragdoll Wipeout!)
+function computeLandingPrecision(cursorPos, balBonus = 0) {
+  const dist = Math.abs(cursorPos - WORLD.SWEET_CENTER);
+  let score;
+  if (dist <= WORLD.SWEET_HALF) {
+    const frac = dist / WORLD.SWEET_HALF; // 0 at bullseye, 1 at edge
+    score = 1.0 - frac * 0.20;
+  } else {
+    score = Math.max(0.08, 0.79 - (dist - WORLD.SWEET_HALF) * 1.45);
+  }
+  return Math.min(1.0, score + balBonus);
+}
+
+function getPrecisionTier(acc) {
+  const pct = Math.round(acc * 100);
+  if (pct > 93) return 'HIGH';
+  if (pct >= 80) return 'AVG';
+  return 'LOW';
+}
+
+function wrap(idx, len) {
+  return ((idx % len) + len) % len;
+}
+
+// ============================================================================
+// 4. URSUS AUDIO ENGINE: 2 NEW 1997 WINTER 16-BIT CHIPTUNE TRACKS
+// ============================================================================
+const ALPINE_FUNK_SCORE = (() => {
+  const NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const FREQ = {};
+  for (let oct = 1; oct <= 7; oct++) {
+    for (let i = 0; i < 12; i++) FREQ[`${NAMES[i]}${oct}`] = +(440 * Math.pow(2, ((oct + 1) * 12 + i - 69) / 12)).toFixed(2);
+  }
+  const make = (bars) => {
+    const arr = new Array(128).fill(null);
+    for (let b = 0; b < 8; b++) for (const ev of (bars[b] || [])) arr[b * 16 + ev.s] = ev;
+    return arr;
+  };
+  return {
+    TITLE: 'Alpine Cowichan Funk', ID: 'alpineFunk', BPM: 104, SWING: 0.14, TOTAL: 128, FREQ,
+    // Crisp winter bell-synth lead
+    lead: make([
+      [{s:0,n:'G5',len:2},{s:3,n:'A5',len:1},{s:4,n:'B5',len:2},{s:8,n:'D6',len:3},{s:12,n:'B5',len:2},{s:14,n:'A5',len:2}],
+      [{s:0,n:'G5',len:2},{s:3,n:'E5',len:2},{s:6,n:'G5',len:2},{s:8,n:'A5',len:4},{s:14,n:'B5',len:2}],
+      [{s:0,n:'C6',len:3},{s:4,n:'B5',len:2},{s:6,n:'A5',len:2},{s:8,n:'G5',len:3},{s:12,n:'E5',len:2},{s:14,n:'G5',len:2}],
+      [{s:0,n:'A5',len:2},{s:4,n:'D6',len:2},{s:8,n:'B5',len:2},{s:10,n:'A5',len:2},{s:12,n:'G5',len:4}],
+      [{s:0,n:'E5',len:2},{s:3,n:'G5',len:2},{s:6,n:'B5',len:2},{s:8,n:'C6',len:3},{s:12,n:'B5',len:2},{s:14,n:'A5',len:2}],
+      [{s:0,n:'G5',len:3},{s:4,n:'D5',len:2},{s:8,n:'E5',len:2},{s:10,n:'G5',len:2},{s:12,n:'A5',len:4}],
+      [{s:0,n:'C6',len:2},{s:4,n:'D6',len:2},{s:8,n:'E6',len:3},{s:12,n:'D6',len:2},{s:14,n:'B5',len:2}],
+      [{s:0,n:'A5',len:2},{s:3,n:'G5',len:2},{s:6,n:'F#5',len:2},{s:8,n:'D5',len:2},{s:12,n:'G5',len:4}]
+    ]),
+    // Warm cozy bouncing winter bassline
+    bass: make([
+      [{s:0,n:'G2',len:2},{s:3,n:'G3',len:1},{s:6,n:'D3',len:2},{s:8,n:'G2',len:2},{s:12,n:'B2',len:2},{s:14,n:'C3',len:2}],
+      [{s:0,n:'E2',len:2},{s:3,n:'E3',len:1},{s:6,n:'B2',len:2},{s:8,n:'D2',len:2},{s:12,n:'A2',len:2},{s:14,n:'D3',len:2}],
+      [{s:0,n:'C2',len:2},{s:3,n:'C3',len:1},{s:6,n:'G2',len:2},{s:8,n:'G2',len:2},{s:12,n:'D2',len:2},{s:14,n:'B2',len:2}],
+      [{s:0,n:'D2',len:2},{s:4,n:'A2',len:2},{s:8,n:'D2',len:2},{s:12,n:'F#2',len:2},{s:14,n:'A2',len:2}],
+      [{s:0,n:'E2',len:2},{s:3,n:'E3',len:1},{s:6,n:'B2',len:2},{s:8,n:'C2',len:2},{s:12,n:'G2',len:2},{s:14,n:'A2',len:2}],
+      [{s:0,n:'G2',len:2},{s:3,n:'G3',len:1},{s:6,n:'D2',len:2},{s:8,n:'E2',len:2},{s:12,n:'A2',len:2},{s:14,n:'D2',len:2}],
+      [{s:0,n:'C2',len:2},{s:4,n:'G2',len:2},{s:8,n:'C3',len:2},{s:12,n:'B2',len:2},{s:14,n:'G2',len:2}],
+      [{s:0,n:'D2',len:2},{s:4,n:'F#2',len:2},{s:8,n:'A2',len:2},{s:12,n:'D3',len:2},{s:14,n:'C3',len:2}]
+    ]),
+    chime: make(Array.from({length: 8}, () => [{s:2,n:'G6'},{s:6,n:'D6'},{s:10,n:'B6'},{s:14,n:'D6'}])),
+    drums: make(Array.from({length: 8}, (_, b) => b === 7
+      ? [{s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:6,h:['K']},{s:8,h:['S']},{s:10,h:['K']},{s:12,h:['S']},{s:13,h:['S']},{s:14,h:['K','S']},{s:15,h:['S']}]
+      : [{s:0,h:['K','H']},{s:2,h:['H']},{s:4,h:['S','H']},{s:6,h:['O']},{s:7,h:['K']},{s:8,h:['H']},{s:10,h:['K','H']},{s:12,h:['S','H']},{s:14,h:['O']}]))
+  };
+})();
+
+const POWDER_SUMMIT_SCORE = (() => {
+  const FREQ = ALPINE_FUNK_SCORE.FREQ;
+  const make = (bars) => {
+    const arr = new Array(128).fill(null);
+    for (let b = 0; b < 8; b++) for (const ev of (bars[b] || [])) arr[b * 16 + ev.s] = ev;
+    return arr;
+  };
+  const oct = (lo, hi) => Array.from({length: 16}, (_, s) => ({s, n: s % 2 === 0 ? lo : hi, len: 1}));
+  return {
+    TITLE: 'Powder Summit Techno', ID: 'powderTechno', BPM: 128, SWING: 0, TOTAL: 128, FREQ,
+    lead: make([
+      [{s:0,n:'E5',len:2,acc:1},{s:3,n:'E5',len:1},{s:4,n:'G5',len:2,acc:1},{s:6,n:'A5',len:2},{s:10,n:'G5',len:2},{s:12,n:'E5',len:2,acc:1},{s:14,n:'D5',len:2}],
+      [{s:0,n:'E5',len:2,acc:1},{s:3,n:'B4',len:2},{s:6,n:'D5',len:2},{s:8,n:'E5',len:3,acc:1},{s:12,n:'G5',len:2},{s:14,n:'A5',len:2}],
+      [{s:0,n:'B5',len:2,acc:1},{s:3,n:'A5',len:2},{s:6,n:'G5',len:2},{s:8,n:'E5',len:2,acc:1},{s:12,n:'D5',len:2},{s:14,n:'E5',len:2}],
+      [{s:0,n:'G5',len:2,acc:1},{s:4,n:'A5',len:2},{s:8,n:'B5',len:3,acc:1},{s:12,n:'A5',len:2},{s:14,n:'G5',len:2}],
+      [{s:0,n:'C5',len:2,acc:1},{s:3,n:'E5',len:2},{s:6,n:'G5',len:2},{s:8,n:'C6',len:3,acc:1},{s:12,n:'B5',len:2},{s:14,n:'G5',len:2}],
+      [{s:0,n:'D5',len:2,acc:1},{s:3,n:'F#5',len:2},{s:6,n:'A5',len:2},{s:8,n:'D6',len:3,acc:1},{s:12,n:'B5',len:2},{s:14,n:'A5',len:2}],
+      [{s:0,n:'E5',len:1,acc:1},{s:2,n:'G5',len:1,acc:1},{s:4,n:'A5',len:1,acc:1},{s:6,n:'B5',len:1,acc:1},{s:8,n:'D6',len:2,acc:1},{s:12,n:'E6',len:4,acc:1}],
+      [{s:0,n:'E6',len:2,acc:1},{s:4,n:'D6',len:2,acc:1},{s:8,n:'B5',len:3,acc:1},{s:12,n:'G5',len:2},{s:14,n:'A5',len:2}]
+    ]),
+    bass: make([oct('E2','E3'),oct('E2','E3'),oct('C2','C3'),oct('D2','D3'),oct('C2','C3'),oct('D2','D3'),oct('B1','B2'),oct('E2','E3')]),
+    chime: make(Array.from({length: 8}, () => [])),
+    drums: make(Array.from({length: 8}, (_, b) => b === 6
+      ? Array.from({length: 16}, (_, s) => ({s, h: s % 4 === 0 ? ['K','S','O'] : ['S']}))
+      : [{s:0,h:['K','H']},{s:2,h:['O']},{s:4,h:['K','S']},{s:6,h:['O']},{s:8,h:['K','H']},{s:10,h:['O']},{s:12,h:['K','S']},{s:14,h:['O']},{s:15,h:['H']}]))
+  };
+})();
+
+const UrsusAudioEngine = (() => {
+  let ctx = null, bus = null, noiseBuf = null, timer = null, playing = false, muted = false;
+  let score = ALPINE_FUNK_SCORE, step = 0, nextT = 0, volMode = 'FULL';
+  const VOL = { FULL: 0.16, BACKGROUND: 0.08 };
+
+  function ensure(sharedCtx) {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = sharedCtx || new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    bus = ctx.createGain(); bus.gain.value = muted ? 0 : VOL[volMode]; bus.connect(ctx.destination);
+    const len = ctx.sampleRate * 0.8;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  function note(freq, dur, t0, type, peak, slideFrom) {
+    if (!ctx || !bus || !freq) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(slideFrom || freq, t0);
+    if (slideFrom) o.frequency.exponentialRampToValueAtTime(freq, t0 + 0.03);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function drum(code, t0) {
+    if (!ctx || !bus) return;
+    if (code === 'K') note(165, 0.14, t0, 'sine', 0.48, 42);
+    else if (code === 'S') {
+      note(215, 0.075, t0, 'triangle', 0.24, 110);
+      if (noiseBuf) {
+        const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.9;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.24, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
+        n.connect(bp); bp.connect(g); g.connect(bus); n.start(t0); n.stop(t0 + 0.11);
+      }
+    } else if (noiseBuf) {
+      const dur = code === 'O' ? 0.09 : 0.028;
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+      const g = ctx.createGain(); g.gain.setValueAtTime(code === 'O' ? 0.10 : 0.055, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      n.connect(hp); hp.connect(g); g.connect(bus); n.start(t0); n.stop(t0 + dur + 0.02);
+    }
+  }
+
+  function tick() {
+    if (!playing || !ctx) return;
+    while (nextT < ctx.currentTime + 0.11) {
+      const base = 60 / score.BPM / 4;
+      const d = score.SWING ? (step % 2 === 0 ? base * (1 + score.SWING) : base * (1 - score.SWING)) : base;
+      const l = score.lead[step], b = score.bass[step], ch = score.chime[step], dr = score.drums[step];
+      if (l) note(score.FREQ[l.n], Math.max(0.05, l.len * d * 0.85), nextT, score.ID === 'powderTechno' ? 'sawtooth' : 'square', l.acc ? 0.15 : 0.11);
+      if (b) note(score.FREQ[b.n], Math.max(0.04, b.len * d * 0.72), nextT, 'triangle', 0.28);
+      if (ch) note(score.FREQ[ch.n], 0.05, nextT, 'sine', 0.035);
+      if (dr) for (const h of dr.h) drum(h, nextT);
+      nextT += d;
+      step = (step + 1) % score.TOTAL;
+    }
+  }
+
+  function applyGain() {
+    if (!bus || !ctx) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(muted ? 0 : VOL[volMode], ctx.currentTime, 0.04);
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    step = 0;
+    if (bus && ctx) bus.gain.setValueAtTime(0, ctx.currentTime);
+  }
+
+  return {
+    unlockAudio: ensure,
+    playTrack(key, opts = {}) {
+      stop(); ensure(opts.sharedCtx); if (!ctx) return;
+      score = key === 'powderTechno' ? POWDER_SUMMIT_SCORE : ALPINE_FUNK_SCORE;
+      volMode = opts.volMode === 'BACKGROUND' ? 'BACKGROUND' : 'FULL';
+      applyGain(); step = 0; nextT = ctx.currentTime + 0.03; playing = true;
+      timer = setInterval(tick, 25);
+    },
+    stop,
+    fadeOut(sec = 1.0) {
+      if (!playing || !ctx || !bus) { stop(); return; }
+      bus.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + sec);
+      setTimeout(stop, Math.ceil(sec * 1000) + 40);
+    },
+    setVolumeMode(m) { if (VOL[m] !== undefined) { volMode = m; if (playing) applyGain(); } },
+    setMuted(m) { muted = !!m; if (playing) applyGain(); },
+    isPlaying: () => playing,
+    getStatus: () => ({ isPlaying: playing, trackId: score.ID, title: score.TITLE, bpm: score.BPM, currentStep: step, volMode })
+  };
+})();
+
+// ============================================================================
+// 5. WINTER SKI JUMP WEB AUDIO SFX & LIVE WIND/ICE ENGINE
+// ============================================================================
+const SkiAudio = (() => {
+  let ctx = null, master = null, muted = false, noiseBuf = null;
+  let windSrc = null, windFilter = null, windGain = null;
+
+  function ensureStarted() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.48; master.connect(ctx.destination);
+    const len = ctx.sampleRate * 1.5;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+    // Continuous wind/ice hiss modulated dynamically by jumper speed
+    windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+    windFilter = ctx.createBiquadFilter(); windFilter.type = 'bandpass'; windFilter.frequency.value = 600; windFilter.Q.value = 1.6;
+    windGain = ctx.createGain(); windGain.gain.value = 0.0;
+    windSrc.connect(windFilter); windFilter.connect(windGain); windGain.connect(master); windSrc.start();
+
+    UrsusAudioEngine.unlockAudio(ctx);
+    UrsusAudioEngine.setMuted(muted);
+  }
+
+  function tone(type, f1, f2, dur, vol = 0.16, delay = 0) {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t0);
+    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function noise(freq, q, dur, vol = 0.22, delay = 0) {
+    if (!ctx || muted || !noiseBuf) return;
+    const t0 = ctx.currentTime + delay;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  return {
+    ensureStarted,
+    getContext: () => ctx,
+    isMuted: () => muted,
+    toggleMute() {
+      ensureStarted(); muted = !muted;
+      if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.48, ctx.currentTime, 0.03);
+      UrsusAudioEngine.setMuted(muted);
+      const b = document.getElementById('btnAudio'); if (b) b.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+      const s = document.getElementById('txtSfx'); if (s) s.textContent = muted ? 'OFF' : 'ON';
+    },
+    setWindLevel(speedRatio, isAirborne) {
+      if (!ctx || !windGain || !windFilter) return;
+      const gTarget = muted ? 0 : Math.min(0.20, speedRatio * (isAirborne ? 0.16 : 0.11));
+      const fTarget = isAirborne ? (520 + speedRatio * 1100) : (1200 + speedRatio * 1650);
+      windGain.gain.setTargetAtTime(gTarget, ctx.currentTime, 0.06);
+      windFilter.frequency.setTargetAtTime(fTarget, ctx.currentTime, 0.06);
+    },
+    tap: (step) => { ensureStarted(); const f = [440, 659.25, 880][step % 3]; tone('square', f, f * 1.12, 0.055, 0.13); },
+    gatePush: () => { ensureStarted(); tone('triangle', 220, 110, 0.12, 0.22); noise(1100, 1.4, 0.12, 0.18); },
+    tunnelPop: () => { ensureStarted(); noise(850, 0.8, 0.24, 0.28); tone('sawtooth', 160, 420, 0.16, 0.14); },
+    lipLaunch: () => { ensureStarted(); tone('triangle', 190, 540, 0.22, 0.20); noise(1600, 1.2, 0.18, 0.16); },
+    cameraFlash: () => { ensureStarted(); noise(4200, 2.5, 0.03, 0.06); tone('square', 1900, 900, 0.02, 0.025); },
+    telemark: () => {
+      ensureStarted();
+      noise(1750, 1.4, 0.22, 0.22);
+      // Cowbells & cheer chime
+      [587.33, 880, 1174.66].forEach((f, i) => tone('square', f, f, 0.14, 0.10, i * 0.07));
+    },
+    stomp: () => { ensureStarted(); tone('sine', 120, 42, 0.18, 0.34); noise(980, 1.0, 0.22, 0.26); },
+    wipeout: () => { ensureStarted(); tone('sawtooth', 190, 40, 0.34, 0.30); noise(720, 0.9, 0.32, 0.34); tone('square', 380, 160, 0.12, 0.12, 0.05); },
+    thump: (s = 0.7) => { ensureStarted(); tone('sine', 95, 32, 0.16, 0.28 * s); noise(420, 1.2, 0.12, 0.18 * s); },
+    hayHit: () => { ensureStarted(); tone('triangle', 85, 28, 0.26, 0.36); noise(650, 1.1, 0.24, 0.26); },
+    cowbell: () => { ensureStarted(); tone('square', 540, 520, 0.09, 0.11); tone('square', 810, 780, 0.09, 0.07); },
+    typeTick: () => { tone('square', 740, 620, 0.02, 0.03); },
+    whistle: () => { ensureStarted(); tone('sine', 2680, 2810, 0.24, 0.15); },
+    victoryFanfare: () => {
+      ensureStarted();
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('square', f, f, 0.18, 0.13, i * 0.085));
+    }
+  };
+})();
+
+// ============================================================================
+// 6. BUFFALOHYDE CREATIVE 16-BIT SPLASH LOGO ENGINE (NO FOOTBALL LOGO!)
+// ============================================================================
+const BuffaloHydeLogoEngine = (() => {
+  const W = 360, H = 360;
+  const baseC = document.createElement('canvas'); baseC.width = W; baseC.height = H;
+  const bc = baseC.getContext('2d', { willReadFrequently: true });
+  const frameC = document.createElement('canvas'); frameC.width = W; frameC.height = H;
+  const fc = frameC.getContext('2d', { willReadFrequently: true });
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const SPARKS = [{x:285,y:153,p:0,c:'#FFF'},{x:180,y:85,p:1.4,c:'#FF9AA2'},{x:155,y:40,p:2.7,c:'#58F8F0'},{x:205,y:40,p:4.1,c:'#58F8F0'},{x:256,y:256,p:5.2,c:'#FFF'}];
+  let built = false;
+  const q5 = (v) => Math.round((Math.round((Math.max(0, Math.min(255, v)) / 255) * 31) / 31) * 255);
+  const poly = (c, pts, fill, stroke, lw = 2) => {
+    c.save(); c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+  const circ = (c, x, y, r, fill, stroke, lw = 2) => {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+  const petal = (c, x, y, a, len, w, fill, stroke, lw = 1.3) => {
+    c.save(); c.translate(x, y); c.rotate(a); c.beginPath();
+    c.moveTo(0, 0); c.bezierCurveTo(len*0.35,-w,len*0.85,-w*0.85,len,0); c.bezierCurveTo(len*0.85,w*0.85,len*0.35,w,0,0); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } c.restore();
+  };
+
+  function build() {
+    bc.clearRect(0, 0, W, H);
+    const sx = 180, sy = 126, sr = 104;
+    circ(bc, sx, sy, sr + 2, '#07090C');
+    bc.save(); bc.beginPath(); bc.moveTo(sx, sy); bc.arc(sx, sy, sr, Math.PI*0.5, Math.PI*1.5); bc.closePath(); bc.fillStyle = '#00A8A8'; bc.fill(); bc.restore();
+    bc.save(); bc.beginPath(); bc.moveTo(sx, sy); bc.arc(sx, sy, sr, -Math.PI*0.5, Math.PI*0.5); bc.closePath(); bc.fillStyle = '#B81D24'; bc.fill(); bc.restore();
+    const g = bc.createRadialGradient(sx, sy - 12, 10, sx, sy, sr - 6);
+    g.addColorStop(0, '#22262A'); g.addColorStop(1, '#101214');
+    circ(bc, sx, sy, sr - 6, g, '#090A0C', 1.5);
+
+    bc.save(); bc.beginPath(); bc.arc(sx, sy, sr - 7, 0, Math.PI * 2); bc.clip();
+    [{x:155,y:42},{x:205,y:42}].forEach(r => { circ(bc, r.x, r.y, 11, '#C82028', '#0D0F12', 1.2); circ(bc, r.x, r.y, 6.5, '#00A8A8'); circ(bc, r.x, r.y + 1, 3.2, '#262B2E'); });
+    [{x:102,y:132},{x:258,y:132}].forEach(d => { for (let i = 0; i < 10; i++) petal(bc, d.x, d.y, (i/10)*Math.PI*2, 15, 3.4, '#141618', '#C82028'); circ(bc, d.x, d.y, 4.8, '#141618', '#00A8A8', 1.3); });
+    [[-11,-10],[11,-10],[-11,10],[11,10]].forEach(([ox,oy]) => circ(bc, 180+ox, 88+oy, 13.5, '#384040', '#00A8A8', 2.2));
+    circ(bc, 180, 88, 9.5, '#C82028', '#0D0F12', 2);
+    bc.restore();
+
+    const bison = [[166,121],[184,108],[204,99],[225,99],[244,107],[260,121],[274,136],[292,148],[307,158],[315,169],[315,185],[307,198],[293,203],[286,217],[281,210],[275,215],[269,211],[265,232],[261,253],[262,261],[247,261],[235,244],[232,224],[228,229],[225,221],[194,212],[167,212],[184,241],[188,257],[172,257],[162,247],[144,212],[116,228],[104,235],[113,255],[116,263],[97,263],[85,242],[81,208],[75,218],[71,207],[78,183],[96,154],[111,136],[140,129]];
+    poly(bc, bison, '#07090C', '#07090C', 6.5);
+    poly(bc, bison, '#0C0E11', '#00A8A8', 4.2);
+    bc.save(); bc.beginPath(); bc.moveTo(bison[0][0], bison[0][1]);
+    for (let i = 1; i < bison.length; i++) bc.lineTo(bison[i][0], bison[i][1]); bc.closePath(); bc.clip();
+    bc.fillStyle = '#191E24'; bc.fillRect(68, 96, 155, 174);
+    bc.strokeStyle = '#00A8A8'; bc.lineWidth = 3;
+    bc.beginPath(); bc.moveTo(196,102); bc.lineTo(215,138); bc.lineTo(228,154); bc.lineTo(217,168); bc.lineTo(225,182); bc.lineTo(232,224); bc.stroke();
+    poly(bc, [[232,241],[243,247],[252,244],[263,256],[263,263],[246,263]], '#B8F0F0', '#00A8A8', 2.2);
+    bc.restore();
+    poly(bc, [[284,148],[291,159],[292,169],[285,173],[278,170],[275,161],[279,154]], '#C7F1EF', '#00A8A8', 2.4);
+
+    bc.save(); bc.textAlign = 'center'; bc.textBaseline = 'middle';
+    bc.font = 'bold 21px "Press Start 2P", monospace';
+    bc.fillStyle = '#07090C'; for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 3; oy++) bc.fillText('BUFFALOHYDE', 180+ox, 296+oy);
+    bc.fillStyle = '#AD1C21'; bc.fillText('BUFFALOHYDE', 180, 296);
+    bc.font = 'bold 12px "Press Start 2P", monospace';
+    bc.fillStyle = '#07090C'; for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) bc.fillText('CREATIVE', 180+ox, 325+oy);
+    bc.fillStyle = '#E8F4F4'; bc.fillText('CREATIVE', 180, 325);
+    bc.fillStyle = '#00A8A8'; bc.fillRect(68, 323, 34, 3); bc.fillStyle = '#AD1C21'; bc.fillRect(258, 323, 34, 3);
+    bc.restore();
+
+    const img = bc.getImageData(0, 0, W, H), d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i+3] < 128) { d[i+3] = 0; continue; }
+      d[i+3] = 255;
+      const thr = (BAYER[y&3][x&3] - 7.5) * 0.95;
+      d[i] = q5(d[i]+thr); d[i+1] = q5(d[i+1]+thr); d[i+2] = q5(d[i+2]+thr);
+    }
+    bc.putImageData(img, 0, 0);
+    built = true;
+  }
+
+  return {
+    buildMasterLogoSprite: build,
+    renderFrame(targetCtx, elapsed) {
+      if (!targetCtx) return;
+      if (!built) build();
+      fc.clearRect(0, 0, W, H);
+      fc.globalAlpha = Math.floor(Math.min(1, elapsed / 0.72) * 8) / 8;
+      fc.drawImage(baseC, 0, 0);
+      fc.globalAlpha = 1;
+      const periodic = (elapsed - 0.65) % 4.5;
+      if (elapsed > 0.65 && periodic >= 0 && periodic < 0.75) {
+        const pos = -140 + (periodic / 0.75) * 620;
+        fc.save(); fc.globalCompositeOperation = 'source-atop';
+        fc.fillStyle = 'rgba(220,255,252,0.34)';
+        fc.beginPath(); fc.moveTo(pos,0); fc.lineTo(pos+24,0); fc.lineTo(pos-136,H); fc.lineTo(pos-160,H); fc.closePath(); fc.fill();
+        fc.restore();
+      }
+      if (elapsed >= 0.72) {
+        for (const sp of SPARKS) {
+          if (Math.sin(elapsed * 3.2 + sp.p) > 0.65) {
+            fc.fillStyle = sp.c; fc.fillRect(sp.x-1, sp.y, 3, 1); fc.fillRect(sp.x, sp.y-1, 1, 3);
+          }
+        }
+      }
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.clearRect(0, 0, W, H);
+      targetCtx.drawImage(frameC, 0, 0);
+    }
+  };
+})();
+
+// ============================================================================
+// 7. PIXEL HELPERS, REGIONAL FLAGS, COWICHAN/NORDIC SWEATERS & PORTRAITS
+// ============================================================================
+function px(g, x, y, w, h, color) {
+  g.fillStyle = color;
+  g.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+}
+
+function drawRegionalFlag(g, flagType, x, y, w, h) {
+  const ox = Math.floor(x), oy = Math.floor(y), fw = Math.ceil(w), fh = Math.ceil(h);
+  px(g, ox, oy, fw, fh, '#090d16');
+  if (flagType === 'woodlands') {
+    const b = Math.floor(fh / 3);
+    px(g, ox, oy, fw, b, '#00843D');
+    px(g, ox, oy + b, fw, b, '#FF5500');
+    px(g, ox, oy + b * 2, fw, fh - b * 2, '#9E1B32');
+    px(g, ox, oy + b - 1, fw, 2, '#FFFFFF');
+    px(g, ox, oy + b * 2 - 1, fw, 2, '#FFFFFF');
+    // North Star
+    const cx = ox + Math.floor(fw * 0.5), cy = oy + Math.floor(fh * 0.5);
+    px(g, cx - 3, cy - 1, 7, 2, '#FFFFFF'); px(g, cx - 1, cy - 3, 2, 7, '#FFFFFF');
+  } else if (flagType === 'northeaster') {
+    px(g, ox, oy, fw, fh * 0.5, '#0B2265');
+    px(g, ox, oy + fh * 0.5, fw, fh * 0.5, '#002244');
+    // White cross
+    px(g, ox + Math.floor(fw * 0.36), oy, 4, fh, '#FFFFFF');
+    px(g, ox, oy + Math.floor(fh * 0.5) - 2, fw, 4, '#FFFFFF');
+    // 3 Tri-City stars
+    px(g, ox + 3, oy + 2, 3, 3, '#C60C30');
+    px(g, ox + fw - 7, oy + 2, 3, 3, '#FFB612');
+    px(g, ox + fw - 7, oy + fh - 5, 3, 3, '#C60C30');
+  } else if (flagType === 'plateau') {
+    px(g, ox, oy, fw, fh, '#16263E');
+    g.fillStyle = '#00A896';
+    g.beginPath(); g.moveTo(ox, oy + fh); g.lineTo(ox + fw * 0.5, oy + fh * 0.2); g.lineTo(ox + fw, oy + fh); g.closePath(); g.fill();
+    g.fillStyle = '#FF5964';
+    g.beginPath(); g.moveTo(ox + fw * 0.2, oy + fh); g.lineTo(ox + fw * 0.5, oy + fh * 0.45); g.lineTo(ox + fw * 0.8, oy + fh); g.closePath(); g.fill();
+    px(g, ox + fw * 0.5 - 3, oy + 2, 6, 5, '#FFCA3A');
+  } else if (flagType === 'pacific') {
+    const b = Math.floor(fh / 3);
+    px(g, ox, oy, fw, b, '#007791');
+    px(g, ox, oy + b, fw, b, '#FFFFFF');
+    px(g, ox, oy + b * 2, fw, fh - b * 2, '#004B35');
+    // Crimson bear/evergreen center
+    px(g, ox + fw * 0.5 - 3, oy + b + 1, 6, Math.max(3, b - 2), '#AA0000');
+  } else if (flagType === 'southern') {
+    const hoist = Math.floor(fw * 0.34);
+    px(g, ox, oy, hoist, fh, '#4B92DB');
+    px(g, ox + hoist, oy, fw - hoist, Math.floor(fh / 2), '#FFB612');
+    px(g, ox + hoist, oy + Math.floor(fh / 2), fw - hoist, Math.ceil(fh / 2), '#C8102E');
+    px(g, ox + Math.floor(hoist * 0.5) - 2, oy + Math.floor(fh * 0.5) - 2, 4, 4, '#FFFFFF');
+  } else {
+    px(g, ox, oy, fw, fh, '#4B2E83');
+    g.fillStyle = '#00A3E0';
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + fw * 0.65, oy); g.lineTo(ox + fw * 0.2, oy + fh); g.lineTo(ox, oy + fh); g.closePath(); g.fill();
+    g.fillStyle = '#FF4D8D';
+    g.beginPath(); g.moveTo(ox + fw, oy); g.lineTo(ox + fw, oy + fh); g.lineTo(ox + fw * 0.55, oy + fh); g.closePath(); g.fill();
+    px(g, ox + fw * 0.5 - 3, oy + fh * 0.5 - 2, 6, 4, '#FFB612');
+  }
+  g.strokeStyle = 'rgba(9,13,22,0.75)'; g.lineWidth = 1; g.strokeRect(ox + 0.5, oy + 0.5, fw - 1, fh - 1);
+}
+
+// Knit Cowichan / Nordic Heavy Wool Sweater Pattern Renderer
+function drawWoolSweaterPattern(g, t, x, y, w, h) {
+  px(g, x, y, w, h, t.sweaterBase);
+  // Chunky knit rib collar & hem
+  px(g, x, y, w, Math.max(2, h * 0.14), t.sweaterAccent1);
+  px(g, x, y + h - Math.max(2, h * 0.15), w, Math.max(2, h * 0.15), t.sweaterAccent2);
+
+  const midY = y + h * 0.45;
+  if (t.knitStyle === 'woodlands') {
+    // Bold evergreen pine trees + North Star blaze-orange band
+    px(g, x, midY - 2, w, 5, '#FF5500');
+    for (let tx = x + 2; tx < x + w - 4; tx += 7) {
+      g.fillStyle = '#00843D';
+      g.beginPath(); g.moveTo(tx + 3, midY - 6); g.lineTo(tx, midY + 4); g.lineTo(tx + 6, midY + 4); g.closePath(); g.fill();
+    }
+    px(g, x + w * 0.5 - 2, y + h * 0.24, 4, 4, '#FF5500');
+  } else if (t.knitStyle === 'northeaster') {
+    // Thick snowflake & gold star cable bands
+    px(g, x, midY - 2, w, 4, '#FFB612');
+    for (let sx = x + 2; sx < x + w - 3; sx += 6) {
+      px(g, sx, midY - 5, 3, 2, '#FFFFFF');
+      px(g, sx + 1, midY - 6, 1, 4, '#FFFFFF');
+      px(g, sx, midY + 4, 3, 2, '#C60C30');
+    }
+  } else if (t.knitStyle === 'plateau') {
+    // Jagged mountain-peak + sunburst motifs
+    g.fillStyle = '#00A896';
+    g.beginPath(); g.moveTo(x, midY + 5); g.lineTo(x + w * 0.28, midY - 6); g.lineTo(x + w * 0.52, midY + 1); g.lineTo(x + w * 0.78, midY - 7); g.lineTo(x + w, midY + 5); g.closePath(); g.fill();
+    px(g, x, midY + 4, w, 3, '#FFCA3A');
+  } else if (t.knitStyle === 'pacific') {
+    // Authentic eagle-and-salmon knit bands on cedar cardigan
+    px(g, x, midY - 3, w, 6, '#FFFFFF');
+    px(g, x + 2, midY - 1, w - 4, 2, '#007791');
+    for (let ex = x + 3; ex < x + w - 4; ex += 8) {
+      px(g, ex, midY - 2, 4, 2, '#004B35');
+      px(g, ex + 1, midY + 1, 3, 1, '#5C3A21');
+    }
+    px(g, x + w * 0.5 - 1, y, 2, h, '#FFFFFF'); // cardigan front placket
+  } else if (t.knitStyle === 'southern') {
+    // Lone-star & red/gold ridge stripes
+    px(g, x, midY - 3, w, 4, '#C8102E');
+    px(g, x, midY + 1, w, 3, '#FFB612');
+    px(g, x + w * 0.5 - 3, midY - 5, 6, 6, '#FFFFFF');
+  } else {
+    // Tropical purple/teal/pink palm & fleur-de-lis snowflakes
+    px(g, x, midY - 3, w, 4, '#00A3E0');
+    px(g, x, midY + 1, w, 4, '#FF4D8D');
+    for (let px0 = x + 2; px0 < x + w - 3; px0 += 7) {
+      px(g, px0 + 1, midY - 6, 2, 5, '#FFB612');
+      px(g, px0, midY - 6, 4, 2, '#00A896');
+    }
+  }
+}
+
+// Grizz Hacksaw & Jean-Baptiste Bernard Co-Broadcast Portraits
+function drawCommentatorPortrait(g, x, y, sz, who, nowSec) {
+  const s = Math.max(2, Math.floor(sz / 24));
+  px(g, x, y, sz, sz, '#0b192e');
+  px(g, x + 2, y + 2, sz - 4, sz - 4, who === 'GRIZZ' ? '#1d3557' : '#2f1940');
+  const cx = x + Math.floor(sz * 0.5), by = y + sz - 2, bob = Math.sin(nowSec * 14) > 0 ? 1 : 0;
+
+  if (who === 'GRIZZ') {
+    // Crimson blazer, white shirt & gold tie
+    px(g, cx - 10*s, by - 8*s, 20*s, 8*s, '#090d16');
+    px(g, cx - 9*s, by - 7*s, 18*s, 7*s, '#c92a2a');
+    px(g, cx - 3*s, by - 7*s, 6*s, 7*s, '#ffffff');
+    px(g, cx - 1*s, by - 6*s, 2*s, 6*s, '#ffd166');
+    px(g, cx - 7*s, by - 18*s, 14*s, 11*s, '#090d16');
+    px(g, cx - 6*s, by - 17*s, 12*s, 10*s, '#f1c27d');
+    // Silver hair & gold headset
+    px(g, cx - 7*s, by - 21*s, 14*s, 5*s, '#6c757d');
+    px(g, cx - 7*s, by - 20*s, 14*s, 1*s, '#090d16');
+    px(g, cx - 9*s, by - 16*s, 3*s, 6*s, '#090d16'); px(g, cx - 8*s, by - 15*s, 2*s, 4*s, '#ffd166');
+    px(g, cx + 6*s, by - 16*s, 3*s, 6*s, '#090d16'); px(g, cx + 6*s, by - 15*s, 2*s, 4*s, '#ffd166');
+    // Glasses w/ cyan glint
+    px(g, cx - 5*s, by - 15*s, 4*s, 3*s, '#090d16'); px(g, cx + 1*s, by - 15*s, 4*s, 3*s, '#090d16');
+    px(g, cx - 4*s, by - 15*s, 2*s, 1*s, '#7be8ff'); px(g, cx + 2*s, by - 15*s, 2*s, 1*s, '#7be8ff');
+    // Handlebar mustache & boom mic
+    px(g, cx - 4*s, by - 11*s, 8*s, 2*s, '#343a40');
+    px(g, cx - 5*s, by - 10*s, 2*s, 2*s, '#343a40'); px(g, cx + 3*s, by - 10*s, 2*s, 2*s, '#343a40');
+    px(g, cx - 2*s, by - 9*s, 4*s, (1 + bob)*s, '#660708');
+    px(g, cx + 6*s, by - 12*s, 1*s, 3*s, '#adb5bd'); px(g, cx + 2*s, by - 9*s, 5*s, 1.5*s, '#adb5bd');
+  } else {
+    // Jean-Baptiste Bernard: Royal-blue GDBC blazer, cozy red knit tuque & jovial dark beard/mustache!
+    px(g, cx - 10*s, by - 8*s, 20*s, 8*s, '#090d16');
+    px(g, cx - 9*s, by - 7*s, 18*s, 7*s, '#0b3d91');
+    px(g, cx - 3*s, by - 7*s, 6*s, 7*s, '#f8fafc');
+    px(g, cx - 1*s, by - 6*s, 2*s, 6*s, '#e63946');
+    px(g, cx - 7*s, by - 17*s, 14*s, 10*s, '#090d16');
+    px(g, cx - 6*s, by - 16*s, 12*s, 9*s, '#ecc19c');
+    // Classic French-Canadian crimson knit tuque + pom-pom
+    px(g, cx - 7*s, by - 21*s, 14*s, 5*s, '#c60c30');
+    px(g, cx - 7*s, by - 17*s, 14*s, 2*s, '#ffffff');
+    px(g, cx - 2*s, by - 23*s, 4*s, 2*s, '#ffffff');
+    // Warm headset + beaming eyes + jaunty mustache & beard
+    px(g, cx - 8*s, by - 15*s, 2*s, 4*s, '#7be8ff'); px(g, cx + 6*s, by - 15*s, 2*s, 4*s, '#7be8ff');
+    px(g, cx - 4*s, by - 14*s, 2*s, 2*s, '#090d16'); px(g, cx + 2*s, by - 14*s, 2*s, 2*s, '#090d16');
+    px(g, cx - 4*s, by - 11*s, 8*s, 2*s, '#3b2416');
+    px(g, cx - 2*s, by - 9*s, 4*s, (1 + bob)*s, '#fff');
+    px(g, cx - 6*s, by - 12*s, 1*s, 3*s, '#cbd5e1'); px(g, cx - 6*s, by - 9*s, 4*s, 1.5*s, '#cbd5e1');
+  }
+}
+
+// Crisp Scout Preview Renderers
+function renderJumperPreview(team) {
+  const c = document.getElementById('previewJumperCanvas'); if (!c) return;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = c.width, h = c.height;
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0c2340'); bg.addColorStop(0.65, '#1d4f7a'); bg.addColorStop(1, '#ccefff');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  // Subtle alpine peak silhouettes
+  g.fillStyle = '#133154';
+  g.beginPath(); g.moveTo(0, h - 22); g.lineTo(54, 46); g.lineTo(118, h - 22); g.lineTo(178, 34); g.lineTo(240, h - 22); g.lineTo(w, 56); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+  px(g, 0, h - 22, w, 22, '#e6f5ff'); px(g, 0, h - 22, w, 3, '#fff');
+
+  // Regional Flag flying high right side
+  px(g, 166, 20, 4, h - 42, '#475569');
+  drawRegionalFlag(g, team.flagType, 170, 22, 86, 52);
+  g.fillStyle = '#ffd166'; g.font = 'bold 10px "Press Start 2P", monospace'; g.textAlign = 'center';
+  g.fillText(`BIB #${team.bib}`, 213, 94);
+
+  // Skier waist-up Cowichan / Nordic wool portrait
+  const cx = 82, by = h - 10;
+  // Crossed vintage skis leaning behind shoulder
+  g.save(); g.translate(cx - 24, by - 46); g.rotate(-0.22);
+  px(g, -4, -44, 8, 86, '#090d16'); px(g, -3, -42, 6, 82, '#8b4513'); px(g, -3, -42, 6, 8, team.helmetMain);
+  g.restore();
+
+  // Wool trousers & knit sweater torso
+  px(g, cx - 26, by - 16, 52, 18, '#090d16'); px(g, cx - 24, by - 14, 48, 16, team.trousers);
+  px(g, cx - 30, by - 64, 60, 50, '#090d16');
+  drawWoolSweaterPattern(g, team, cx - 28, by - 62, 56, 46);
+  // Wool sleeves
+  px(g, cx - 42, by - 60, 14, 38, '#090d16'); px(g, cx - 40, by - 58, 10, 34, team.sweaterBase); px(g, cx - 40, by - 36, 10, 5, team.sweaterAccent1);
+  px(g, cx + 28, by - 60, 14, 38, '#090d16'); px(g, cx + 30, by - 58, 10, 34, team.sweaterBase); px(g, cx + 30, by - 36, 10, 5, team.sweaterAccent2);
+  // Gloves
+  px(g, cx - 40, by - 26, 10, 9, '#090d16'); px(g, cx - 39, by - 25, 8, 7, '#1e293b');
+  px(g, cx + 30, by - 26, 10, 9, '#090d16'); px(g, cx + 31, by - 25, 8, 7, '#1e293b');
+
+  // Neck & Head w/ Vintage Ski Helmet + Goggles
+  px(g, cx - 17, by - 96, 34, 32, '#090d16'); px(g, cx - 15, by - 94, 30, 28, team.skin);
+  px(g, cx - 18, by - 102, 36, 16, '#090d16'); px(g, cx - 16, by - 100, 32, 13, team.helmetMain);
+  px(g, cx - 4, by - 100, 8, 13, team.helmetStripe);
+  // Leather chinstrap
+  px(g, cx - 14, by - 78, 3, 12, '#4a2e16'); px(g, cx + 11, by - 78, 3, 12, '#4a2e16');
+  // Retro amber ski goggles pushed cleanly across forehead/eyes
+  px(g, cx - 16, by - 90, 32, 9, '#090d16'); px(g, cx - 14, by - 88, 28, 5, '#ffb703');
+  px(g, cx - 12, by - 88, 10, 2, '#fff3b0'); px(g, cx + 2, by - 88, 10, 2, '#fff3b0');
+  // Determined grin & eyebrows
+  px(g, cx - 6, by - 74, 12, 3, '#4a1812'); px(g, cx - 5, by - 73, 10, 1, '#fff');
+}
+
+function renderVenuePreview(venue) {
+  const c = document.getElementById('previewVenueCanvas'); if (!c) return;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = c.width, h = c.height;
+  // Distinct venue atmosphere
+  if (venue.id === 'rocky') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#3b82f6');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0f172a'; g.beginPath(); g.moveTo(0, h); g.lineTo(60, 26); g.lineTo(135, 62); g.lineTo(220, 18); g.lineTo(w, 60); g.lineTo(w, h); g.closePath(); g.fill();
+    px(g, 198, 54, 16, 22, '#334155'); px(g, 200, 42, 12, 12, '#ff6b00'); // Oil barrel fire!
+    px(g, 8, 8, 88, 16, '#ffd166'); g.fillStyle = '#111'; g.font = 'bold 8px "Press Start 2P", monospace'; g.fillText('X-AIR 97', 16, 19);
+  } else if (venue.id === 'cascadia') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#134e4a'); bg.addColorStop(0.6, '#476a75'); bg.addColorStop(1, '#cbd5e1');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    // Concrete 1987 ABICS Tower
+    px(g, 36, 18, 22, 62, '#64748b'); px(g, 40, 22, 14, 54, '#94a3b8');
+    px(g, 18, 10, 62, 12, '#004B35'); g.fillStyle = '#fff'; g.font = 'bold 6px "Press Start 2P", monospace'; g.fillText('ABICS 87', 24, 19);
+    // Misty evergreens
+    for (let tx = 150; tx < w; tx += 22) { g.fillStyle = '#0f3828'; g.beginPath(); g.moveTo(tx, h - 18); g.lineTo(tx + 9, 44); g.lineTo(tx + 18, h - 18); g.closePath(); g.fill(); }
+  } else if (venue.id === 'appalachian') {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#312e81'); bg.addColorStop(0.55, '#c2410c'); bg.addColorStop(1, '#fdba74');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    // Rustic timber A-frame lodge w/ glowing amber windows
+    g.fillStyle = '#5c3419'; g.beginPath(); g.moveTo(170, h - 18); g.lineTo(212, 34); g.lineTo(256, h - 18); g.closePath(); g.fill();
+    px(g, 200, 64, 24, 22, '#ffd166'); px(g, 208, 64, 2, 22, '#5c3419');
+    px(g, 142, h - 24, 14, 6, '#57534e'); px(g, 145, h - 32, 8, 8, '#ff7a00'); // Firepit!
+  } else {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#090d24'); bg.addColorStop(1, '#1e3a8a');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    // Manhattan skyscraper skyline
+    [[140,34,26],[172,18,32],[210,40,22],[238,24,30]].forEach(([bx,by,bw]) => {
+      px(g, bx, by, bw, h - by, '#0f172a');
+      for (let wy = by + 6; wy < h - 24; wy += 9) for (let wx = bx + 4; wx < bx + bw - 5; wx += 7) px(g, wx, wy, 3, 4, '#ffe066');
+    });
+    // Covered refrigerated snow-tunnel tube!
+    px(g, 0, 32, 92, 26, '#94a3b8'); px(g, 0, 36, 86, 18, '#0ea5e9');
+    px(g, 82, 30, 12, 30, '#e2e8f0');
+  }
+
+  // Mini side-profile slope graphic illustrating actual hill shape!
+  g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath();
+  for (let i = 0; i <= 50; i++) {
+    const wx = 158 + (i / 50) * 2060;
+    const sy = getHillSurface(wx, venue).y;
+    const sx = (i / 50) * w;
+    const py = 18 + (sy / 1060) * (h - 24);
+    if (i === 0) g.moveTo(sx, py); else g.lineTo(sx, py);
+  }
+  g.stroke();
+  g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = 'rgba(220,242,255,0.28)'; g.fill();
+}
+
+// ============================================================================
+// 8. GAME STATE, HEAT MANAGEMENT & LIVE BROADCAST COMMENTARY GENERATOR
+// ============================================================================
+const game = {
+  phase: 'SPLASH', // SPLASH | SETUP | INTRO_CUTSCENE | BAR_INPUT | NPC_READY | INRUN | FLIGHT | LANDED_GLIDE | WIPEOUT_RAGDOLL | RUN_RESULT | PODIUM | END_WRAP
+  splashElapsed: 0,
+  splashPromptShown: false,
+  selectedTeamId: 0,
+  selectedVenueId: 0,
+  totalRounds: 1, // 1 = 1-Jump Heat, 2 = 2-Round Final
+  autoNpc: false,
+  fastFwd: false,
+  introStage: 0,
+  introElapsed: 0,
+  introLastChars: 0,
+  endElapsed: 0,
+  endLastChars: 0,
+  // Heat Roster & Standings
+  startOrder: [],
+  runIndex: 0, // 0..totalJumps-1
+  standings: {}, // teamId -> { team, runs: [], bestDist, totalPts, lastDist, lastPts }
+  activeTeam: null,
+  isPlayerRun: true,
+  windMs: 0.6,
+  // Triple-Tap Meter State
+  meterStep: 0,
+  meterPos: 0,
+  meterDir: 1,
+  meterReturnSpeed: 0.85,
+  lockedSpd: 0.85,
+  lockedAcc: 0.90,
+  // Continuous Physics Jumper State
+  skier: null,
+  debris: [], // Yard-sale detached skis & poles!
+  particles: [],
+  flashes: [],
+  snowFlakes: [],
+  pigeons: [],
+  hayOffset: 0,
+  hayShake: 0,
+  cam: { x: 400, y: 340, zoom: 1.0 },
+  shake: 0,
+  runTimer: 0,
+  maxAirY: 0,
+  touchdownX: 0,
+  touchdownDistM: 0,
+  landingOutcome: '', // 'TELEMARK' | 'STOMP' | 'WIPEOUT'
+  tunnelBurstDone: false,
+  simScale: 1.0,
+  approachSlowActive: false,
+  landingSlowTimer: 0,
+  pendingCard: null,
+  podiumRigs: []
+};
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const snesBuf = document.createElement('canvas');
+const sCtx = snesBuf.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+sCtx.imageSmoothingEnabled = false;
+
+function getVenue() { return VENUES[wrap(game.selectedVenueId, VENUES.length)]; }
+
+function initSnowAndPigeons() {
+  game.snowFlakes = Array.from({ length: 85 }, () => ({
+    x: Math.random() * WORLD.W,
+    y: Math.random() * WORLD.H,
+    sz: Math.random() < 0.35 ? 3 : 2,
+    vy: 28 + Math.random() * 45,
+    vx: 10 + Math.random() * 20
+  }));
+  resetPigeons();
+}
+
+function resetPigeons() {
+  game.pigeons = Array.from({ length: 9 }, (_, i) => ({
+    x: 680 + (i % 5) * 32 + Math.random() * 14,
+    y: 446 - Math.floor(i / 5) * 18 + Math.random() * 8,
+    vx: 0, vy: 0, scared: false, wing: Math.random() * 6
+  }));
+}
+
+function buildHeatOrder() {
+  game.standings = {};
+  SKI_TEAMS.forEach(t => {
+    game.standings[t.id] = { team: t, runs: [], bestDist: 0, totalPts: 0, lastDist: 0, lastPts: 0 };
+  });
+
+  // Shuffle NPCs, place user cleanly in slot #4 (0-indexed 3) so NPCs set targets & chase afterward!
+  const npcs = SKI_TEAMS.map(t => t.id).filter(id => id !== game.selectedTeamId);
+  for (let i = npcs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [npcs[i], npcs[j]] = [npcs[j], npcs[i]];
+  }
+  const r1 = [npcs[0], npcs[1], npcs[2], game.selectedTeamId, npcs[3], npcs[4]];
+  game.startOrder = game.totalRounds === 2 ? [...r1, ...r1.slice().reverse()] : r1;
+  game.runIndex = 0;
+  renderHeatStandingsUI();
+}
+
+function getSortedStandings() {
+  return Object.values(game.standings).sort((a, b) => {
+    if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+    return b.bestDist - a.bestDist;
+  });
+}
+
+function renderHeatStandingsUI() {
+  const rows = document.getElementById('heatTableRows');
+  if (!rows) return;
+  const sorted = getSortedStandings();
+  const title = document.getElementById('heatTableTitle');
+  if (title) title.textContent = game.totalRounds === 2 ? `FINAL (${game.runIndex}/${game.startOrder.length})` : `HEAT TABLE (${Math.min(6, game.runIndex)}/6)`;
+  rows.innerHTML = '';
+
+  sorted.forEach((entry, idx) => {
+    const r = document.createElement('div');
+    const isAct = game.activeTeam && entry.team.id === game.activeTeam.id;
+    const isP1 = entry.team.id === game.selectedTeamId;
+    r.className = 'heat-row' + (isAct ? ' is-active' : '') + (isP1 ? ' is-player' : '') + (idx === 0 && entry.totalPts > 0 ? ' is-leader' : '');
+
+    const rankEl = document.createElement('span'); rankEl.className = 'heat-rank'; rankEl.textContent = String(idx + 1);
+    const fl = document.createElement('canvas'); fl.className = 'heat-mini-flag'; fl.width = 16; fl.height = 10;
+    drawRegionalFlag(fl.getContext('2d'), entry.team.flagType, 0, 0, 16, 10);
+    const nm = document.createElement('span'); nm.className = 'heat-tname'; nm.textContent = entry.team.code + (isP1 ? '★' : '');
+    const ds = document.createElement('span'); ds.className = 'heat-dist'; ds.textContent = entry.runs.length ? `${entry.bestDist.toFixed(0)}m` : '--';
+    const pt = document.createElement('span'); pt.className = 'heat-pts'; pt.textContent = entry.runs.length ? entry.totalPts.toFixed(1) : '--';
+    r.append(rankEl, fl, nm, ds, pt);
+    rows.appendChild(r);
+  });
+}
+
+function updateTopScorebug() {
+  if (!game.activeTeam) return;
+  const v = getVenue();
+  const fg = document.getElementById('hudFlagSwatch').getContext('2d');
+  fg.imageSmoothingEnabled = false;
+  drawRegionalFlag(fg, game.activeTeam.flagType, 0, 0, 24, 15);
+  document.getElementById('hudJumperName').textContent = `${game.activeTeam.jumper} (${game.activeTeam.code})`;
+  const chip = document.getElementById('hudRoleChip');
+  chip.textContent = game.isPlayerRun ? '1P' : 'CPU';
+  chip.className = 'role-chip ' + (game.isPlayerRun ? 'is-p1' : 'is-cpu');
+  document.getElementById('hudVenueShort').textContent = v.shortName;
+  document.getElementById('hudRunNum').textContent = `${game.runIndex + 1} / ${game.startOrder.length}`;
+  document.getElementById('hudWind').textContent = `${game.windMs >= 0 ? '+' : ''}${game.windMs.toFixed(1)} m/s`;
+}
+
+// ============================================================================
+// 9. ARTICULATED SKIER SKELETON & ALWAYS-ATTACHED RAGDOLL YARD-SALE PHYSICS
+// ============================================================================
+function createSkier(team, x, venue) {
+  const s = getHillSurface(x, venue);
+  return {
+    team, x, y: s.y, vx: 0, vy: 0,
+    torsoAngle: 0.4, bodyOmega: 0,
+    pose: 'BAR', // BAR | TUCK | FLIGHT | TELEMARK | STOMP | STOP | RAGDOLL | CELEBRATE
+    skiAngle: Math.atan(s.slopeDyDx),
+    headTilt: 0, armL: -0.7, armR: -0.7, foreL: 0.3, foreR: 0.3,
+    thighL: 0.35, thighR: 0.35, shinL: -0.5, shinR: -0.5,
+    dHead: 0, dArmL: 0, dArmR: 0, dThighL: 0, dThighR: 0, dShinL: 0, dShinR: 0,
+    hasSkis: true, hasPoles: true,
+    wobblePhase: 0,
+    recoveryTimer: 0,
+    stopDustDone: false,
+    celebrateTimer: 0,
+    holdingSkis: false,
+    medalRank: 0,
+    joints: null
+  };
+}
+
+function computeSkierJoints(sk) {
+  const hipX = sk.x;
+  const hipY = sk.y - (sk.pose === 'TUCK' ? 19 : (sk.pose === 'TELEMARK' ? 23 : (sk.pose === 'RAGDOLL' ? 14 : 28)));
+  const ta = sk.torsoAngle;
+  const shX = hipX + Math.sin(ta) * 20;
+  const shY = hipY - Math.cos(ta) * 20;
+  const headX = shX + Math.sin(ta + sk.headTilt) * 11;
+  const headY = shY - Math.cos(ta + sk.headTilt) * 11;
+
+  const uA = 12, fA = 11, thL = 13, shL = 13;
+  const angAL = ta + sk.armL, angAR = ta + sk.armR;
+  const elL = { x: shX + Math.sin(angAL) * uA, y: shY + Math.cos(angAL) * uA };
+  const hL = { x: elL.x + Math.sin(angAL + sk.foreL) * fA, y: elL.y + Math.cos(angAL + sk.foreL) * fA };
+  const elR = { x: shX + Math.sin(angAR) * uA, y: shY + Math.cos(angAR) * uA };
+  const hR = { x: elR.x + Math.sin(angAR + sk.foreR) * fA, y: elR.y + Math.cos(angAR + sk.foreR) * fA };
+
+  // Legs rotate cleanly opposite the torso so they never collapse under it in ragdoll!
+  const legLAng = sk.thighL - ta, legRAng = sk.thighR - ta;
+  const kL = { x: hipX + Math.sin(legLAng) * thL, y: hipY + Math.cos(legLAng) * thL };
+  const fL = { x: kL.x + Math.sin(legLAng + sk.shinL) * shL, y: kL.y + Math.cos(legLAng + sk.shinL) * shL };
+  const kR = { x: hipX + Math.sin(legRAng) * thL, y: hipY + Math.cos(legRAng) * thL };
+  const fR = { x: kR.x + Math.sin(legRAng + sk.shinR) * shL, y: kR.y + Math.cos(legRAng + sk.shinR) * shL };
+
+  sk.joints = { hipX, hipY, shX, shY, headX, headY, elL, hL, elR, hR, kL, fL, kR, fR };
+  return sk.joints;
+}
+
+function triggerYardSaleWipeout(sk, venue) {
+  sk.pose = 'RAGDOLL';
+  sk.hasSkis = false;
+  sk.hasPoles = false;
+  sk.vy = -160;
+  sk.vx = Math.max(255, sk.vx * 0.96);
+  sk.bodyOmega = 7.4;
+  sk.dArmL = 9; sk.dArmR = -9; sk.dThighL = 6; sk.dThighR = -6;
+  SkiAudio.wipeout();
+  spawnSnowBurst(sk.x, sk.y, 26, '#ffffff');
+  game.shake = 12;
+
+  // Launch yard-sale skis & poles independently down the landing slope!
+  const j = sk.joints;
+  game.debris = [
+    { type: 'SKI', col: sk.team.helmetMain, x: sk.x - 4, y: sk.y - 6, vx: sk.vx * 1.18 + 30, vy: -245, a: 0.3, va: 8.5, settled: false },
+    { type: 'SKI', col: sk.team.sweaterAccent1, x: sk.x + 8, y: sk.y - 10, vx: sk.vx * 0.92 - 20, vy: -290, a: -0.5, va: -10.2, settled: false },
+    { type: 'POLE', col: '#1e293b', x: j.hL.x, y: j.hL.y, vx: sk.vx * 1.05 + 45, vy: -275, a: 0.8, va: 12.0, settled: false },
+    { type: 'POLE', col: '#1e293b', x: j.hR.x, y: j.hR.y, vx: sk.vx * 0.78 - 35, vy: -230, a: -0.6, va: -11.0, settled: false }
+  ];
+  return venue;
+}
+
+function stepSkierRagdoll(sk, dt, venue) {
+  sk.vy += 680 * dt;
+  sk.x += sk.vx * dt;
+  sk.y += sk.vy * dt;
+  sk.torsoAngle += sk.bodyOmega * dt;
+
+  const surf = getHillSurface(sk.x, venue);
+  if (sk.y >= surf.y) {
+    const impact = Math.abs(sk.vy);
+    sk.y = surf.y;
+    if (impact > 90) {
+      SkiAudio.thump(Math.min(1, impact / 320));
+      spawnSnowBurst(sk.x, sk.y, 8, '#eef9ff');
+      game.shake = Math.max(game.shake, Math.min(7, impact / 55));
+    }
+    // Slide along slope with heavy damped thuds (not endless bouncy ball!)
+    const tangent = Math.atan(surf.slopeDyDx);
+    const speed = Math.hypot(sk.vx, Math.max(0, sk.vy)) * (surf.zone === 'OUTRUN' ? 0.82 : 0.96);
+    sk.vx = Math.max(0, Math.cos(tangent) * speed - (surf.zone === 'OUTRUN' ? 160 * dt : 0));
+    sk.vy = Math.sin(tangent) * sk.vx * 0.4;
+    sk.bodyOmega = surf.zone === 'OUTRUN' ? sk.bodyOmega * Math.pow(0.08, dt) : Math.max(2.2, sk.vx * 0.022);
+    if (sk.vx < 32 && surf.zone === 'OUTRUN') {
+      sk.vx = 0; sk.bodyOmega = 0;
+      const flat = sk.torsoAngle >= 0 ? Math.PI * 0.47 : -Math.PI * 0.47;
+      sk.torsoAngle += (flat - sk.torsoAngle) * Math.min(1, dt * 7);
+    }
+  }
+
+  // Hay Bale Crash Barrier!
+  if (sk.x >= WORLD.HAY_X - 18) {
+    sk.x = WORLD.HAY_X - 18;
+    if (Math.abs(sk.vx) > 60) {
+      SkiAudio.hayHit();
+      game.hayShake = 1.0;
+      game.hayOffset = 10;
+      spawnStrawBurst(WORLD.HAY_X, WORLD.OUTRUN_Y - 14, 18);
+      game.shake = 10;
+    }
+    sk.vx = 0; sk.vy = 0; sk.bodyOmega *= 0.15;
+    sk.torsoAngle += ((Math.PI * 0.42) - sk.torsoAngle) * Math.min(1, dt * 9);
+  }
+
+  // Keep limbs attached & swinging wildly via spring-damper math
+  const damp = Math.pow(0.10, dt);
+  const spr = (v, dv, tgt, k) => {
+    const ndv = (dv + (tgt - v) * k * dt) * damp;
+    return [v + ndv * dt, ndv];
+  };
+  [sk.headTilt, sk.dHead] = spr(sk.headTilt, sk.dHead, -sk.bodyOmega * 0.06, 20);
+  [sk.armL, sk.dArmL] = spr(sk.armL, sk.dArmL, -0.55, 16);
+  [sk.armR, sk.dArmR] = spr(sk.armR, sk.dArmR, 0.55, 16);
+  [sk.thighL, sk.dThighL] = spr(sk.thighL, sk.dThighL, -0.25, 18);
+  [sk.thighR, sk.dThighR] = spr(sk.thighR, sk.dThighR, 0.28, 18);
+  [sk.shinL, sk.dShinL] = spr(sk.shinL, sk.dShinL, 0.22, 22);
+  [sk.shinR, sk.dShinR] = spr(sk.shinR, sk.dShinR, 0.18, 22);
+  sk.headTilt = Math.max(-0.5, Math.min(0.5, sk.headTilt));
+  computeSkierJoints(sk);
+}
+
+function stepDebris(dt, venue) {
+  for (const d of game.debris) {
+    if (d.settled) continue;
+    d.vy += 650 * dt;
+    d.x += d.vx * dt; d.y += d.vy * dt; d.a += d.va * dt;
+    const surf = getHillSurface(d.x, venue);
+    if (d.y >= surf.y - 2) {
+      d.y = surf.y - 2;
+      d.vy = Math.abs(d.vy) > 100 ? -d.vy * 0.25 : 0;
+      d.vx *= surf.zone === 'OUTRUN' ? Math.pow(0.08, dt) : 0.90;
+      d.va *= 0.72;
+      if (Math.hypot(d.vx, d.vy) < 18 && surf.zone === 'OUTRUN') {
+        d.settled = true; d.vx = 0; d.vy = 0; d.va = 0; d.a = Math.atan(surf.slopeDyDx);
+      }
+    }
+    if (d.x > WORLD.HAY_X - 8) { d.x = WORLD.HAY_X - 8; d.vx = -Math.abs(d.vx) * 0.25; }
+  }
+}
+
+function spawnSnowBurst(x, y, count, col = '#ffffff') {
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI * (0.1 + Math.random() * 0.8);
+    const s = 40 + Math.random() * 145;
+    game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, sz: 2 + (i % 4), col, life: 0.4 + Math.random() * 0.45 });
+  }
+}
+
+function spawnStrawBurst(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI * (0.2 + Math.random() * 0.65);
+    const s = 55 + Math.random() * 165;
+    game.particles.push({ x, y, vx: Math.cos(a) * s - 40, vy: Math.sin(a) * s - 40, sz: 3 + (i % 3), col: i % 2 === 0 ? '#eab308' : '#fde047', life: 0.55 + Math.random() * 0.5 });
+  }
+}
+
+function spawnCameraFlash() {
+  game.flashes.push({
+    x: 780 + Math.random() * 980,
+    y: 440 + Math.random() * 340,
+    r: 12 + Math.random() * 18,
+    life: 0.18, maxLife: 0.18
+  });
+  SkiAudio.cameraFlash();
+}
+
+// ============================================================================
+// 10. HEAT FLOW, INPUT LOCK-IN & CONTINUOUS PHYSICS SIMULATION
+// ============================================================================
+function startSetupScreen() {
+  game.phase = 'SETUP';
+  document.getElementById('setupModal').classList.add('open');
+  document.getElementById('topHudWrapper').classList.add('hud-hidden');
+  document.getElementById('bottomMeterDock').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('flightBanner').classList.remove('visible');
+  syncSetupUI();
+  UrsusAudioEngine.playTrack('alpineFunk', { volMode: 'FULL', sharedCtx: SkiAudio.getContext() });
+}
+
+function launchHeatFromSetup() {
+  SkiAudio.ensureStarted();
+  SkiAudio.tap(2);
+  buildHeatOrder();
+  resetPigeons();
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('topHudWrapper').classList.add('hud-hidden');
+  document.getElementById('fadeCurtain').classList.add('fade-solid');
+  document.getElementById('btnSkipIntro').classList.add('visible');
+
+  // Switch to X-Games House at Rocky Mountain/Metro, Alpine Funk at Cascadia/Appalachian!
+  const v = getVenue();
+  UrsusAudioEngine.playTrack(v.id === 'rocky' || v.id === 'metropolitan' ? 'powderTechno' : 'alpineFunk', {
+    volMode: 'BACKGROUND', sharedCtx: SkiAudio.getContext()
+  });
+
+  game.phase = 'INTRO_CUTSCENE';
+  game.introStage = 0; game.introElapsed = 0; game.introLastChars = 0;
+  game.activeTeam = SKI_TEAMS[game.startOrder[0]];
+  game.skier = createSkier(game.activeTeam, WORLD.START_X, v);
+  computeSkierJoints(game.skier);
+}
+
+function advanceIntro() {
+  if (game.phase !== 'INTRO_CUTSCENE') return;
+  SkiAudio.ensureStarted();
+  SkiAudio.tap(1);
+  if (game.introStage === 1) {
+    game.introStage = 2; game.introElapsed = 0; game.introLastChars = 0;
+  } else if (game.introStage === 2) {
+    finishIntro();
+  }
+}
+
+function finishIntro() {
+  if (game.phase !== 'INTRO_CUTSCENE') return;
+  document.getElementById('fadeCurtain').classList.remove('fade-solid');
+  document.getElementById('btnSkipIntro').classList.remove('visible');
+  document.getElementById('topHudWrapper').classList.remove('hud-hidden');
+  SkiAudio.whistle();
+  beginNextRun();
+}
+
+function beginNextRun() {
+  const teamId = game.startOrder[game.runIndex];
+  const venue = getVenue();
+  game.activeTeam = SKI_TEAMS[teamId];
+  game.isPlayerRun = teamId === game.selectedTeamId;
+  game.windMs = +((Math.random() - 0.35) * (venue.id === 'rocky' || venue.id === 'metropolitan' ? 3.2 : 1.8)).toFixed(1);
+  game.debris = []; game.particles = []; game.flashes = [];
+  game.hayOffset = 0; game.hayShake = 0; game.tunnelBurstDone = false;
+  game.maxAirY = WORLD.OUTRUN_Y; game.touchdownX = 0; game.touchdownDistM = 0;
+  game.landingOutcome = ''; game.fastFwd = false;
+  game.simScale = 1.0; game.approachSlowActive = false; game.landingSlowTimer = 0;
+  resetPigeons();
+
+  game.skier = createSkier(game.activeTeam, WORLD.START_X, venue);
+  game.skier.pose = 'BAR';
+  game.skier.torsoAngle = 0.32;
+  game.skier.armL = -0.85; game.skier.armR = -0.85;
+  game.skier.thighL = 0.45; game.skier.thighR = 0.45;
+  game.skier.shinL = -0.6; game.skier.shinR = -0.6;
+  computeSkierJoints(game.skier);
+
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('hudDist').textContent = '--.- m';
+  document.getElementById('hudSpeed').textContent = '0';
+  document.getElementById('btnFastFwd').textContent = '2X ►►';
+  updateTopScorebug();
+  renderHeatStandingsUI();
+
+  if (game.isPlayerRun) {
+    game.phase = 'BAR_INPUT';
+    game.meterStep = 0; game.meterPos = 0; game.meterDir = 1;
+    document.getElementById('bottomMeterDock').classList.remove('hidden');
+    document.getElementById('flightBanner').classList.remove('visible');
+    updateMeterUI();
+  } else {
+    // NPC Run: Silently roll realistic SPD & BAL inputs, show live broadcast banner & let them drop!
+    const nb = game.activeTeam.npcBase;
+    game.lockedSpd = +(nb.spdMin + Math.random() * (nb.spdMax - nb.spdMin)).toFixed(2);
+    const r = Math.random();
+    if (r < nb.accHighChance) game.lockedAcc = +(0.94 + Math.random() * 0.06).toFixed(2);
+    else if (r < nb.accHighChance + nb.accAvgChance) game.lockedAcc = +(0.80 + Math.random() * 0.13).toFixed(2);
+    else game.lockedAcc = +(0.48 + Math.random() * 0.30).toFixed(2);
+
+    game.phase = 'NPC_READY';
+    game.runTimer = 1.05;
+    document.getElementById('bottomMeterDock').classList.add('hidden');
+    document.getElementById('flightBanner').classList.add('visible');
+    document.getElementById('flightBannerText').textContent = `NPC LIVE: ${game.activeTeam.jumper.toUpperCase()} (${game.activeTeam.code})`;
+  }
+}
+
+function updateMeterUI() {
+  const banner = document.getElementById('turnBanner');
+  const tapBtn = document.getElementById('btnTapAction');
+  const pLock = document.getElementById('powerLockMarker');
+  const aCur = document.getElementById('accSweepMarker');
+  if (game.meterStep === 0) {
+    banner.textContent = `${game.activeTeam.jumper.toUpperCase()}: TAP 1 TO START BAR`;
+    tapBtn.textContent = 'TAP 1: START';
+    pLock.classList.remove('active'); aCur.classList.remove('active');
+  } else if (game.meterStep === 1) {
+    banner.textContent = `TAP 2: LOCK DOWNHILL SPEED (${Math.round(game.meterPos * 100)}%)`;
+    tapBtn.textContent = 'TAP 2: SPEED';
+    pLock.classList.add('active'); pLock.style.left = `calc(${Math.round(game.meterPos * 100)}% - 5px)`;
+    aCur.classList.remove('active');
+  } else {
+    banner.textContent = `TAP 3: HIT GOLD CORE (>93% TELEMARK) OR MINT (80–93% STOMP)!`;
+    tapBtn.textContent = 'TAP 3: LAND!';
+    pLock.classList.add('active'); pLock.style.left = `calc(${Math.round(game.lockedSpd * 100)}% - 5px)`;
+    aCur.classList.add('active'); aCur.style.left = `calc(${Math.round(game.meterPos * 100)}% - 5px)`;
+  }
+}
+
+function handleTap() {
+  SkiAudio.ensureStarted();
+  if (game.phase === 'SPLASH') { dismissSplashToMenu(); return; }
+  if (game.phase === 'INTRO_CUTSCENE') { advanceIntro(); return; }
+  if (game.phase === 'RUN_RESULT') { advanceAfterResult(); return; }
+  if (game.phase === 'PODIUM') {
+    SkiAudio.tap(1);
+    game.phase = 'END_WRAP'; game.endElapsed = 0; game.endLastChars = 0;
+    return;
+  }
+  if (game.phase === 'END_WRAP') {
+    SkiAudio.tap(2);
+    startSetupScreen();
+    return;
+  }
+  if (game.phase !== 'BAR_INPUT') return;
+
+  SkiAudio.tap(game.meterStep);
+  if (game.meterStep === 0) {
+    game.meterStep = 1; game.meterPos = 0.04; game.meterDir = 1;
+    updateMeterUI();
+  } else if (game.meterStep === 1) {
+    game.lockedSpd = Math.max(0.10, Math.min(1.0, game.meterPos));
+    // Faster downhill speed selection makes the return Telemark sweep a touch brisker!
+    game.meterReturnSpeed = 0.56 + game.lockedSpd * 0.78;
+    game.meterStep = 2; game.meterDir = -1;
+    updateMeterUI();
+  } else {
+    const venue = getVenue();
+    game.lockedAcc = computeLandingPrecision(game.meterPos, venue.balBonus);
+    document.getElementById('bottomMeterDock').classList.add('hidden');
+    pushOffStartingBar();
+  }
+}
+
+function pushOffStartingBar() {
+  const sk = game.skier;
+  sk.pose = 'TUCK';
+  sk.vx = 72 + game.lockedSpd * 68;
+  sk.vy = 0;
+  game.simScale = 1.0;
+  game.approachSlowActive = false;
+  game.landingSlowTimer = 0;
+  sk.thighL = 0.95; sk.thighR = 0.95;
+  sk.shinL = -1.35; sk.shinR = -1.35;
+  game.phase = 'INRUN';
+  game.runTimer = 0;
+  SkiAudio.gatePush();
+  spawnSnowBurst(sk.x, sk.y, 10, '#fff');
+  if (!game.isPlayerRun) {
+    document.getElementById('flightBanner').classList.add('visible');
+    document.getElementById('flightBannerText').textContent = `NPC: ${sk.team.jumper.toUpperCase()} — SPD ${Math.round(game.lockedSpd * 100)}%`;
+  } else {
+    document.getElementById('flightBanner').classList.remove('visible');
+  }
+}
+
+function scoreCurrentJump() {
+  const venue = getVenue();
+  const distM = +game.touchdownDistM.toFixed(1);
+  const spdPct = Math.round(game.lockedSpd * 100);
+  const accPct = Math.round(game.lockedAcc * 100);
+  const tier = getPrecisionTier(game.lockedAcc);
+
+  const distPts = Math.max(20, +(60 + (distM - venue.kPoint) * 1.8).toFixed(1));
+  let jSum = 0;
+  if (tier === 'HIGH') {
+    const base = 18.5 + ((accPct - 93) / 7) * 1.5;
+    jSum = +(base * 3).toFixed(1);
+  } else if (tier === 'AVG') {
+    const base = 14.5 + ((accPct - 80) / 13) * 3.0;
+    jSum = +(base * 3).toFixed(1);
+  } else {
+    const base = 6.0 + (accPct / 80) * 3.5;
+    jSum = +(base * 3).toFixed(1);
+  }
+  jSum = Math.min(60, Math.max(12, jSum));
+  const total = +(distPts + jSum).toFixed(1);
+
+  const st = game.standings[game.activeTeam.id];
+  st.runs.push({ distM, pts: total, tier });
+  st.totalPts = +(st.totalPts + total).toFixed(1);
+  st.lastDist = distM; st.lastPts = total;
+  if (distM > st.bestDist) st.bestDist = distM;
+
+  const sorted = getSortedStandings();
+  const rank = sorted.findIndex(e => e.team.id === game.activeTeam.id) + 1;
+  renderHeatStandingsUI();
+
+  // Dynamic Grizz & Jean-Baptiste Co-Broadcast Commentary!
+  const nm = game.activeTeam.jumper, tm = game.activeTeam.shortName;
+  let tag = 'TELEMARK!', grizzQ = '', jbbQ = '', styleCls = 'mint';
+  if (tier === 'HIGH') {
+    tag = distM >= venue.kPoint + 8 ? 'HILL MONSTER!' : 'CLEAN TELEMARK!';
+    grizzQ = distM >= venue.kPoint + 8
+      ? `"${nm} just sailed clear past K-point—${distM.toFixed(1)} meters in vintage wool and locked that Telemark down like a steel trap!"`
+      : `"Now THAT is textbook winter form! Clean two-ski Telemark, zero wobble, and ${jSum.toFixed(1)} from the judges!"`;
+    jbbQ = game.activeTeam.code === 'GLF'
+      ? `"Sacré bleu! Even in that wild pink Gulf Coast sweater, ${nm} stick the Telemark like butter, eh!"`
+      : `"Magnifique, mon ami! ${distM.toFixed(1)}m for ${tm}—he sit right into that knee-bend, boom, rank #${rank}!"`;
+  } else if (tier === 'AVG') {
+    tag = 'HEAVY STOMP'; styleCls = 'gold';
+    grizzQ = `"Big snow spray on the stomp—arms flailing a touch, but ${nm} muscled it out for ${distM.toFixed(1)} meters. Judges docked a few tenths."`;
+    jbbQ = `"Whoa, little windmill with the arms there, eh! No yard sale today—he stay on both skis and put ${total.toFixed(1)} on the board!"`;
+  } else {
+    tag = 'YARD-SALE WIPEOUT!'; styleCls = 'coral';
+    grizzQ = `"Yeesh—caught an edge on touchdown and bounced straight into the hay bales! Skis in one zip code, poles in another!"`;
+    jbbQ = `"Oh là là, TABARNAK! A complete yard sale down the ${venue.city} hill! Somebody find ${nm}'s mittens before the next jumper drops!"`;
+  }
+
+  document.getElementById('resultTag').textContent = tag;
+  document.getElementById('resultTag').style.color = tier === 'HIGH' ? '#5ce6b8' : (tier === 'AVG' ? '#ffd166' : '#ff6b6b');
+  document.getElementById('resDist').textContent = `${distM.toFixed(1)} m`;
+  document.getElementById('resMeters').textContent = `${spdPct}% / ${accPct}%`;
+  document.getElementById('resStyle').textContent = jSum.toFixed(1);
+  document.getElementById('resStyle').className = 'val ' + styleCls;
+  document.getElementById('resTotal').textContent = `${total.toFixed(1)} (#${rank})`;
+  document.getElementById('resGrizzQuote').textContent = grizzQ;
+  document.getElementById('resJbbQuote').textContent = jbbQ;
+
+  const gc = document.getElementById('resGrizzCanvas').getContext('2d'); gc.imageSmoothingEnabled = false;
+  drawCommentatorPortrait(gc, 0, 0, 48, 'GRIZZ', performance.now() * 0.001);
+  const jc = document.getElementById('resJbbCanvas').getContext('2d'); jc.imageSmoothingEnabled = false;
+  drawCommentatorPortrait(jc, 0, 0, 48, 'JBB', performance.now() * 0.001);
+
+  const isLast = game.runIndex >= game.startOrder.length - 1;
+  document.getElementById('btnNextRun').textContent = isLast ? 'AWARD CEREMONY & PODIUM ►' : `NEXT JUMPER (${game.runIndex + 2}/${game.startOrder.length}) [TAP]`;
+  document.getElementById('flightBanner').classList.remove('visible');
+  document.getElementById('resultOverlay').classList.add('show');
+
+  game.phase = 'RUN_RESULT';
+  game.runTimer = game.autoNpc && !game.isPlayerRun ? 2.4 : 0;
+  SkiAudio.setWindLevel(0, false);
+}
+
+function advanceAfterResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  if (game.runIndex >= game.startOrder.length - 1) {
+    // Enter Top-3 Podium Ceremony!
+    const sorted = getSortedStandings();
+    game.podiumRigs = [0, 1, 2].map(i => {
+      const sk = createSkier(sorted[i].team, 1200 + (i === 0 ? 0 : (i === 1 ? -115 : 115)), getVenue());
+      sk.pose = 'CELEBRATE';
+      sk.hasSkis = false;
+      sk.hasPoles = false;
+      sk.holdingSkis = true;
+      sk.medalRank = i + 1; // 1 = Gold, 2 = Silver, 3 = Bronze
+      return sk;
+    });
+    game.phase = 'PODIUM';
+    game.runTimer = 0;
+    SkiAudio.victoryFanfare();
+    return;
+  }
+  game.runIndex += 1;
+  beginNextRun();
+}
+
+function updateSimulation(rawDt) {
+  const dtMult = (!game.isPlayerRun && game.fastFwd && (game.phase === 'INRUN' || game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL')) ? 2.0 : 1.0;
+  const dt = rawDt * dtMult;
+  const venue = getVenue();
+  const inSlowPhase = (game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL');
+  const fxDt = inSlowPhase ? dt * game.simScale : dt;
+
+  // Snowflakes always drift gently across the mountain
+  for (const s of game.snowFlakes) {
+    s.y += s.vy * rawDt; s.x += (s.vx + game.windMs * 16) * rawDt;
+    if (s.y > WORLD.H) { s.y = -6; s.x = Math.random() * WORLD.W; }
+    if (s.x > WORLD.W + 20) s.x = -10;
+    if (s.x < -20) s.x = WORLD.W + 10;
+  }
+  // Scattered Metropolitan pigeons flap away
+  for (const pg of game.pigeons) {
+    if (pg.scared) {
+      pg.x += pg.vx * fxDt; pg.y += pg.vy * fxDt; pg.wing += fxDt * 22;
+    } else {
+      pg.wing += rawDt * 2;
+    }
+  }
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.x += p.vx * fxDt; p.y += p.vy * fxDt; p.vy += 320 * fxDt; p.life -= fxDt;
+    if (p.life <= 0) game.particles.splice(i, 1);
+  }
+  for (let i = game.flashes.length - 1; i >= 0; i--) {
+    game.flashes[i].life -= rawDt;
+    if (game.flashes[i].life <= 0) game.flashes.splice(i, 1);
+  }
+  game.shake = Math.max(0, game.shake - 22 * rawDt);
+  game.hayShake = Math.max(0, game.hayShake - 3.2 * rawDt);
+
+  // Splash loading bar
+  if (game.phase === 'SPLASH') {
+    game.splashElapsed += rawDt;
+    const pct = Math.min(100, Math.round((game.splashElapsed / 0.90) * 100));
+    document.getElementById('bhLoadingFill').style.width = `${pct}%`;
+    document.getElementById('bhLoadingLabel').textContent = pct >= 100 ? 'READY TO DROP IN!' : `LOADING ALPINE HILL... ${pct}%`;
+    if (!game.splashPromptShown && game.splashElapsed >= 0.90) {
+      game.splashPromptShown = true;
+      document.getElementById('splashPromptWrap').classList.add('visible');
+    }
+    return;
+  }
+
+  if (game.phase === 'INTRO_CUTSCENE') {
+    game.introElapsed += rawDt;
+    if (game.introStage === 0 && game.introElapsed >= 0.55) {
+      document.getElementById('fadeCurtain').classList.remove('fade-solid');
+      game.introStage = 1; game.introElapsed = 0; game.introLastChars = 0;
+    }
+    return;
+  }
+
+  if (game.phase === 'BAR_INPUT') {
+    const spdBias = 0.92 + (10 - game.activeTeam.stats.spd) * 0.04;
+    if (game.meterStep === 1) {
+      game.meterPos += game.meterDir * 0.84 * spdBias * rawDt;
+      if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      else if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      updateMeterUI();
+    } else if (game.meterStep === 2) {
+      game.meterPos += game.meterDir * game.meterReturnSpeed * rawDt;
+      if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      else if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      updateMeterUI();
+    }
+    return;
+  }
+
+  if (game.phase === 'NPC_READY') {
+    game.runTimer -= rawDt;
+    if (game.runTimer <= 0) pushOffStartingBar();
+    return;
+  }
+
+  if (game.phase === 'RUN_RESULT') {
+    if (game.skier) {
+      if (game.skier.pose === 'RAGDOLL') {
+        stepSkierRagdoll(game.skier, rawDt, venue);
+        stepDebris(rawDt, venue);
+      } else {
+        game.skier.celebrateTimer += rawDt;
+        const wave = Math.sin(game.skier.celebrateTimer * 9) * 0.22;
+        game.skier.armL = -2.65 + wave; game.skier.armR = -2.65 - wave;
+        game.skier.foreL = -0.2; game.skier.foreR = -0.2;
+        computeSkierJoints(game.skier);
+      }
+    }
+    if (game.autoNpc && !game.isPlayerRun) {
+      game.runTimer -= rawDt;
+      if (game.runTimer <= 0) advanceAfterResult();
+    }
+    return;
+  }
+
+  if (game.phase === 'PODIUM') {
+    game.runTimer += rawDt;
+    if (Math.random() < 0.45) {
+      const top = getSortedStandings()[0].team;
+      game.particles.push({
+        x: 900 + Math.random() * 600, y: 400,
+        vx: (Math.random() - 0.5) * 140, vy: -80 - Math.random() * 80,
+        sz: 4, col: top.colors[Math.floor(Math.random() * top.colors.length)], life: 1.6
+      });
+    }
+    return;
+  }
+
+  if (game.phase === 'END_WRAP') {
+    game.endElapsed += rawDt;
+    return;
+  }
+
+  const sk = game.skier;
+  if (!sk) return;
+
+  // PHASE 2A: Downhill In-Run (Driven by Tap 2 Speed + Venue Ice Factor!)
+  if (game.phase === 'INRUN') {
+    game.simScale = 1.0;
+    const teamSpdFactor = 0.96 + (sk.team.stats.spd - 7) * 0.025;
+    const maxV = venue.maxInrunSpd * (0.68 + game.lockedSpd * 0.34) * teamSpdFactor;
+    const accel = (155 + game.lockedSpd * 195) * venue.inrunAccel;
+    sk.vx = Math.min(maxV, sk.vx + accel * dt);
+    // Elongate downhill chute traverse so every hill delivers a longer, higher-tension descent
+    const INRUN_PACE = 0.45;
+    sk.x += sk.vx * INRUN_PACE * dt;
+
+    const surf = getHillSurface(sk.x, venue);
+    sk.y = surf.y;
+    sk.skiAngle = Math.atan(surf.slopeDyDx);
+    sk.torsoAngle = sk.skiAngle + 0.88; // Low tight egg tuck!
+    if (Math.random() < 0.72) {
+      game.particles.push({ x: sk.x - 10, y: sk.y - 2, vx: -sk.vx * 0.24, vy: -22 - Math.random() * 38, sz: 2, col: '#e6f7ff', life: 0.32 });
+    }
+    // Metropolitan tunnel exit vapor burst + pigeons scattering!
+    if (venue.id === 'metropolitan' && !game.tunnelBurstDone && sk.x >= 642) {
+      game.tunnelBurstDone = true;
+      SkiAudio.tunnelPop();
+      spawnSnowBurst(650, sk.y - 10, 20, '#ccefff');
+      game.pigeons.forEach(pg => {
+        pg.scared = true;
+        pg.vx = 140 + Math.random() * 140;
+        pg.vy = -120 - Math.random() * 110;
+      });
+    }
+
+    computeSkierJoints(sk);
+    const kmh = Math.round(sk.vx * 0.22);
+    document.getElementById('hudSpeed').textContent = String(kmh);
+    SkiAudio.setWindLevel(sk.vx / 540, false);
+
+    // Kicker Lip Launch!
+    if (sk.x >= WORLD.LIP_X) {
+      const angRad = (venue.kickerAngleDeg * Math.PI) / 180;
+      const launchSpd = sk.vx * (0.98 + venue.popMult * 0.04) * (0.96 + (sk.team.stats.air - 7) * 0.02);
+      sk.vx = Math.cos(angRad) * launchSpd + game.windMs * 10;
+      sk.vy = -Math.sin(angRad) * launchSpd * venue.popMult;
+      sk.pose = 'FLIGHT';
+      game.phase = 'FLIGHT';
+      game.runTimer = 0;
+      SkiAudio.lipLaunch();
+      spawnSnowBurst(WORLD.LIP_X, sk.y, 14, '#ffffff');
+    }
+    return;
+  }
+
+  // PHASE 2B: Uninterrupted Continuous Ballistic + Aerodynamic Flight!
+  if (game.phase === 'FLIGHT') {
+    // Slightly extend airtime globally (0.76x), then ease into dramatic slow-mo nearing landing/crash
+    const preSurf = getHillSurface(sk.x, venue);
+    const preAlt = Math.max(0, preSurf.y - sk.y);
+    let targetScale = 0.76;
+    if (sk.x > WORLD.LIP_X + 65 && sk.vy > -15 && preAlt < 140) {
+      const nearT = 1 - Math.max(0, preAlt) / 140;
+      targetScale = 0.76 - nearT * 0.50; // Smoothly eases 0.76x -> 0.26x right into touchdown!
+      game.approachSlowActive = true;
+    } else {
+      game.approachSlowActive = false;
+    }
+    game.simScale += (targetScale - game.simScale) * Math.min(1, rawDt * 9.0);
+    const fdt = dt * game.simScale;
+
+    game.runTimer += fdt;
+    const speed = Math.hypot(sk.vx, sk.vy);
+    const airStab = 0.88 + game.lockedAcc * 0.14;
+    const lift = speed * venue.liftFactor * airStab;
+    sk.vy += (WORLD.GRAVITY - lift) * fdt;
+    sk.vx += game.windMs * 4.5 * fdt;
+    sk.x += sk.vx * fdt;
+    sk.y += sk.vy * fdt;
+    if (sk.y < game.maxAirY) game.maxAirY = sk.y;
+
+    // Aerodynamic forward-lean V-style flight posture (gentle wobble if Tap 3 accuracy was low!)
+    const wobble = game.lockedAcc < 0.80 ? Math.sin(game.runTimer * 18) * 0.16 : 0;
+    const flightLean = 1.02 - Math.max(-0.35, Math.min(0.35, sk.vy / 580)) * 0.28 + wobble;
+    sk.torsoAngle = flightLean;
+    sk.skiAngle = -0.18 + Math.max(-0.2, Math.min(0.35, sk.vy / 720)) + wobble * 0.6;
+    sk.armL = 0.25 + wobble; sk.armR = 0.25 - wobble;
+    sk.foreL = 0.1; sk.foreR = 0.1;
+    sk.thighL = 0.15; sk.thighR = 0.15; sk.shinL = -0.05; sk.shinR = -0.05;
+    computeSkierJoints(sk);
+
+    // Crowd camera flashes twinkle as flyer soars past K-point & nearing touchdown!
+    if ((Math.random() < 0.16 && sk.x > 880) || (game.approachSlowActive && preAlt < 110 && Math.random() < 0.22)) {
+      spawnCameraFlash();
+    }
+
+    const dM = getDistanceMetersAtX(sk.x, venue);
+    document.getElementById('hudDist').textContent = `${dM.toFixed(1)} m`;
+    document.getElementById('hudSpeed').textContent = String(Math.round(speed * 0.22));
+    SkiAudio.setWindLevel((speed / 540) * (game.approachSlowActive ? 0.65 : 1.0), true);
+
+    // Touchdown Resolution!
+    const surf = getHillSurface(sk.x, venue);
+    if (sk.x > WORLD.LIP_X + 20 && sk.y >= surf.y) {
+      sk.y = surf.y;
+      game.touchdownX = sk.x;
+      game.touchdownDistM = getDistanceMetersAtX(sk.x, venue);
+      document.getElementById('hudDist').textContent = `${game.touchdownDistM.toFixed(1)} m`;
+      game.approachSlowActive = false;
+
+      const tier = getPrecisionTier(game.lockedAcc);
+      if (tier === 'HIGH') {
+        game.landingOutcome = 'TELEMARK';
+        sk.pose = 'TELEMARK';
+        game.landingSlowTimer = 1.15;
+        game.simScale = 0.26;
+        SkiAudio.telemark();
+        spawnSnowBurst(sk.x, sk.y, 20, '#ffffff');
+        spawnCameraFlash(); spawnCameraFlash();
+        game.phase = 'LANDED_GLIDE';
+        game.runTimer = 0;
+      } else if (tier === 'AVG') {
+        game.landingOutcome = 'STOMP';
+        sk.pose = 'STOMP';
+        game.landingSlowTimer = 1.25;
+        game.simScale = 0.24;
+        SkiAudio.stomp();
+        spawnSnowBurst(sk.x, sk.y, 28, '#e6f7ff');
+        spawnCameraFlash();
+        game.shake = 7;
+        game.phase = 'LANDED_GLIDE';
+        game.runTimer = 0;
+      } else {
+        game.landingOutcome = 'WIPEOUT';
+        game.landingSlowTimer = 1.55;
+        game.simScale = 0.19;
+        triggerYardSaleWipeout(sk, venue);
+        spawnCameraFlash(); spawnCameraFlash();
+        game.phase = 'WIPEOUT_RAGDOLL';
+        game.runTimer = 0;
+      }
+    }
+    return;
+  }
+
+  // PHASE 2C: Telemark / Stomp Glide Down Outrun to Crisp Stop Before Hay Bales
+  if (game.phase === 'LANDED_GLIDE') {
+    if (game.landingSlowTimer > 0) {
+      game.landingSlowTimer = Math.max(0, game.landingSlowTimer - rawDt * (dtMult > 1 ? 1.8 : 1.0));
+      const slowFloor = game.landingOutcome === 'STOMP' ? 0.24 : 0.28;
+      game.simScale += (slowFloor - game.simScale) * Math.min(1, rawDt * 10);
+      if (Math.random() < 0.12) spawnCameraFlash();
+    } else {
+      game.simScale += (1.0 - game.simScale) * Math.min(1, rawDt * 3.6);
+    }
+    const gdt = dt * game.simScale;
+    game.runTimer += gdt;
+    const surf = getHillSurface(sk.x, venue);
+    const brake = surf.zone === 'OUTRUN' ? 280 : (surf.zone === 'FLARE' ? 120 : 28);
+    sk.vx = Math.max(0, sk.vx - brake * gdt);
+    sk.x = Math.min(WORLD.HAY_X - 68, sk.x + sk.vx * gdt);
+    sk.y = getHillSurface(sk.x, venue).y;
+    sk.skiAngle = Math.atan(surf.slopeDyDx);
+    SkiAudio.setWindLevel((sk.vx / 600) * game.simScale, false);
+
+    if (sk.pose === 'TELEMARK') {
+      sk.torsoAngle = 0.22;
+      sk.thighL = 0.65; sk.shinL = -0.55; sk.thighR = -0.55; sk.shinR = 0.65;
+      sk.armL = -0.75; sk.armR = 0.75;
+      if (Math.random() < 0.35 && sk.vx > 60) {
+        game.particles.push({ x: sk.x - 12, y: sk.y - 2, vx: -sk.vx * 0.25, vy: -30, sz: 2, col: '#fff', life: 0.3 });
+      }
+    } else {
+      // Heavy snow-spray stomp with brief arm windmilling!
+      const wm = game.runTimer < 1.1 ? Math.sin(game.runTimer * 18) * 1.4 : 0;
+      sk.torsoAngle = 0.08 + wm * 0.14;
+      sk.armL = -1.2 + wm; sk.armR = -1.2 - wm;
+      sk.thighL = 0.25; sk.shinL = -0.35; sk.thighR = 0.25; sk.shinR = -0.35;
+      if (sk.runTimer < 0.9 && Math.random() < 0.55) spawnSnowBurst(sk.x, sk.y, 2, '#f0f9ff');
+    }
+
+    if (sk.vx <= 5 || sk.x >= WORLD.HAY_X - 70) {
+      if (!sk.stopDustDone) { sk.stopDustDone = true; spawnSnowBurst(sk.x + 12, sk.y, 16, '#fff'); SkiAudio.cowbell(); }
+      sk.pose = 'CELEBRATE';
+      sk.vx = 0; sk.torsoAngle = 0;
+      game.simScale = 1.0; game.landingSlowTimer = 0;
+      scoreCurrentJump();
+    }
+    computeSkierJoints(sk);
+    return;
+  }
+
+  // PHASE 2D: Yard-Sale Wipeout Ragdoll Tumbling Into Hay Bales!
+  if (game.phase === 'WIPEOUT_RAGDOLL') {
+    if (game.landingSlowTimer > 0) {
+      game.landingSlowTimer = Math.max(0, game.landingSlowTimer - rawDt * (dtMult > 1 ? 1.8 : 1.0));
+      game.simScale += (0.19 - game.simScale) * Math.min(1, rawDt * 11);
+      if (Math.random() < 0.16) spawnCameraFlash();
+    } else {
+      game.simScale += (1.0 - game.simScale) * Math.min(1, rawDt * 3.2);
+    }
+    const wdt = dt * game.simScale;
+    game.runTimer += wdt;
+    stepSkierRagdoll(sk, wdt, venue);
+    stepDebris(wdt, venue);
+    SkiAudio.setWindLevel((sk.vx / 600) * game.simScale, false);
+
+    const allDebrisCalm = game.debris.every(d => d.settled || Math.abs(d.vx) < 25);
+    if ((sk.vx < 10 && allDebrisCalm && game.runTimer > 1.0) || game.runTimer > 6.2) {
+      game.simScale = 1.0; game.landingSlowTimer = 0;
+      scoreCurrentJump();
+    }
+  }
+}
+
+// ============================================================================
+// 11. DYNAMIC CAMERA & 16-BIT SNES SHADED SQUARE-PIXEL RENDERER
+// ============================================================================
+function updateCamera(rawDt, pw, ph) {
+  let tx = 400, ty = 320, tz = 1.0;
+  const venue = getVenue();
+  const baseZ = Math.max(0.55, Math.min(1.25, Math.min(pw / 880, ph / 470)));
+  let inSlowZoom = false;
+
+  if (game.phase === 'SETUP' || game.phase === 'SPLASH') {
+    tx = 1140; ty = 560; tz = Math.min(pw / 1850, ph / 780);
+  } else if (game.phase === 'INTRO_CUTSCENE') {
+    tx = 1080; ty = 530; tz = Math.min(pw / 1720, ph / 760);
+  } else if (game.phase === 'BAR_INPUT' || game.phase === 'NPC_READY') {
+    tx = 420; ty = 345; tz = baseZ * 1.18;
+  } else if (game.phase === 'INRUN' && game.skier) {
+    tx = game.skier.x + 165; ty = game.skier.y + 42; tz = baseZ * 1.12;
+  } else if (game.phase === 'FLIGHT' && game.skier) {
+    const surf = getHillSurface(game.skier.x, venue);
+    const alt = Math.max(0, surf.y - game.skier.y);
+    if (game.approachSlowActive) {
+      // Smooth dramatic zoom-in straight onto the approaching landing/crash point
+      const zT = 1 - Math.max(0, alt) / 140;
+      tx = game.skier.x + 70 * (1 - zT);
+      ty = game.skier.y + 34 * (1 - zT) - 8 * zT;
+      tz = baseZ * (0.80 + zT * 0.72);
+      inSlowZoom = true;
+    } else {
+      // Graceful pull-back reveals the colossal hill & sky during extreme hangtime!
+      tx = game.skier.x + 115;
+      ty = Math.max(330, Math.min(720, game.skier.y + 72));
+      tz = baseZ * (venue.id === 'rocky' ? 0.72 : 0.80);
+    }
+  } else if ((game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL') && game.skier) {
+    if (game.landingSlowTimer > 0) {
+      tx = game.skier.x + (game.phase === 'WIPEOUT_RAGDOLL' ? 26 : 34);
+      ty = game.skier.y - 24;
+      tz = baseZ * (game.phase === 'WIPEOUT_RAGDOLL' ? 1.56 : 1.44);
+      inSlowZoom = true;
+    } else {
+      tx = game.skier.x + 90; ty = game.skier.y - 40; tz = baseZ * 0.96;
+    }
+  } else if (game.phase === 'RUN_RESULT' && game.skier) {
+    tx = game.skier.x + 20; ty = game.skier.y - 10; tz = baseZ * 1.02;
+  } else if (game.phase === 'PODIUM') {
+    tx = 1200; ty = 590; tz = baseZ * 1.12;
+  } else if (game.phase === 'END_WRAP') {
+    tx = 1200; ty = 560; tz = baseZ * 0.72;
+  }
+
+  const blend = Math.min(1, rawDt * (inSlowZoom ? 7.2 : 4.8));
+  game.cam.x += (tx - game.cam.x) * blend;
+  game.cam.y += (ty - game.cam.y) * blend;
+  game.cam.zoom += (tz - game.cam.zoom) * blend;
+}
+
+function drawVenueBackgroundAndLandmarks(g, venue, nowSec) {
+  // 1. Sky & Layered Mountain Silhouettes
+  if (venue.id === 'rocky') {
+    const sky = g.createLinearGradient(0, -180, 0, 960);
+    sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.55, '#1e3a8a'); sky.addColorStop(1, '#93c5fd');
+    g.fillStyle = sky; g.fillRect(-400, -300, WORLD.W + 800, 1500);
+    // Crisp jagged Rockies peaks
+    g.fillStyle = '#1e293b'; g.beginPath();
+    g.moveTo(-200, 980); g.lineTo(140, 210); g.lineTo(420, 480); g.lineTo(780, 130); g.lineTo(1180, 460); g.lineTo(1640, 110); g.lineTo(2080, 420); g.lineTo(2600, 180); g.lineTo(2800, 980); g.closePath(); g.fill();
+    g.fillStyle = '#e2f1ff';
+    [[140,210],[780,130],[1640,110]].forEach(([mx,my]) => {
+      g.beginPath(); g.moveTo(mx, my); g.lineTo(mx+85, my+95); g.lineTo(mx-85, my+95); g.closePath(); g.fill();
+    });
+  } else if (venue.id === 'cascadia') {
+    const sky = g.createLinearGradient(0, -180, 0, 960);
+    sky.addColorStop(0, '#0f3835'); sky.addColorStop(0.6, '#4c7580'); sky.addColorStop(1, '#dbeafe');
+    g.fillStyle = sky; g.fillRect(-400, -300, WORLD.W + 800, 1500);
+    // Misty evergreen ridges
+    g.fillStyle = '#14382c'; g.beginPath();
+    g.moveTo(-200, 980); g.lineTo(450, 320); g.lineTo(1080, 560); g.lineTo(1740, 260); g.lineTo(2500, 520); g.lineTo(2800, 980); g.closePath(); g.fill();
+    // Rolling bay fog ribbon
+    g.fillStyle = 'rgba(226,242,248,0.28)'; px(g, -200, 590 + Math.sin(nowSec * 0.4) * 14, 2900, 90, 'rgba(226,242,248,0.22)');
+  } else if (venue.id === 'appalachian') {
+    const sky = g.createLinearGradient(0, -180, 0, 960);
+    sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.5, '#9a3412'); sky.addColorStop(0.85, '#fb923c'); sky.addColorStop(1, '#fef08a');
+    g.fillStyle = sky; g.fillRect(-400, -300, WORLD.W + 800, 1500);
+    g.fillStyle = '#3b2429'; g.beginPath();
+    g.moveTo(-200, 980); g.lineTo(380, 390); g.lineTo(980, 520); g.lineTo(1580, 340); g.lineTo(2400, 480); g.lineTo(2800, 980); g.closePath(); g.fill();
+  } else {
+    // Metropolitan Dusk + Central Park + Towering Skyscrapers
+    const sky = g.createLinearGradient(0, -180, 0, 960);
+    sky.addColorStop(0, '#050817'); sky.addColorStop(0.65, '#172554'); sky.addColorStop(1, '#3b82f6');
+    g.fillStyle = sky; g.fillRect(-400, -300, WORLD.W + 800, 1500);
+    // Manhattan skyscrapers ringing Central Park
+    const towers = [[980,140,120],[1120,60,150],[1290,180,110],[1430,20,170],[1620,120,130],[1780,75,140],[1950,150,150],[2130,45,160],[2310,160,130]];
+    towers.forEach(([bx,by,bw], i) => {
+      px(g, bx, by, bw, 980 - by, i % 2 === 0 ? '#0f172a' : '#172038');
+      px(g, bx + 4, by, 4, 980 - by, 'rgba(123,232,255,0.16)');
+      for (let wy = by + 18; wy < 910; wy += 24) {
+        for (let wx = bx + 14; wx < bx + bw - 14; wx += 18) {
+          if (((wx * 3 + wy + i * 7) & 3) !== 0) px(g, wx, wy, 8, 12, '#fde047');
+        }
+      }
+    });
+  }
+
+  // 2. Starting Tower / Platform Architecture
+  if (venue.id === 'cascadia') {
+    // 1987 ABICS brutalist concrete-and-steel tower
+    px(g, 110, 214, 70, 560, '#475569'); px(g, 122, 218, 46, 550, '#94a3b8');
+    px(g, 60, 162, 124, 54, '#090d16'); px(g, 64, 166, 116, 46, '#004B35');
+    g.fillStyle = '#fff'; g.font = 'bold 12px "Press Start 2P", monospace'; g.textAlign = 'center';
+    g.fillText("ABICS '87", 122, 195);
+    // Steel cross-truss under chute
+    g.strokeStyle = '#334155'; g.lineWidth = 4;
+    for (let tx = 210; tx < 700; tx += 90) {
+      const sy = getHillSurface(tx, venue).y;
+      g.beginPath(); g.moveTo(tx, sy + 12); g.lineTo(tx, 960); g.stroke();
+    }
+  } else {
+    // Timber & steel starting gantry scaffold
+    px(g, 112, 216, 60, 420, '#334155');
+    g.strokeStyle = '#475569'; g.lineWidth = 4;
+    for (let tx = 210; tx < 710; tx += 95) {
+      const sy = getHillSurface(tx, venue).y;
+      g.beginPath(); g.moveTo(tx, sy + 12); g.lineTo(tx, sy + 170); g.stroke();
+    }
+  }
+
+  // 3. Venue-Specific Atmosphere Landmarks
+  if (venue.id === 'rocky') {
+    // X-Games PA Speaker Stacks, Banners & Flaming Oil Barrels
+    px(g, 670, 310, 44, 126, '#090d16'); px(g, 676, 318, 32, 34, '#334155'); px(g, 676, 360, 32, 34, '#334155');
+    const pulse = Math.sin(nowSec * 16) * 4;
+    g.strokeStyle = 'rgba(255,209,102,0.55)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(718, 336, 12 + pulse, -0.7, 0.7); g.stroke();
+    g.beginPath(); g.arc(718, 378, 14 - pulse * 0.5, -0.7, 0.7); g.stroke();
+    // Flaming oil barrels flanking the outrun
+    [1980, 2110].forEach(bx => {
+      px(g, bx, WORLD.OUTRUN_Y - 34, 24, 34, '#1f2937');
+      px(g, bx + 2, WORLD.OUTRUN_Y - 30, 20, 4, '#ef4444');
+      const fl = Math.sin(nowSec * 22 + bx) * 5;
+      px(g, bx + 4, WORLD.OUTRUN_Y - 48 - fl, 16, 16 + fl, '#ff6b00');
+      px(g, bx + 8, WORLD.OUTRUN_Y - 42 - fl * 0.5, 8, 10, '#fde047');
+    });
+    // Loud late-90s X-Games banner along hill
+    px(g, 900, 495, 164, 32, '#ffd166'); px(g, 904, 499, 156, 24, '#111111');
+    g.fillStyle = '#ffd166'; g.font = 'bold 11px "Press Start 2P", monospace'; g.textAlign = 'center';
+    g.fillText("X-AIR '97", 982, 516);
+  } else if (venue.id === 'appalachian') {
+    // Rustic Timber A-Frame Lodge, Stone Firepit & Flannel Locals!
+    const lx = 1970, ly = WORLD.OUTRUN_Y;
+    g.fillStyle = '#5c3419'; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + 96, ly - 152); g.lineTo(lx + 192, ly); g.closePath(); g.fill();
+    g.strokeStyle = '#3b1f0e'; g.lineWidth = 4; g.stroke();
+    // Glowing amber lodge windows
+    px(g, lx + 68, ly - 76, 56, 46, '#090d16'); px(g, lx + 72, ly - 72, 48, 38, '#ffd166');
+    px(g, lx + 94, ly - 72, 4, 38, '#5c3419'); px(g, lx + 72, ly - 54, 48, 3, '#5c3419');
+    // Chimney smoke
+    for (let i = 0; i < 4; i++) {
+      const sy = ly - 166 - ((nowSec * 32 + i * 24) % 85);
+      px(g, lx + 144 + Math.sin(nowSec * 2 + i) * 10, sy, 14 + i * 3, 12, 'rgba(241,245,249,0.55)');
+    }
+    // Stone firepit with roaring campfire & flannel locals
+    px(g, 1900, ly - 10, 38, 12, '#64748b');
+    const fl = Math.sin(nowSec * 18) * 4;
+    px(g, 1908, ly - 26 - fl, 22, 18 + fl, '#ff6b00'); px(g, 1913, ly - 20, 12, 12, '#fde047');
+    [1868, 1954].forEach((fx, i) => {
+      px(g, fx - 7, ly - 32, 14, 24, i === 0 ? '#b91c1c' : '#15803d'); // Flannel jackets
+      px(g, fx - 5, ly - 42, 10, 10, '#e8be96');
+      px(g, fx + (i === 0 ? 7 : -11), ly - 24, 5, 5, '#fef3c7'); // Hot cider mug!
+    });
+  } else if (venue.id === 'cascadia') {
+    // Towering Pacific Northwest evergreen forest lining the hill
+    for (let tx = 860; tx < 2360; tx += 120) {
+      const sy = getHillSurface(tx, venue).y;
+      g.fillStyle = '#0f3828';
+      g.beginPath(); g.moveTo(tx, sy + 20); g.lineTo(tx + 28, sy - 92); g.lineTo(tx + 56, sy + 20); g.closePath(); g.fill();
+      g.fillStyle = '#dbeafe';
+      g.beginPath(); g.moveTo(tx + 28, sy - 92); g.lineTo(tx + 40, sy - 58); g.lineTo(tx + 16, sy - 58); g.closePath(); g.fill();
+    }
+  } else {
+    // Central Park wrought-iron lampposts!
+    [1080, 1420, 1780, 2060].forEach(lx => {
+      const sy = getHillSurface(lx, venue).y;
+      px(g, lx, sy - 70, 5, 70, '#1f2937');
+      px(g, lx - 6, sy - 80, 17, 12, '#fde047');
+    });
+  }
+
+  // Animated Windsock mounted beside the kicker lip!
+  const wTop = getHillSurface(WORLD.LIP_X - 18, venue).y;
+  px(g, WORLD.LIP_X - 24, wTop - 68, 4, 68, '#94a3b8');
+  // Passing in-run speed gate pylons give stronger sense of speed & ramp length on outdoor chutes
+  if (venue.id !== 'metropolitan') {
+    for (let rx = 250; rx <= 650; rx += 80) {
+      const ry = getHillSurface(rx, venue).y;
+      px(g, rx - 2, ry - 26, 4, 26, '#334155');
+      px(g, rx - 4, ry - 30, 8, 5, venue.id === 'rocky' ? '#ffd166' : (venue.id === 'cascadia' ? '#38bdf8' : '#f59e0b'));
+    }
+  }
+  const wDir = game.windMs >= 0 ? 1 : -1;
+  const wLen = 14 + Math.min(26, Math.abs(game.windMs) * 11);
+  const wave = Math.sin(nowSec * (6 + Math.abs(game.windMs) * 4)) * 3;
+  px(g, wDir > 0 ? WORLD.LIP_X - 20 : WORLD.LIP_X - 20 - wLen, wTop - 64 + wave * 0.4, wLen, 7, '#ff5500');
+  px(g, wDir > 0 ? WORLD.LIP_X - 10 : WORLD.LIP_X - 10 - wLen * 0.4, wTop - 64 + wave * 0.4, Math.max(4, wLen * 0.25), 7, '#ffffff');
+}
+
+// Draw the Hill Snow Surface, Track Rails, K-Line, Spectator Crowds & Hay Bales
+function drawHillAndCrowds(g, venue, nowSec) {
+  // 1. Main hill body polygon
+  g.save();
+  g.beginPath();
+  g.moveTo(110, getHillSurface(110, venue).y);
+  for (let x = 110; x <= 2380; x += 14) {
+    g.lineTo(x, getHillSurface(x, venue).y);
+  }
+  g.lineTo(2500, 1280);
+  g.lineTo(110, 1280);
+  g.closePath();
+  const snowGrad = g.createLinearGradient(0, 220, 0, 1020);
+  snowGrad.addColorStop(0, '#f8fbff');
+  snowGrad.addColorStop(0.55, '#dbeafe');
+  snowGrad.addColorStop(1, '#94b8db');
+  g.fillStyle = snowGrad; g.fill();
+  g.restore();
+
+  // Crisp icy top crust highlight + refrigerated cyan rails at Cascadia/Metro!
+  g.strokeStyle = (venue.id === 'cascadia' || venue.id === 'metropolitan') ? '#38bdf8' : '#e2f1ff';
+  g.lineWidth = 6;
+  g.beginPath();
+  for (let x = 140; x <= WORLD.LIP_X; x += 10) {
+    const sy = getHillSurface(x, venue).y;
+    if (x === 140) g.moveTo(x, sy); else g.lineTo(x, sy);
+  }
+  g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 4;
+  g.beginPath();
+  for (let x = WORLD.KNOLL_X; x <= 2360; x += 16) {
+    const sy = getHillSurface(x, venue).y;
+    if (x === WORLD.KNOLL_X) g.moveTo(x, sy); else g.lineTo(x, sy);
+  }
+  g.stroke();
+
+  // Vertical painted distance markers & red K-POINT line!
+  const kX = getKPointX(venue);
+  for (let m = 60; m <= 130; m += 10) {
+    const mx = WORLD.LIP_X + m * venue.pxPerMeter;
+    if (mx > 1920) continue;
+    const my = getHillSurface(mx, venue).y;
+    const isK = m === venue.kPoint;
+    px(g, mx - (isK ? 4 : 2), my, isK ? 8 : 4, isK ? 26 : 14, isK ? '#ef4444' : '#3b82f6');
+    g.fillStyle = isK ? '#fecaca' : '#1e3a8a';
+    g.font = `bold ${isK ? 12 : 9}px "Press Start 2P", monospace`;
+    g.textAlign = 'center';
+    g.fillText(isK ? `K-${m}` : `${m}m`, mx, my + (isK ? 42 : 28));
+  }
+
+  // Red K-Point Pennant Flag & Judges' Observation Tower beside landing hill
+  const kY = getHillSurface(kX, venue).y;
+  px(g, kX - 3, kY - 62, 5, 62, '#1e293b');
+  px(g, kX + 2, kY - 60, 26, 14, '#dc2626');
+  px(g, kX + 2, kY - 58, 22, 2, '#fef08a');
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 6px "Press Start 2P", monospace';
+  g.textAlign = 'left';
+  g.fillText('K', kX + 6, kY - 50);
+
+  // Judges' Booth tucked behind the slope shoulder near K-point
+  const jbX = kX - 56, jbY = getHillSurface(jbX, venue).y - 68;
+  px(g, jbX + 8, jbY + 26, 6, 46, '#334155');
+  px(g, jbX + 46, jbY + 26, 6, 46, '#334155');
+  px(g, jbX, jbY, 60, 28, '#090d16');
+  px(g, jbX + 2, jbY + 2, 56, 24, '#1e293b');
+  px(g, jbX + 5, jbY + 5, 50, 11, '#7be8ff');
+  px(g, jbX + 5, jbY + 18, 50, 6, '#ffd166');
+  g.fillStyle = '#090d16';
+  g.font = 'bold 5px "Press Start 2P", monospace';
+  g.textAlign = 'center';
+  g.fillText('JUDGES', jbX + 30, jbY + 23);
+
+  // Starting Bar at Top Gate
+  const startY = getHillSurface(WORLD.START_X, venue).y;
+  px(g, WORLD.START_X - 18, startY - 46, 6, 46, '#1e293b');
+  px(g, WORLD.START_X + 6, startY - 46, 6, 46, '#1e293b');
+  px(g, WORLD.START_X - 20, startY - 50, 34, 8, '#090d16');
+  px(g, WORLD.START_X - 18, startY - 48, 30, 4, '#ffd166');
+  // Chrome horizontal grip bar + gate ready lamp
+  px(g, WORLD.START_X - 14, startY - 26, 24, 4, '#e2e8f0');
+  const gateGo = game.phase === 'INRUN' || game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE';
+  px(g, WORLD.START_X - 2, startY - 58, 6, 6, '#090d16');
+  px(g, WORLD.START_X - 1, startY - 57, 4, 4, gateGo ? '#22c55e' : '#ef4444');
+
+  // Split-rail wooden fences (Appalachian) or safety catch-fences along outrun
+  const fenceStart = venue.id === 'appalachian' ? 1680 : 1820;
+  for (let fx = fenceStart; fx < 2210; fx += 44) {
+    const fy = getHillSurface(fx, venue).y;
+    const ny = getHillSurface(fx + 44, venue).y;
+    px(g, fx - 2, fy - 22, 4, 22, venue.id === 'appalachian' ? '#78350f' : '#475569');
+    g.strokeStyle = venue.id === 'appalachian' ? '#92400e' : '#ef4444';
+    g.lineWidth = venue.id === 'appalachian' ? 3 : 2;
+    g.beginPath();
+    g.moveTo(fx, fy - 16);
+    g.lineTo(fx + 44, ny - 16);
+    g.moveTo(fx, fy - 8);
+    g.lineTo(fx + 44, ny - 8);
+    g.stroke();
+  }
+
+  // Spectator Crowds lining the lower landing & outrun
+  const skins = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
+  const jackets = venue.id === 'rocky'
+    ? ['#ff5500', '#00e5ff', '#ffd166', '#9333ea', '#111827']
+    : venue.id === 'appalachian'
+      ? ['#b91c1c', '#15803d', '#92400e', '#1e3a8a', '#78350f']
+      : venue.id === 'cascadia'
+        ? ['#004B35', '#007791', '#475569', '#b91c1c', '#1e293b']
+        : ['#0B2265', '#C60C30', '#334155', '#FFB612', '#1e293b'];
+  const isCheering = game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT';
+  for (let cx = 960; cx <= 2190; cx += 28) {
+    const seed = (cx * 17) & 31;
+    if ((seed % 5) === 0 && cx < 1760) continue;
+    const cy = getHillSurface(cx, venue).y - 10;
+    const bounce = isCheering && Math.sin(nowSec * 12 + seed) > 0.2 ? 5 : 0;
+    const fy = cy - bounce;
+    const jCol = jackets[seed % jackets.length];
+    px(g, cx - 6, fy - 14, 12, 16, '#090d16');
+    px(g, cx - 5, fy - 13, 10, 14, jCol);
+    px(g, cx - 4, fy - 22, 8, 8, '#090d16');
+    px(g, cx - 3, fy - 21, 6, 6, skins[seed % skins.length]);
+    px(g, cx - 4, fy - 24, 8, 3, jackets[(seed + 2) % jackets.length]);
+    if (isCheering && (seed & 3) === 0) {
+      px(g, cx - 8, fy - 18, 3, 9, jCol);
+      px(g, cx + 5, fy - 18, 3, 9, jCol);
+    }
+  }
+
+  // Golden Hay Bales Crash Barrier at Outrun End (shakes on ragdoll wipeout impact!)
+  const hayJolt = game.hayShake > 0 ? Math.sin(nowSec * 42) * game.hayOffset * game.hayShake : 0;
+  const hx = WORLD.HAY_X + hayJolt;
+  const hy = WORLD.OUTRUN_Y;
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 2; col++) {
+      const bx = hx + col * 28 + (row % 2) * 5;
+      const by = hy - 18 - row * 17;
+      px(g, bx, by, 26, 16, '#090d16');
+      px(g, bx + 2, by + 2, 22, 12, (row + col) % 2 === 0 ? '#ca8a04' : '#eab308');
+      px(g, bx + 2, by + 2, 22, 3, '#fde047');
+      px(g, bx + 7, by + 2, 2, 12, '#713f12');
+      px(g, bx + 17, by + 2, 2, 12, '#713f12');
+    }
+  }
+}
+
+// Metropolitan Indoor Covered Refrigerated Snow-Tunnel (Back Wall + Glass/Steel Front Shell)
+function drawMetroTunnel(g, venue, isFront) {
+  if (venue.id !== 'metropolitan') return;
+  const x0 = 108, x1 = 648;
+  const step = 18;
+  const roofH = 56;
+
+  g.save();
+  if (!isFront) {
+    // Dark refrigerated interior back wall
+    g.beginPath();
+    g.moveTo(x0, getHillSurface(x0, venue).y + 8);
+    for (let x = x0; x <= x1; x += step) g.lineTo(x, getHillSurface(x, venue).y + 8);
+    for (let x = x1; x >= x0; x -= step) g.lineTo(x, getHillSurface(x, venue).y - roofH);
+    g.closePath();
+    g.fillStyle = 'rgba(7, 16, 36, 0.88)';
+    g.fill();
+
+    // Cool cyan overhead LED tube strip lights inside the chute
+    for (let x = x0 + 26; x < x1 - 24; x += 56) {
+      const sy = getHillSurface(x, venue).y - roofH + 10;
+      px(g, x, sy, 28, 4, '#38bdf8');
+      px(g, x + 4, sy + 1, 20, 2, '#e0f2fe');
+    }
+  } else {
+    // Translucent frosted glass viewing tube wall so skier remains readable inside
+    g.beginPath();
+    g.moveTo(x0, getHillSurface(x0, venue).y - 6);
+    for (let x = x0; x <= x1; x += step) g.lineTo(x, getHillSurface(x, venue).y - 6);
+    for (let x = x1; x >= x0; x -= step) g.lineTo(x, getHillSurface(x, venue).y - roofH);
+    g.closePath();
+    g.fillStyle = 'rgba(56, 189, 248, 0.16)';
+    g.fill();
+
+    // Brushed metallic roof deck slab
+    g.strokeStyle = '#94a3b8';
+    g.lineWidth = 10;
+    g.beginPath();
+    for (let x = x0; x <= x1; x += step) {
+      const ry = getHillSurface(x, venue).y - roofH;
+      if (x === x0) g.moveTo(x, ry); else g.lineTo(x, ry);
+    }
+    g.stroke();
+    g.strokeStyle = '#e2e8f0';
+    g.lineWidth = 3;
+    g.stroke();
+
+    // Structural steel arch ribs along the tunnel
+    for (let x = x0 + 18; x <= x1; x += 64) {
+      const fy = getHillSurface(x, venue).y;
+      px(g, x - 3, fy - roofH - 4, 6, roofH + 2, '#475569');
+      px(g, x - 1, fy - roofH - 2, 2, roofH - 2, '#cbd5e1');
+    }
+
+    // Bright exit portal gantry framing the jump drop into Central Park
+    const exY = getHillSurface(x1, venue).y;
+    px(g, x1 - 6, exY - roofH - 18, 18, 16, '#090d16');
+    px(g, x1 - 4, exY - roofH - 16, 14, 12, '#0284c7');
+    px(g, x1 - 2, exY - roofH - 6, 4, roofH + 4, '#38bdf8');
+    g.fillStyle = '#ffffff';
+    g.font = 'bold 5px "Press Start 2P", monospace';
+    g.textAlign = 'center';
+    g.fillText('OUT', x1 + 3, exY - roofH - 8);
+  }
+  g.restore();
+}
+
+// 16-Bit Articulated Wool-Clad Skier Renderer (Always-Attached Limbs + Skis & Poles)
+function drawSkier(g, sk) {
+  if (!sk || !sk.joints) return;
+  const j = sk.joints;
+  const t = sk.team;
+  const venue = getVenue();
+
+  const drawLimb = (x1, y1, x2, y2, thick, col) => {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.max(2, Math.hypot(dx, dy));
+    g.save();
+    g.translate((x1 + x2) * 0.5, (y1 + y2) * 0.5);
+    g.rotate(Math.atan2(dy, dx));
+    px(g, -len * 0.5 - 1.5, -thick * 0.5 - 1.5, len + 3, thick + 3, '#090d16');
+    px(g, -len * 0.5, -thick * 0.5, len, thick, col);
+    g.restore();
+  };
+
+  const drawSkiPlank = (fx, fy, angle, accentCol) => {
+    g.save();
+    g.translate(fx, fy + 2);
+    g.rotate(angle);
+    px(g, -22, -2.5, 44, 5, '#090d16');
+    px(g, -20, -1.5, 40, 3, '#8b4513');
+    px(g, 14, -3.5, 8, 4, accentCol); // upturned racing tip
+    px(g, -5, -3.5, 10, 2, '#1e293b'); // vintage binding
+    g.restore();
+  };
+
+  const drawPole = (hx, hy, ang) => {
+    g.save();
+    g.translate(hx, hy);
+    g.rotate(ang);
+    px(g, -26, -1, 28, 2.5, '#090d16');
+    px(g, -25, -0.5, 26, 1.5, '#cbd5e1');
+    px(g, -22, -3.5, 2.5, 7, '#090d16'); // pole basket
+    g.restore();
+  };
+
+  // Projected snow shadow directly below the skier (on podium top when celebrating)
+  const groundY = sk.medalRank ? sk.y : getHillSurface(sk.x, venue).y;
+  const alt = Math.max(0, groundY - sk.y);
+  const shScale = Math.max(0.28, 1 - alt / 320);
+  px(g, sk.x - 18 * shScale, groundY - 2, 36 * shScale, 5, 'rgba(15, 23, 42, 0.34)');
+
+  // Back ski, leg, arm & pole
+  if (sk.hasSkis) drawSkiPlank(j.fL.x, j.fL.y, sk.skiAngle, t.helmetMain);
+  drawLimb(j.hipX, j.hipY, j.kL.x, j.kL.y, 7.5, t.trousers);
+  drawLimb(j.kL.x, j.kL.y, j.fL.x, j.fL.y, 6.5, t.trousers);
+  px(g, j.fL.x - 4, j.fL.y - 3, 9, 6, '#090d16');
+  px(g, j.fL.x - 3, j.fL.y - 2, 7, 4, '#334155');
+  drawLimb(j.shX, j.shY, j.elL.x, j.elL.y, 6, t.sweaterBase);
+  drawLimb(j.elL.x, j.elL.y, j.hL.x, j.hL.y, 5, t.sweaterAccent1);
+  px(g, j.hL.x - 3, j.hL.y - 3, 6, 6, '#1e293b');
+  if (sk.hasPoles) drawPole(j.hL.x, j.hL.y, sk.torsoAngle * 0.45 - 0.15);
+
+  // Heavyweight Cowichan / Nordic Wool Sweater Torso + Bib Number
+  g.save();
+  g.translate(j.hipX, j.hipY);
+  g.rotate(sk.torsoAngle);
+  px(g, -11, -24, 22, 26, '#090d16');
+  drawWoolSweaterPattern(g, t, -9, -22, 18, 22);
+  px(g, -6, -15, 12, 10, '#ffffff');
+  g.fillStyle = '#090d16';
+  g.font = 'bold 7px "Courier New", monospace';
+  g.textAlign = 'center';
+  g.fillText(t.bib, 0, -7);
+
+  // Championship medal hanging on a crimson-and-white lanyard around the neck
+  if (sk.medalRank >= 1 && sk.medalRank <= 3) {
+    const medalPal = sk.medalRank === 1
+      ? { rim: '#b45309', face: '#ffd166', shine: '#fef9c3' }
+      : sk.medalRank === 2
+        ? { rim: '#475569', face: '#cbd5e1', shine: '#ffffff' }
+        : { rim: '#78350f', face: '#d97706', shine: '#fde68a' };
+    // Crisp V-shaped neck ribbon from sweater collar to medallion
+    g.strokeStyle = '#090d16'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(-6, -23); g.lineTo(0, -15); g.lineTo(6, -23); g.stroke();
+    g.strokeStyle = '#dc2626'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(-6, -23); g.lineTo(0, -15); g.lineTo(6, -23); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(-6, -23); g.lineTo(0, -15); g.lineTo(6, -23); g.stroke();
+    // Chunky metallic medallion with inner bevel & animated glint
+    px(g, -5, -16, 10, 10, '#090d16');
+    px(g, -4, -15, 8, 8, medalPal.rim);
+    px(g, -3, -14, 6, 6, medalPal.face);
+    px(g, -2, -13, 2.5, 2.5, medalPal.shine);
+    if (Math.sin(performance.now() * 0.006 + sk.medalRank * 2.1) > 0.52) {
+      px(g, 1.5, -15, 3, 1, '#ffffff');
+      px(g, 2.5, -16, 1, 3, '#ffffff');
+    }
+  }
+  g.restore();
+
+  // Front ski & leg
+  if (sk.hasSkis) drawSkiPlank(j.fR.x, j.fR.y, sk.skiAngle, t.sweaterAccent1);
+  drawLimb(j.hipX, j.hipY, j.kR.x, j.kR.y, 8, t.trousers);
+  drawLimb(j.kR.x, j.kR.y, j.fR.x, j.fR.y, 6.5, t.trousers);
+  px(g, j.fR.x - 4, j.fR.y - 3, 9, 6, '#090d16');
+  px(g, j.fR.x - 3, j.fR.y - 2, 7, 4, '#1e293b');
+
+  // Head + Vintage Ski Helmet + Retro Amber Goggles
+  g.save();
+  g.translate(j.headX, j.headY);
+  g.rotate(sk.torsoAngle + sk.headTilt);
+  px(g, -9, -10, 18, 18, '#090d16');
+  px(g, -7, -8, 14, 14, t.skin);
+  px(g, -9, -11, 18, 9, '#090d16');
+  px(g, -8, -10, 16, 7, t.helmetMain);
+  px(g, -2, -10, 4, 7, t.helmetStripe);
+  px(g, -1, -4, 9, 5, '#090d16');
+  px(g, 0, -3, 7, 3, '#ffb703');
+  px(g, 1, -3, 3, 1.5, '#fff3b0');
+  px(g, 3, 3, 2, 2, '#090d16');
+  g.restore();
+
+  // Front arm & ski pole
+  drawLimb(j.shX, j.shY, j.elR.x, j.elR.y, 6, t.sweaterBase);
+  drawLimb(j.elR.x, j.elR.y, j.hR.x, j.hR.y, 5, t.sweaterAccent2);
+  px(g, j.hR.x - 3, j.hR.y - 3, 6, 6, '#1e293b');
+  if (sk.hasPoles) drawPole(j.hR.x, j.hR.y, sk.torsoAngle * 0.45 - 0.08);
+
+  // Held pair of vintage skis for podium winners celebrating off their skis
+  if (sk.holdingSkis) {
+    const drawHeldSkiPair = (hx, hy, ang) => {
+      const drawOne = (ox, oy, topCol) => {
+        g.save();
+        g.translate(hx + ox, hy + oy);
+        g.rotate(ang);
+        g.scale(1.08, 1.08);
+        px(g, -24, -2.5, 48, 5, '#090d16');
+        px(g, -22, -1.5, 44, 3, '#8b4513');
+        px(g, -20, -1.5, 36, 1.5, topCol);
+        px(g, 16, -4, 8, 4.5, '#090d16');
+        px(g, 17, -3, 6, 3, topCol);
+        px(g, -5, -3.5, 10, 2.5, '#1e293b');
+        g.restore();
+      };
+      // Offset second plank slightly so it unmistakably reads as a pair of skis
+      drawOne(-2, -3, t.helmetMain);
+      drawOne(2, 1, t.sweaterAccent1);
+    };
+
+    if (sk.medalRank === 1) {
+      // Gold #1: Hoist pair of skis proudly overhead across both raised hands
+      const mx = (j.hL.x + j.hR.x) * 0.5;
+      const my = (j.hL.y + j.hR.y) * 0.5 - 3.5;
+      const ang = Math.atan2(j.hR.y - j.hL.y, j.hR.x - j.hL.x);
+      drawHeldSkiPair(mx, my, ang);
+      // Redraw gloved hands gripping over the hoisted ski pair
+      px(g, j.hL.x - 3, j.hL.y - 3, 6, 6, '#1e293b');
+      px(g, j.hR.x - 3, j.hR.y - 3, 6, 6, '#1e293b');
+    } else if (sk.medalRank === 2) {
+      // Silver #2: Hold pair of skis upright tilted outward in the left hand
+      drawHeldSkiPair(j.hL.x - 1, j.hL.y, -Math.PI * 0.5 - 0.14);
+      px(g, j.hL.x - 3, j.hL.y - 3, 6, 6, '#1e293b');
+    } else {
+      // Bronze #3: Hold pair of skis upright tilted outward in the right hand
+      drawHeldSkiPair(j.hR.x + 1, j.hR.y, -Math.PI * 0.5 + 0.14);
+      px(g, j.hR.x - 3, j.hR.y - 3, 6, 6, '#1e293b');
+    }
+  }
+}
+
+// Helper: Seamless seated 16-bit broadcaster behind the GDBC Sports press-box desk
+function drawSeatedBroadcaster(g, x, deskY, s, who, isSpeaking, nowSec) {
+  const isGrizz = who === 'GRIZZ';
+  const talkOpen = isSpeaking && Math.sin(nowSec * 14) > -0.15;
+  const breath = Math.round(Math.sin(nowSec * 2.4 + (isGrizz ? 0 : 1.7)) * s * 0.35);
+  const gestureLift = isSpeaking ? Math.round(Math.abs(Math.sin(nowSec * 6.5)) * 2.6 * s) : 0;
+
+  // High-back leather swivel chair behind torso & head
+  const chW = 26 * s, chH = 38 * s;
+  px(g, x - chW * 0.5 - s, deskY - chH - s, chW + 2 * s, chH + 3 * s, '#090d16');
+  px(g, x - chW * 0.5, deskY - chH, chW, chH + 2 * s, '#1e293b');
+  px(g, x - chW * 0.5 + s, deskY - chH + s, chW - 2 * s, 2.5 * s, isGrizz ? '#ffd166' : '#4e80b8');
+  px(g, x - chW * 0.5 + 2 * s, deskY - chH + 8 * s, chW - 4 * s, s * 0.8, '#0f172a');
+  px(g, x - chW * 0.5 + 2 * s, deskY - chH + 17 * s, chW - 4 * s, s * 0.8, '#0f172a');
+
+  // Subtle chair side armrests
+  px(g, x - 15 * s, deskY - 9 * s, 4 * s, 10 * s, '#090d16');
+  px(g, x + 11 * s, deskY - 9 * s, 4 * s, 10 * s, '#090d16');
+
+  const suit = isGrizz ? '#c92a2a' : '#0b3d91';
+  const suitDark = isGrizz ? '#961c1c' : '#072760';
+  const tieCol = isGrizz ? '#ffd166' : '#e63946';
+  const skin = isGrizz ? '#f1c27d' : '#ecc19c';
+  const shY = deskY - 21 * s + breath;
+
+  // Tailored Suit Torso (stepped rounded shoulders connecting naturally to sleeves)
+  px(g, x - 13 * s, shY, 26 * s, deskY - shY + 2 * s, '#090d16');
+  px(g, x - 10 * s, shY - 1.5 * s, 20 * s, 3 * s, '#090d16');
+  px(g, x - 12 * s, shY + s, 24 * s, deskY - shY + s, suit);
+  px(g, x - 9 * s, shY - 0.5 * s, 18 * s, 3 * s, suit);
+  // Side shadow contours
+  px(g, x - 12 * s, shY + 3 * s, 3 * s, deskY - shY - 2 * s, suitDark);
+  px(g, x + 9 * s, shY + 3 * s, 3 * s, deskY - shY - 2 * s, suitDark);
+
+  // Crisp White Dress Shirt V-Front, Collar & Tie
+  px(g, x - 4.5 * s, shY - 0.5 * s, 9 * s, 15 * s, '#f8fafc');
+  px(g, x - 3.2 * s, shY + 6 * s, 6.4 * s, 14 * s, '#f8fafc');
+  // Notched jacket lapels
+  px(g, x - 6.5 * s, shY + s, 2.5 * s, 12 * s, suitDark);
+  px(g, x + 4 * s, shY + s, 2.5 * s, 12 * s, suitDark);
+  // Tie knot & blade
+  px(g, x - 1.6 * s, shY + 1.5 * s, 3.2 * s, 3 * s, tieCol);
+  px(g, x - 1.1 * s, shY + 4.5 * s, 2.2 * s, 15 * s, tieCol);
+  // Lapel pin / pocket square
+  if (isGrizz) {
+    px(g, x + 5.5 * s, shY + 8 * s, 2.2 * s, 2.2 * s, '#ffd166');
+  } else {
+    px(g, x + 5.5 * s, shY + 11 * s, 3.8 * s, 2 * s, '#f8fafc');
+    px(g, x + 6 * s, shY + 10 * s, 2.8 * s, s, '#e63946');
+  }
+
+  // Arms angled down from shoulders with forearms & hands resting on desk
+  const lLift = isGrizz ? 0 : gestureLift;
+  const rLift = isGrizz ? gestureLift : 0;
+  // Left upper sleeve & forearm
+  px(g, x - 16 * s, shY + 2 * s, 5 * s, 14 * s, '#090d16');
+  px(g, x - 15 * s, shY + 3 * s, 3.5 * s, 12 * s, suitDark);
+  px(g, x - 15 * s, deskY - 4.5 * s - lLift, 11 * s, 5.5 * s, '#090d16');
+  px(g, x - 14 * s, deskY - 3.6 * s - lLift, 9 * s, 3.8 * s, suit);
+  px(g, x - 5.5 * s, deskY - 3.4 * s - lLift, 1.5 * s, 3.4 * s, '#ffffff');
+  px(g, x - 4.5 * s, deskY - 3.5 * s - lLift, 3.8 * s, 3.6 * s, skin);
+
+  // Right upper sleeve & forearm
+  px(g, x + 11 * s, shY + 2 * s, 5 * s, 14 * s, '#090d16');
+  px(g, x + 11.5 * s, shY + 3 * s, 3.5 * s, 12 * s, suitDark);
+  px(g, x + 4 * s, deskY - 4.5 * s - rLift, 11 * s, 5.5 * s, '#090d16');
+  px(g, x + 5 * s, deskY - 3.6 * s - rLift, 9 * s, 3.8 * s, suit);
+  px(g, x + 4 * s, deskY - 3.4 * s - rLift, 1.5 * s, 3.4 * s, '#ffffff');
+  px(g, x + 0.7 * s, deskY - 3.5 * s - rLift, 3.8 * s, 3.6 * s, skin);
+
+  // Seamless Neck connecting shoulders to jaw
+  px(g, x - 3.6 * s, shY - 5.5 * s, 7.2 * s, 6.5 * s, '#090d16');
+  px(g, x - 2.8 * s, shY - 5 * s, 5.6 * s, 5.8 * s, skin);
+  px(g, x - 2.8 * s, shY - 5 * s, 5.6 * s, 1.4 * s, 'rgba(74, 37, 24, 0.28)');
+
+  // Head (connected directly to neck — no floating framed box!)
+  const headY = shY - 17 * s;
+  px(g, x - 7.5 * s, headY, 15 * s, 13 * s, '#090d16');
+  px(g, x - 6.5 * s, headY + s, 13 * s, 11 * s, skin);
+  // Subtle cheek shading
+  px(g, x - 6.5 * s, headY + 2 * s, 2 * s, 9 * s, 'rgba(255, 244, 224, 0.22)');
+  px(g, x + 4.5 * s, headY + 2 * s, 2 * s, 9 * s, 'rgba(60, 25, 10, 0.16)');
+
+  if (isGrizz) {
+    // Swept silver hair & gold broadcast headset headband
+    px(g, x - 7.5 * s, headY - 3.5 * s, 15 * s, 5.5 * s, '#090d16');
+    px(g, x - 6.8 * s, headY - 2.8 * s, 13.6 * s, 4 * s, '#6c757d');
+    px(g, x - 5.8 * s, headY - 2.4 * s, 11.6 * s, 1.3 * s, '#adb5bd');
+    px(g, x - 7.5 * s, headY - 0.2 * s, 15 * s, 0.9 * s, '#090d16');
+    // Gold ear-cup headset & boom mic
+    px(g, x - 9.2 * s, headY + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+    px(g, x - 8.5 * s, headY + 3.2 * s, 1.8 * s, 4 * s, '#ffd166');
+    px(g, x + 6.4 * s, headY + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+    px(g, x + 6.8 * s, headY + 3.2 * s, 1.8 * s, 4 * s, '#ffd166');
+    // Retro tinted glasses with cyan broadcast glint
+    px(g, x - 5.5 * s, headY + 3.2 * s, 4.4 * s, 3 * s, '#090d16');
+    px(g, x + 1.1 * s, headY + 3.2 * s, 4.4 * s, 3 * s, '#090d16');
+    px(g, x - 1.1 * s, headY + 4 * s, 2.2 * s, 0.9 * s, '#090d16');
+    px(g, x - 4.7 * s, headY + 3.7 * s, 2 * s, 1 * s, '#7be8ff');
+    px(g, x + 1.9 * s, headY + 3.7 * s, 2 * s, 1 * s, '#7be8ff');
+    // Thick handlebar mustache w/ silver flecks
+    px(g, x - 4.5 * s, headY + 7.5 * s, 9 * s, 1.8 * s, '#343a40');
+    px(g, x - 5.2 * s, headY + 8.6 * s, 2.2 * s, 1.8 * s, '#343a40');
+    px(g, x + 3 * s, headY + 8.6 * s, 2.2 * s, 1.8 * s, '#343a40');
+    px(g, x - 2.2 * s, headY + 7.7 * s, s, 0.8 * s, '#adb5bd');
+    px(g, x + 1.2 * s, headY + 7.7 * s, s, 0.8 * s, '#adb5bd');
+    // Talking mouth
+    px(g, x - 2 * s, headY + 9.4 * s, 4 * s, (talkOpen ? 1.8 : 0.9) * s, '#660708');
+    // Boom mic sweeping across right cheek
+    px(g, x + 6.5 * s, headY + 6.5 * s, 0.9 * s, 3.2 * s, '#adb5bd');
+    px(g, x + 2.5 * s, headY + 9 * s, 4.5 * s, 0.9 * s, '#adb5bd');
+    px(g, x + 1.5 * s, headY + 8.6 * s, 1.7 * s, 1.7 * s, '#212529');
+  } else {
+    // Classic French-Canadian crimson knit tuque + white ribbed cuff & pom-pom
+    px(g, x - 2.5 * s, headY - 7 * s, 5 * s, 3 * s, '#090d16');
+    px(g, x - 1.8 * s, headY - 6.3 * s, 3.6 * s, 2 * s, '#ffffff');
+    px(g, x - 7.8 * s, headY - 4.4 * s, 15.6 * s, 6.2 * s, '#090d16');
+    px(g, x - 7 * s, headY - 3.6 * s, 14 * s, 3.4 * s, '#c60c30');
+    px(g, x - 7 * s, headY - 0.5 * s, 14 * s, 2 * s, '#ffffff');
+    // Cyan broadcaster ear-cup headset & boom mic
+    px(g, x - 9.2 * s, headY + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+    px(g, x - 8.5 * s, headY + 3.2 * s, 1.8 * s, 4 * s, '#7be8ff');
+    px(g, x + 6.4 * s, headY + 2.5 * s, 2.8 * s, 5.5 * s, '#090d16');
+    px(g, x + 6.8 * s, headY + 3.2 * s, 1.8 * s, 4 * s, '#7be8ff');
+    // Friendly beaming eyes
+    px(g, x - 4.4 * s, headY + 3.6 * s, 2.1 * s, 2.1 * s, '#090d16');
+    px(g, x + 2.3 * s, headY + 3.6 * s, 2.1 * s, 2.1 * s, '#090d16');
+    // Trim dark beard & jaunty mustache
+    px(g, x - 6.2 * s, headY + 8 * s, 12.4 * s, 4 * s, '#3b2416');
+    px(g, x - 4.2 * s, headY + 7.2 * s, 8.4 * s, 1.8 * s, '#3b2416');
+    // Jovial talking grin
+    px(g, x - 2.4 * s, headY + 8.8 * s, 4.8 * s, (talkOpen ? 2.1 : 1.0) * s, '#ffffff');
+    if (talkOpen) px(g, x - 1.8 * s, headY + 9.4 * s, 3.6 * s, 1.0 * s, '#660708');
+    // Boom mic sweeping across left cheek
+    px(g, x - 7.4 * s, headY + 6.5 * s, 0.9 * s, 3.2 * s, '#cbd5e1');
+    px(g, x - 7.2 * s, headY + 9 * s, 4.5 * s, 0.9 * s, '#cbd5e1');
+    px(g, x - 3.2 * s, headY + 8.6 * s, 1.7 * s, 1.7 * s, '#212529');
+  }
+
+  // Soft dimmer scrim over inactive co-host so the active speaker pops immediately
+  if (!isSpeaking) {
+    g.fillStyle = 'rgba(4, 10, 22, 0.30)';
+    g.fillRect(x - 17 * s, headY - 7 * s, 34 * s, deskY - (headY - 7 * s) + 2 * s);
+  }
+}
+
+// Pre-Run & Final Wrap GDBC Sports Broadcast Booth (Grizz Hacksaw + Jean-Baptiste Bernard)
+function drawBroadcastDesk(g, pw, ph, nowSec, activeSpeaker = 'GRIZZ') {
+  // Subtle broadcast dim over the live alpine hill behind the press-box glass
+  g.fillStyle = 'rgba(6, 14, 28, 0.36)';
+  g.fillRect(0, 0, pw, ph);
+
+  const topBeamY = 26;
+  const deskTopY = Math.floor(ph * 0.52);
+  const s = Math.max(2.0, Math.min(3.4, pw / 220));
+  const cx = Math.floor(pw * 0.5);
+  const sep = Math.min(Math.floor(pw * 0.25), Math.round(44 * s));
+  const grizzX = cx - sep;
+  const jbbX = cx + sep;
+
+  // Overhead press-box steel frame & diagonal window glass mullions
+  px(g, 0, 0, pw, topBeamY + 20, '#090f1d');
+  px(g, 0, topBeamY + 18, pw, 3, '#4e80b8');
+  px(g, 0, topBeamY + 20, 12, deskTopY - (topBeamY + 20), '#0d1729');
+  px(g, pw - 12, topBeamY + 20, 12, deskTopY - (topBeamY + 20), '#0d1729');
+  g.save();
+  g.strokeStyle = 'rgba(180, 238, 255, 0.14)';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(pw * 0.16, topBeamY + 24);
+  g.lineTo(pw * 0.10, deskTopY - 2);
+  g.moveTo(pw * 0.84, topBeamY + 24);
+  g.lineTo(pw * 0.90, deskTopY - 2);
+  g.stroke();
+  g.restore();
+
+  // Soft overhead broadcast spotlight glow behind active speaker
+  const spotX = activeSpeaker === 'GRIZZ' ? grizzX : jbbX;
+  const spotGrad = g.createRadialGradient(spotX, deskTopY - 26 * s, 12, spotX, deskTopY - 20 * s, 72 * s);
+  spotGrad.addColorStop(0, 'rgba(255, 240, 196, 0.18)');
+  spotGrad.addColorStop(1, 'rgba(255, 240, 196, 0)');
+  g.fillStyle = spotGrad;
+  g.fillRect(0, topBeamY + 20, pw, deskTopY - (topBeamY + 20));
+
+  // Seated Full Upper-Body Broadcasters
+  drawSeatedBroadcaster(g, grizzX, deskTopY, s, 'GRIZZ', activeSpeaker === 'GRIZZ', nowSec);
+  drawSeatedBroadcaster(g, jbbX, deskTopY, s, 'JBB', activeSpeaker === 'JBB', nowSec);
+
+  // Main Broadcast Desk Surface & Front Facade
+  px(g, 0, deskTopY, pw, ph - deskTopY, '#080e1a');
+  px(g, 0, deskTopY, pw, 5, '#7be8ff');
+  px(g, 0, deskTopY + 5, pw, 3, '#ffd166');
+  px(g, 0, deskTopY + 8, pw, 16, '#14213d');
+
+  // Desk Props: Grizz's broadcast cue cards & JBB's steaming hot cocoa mug
+  const cardX = grizzX + 11 * s;
+  px(g, cardX - 2, deskTopY - 5, 24, 7, '#090d16');
+  px(g, cardX, deskTopY - 4, 20, 5, '#f8fafc');
+  px(g, cardX + 2, deskTopY - 2, 12, 1, '#94a3b8');
+
+  const mugX = jbbX - 18 * s;
+  px(g, mugX, deskTopY - 12, 12, 12, '#090d16');
+  px(g, mugX + 2, deskTopY - 10, 8, 9, '#fef3c7');
+  px(g, mugX + 10, deskTopY - 8, 3, 5, '#fef3c7');
+  const steamOff = Math.sin(nowSec * 4.5) * 2;
+  px(g, mugX + 3 + steamOff, deskTopY - 18 - ((nowSec * 12) % 8), 2, 4, 'rgba(255,255,255,0.55)');
+  px(g, mugX + 7 - steamOff, deskTopY - 21 - ((nowSec * 12 + 4) % 8), 2, 4, 'rgba(255,255,255,0.45)');
+
+  // Twin Chrome Broadcast Desk Microphones
+  [[grizzX + 2 * s, 1], [jbbX - 2 * s, -1]].forEach(([mx]) => {
+    px(g, mx - 5, deskTopY - 3, 10, 4, '#475569');
+    px(g, mx - 2, deskTopY - 22, 4, 20, '#cbd5e1');
+    px(g, mx - 5, deskTopY - 29, 10, 8, '#090d16');
+    px(g, mx - 4, deskTopY - 28, 8, 6, '#ffd166');
+  });
+
+  // Center Desk Front Emblem Plaque ("GDBC SPORTS")
+  const panelW = Math.min(204, Math.max(138, Math.floor(pw * 0.36)));
+  const panelH = 42;
+  const panelX = Math.floor(cx - panelW * 0.5);
+  const panelY = deskTopY + 18;
+  px(g, panelX - 2, panelY - 2, panelW + 4, panelH + 4, '#050912');
+  px(g, panelX, panelY, panelW, panelH, '#0f1c33');
+  px(g, panelX, panelY, panelW, 3, '#ffd166');
+  // Mini pixel alpine mountain badge
+  px(g, panelX + 8, panelY + 8, 28, 26, '#0b3d91');
+  g.fillStyle = '#e2f1ff';
+  g.beginPath();
+  g.moveTo(panelX + 9, panelY + 33);
+  g.lineTo(panelX + 22, panelY + 12);
+  g.lineTo(panelX + 35, panelY + 33);
+  g.closePath();
+  g.fill();
+  px(g, panelX + 42, panelY + 9, panelW - 50, 24, '#c92a2a');
+  px(g, panelX + 42, panelY + 9, panelW - 50, 2, '#ffd166');
+  g.fillStyle = '#ffffff';
+  g.font = `bold ${panelW < 165 ? 9 : 11}px "Courier New", monospace`;
+  g.textAlign = 'center';
+  g.fillText('GDBC SPORTS', panelX + 42 + (panelW - 50) * 0.5, panelY + 25);
+
+  // Top-left live broadcast bug beneath the overhead beam
+  const bugY = topBeamY + 26;
+  px(g, 10, bugY, 134, 20, '#090d16');
+  px(g, 11, bugY + 1, 132, 18, '#14213d');
+  px(g, 11, bugY + 1, 44, 18, '#c92a2a');
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 8.5px "Courier New", monospace';
+  g.textAlign = 'left';
+  g.fillText('GDBC', 18, bugY + 13);
+  g.fillStyle = '#ffd166';
+  g.fillText("SKI '97 LIVE", 60, bugY + 13);
+}
+
+// Typewriter Broadcast Commentary Dialogue Box for Pre-Run Intro & Final Wrap
+function drawDialogueBox(g, pw, ph, speaker, title, fullQuote, elapsed, nowSec) {
+  const isNarrow = pw < 520;
+  const fontSize = isNarrow ? 9.5 : 11.5;
+  const lineH = isNarrow ? 13 : 16;
+  const boxW = Math.min(pw - 16, 760);
+  const portSz = isNarrow ? 44 : 58;
+  const padX = isNarrow ? 8 : 11;
+  const textXOff = portSz + padX * 2;
+  const textW = boxW - textXOff - 12;
+
+  g.font = `bold ${fontSize}px "Courier New", monospace`;
+  const words = fullQuote.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (g.measureText(test).width > textW && cur) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+  const maxLines = Math.min(lines.length, isNarrow ? 6 : 5);
+  const visibleLines = lines.slice(0, maxLines);
+  const totalText = visibleLines.join(' ');
+
+  const chars = Math.min(totalText.length, Math.floor(elapsed * 58) + 12);
+  if (game.phase === 'END_WRAP') {
+    if (chars > game.endLastChars && (chars % 3 === 0)) SkiAudio.typeTick();
+    game.endLastChars = chars;
+  } else {
+    if (chars > game.introLastChars && (chars % 3 === 0)) SkiAudio.typeTick();
+    game.introLastChars = chars;
+  }
+
+  const boxH = Math.max(portSz + 22, 34 + visibleLines.length * lineH + 16);
+  const bx = Math.floor((pw - boxW) * 0.5);
+  const by = ph - boxH - 8;
+
+  px(g, bx - 3, by - 3, boxW + 6, boxH + 6, '#090d16');
+  px(g, bx, by, boxW, boxH, 'rgba(10, 17, 30, 0.96)');
+  px(g, bx, by, boxW, 4, '#ffd166');
+  px(g, bx, by + boxH - 3, boxW, 3, '#7be8ff');
+
+  drawCommentatorPortrait(g, bx + padX, by + 10, portSz, speaker, nowSec);
+  const tx = bx + textXOff;
+
+  px(g, tx, by + 8, textW, 18, speaker === 'JBB' ? '#0b3d91' : '#9b1c1c');
+  g.fillStyle = '#ffd166';
+  g.font = `bold ${isNarrow ? 8.5 : 10}px "Courier New", monospace`;
+  g.textAlign = 'left';
+  g.fillText(title, tx + 6, by + 20);
+
+  g.fillStyle = '#ffffff';
+  g.font = `bold ${fontSize}px "Courier New", monospace`;
+  let rem = chars;
+  for (let i = 0; i < visibleLines.length; i++) {
+    if (rem <= 0) break;
+    g.fillText(visibleLines[i].slice(0, rem), tx + 2, by + 39 + i * lineH);
+    rem -= visibleLines[i].length + 1;
+  }
+
+  if (Math.sin(nowSec * 6.5) > -0.3) {
+    g.fillStyle = '#ffd166';
+    g.font = 'bold 9px "Courier New", monospace';
+    g.textAlign = 'right';
+    const prompt = game.phase === 'END_WRAP' ? '*TAP TO RETURN ►' : '*TAP FOR NEXT ►';
+    g.fillText(prompt, bx + boxW - 10, by + boxH - 7);
+  }
+}
+
+function renderWorld(nowMs, rawDt) {
+  const nowSec = nowMs * 0.001;
+  const pw = snesBuf.width, ph = snesBuf.height;
+  const venue = getVenue();
+
+  updateCamera(rawDt, pw, ph);
+
+  const shX = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+  const shY = game.shake > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+
+  sCtx.save();
+  sCtx.clearRect(0, 0, pw, ph);
+  sCtx.translate(pw * 0.5 + shX, ph * 0.5 + shY);
+  sCtx.scale(game.cam.zoom, game.cam.zoom);
+  sCtx.translate(-game.cam.x, -game.cam.y);
+
+  drawVenueBackgroundAndLandmarks(sCtx, venue, nowSec);
+  drawMetroTunnel(sCtx, venue, false);
+  drawHillAndCrowds(sCtx, venue, nowSec);
+
+  // Scattering Metropolitan Pigeons
+  if (venue.id === 'metropolitan') {
+    for (const pg of game.pigeons) {
+      const f = Math.sin(pg.wing) * 4;
+      px(sCtx, pg.x - 4, pg.y - 2, 8, 5, '#94a3b8');
+      px(sCtx, pg.x - 2, pg.y - 6 + f, 5, 3, '#cbd5e1');
+    }
+  }
+
+  // Yard-sale detached skis & poles
+  for (const d of game.debris) {
+    sCtx.save(); sCtx.translate(d.x, d.y); sCtx.rotate(d.a);
+    if (d.type === 'SKI') { px(sCtx, -20, -2, 42, 4, '#090d16'); px(sCtx, -18, -1, 38, 2, d.col); }
+    else { px(sCtx, -14, -1, 28, 2, d.col); px(sCtx, 10, -3, 3, 6, '#e2e8f0'); }
+    sCtx.restore();
+  }
+
+  // Podium Ceremony Top 3
+  if (game.phase === 'PODIUM') {
+    const sorted = getSortedStandings();
+    // Wooden 1-2-3 Olympic podium steps
+    const drawStep = (cx, h, rank, color) => {
+      px(sCtx, cx - 44, 660 - h, 88, h, '#090d16');
+      px(sCtx, cx - 41, 660 - h + 3, 82, h - 3, '#78350f');
+      px(sCtx, cx - 41, 660 - h + 3, 82, 8, color);
+      sCtx.fillStyle = '#fff'; sCtx.font = 'bold 20px "Press Start 2P", monospace'; sCtx.textAlign = 'center';
+      sCtx.fillText(String(rank), cx, 660 - h + 36);
+      drawRegionalFlag(sCtx, sorted[rank - 1].team.flagType, cx - 22, 660 - h - 122, 44, 26);
+    };
+    px(sCtx, 980, 658, 440, 260, '#e2f1ff');
+    drawStep(1085, 58, 2, '#cbd5e1');
+    drawStep(1200, 88, 1, '#ffd166');
+    drawStep(1315, 42, 3, '#d97706');
+    [1, 0, 2].forEach(i => {
+      const sk = game.podiumRigs[i];
+      if (!sk) return;
+      const stepTopY = 660 - (i === 0 ? 88 : (i === 1 ? 58 : 42));
+      sk.x = 1200 + (i === 0 ? 0 : (i === 1 ? -115 : 115));
+      sk.y = stepTopY; // Boots planted solidly on the podium (no jumping on skis!)
+      sk.thighL = -0.18; sk.shinL = 0.08;
+      sk.thighR = 0.18; sk.shinR = -0.08;
+      if (i === 0) {
+        // Gold #1: Hoisting both skis high overhead with a proud championship sway
+        const sway = Math.sin(nowSec * 3.8) * 0.10;
+        sk.torsoAngle = sway * 0.25;
+        sk.headTilt = -sway * 0.2;
+        sk.armL = -2.68 + sway; sk.foreL = -0.18;
+        sk.armR = 2.68 + sway; sk.foreR = 0.18;
+      } else if (i === 1) {
+        // Silver #2: Holding skis upright in left hand, pumping right arm
+        const wave = Math.sin(nowSec * 5.2 + 1.0) * 0.22;
+        sk.torsoAngle = Math.sin(nowSec * 2.6 + 1.0) * 0.035;
+        sk.headTilt = 0;
+        sk.armL = -1.25; sk.foreL = -1.05;
+        sk.armR = 2.45 + wave; sk.foreR = 0.2;
+      } else {
+        // Bronze #3: Holding skis upright in right hand, pumping left arm
+        const wave = Math.sin(nowSec * 5.2 + 2.2) * 0.22;
+        sk.torsoAngle = Math.sin(nowSec * 2.6 + 2.2) * 0.035;
+        sk.headTilt = 0;
+        sk.armR = 1.25; sk.foreR = 1.05;
+        sk.armL = -2.45 - wave; sk.foreL = -0.2;
+      }
+      computeSkierJoints(sk); drawSkier(sCtx, sk);
+    });
+  } else if (game.skier) {
+    drawSkier(sCtx, game.skier);
+  }
+
+  drawMetroTunnel(sCtx, venue, true);
+
+  // Camera Flash Blooms
+  for (const fl of game.flashes) {
+    const a = Math.max(0, fl.life / fl.maxLife);
+    sCtx.fillStyle = `rgba(255,255,255,${(a * 0.9).toFixed(2)})`;
+    sCtx.fillRect(fl.x - fl.r, fl.y - 1.5, fl.r * 2, 3);
+    sCtx.fillRect(fl.x - 1.5, fl.y - fl.r, 3, fl.r * 2);
+  }
+
+  // Snow & Straw Particles + Ambient Snowflakes
+  for (const p of game.particles) px(sCtx, p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz, p.col);
+  for (const sf of game.snowFlakes) px(sCtx, sf.x, sf.y, sf.sz, sf.sz, 'rgba(255,255,255,0.82)');
+  sCtx.restore();
+
+  // Soft cinematic edge vignette during slow-motion landing / crash zoom
+  if (game.approachSlowActive || game.landingSlowTimer > 0) {
+    const vig = sCtx.createRadialGradient(pw * 0.5, ph * 0.48, Math.min(pw, ph) * 0.24, pw * 0.5, ph * 0.5, Math.max(pw, ph) * 0.70);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, game.landingOutcome === 'WIPEOUT' ? 'rgba(25,6,6,0.44)' : 'rgba(4,12,26,0.38)');
+    sCtx.fillStyle = vig; sCtx.fillRect(0, 0, pw, ph);
+  }
+
+  // Screen-Space Broadcast Desk & Podium Overlays
+  if (game.phase === 'INTRO_CUTSCENE') {
+    if (game.introStage === 1 || game.introStage === 2) {
+      const isGrizz = game.introStage === 1;
+      drawBroadcastDesk(sCtx, pw, ph, nowSec, isGrizz ? 'GRIZZ' : 'JBB');
+      drawDialogueBox(sCtx, pw, ph, isGrizz ? 'GRIZZ' : 'JBB',
+        isGrizz ? `GRIZZ HACKSAW • ${venue.city.toUpperCase()}` : `JEAN-BAPTISTE BERNARD • ${venue.name.toUpperCase()}`,
+        isGrizz ? venue.grizzIntro : venue.jbbIntro, game.introElapsed, nowSec);
+    }
+  } else if (game.phase === 'PODIUM') {
+    const sorted = getSortedStandings();
+    const bw = Math.min(pw - 24, 620), bh = 132, bx = Math.floor((pw - bw) * 0.5), by = ph - bh - 12;
+    px(sCtx, bx - 3, by - 3, bw + 6, bh + 6, '#090d16');
+    px(sCtx, bx, by, bw, bh, 'rgba(10,17,30,0.96)'); px(sCtx, bx, by, bw, 4, '#ffd166');
+    sCtx.textAlign = 'center'; sCtx.fillStyle = '#ffd166'; sCtx.font = `bold ${pw < 500 ? 11 : 14}px "Press Start 2P", monospace`;
+    sCtx.fillText(`HEAT CHAMPION: ${sorted[0].team.shortName}!`, pw * 0.5, by + 26);
+    sorted.slice(0, 6).forEach((e, idx) => {
+      const col = idx < 3 ? Math.floor(pw * 0.5) - bw * 0.44 : Math.floor(pw * 0.5) + 8;
+      const ry = by + 48 + (idx % 3) * 20;
+      sCtx.textAlign = 'left'; sCtx.font = 'bold 11px "Courier New", monospace';
+      sCtx.fillStyle = e.team.id === game.selectedTeamId ? '#00e5ff' : (idx === 0 ? '#ffd166' : '#fff');
+      sCtx.fillText(`${idx + 1}. ${e.team.code} ${e.team.lastName} — ${e.totalPts.toFixed(1)} (${e.bestDist.toFixed(0)}m)`, col, ry);
+    });
+    sCtx.textAlign = 'center'; sCtx.fillStyle = '#5ce6b8'; sCtx.font = 'bold 10px "Courier New", monospace';
+    sCtx.fillText('*TAP FOR GDBC BROADCAST DESK WRAP ►', pw * 0.5, by + bh - 10);
+  } else if (game.phase === 'END_WRAP') {
+    const sorted = getSortedStandings();
+    const w = sorted[0];
+    drawBroadcastDesk(sCtx, pw, ph, nowSec, 'GRIZZ');
+    drawDialogueBox(sCtx, pw, ph, 'GRIZZ', 'GRIZZ HACKSAW • FINAL WRAP',
+      `"What a show at ${venue.name}! ${w.team.name}'s ${w.team.jumper} captures gold with ${w.totalPts.toFixed(1)} points and a best flight of ${w.bestDist.toFixed(1)} meters! Tap to return to the 1997 circuit menu!"`,
+      game.endElapsed, nowSec);
+  }
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(snesBuf, 0, 0, pw, ph, 0, 0, canvas.width, canvas.height);
+}
+
+// ============================================================================
+// 12. SETUP GRIDS, SPLASH FX, SOUND DECK, CONTROLS & BOOTSTRAP
+// ============================================================================
+function renderStatBar(elId, val, cls) {
+  const el = document.getElementById(elId); if (!el) return;
+  el.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const s = document.createElement('div');
+    s.className = 'seg' + (i <= val ? ` ${cls}` : '');
+    el.appendChild(s);
+  }
+}
+
+function buildSetupGrids() {
+  const tg = document.getElementById('teamGrid');
+  tg.innerHTML = '';
+  SKI_TEAMS.forEach((team, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tile-btn';
+    btn.dataset.idx = String(idx);
+    const badge = document.createElement('span'); badge.className = 'p1-badge'; badge.textContent = '1P';
+    const fc = document.createElement('canvas'); fc.className = 'tile-flag'; fc.width = 42; fc.height = 24;
+    drawRegionalFlag(fc.getContext('2d'), team.flagType, 0, 0, 42, 24);
+    const nm = document.createElement('span'); nm.className = 'tile-name'; nm.textContent = team.shortName;
+    const sb = document.createElement('span'); sb.className = 'tile-sub'; sb.textContent = team.lastName;
+    btn.append(badge, fc, nm, sb);
+    btn.addEventListener('click', () => { SkiAudio.ensureStarted(); SkiAudio.tap(0); game.selectedTeamId = idx; syncSetupUI(); });
+    tg.appendChild(btn);
+  });
+
+  const vg = document.getElementById('venueGrid');
+  vg.innerHTML = '';
+  VENUES.forEach((v, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tile-btn';
+    btn.dataset.vidx = String(idx);
+    const nm = document.createElement('span'); nm.className = 'tile-name'; nm.textContent = v.city.toUpperCase();
+    const sb = document.createElement('span'); sb.className = 'tile-sub'; sb.textContent = `${v.shortName} • K-${v.kPoint}m`;
+    btn.append(nm, sb);
+    btn.addEventListener('click', () => { SkiAudio.ensureStarted(); SkiAudio.tap(1); game.selectedVenueId = idx; syncSetupUI(); });
+    vg.appendChild(btn);
+  });
+}
+
+function syncSetupUI() {
+  const t = SKI_TEAMS[game.selectedTeamId];
+  const v = getVenue();
+  document.getElementById('scoutTeamName').textContent = t.name.toUpperCase();
+  document.getElementById('scoutJumperName').textContent = `${t.jumper.toUpperCase()}`;
+  document.getElementById('scoutKitDesc').textContent = t.kitDesc;
+  renderStatBar('statSpd', t.stats.spd, 'spd'); document.getElementById('numSpd').textContent = t.stats.spd;
+  renderStatBar('statAir', t.stats.air, 'air'); document.getElementById('numAir').textContent = t.stats.air;
+  renderStatBar('statBal', t.stats.bal, 'bal'); document.getElementById('numBal').textContent = t.stats.bal;
+  renderJumperPreview(t);
+
+  document.getElementById('scoutVenueName').textContent = v.name.toUpperCase();
+  document.getElementById('scoutVenueK').textContent = `K-${v.kPoint}m`;
+  document.getElementById('scoutVenueDesc').textContent = v.desc;
+  document.getElementById('venueTagTxt').textContent = v.tag;
+  document.getElementById('numWindBase').textContent = v.windLabel;
+  renderStatBar('statSlope', v.slopeStat, 'spd'); document.getElementById('numSlope').textContent = v.slopeStat;
+  renderStatBar('statKick', v.kickStat, 'air'); document.getElementById('numKick').textContent = v.kickStat;
+  renderVenuePreview(v);
+
+  document.querySelectorAll('#teamGrid .tile-btn').forEach(el => el.classList.toggle('selected', parseInt(el.dataset.idx, 10) === game.selectedTeamId));
+  document.querySelectorAll('#venueGrid .tile-btn').forEach(el => el.classList.toggle('selected-venue', parseInt(el.dataset.vidx, 10) === game.selectedVenueId));
+
+  document.getElementById('txtFormat').textContent = game.totalRounds === 2 ? '2-RND FINAL' : '1-JUMP HEAT';
+  document.getElementById('txtAuto').textContent = game.autoNpc ? 'AUTO 2.4S' : 'TAP TO NEXT';
+  document.getElementById('txtSfx').textContent = SkiAudio.isMuted() ? 'OFF' : 'ON';
+  document.getElementById('btnAutoNpc').textContent = game.autoNpc ? 'AUTO:ON' : 'AUTO:OFF';
+  document.getElementById('btnAutoNpc').classList.toggle('active-toggle', game.autoNpc);
+}
+
+function renderSplashFX() {
+  if (game.phase !== 'SPLASH') return;
+  const bh = document.getElementById('bhProductionLogoCanvas');
+  if (bh) BuffaloHydeLogoEngine.renderFrame(bh.getContext('2d'), game.splashElapsed);
+  const fl = document.getElementById('splashFlareCanvas'); if (!fl) return;
+  if (fl.width !== window.innerWidth || fl.height !== window.innerHeight) { fl.width = window.innerWidth; fl.height = window.innerHeight; }
+  const fg = fl.getContext('2d'); fg.clearRect(0, 0, fl.width, fl.height);
+  if (game.splashElapsed > 0.15 && game.splashElapsed < 0.85) {
+    const a = Math.sin(((game.splashElapsed - 0.15) / 0.70) * Math.PI) * 0.35;
+    fg.fillStyle = `rgba(0,168,168,${a.toFixed(3)})`;
+    fg.fillRect(0, fl.height * 0.42 - 12, fl.width, 24);
+  }
+}
+
+function dismissSplashToMenu() {
+  if (game.phase !== 'SPLASH') return;
+  SkiAudio.ensureStarted(); SkiAudio.victoryFanfare();
+  document.getElementById('splashModal').classList.remove('open');
+  startSetupScreen();
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  canvas.height = Math.max(200, Math.floor(window.innerHeight * dpr));
+  const aspect = Math.max(0.55, Math.min(2.3, canvas.width / Math.max(1, canvas.height)));
+  snesBuf.height = 460;
+  snesBuf.width = Math.max(360, Math.min(1060, Math.round(460 * aspect)));
+}
+
+function bindEvents() {
+  document.getElementById('splashModal').addEventListener('pointerdown', (e) => { e.preventDefault(); dismissSplashToMenu(); });
+  document.getElementById('btnPressA').addEventListener('click', (e) => { e.stopPropagation(); dismissSplashToMenu(); });
+  document.getElementById('btnSkipIntro').addEventListener('click', () => { SkiAudio.tap(1); finishIntro(); });
+
+  document.getElementById('rowToggleFormat').addEventListener('click', () => { game.totalRounds = game.totalRounds === 1 ? 2 : 1; SkiAudio.tap(0); syncSetupUI(); });
+  document.getElementById('rowToggleAuto').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
+  document.getElementById('rowToggleSfx').addEventListener('click', () => { SkiAudio.toggleMute(); syncSetupUI(); });
+  document.getElementById('btnStartHeat').addEventListener('click', launchHeatFromSetup);
+
+  document.getElementById('btnTapAction').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  document.getElementById('meterShell').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  document.getElementById('btnNextRun').addEventListener('click', () => { SkiAudio.tap(1); advanceAfterResult(); });
+  canvas.addEventListener('pointerdown', () => {
+    if (game.phase === 'INTRO_CUTSCENE' || game.phase === 'PODIUM' || game.phase === 'END_WRAP') handleTap();
+  });
+
+  document.getElementById('btnMatchup').addEventListener('click', () => { SkiAudio.tap(0); SkiAudio.setWindLevel(0, false); startSetupScreen(); });
+  document.getElementById('btnRestartHeat').addEventListener('click', () => { SkiAudio.tap(1); launchHeatFromSetup(); });
+  document.getElementById('btnAutoNpc').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
+  document.getElementById('btnAudio').addEventListener('click', () => SkiAudio.toggleMute());
+  document.getElementById('btnFastFwd').addEventListener('click', () => {
+    game.fastFwd = !game.fastFwd;
+    document.getElementById('btnFastFwd').textContent = game.fastFwd ? '1X ►' : '2X ►►';
+  });
+  document.getElementById('heatTableToggle').addEventListener('click', () => {
+    const p = document.getElementById('heatTablePanel');
+    p.classList.toggle('collapsed');
+    document.getElementById('heatTableChevron').textContent = p.classList.contains('collapsed') ? '◄' : '▼';
+  });
+
+  // Sound Deck Wiring
+  const dm = document.getElementById('soundDeckModal');
+  const strip = document.getElementById('deckStepStrip');
+  const leds = Array.from({ length: 16 }, () => { const d = document.createElement('div'); d.className = 'sound-step-led'; strip.appendChild(d); return d; });
+  const refreshDeck = () => {
+    if (!dm.classList.contains('open')) return;
+    const st = UrsusAudioEngine.getStatus();
+    document.getElementById('deckNowPlaying').textContent = st.isPlaying ? `▶ ${st.title.toUpperCase()}` : '■ STOPPED';
+    document.getElementById('deckBpmReadout').textContent = `${st.bpm} BPM`;
+    document.getElementById('deckBarStep').textContent = `BAR ${Math.floor(st.currentStep / 16) + 1}/8 • STEP ${String((st.currentStep % 16) + 1).padStart(2, '0')}`;
+    document.getElementById('deckMixReadout').textContent = `MIX: ${st.volMode === 'FULL' ? 'MENU' : 'HILL'}`;
+    document.getElementById('btnTrackAlpine').classList.toggle('active-track', st.isPlaying && st.trackId === 'alpineFunk');
+    document.getElementById('btnTrackXGames').classList.toggle('active-track', st.isPlaying && st.trackId === 'powderTechno');
+    leds.forEach((l, i) => l.classList.toggle('active', st.isPlaying && i === (st.currentStep % 16)));
+  };
+  const openDeck = () => { SkiAudio.ensureStarted(); SkiAudio.tap(0); dm.classList.add('open'); refreshDeck(); };
+  document.getElementById('btnSoundDeck').addEventListener('click', openDeck);
+  document.getElementById('btnMenuSoundDeck').addEventListener('click', openDeck);
+  document.getElementById('btnCloseSoundDeck').addEventListener('click', () => dm.classList.remove('open'));
+  document.getElementById('btnTrackAlpine').addEventListener('click', () => { UrsusAudioEngine.playTrack('alpineFunk', { volMode: 'FULL', sharedCtx: SkiAudio.getContext() }); refreshDeck(); });
+  document.getElementById('btnTrackXGames').addEventListener('click', () => { UrsusAudioEngine.playTrack('powderTechno', { volMode: 'BACKGROUND', sharedCtx: SkiAudio.getContext() }); refreshDeck(); });
+  document.getElementById('btnDeckVolToggle').addEventListener('click', () => { UrsusAudioEngine.setVolumeMode(UrsusAudioEngine.getStatus().volMode === 'FULL' ? 'BACKGROUND' : 'FULL'); refreshDeck(); });
+  document.getElementById('btnDeckFadeOut').addEventListener('click', () => { UrsusAudioEngine.fadeOut(1.0); refreshDeck(); });
+  document.getElementById('btnDeckStop').addEventListener('click', () => { UrsusAudioEngine.stop(); refreshDeck(); });
+  setInterval(refreshDeck, 80);
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (game.phase === 'INTRO_CUTSCENE' && e.key === 'Escape') { finishIntro(); return; }
+    if (e.code === 'Space' || e.key === 'Enter' || k === 'x') {
+      e.preventDefault();
+      if (!e.repeat) handleTap();
+    } else if (k === 'm') SkiAudio.toggleMute();
+  });
+}
+
+let lastMs = performance.now();
+function loop(nowMs) {
+  const dt = Math.min(0.05, (nowMs - lastMs) / 1000);
+  lastMs = nowMs;
+  updateSimulation(dt);
+  renderWorld(nowMs, dt);
+  renderSplashFX();
+  requestAnimationFrame(loop);
+}
+
+window.onload = function () {
+  try {
+    BuffaloHydeLogoEngine.buildMasterLogoSprite();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        BuffaloHydeLogoEngine.buildMasterLogoSprite();
+        syncSetupUI();
+      });
+    }
+    initSnowAndPigeons();
+    buildSetupGrids();
+    game.skier = createSkier(SKI_TEAMS[0], WORLD.START_X, getVenue());
+    computeSkierJoints(game.skier);
+    resizeCanvas();
+    bindEvents();
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    requestAnimationFrame(loop);
+  } catch (err) {
+    console.error('GDBC Alpine Ski Jump init error:', err);
+  }
+};
+})();
+</script>
+</body>
+</html>
