@@ -225,14 +225,14 @@
   <div id="stage-wrap">
     <canvas id="game-canvas" width="800" height="450" aria-label="GDBC Mascot Blitz Steel Cage Match"></canvas>
     <button id="desk-btn" type="button" aria-label="Return to Sports Desk">&#9664; RETURN TO SPORTS DESK</button>
-    <button id="sfx-btn" type="button" aria-label="Toggle Sound Effects">SFX ON</button>
+    <button id="sfx-btn" type="button" aria-label="Toggle Sound &amp; Music">AUDIO ON</button>
     <button id="tap-overlay-btn" type="button" aria-label="Tap to Trigger Timing Meter">
-      <span class="main">TAP 1</span>
-      <span class="sub">START BAR</span>
+      <span class="main">NEXT &#9654;</span>
+      <span class="sub">INTRO 1/2</span>
     </button>
   </div>
   <div id="mobile-thumb-dock">
-    <button id="mobile-tap-btn" type="button">TAP 1 — START TIMING BAR</button>
+    <button id="mobile-tap-btn" type="button">TAP TO CONTINUE &#9654; (PRE-BLITZ 1/2)</button>
   </div>
 </div>
 
@@ -285,6 +285,14 @@
   const AudioEngine = {
     ctx: null,
     muted: false,
+    musicMaster: null,
+    musicEchoIn: null,
+    distCurve: null,
+    musicRunning: false,
+    musicTimer: null,
+    musicStep: 0,
+    nextNoteTime: 0,
+
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -293,7 +301,406 @@
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      if (this.ctx && !this.musicMaster) {
+        this._initMusicBuses();
+      }
     },
+
+    _initMusicBuses() {
+      const c = this.ctx;
+      // Master music bus sitting smoothly beneath arcade SFX & cage clangs
+      this.musicMaster = c.createGain();
+      this.musicMaster.gain.setValueAtTime(this.muted ? 0.0001 : 0.28, c.currentTime);
+      this.musicMaster.connect(c.destination);
+
+      // SNES SPC700-style warm hardware echo bus (classic DKC pushed-16-bit depth)
+      this.musicEchoIn = c.createGain();
+      this.musicEchoIn.gain.setValueAtTime(0.24, c.currentTime);
+      const delay = c.createDelay(0.5);
+      delay.delayTime.setValueAtTime(0.227, c.currentTime); // dotted-eighth at 132 BPM
+      const echoFilt = c.createBiquadFilter();
+      echoFilt.type = 'lowpass';
+      echoFilt.frequency.setValueAtTime(2100, c.currentTime);
+      const feedback = c.createGain();
+      feedback.gain.setValueAtTime(0.32, c.currentTime);
+
+      this.musicEchoIn.connect(delay);
+      delay.connect(echoFilt);
+      echoFilt.connect(feedback);
+      feedback.connect(delay);
+      echoFilt.connect(this.musicMaster);
+
+      // Mild pushed-16-bit overdrive waveshaper curve for 90s WWF arena guitars
+      const n = 256;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = Math.tanh(x * 3.4);
+      }
+      this.distCurve = curve;
+    },
+
+    setMuted(flag) {
+      this.muted = !!flag;
+      if (this.ctx && this.musicMaster) {
+        const now = this.ctx.currentTime;
+        this.musicMaster.gain.cancelScheduledValues(now);
+        this.musicMaster.gain.setTargetAtTime(this.muted ? 0.0001 : 0.28, now, 0.03);
+      }
+    },
+
+    _midiToHz(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    },
+
+    // Pushed 16-bit DKC-style slap/fretless electric bass with resonant filter snap
+    _playRumbleBass(midi, time, dur, accent = false) {
+      if (!this.ctx || !this.musicMaster) return;
+      const c = this.ctx;
+      const hz = this._midiToHz(midi);
+      const osc = c.createOscillator();
+      const sub = c.createOscillator();
+      const filt = c.createBiquadFilter();
+      const g = c.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(hz, time);
+      sub.type = 'triangle';
+      sub.frequency.setValueAtTime(hz * 0.5, time);
+
+      filt.type = 'lowpass';
+      filt.Q.setValueAtTime(accent ? 4.2 : 2.4, time);
+      filt.frequency.setValueAtTime(accent ? 1550 : 980, time);
+      filt.frequency.exponentialRampToValueAtTime(220, time + Math.min(dur, 0.16));
+
+      const vol = accent ? 0.30 : 0.23;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      osc.connect(filt);
+      sub.connect(filt);
+      filt.connect(g);
+      g.connect(this.musicMaster);
+
+      osc.start(time); sub.start(time);
+      osc.stop(time + dur + 0.02); sub.stop(time + dur + 0.02);
+    },
+
+    // Early-90s WWF Royal Rumble pushed SNES overdriven power-chord guitar chug
+    _playRumbleGuitar(rootMidi, time, dur, palmMuted = false) {
+      if (!this.ctx || !this.musicMaster) return;
+      const c = this.ctx;
+      const freqs = [this._midiToHz(rootMidi), this._midiToHz(rootMidi + 7)];
+      const shaper = c.createWaveShaper();
+      shaper.curve = this.distCurve;
+      const cab = c.createBiquadFilter();
+      cab.type = 'bandpass';
+      cab.frequency.setValueAtTime(palmMuted ? 760 : 1280, time);
+      cab.Q.setValueAtTime(1.1, time);
+      const g = c.createGain();
+
+      const vol = palmMuted ? 0.13 : 0.11;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      shaper.connect(cab);
+      cab.connect(g);
+      g.connect(this.musicMaster);
+      if (!palmMuted && this.musicEchoIn) g.connect(this.musicEchoIn);
+
+      freqs.forEach((f, idx) => {
+        const osc = c.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, time);
+        osc.detune.setValueAtTime(idx === 0 ? -5 : 6, time);
+        osc.connect(shaper);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+      });
+    },
+
+    // Pushed 16-bit DKC/SNES brass-synth Royal Rumble hero lead with warm echo
+    _playRumbleLead(midi, time, dur, vol = 0.17) {
+      if (!this.ctx || !this.musicMaster) return;
+      const c = this.ctx;
+      const hz = this._midiToHz(midi);
+      const o1 = c.createOscillator();
+      const o2 = c.createOscillator();
+      const filt = c.createBiquadFilter();
+      const g = c.createGain();
+
+      o1.type = 'sawtooth';
+      o2.type = 'square';
+      o1.frequency.setValueAtTime(hz, time);
+      o2.frequency.setValueAtTime(hz, time);
+      o1.detune.setValueAtTime(-7, time);
+      o2.detune.setValueAtTime(7, time);
+
+      // Gentle 16-bit brass swell + vibrato on sustained Royal Rumble notes
+      if (dur > 0.22) {
+        const lfo = c.createOscillator();
+        const lfoG = c.createGain();
+        lfo.frequency.setValueAtTime(5.8, time);
+        lfoG.gain.setValueAtTime(9, time);
+        lfo.connect(lfoG);
+        lfoG.connect(o1.detune);
+        lfoG.connect(o2.detune);
+        lfo.start(time + 0.08);
+        lfo.stop(time + dur + 0.03);
+      }
+
+      filt.type = 'lowpass';
+      filt.Q.setValueAtTime(2.1, time);
+      filt.frequency.setValueAtTime(620, time);
+      filt.frequency.exponentialRampToValueAtTime(2900, time + 0.035);
+      filt.frequency.exponentialRampToValueAtTime(1650, time + dur);
+
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.015);
+      g.gain.setValueAtTime(vol * 0.82, time + Math.max(0.02, dur * 0.72));
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      o1.connect(filt);
+      o2.connect(filt);
+      filt.connect(g);
+      g.connect(this.musicMaster);
+      if (this.musicEchoIn) g.connect(this.musicEchoIn);
+
+      o1.start(time); o2.start(time);
+      o1.stop(time + dur + 0.03); o2.stop(time + dur + 0.03);
+    },
+
+    // Lush DKC-style pushed 16-bit SNES string/brass chord pad
+    _playRumblePad(midis, time, dur) {
+      if (!this.ctx || !this.musicMaster) return;
+      const c = this.ctx;
+      const filt = c.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(1450, time);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(0.075, time + 0.08);
+      g.gain.setValueAtTime(0.065, time + Math.max(0.09, dur - 0.1));
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      filt.connect(g);
+      g.connect(this.musicMaster);
+      if (this.musicEchoIn) g.connect(this.musicEchoIn);
+
+      midis.forEach((m, i) => {
+        const osc = c.createOscillator();
+        osc.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(this._midiToHz(m), time);
+        osc.detune.setValueAtTime((i - 1) * 6, time);
+        osc.connect(filt);
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      });
+    },
+
+    // Punchy 90s arena rock / DKC-pushed 16-bit percussion
+    _playRumbleDrum(kind, time, vel = 1.0) {
+      if (!this.ctx || !this.musicMaster) return;
+      const c = this.ctx;
+      if (kind === 'K') {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(148, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+        g.gain.setValueAtTime(0.38 * vel, time);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
+        osc.connect(g); g.connect(this.musicMaster);
+        osc.start(time); osc.stop(time + 0.16);
+      } else if (kind === 'S') {
+        // 90s WWF gated arena snare (noise burst + punchy 190Hz shell tone)
+        const dur = 0.14;
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1950, time);
+        const ng = c.createGain();
+        ng.gain.setValueAtTime(0.22 * vel, time);
+        ng.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        src.connect(bp); bp.connect(ng); ng.connect(this.musicMaster);
+        if (this.musicEchoIn) ng.connect(this.musicEchoIn);
+        src.start(time);
+
+        const body = c.createOscillator();
+        const bg = c.createGain();
+        body.type = 'triangle';
+        body.frequency.setValueAtTime(205, time);
+        body.frequency.exponentialRampToValueAtTime(115, time + 0.07);
+        bg.gain.setValueAtTime(0.18 * vel, time);
+        bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+        body.connect(bg); bg.connect(this.musicMaster);
+        body.start(time); body.stop(time + 0.09);
+      } else if (kind === 'H' || kind === 'O') {
+        const dur = kind === 'O' ? 0.14 : 0.04;
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(6400, time);
+        const hg = c.createGain();
+        hg.gain.setValueAtTime((kind === 'O' ? 0.09 : 0.06) * vel, time);
+        hg.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        src.connect(hp); hp.connect(hg); hg.connect(this.musicMaster);
+        src.start(time);
+      } else if (kind === 'C') {
+        const dur = 0.42;
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(4200, time);
+        const cg = c.createGain();
+        cg.gain.setValueAtTime(0.13 * vel, time);
+        cg.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        src.connect(hp); hp.connect(cg); cg.connect(this.musicMaster);
+        src.start(time);
+      } else if (kind === 'T1' || kind === 'T2' || kind === 'T3') {
+        // Booming DKC / 90s WWF concert tom fills
+        const startF = kind === 'T1' ? 220 : kind === 'T2' ? 165 : 122;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(startF, time);
+        osc.frequency.exponentialRampToValueAtTime(startF * 0.56, time + 0.14);
+        g.gain.setValueAtTime(0.28 * vel, time);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+        osc.connect(g); g.connect(this.musicMaster);
+        if (this.musicEchoIn) g.connect(this.musicEchoIn);
+        osc.start(time); osc.stop(time + 0.17);
+      }
+    },
+
+    // 8-Bar (128-Step, 132 BPM) Pushed 16-Bit Royal Rumble × DKC Backing Track
+    _scheduleMusicStep(step, t) {
+      const s16 = 60 / 132 / 4; // ~0.1136s per 16th note
+      const bar = Math.floor(step / 16); // 0..7
+      const sub = step % 16;             // 0..15
+
+      // 1. DRUMS — Driving Early-90s Royal Rumble Rock Beat + DKC Tom Fills
+      if (bar === 3 && sub >= 12) {
+        this._playRumbleDrum(sub === 12 ? 'T1' : sub === 13 ? 'T1' : sub === 14 ? 'T2' : 'T3', t, 0.95);
+      } else if (bar === 7 && sub >= 10) {
+        const fill = ['S', 'T1', 'T1', 'T2', 'T3', 'S'][sub - 10];
+        this._playRumbleDrum(fill, t, 1.05);
+        if (sub === 14 || sub === 15) this._playRumbleDrum('K', t, 0.95);
+      } else {
+        if (sub === 0 || sub === 6 || sub === 8 || (bar % 2 === 1 && sub === 10) || sub === 14) {
+          this._playRumbleDrum('K', t, sub === 0 || sub === 8 ? 1.0 : 0.82);
+        }
+        if (sub === 4 || sub === 12) {
+          this._playRumbleDrum('S', t, 1.0);
+        }
+        if (sub % 2 === 0) {
+          this._playRumbleDrum(sub === 14 ? 'O' : 'H', t, sub % 4 === 0 ? 0.95 : 0.65);
+        }
+      }
+      if ((bar === 0 || bar === 4) && sub === 0) {
+        this._playRumbleDrum('C', t, 0.95);
+      }
+
+      // 2. PUSHED DKC SLAP BASSLINE (E minor / D Dorian Royal Rumble groove)
+      const bassBars = [
+        // Bar 0 (Em): Driving syncopated arena riff
+        [40,0,40,43, 40,0,45,0, 40,0,47,45, 43,0,38,40],
+        // Bar 1 (Em -> G/D turnaround)
+        [40,0,40,43, 45,0,46,45, 43,0,40,0, 38,0,43,45],
+        // Bar 2 (Em): Heavy slap octave bounce
+        [40,0,52,40, 43,0,45,0, 40,0,52,45, 43,0,38,40],
+        // Bar 3 (G -> A -> B build)
+        [43,0,43,45, 45,0,47,0, 47,0,47,45, 43,0,38,39],
+        // Bar 4 (C -> D): Triumphant Royal Rumble Chorus lift!
+        [48,0,48,50, 48,0,55,48, 50,0,50,52, 50,0,57,50],
+        // Bar 5 (Em -> G): Heroic stadium stride
+        [40,0,52,40, 43,0,45,47, 43,0,43,45, 47,0,45,43],
+        // Bar 6 (C -> D): Second soaring chorus push
+        [48,0,48,52, 55,0,52,48, 50,0,50,54, 57,0,54,50],
+        // Bar 7 (B7 -> D -> Em turnaround)
+        [47,0,47,47, 45,0,43,0, 47,0,50,0, 52,0,47,43]
+      ];
+      const bNote = bassBars[bar][sub];
+      if (bNote) {
+        this._playRumbleBass(bNote, t, s16 * 1.45, sub === 0 || sub === 6 || sub === 10);
+      }
+
+      // 3. PUSHED 16-BIT OVERDRIVEN POWER-CHORD GUITAR CHUGS
+      const gRoots = [40, 40, 40, 43, 48, 40, 48, 47];
+      const gRoot = (bar === 4 || bar === 6) && sub >= 8 ? 50 : (bar === 3 && sub >= 8 ? 47 : gRoots[bar]);
+      if (sub === 0 || sub === 3 || sub === 6 || sub === 8 || sub === 12) {
+        const openChord = (sub === 0 || sub === 8);
+        this._playRumbleGuitar(gRoot, t, openChord ? s16 * 2.6 : s16 * 1.15, !openChord);
+      }
+
+      // 4. LUSH DKC-STYLE PUSHED SNES CHORD PADS (Bars 4–7 Chorus + Bar 0 Hit)
+      if (sub === 0) {
+        if (bar === 0 || bar === 2) this._playRumblePad([52, 55, 59], t, s16 * 7.5);
+        else if (bar === 4 || bar === 6) this._playRumblePad([60, 64, 67], t, s16 * 7.5);
+        else if (bar === 5) this._playRumblePad([59, 64, 67], t, s16 * 7.5);
+        else if (bar === 7) this._playRumblePad([59, 63, 66], t, s16 * 7.5);
+      } else if (sub === 8 && (bar === 4 || bar === 6)) {
+        this._playRumblePad([62, 66, 69], t, s16 * 7.5);
+      }
+
+      // 5. HEROIC 90s WWF ROYAL RUMBLE BRASS-SYNTH LEAD MELODY
+      // Entries: [stepInBar, midiNote, lengthIn16ths]
+      const leadPhrases = [
+        // Bar 0: Iconic punchy Royal Rumble entrance hook (E5 - G5 - A5 - Bb5 - A5 - G5)
+        [[0, 64, 3], [3, 67, 3], [6, 69, 2], [8, 70, 2], [10, 69, 2], [12, 67, 4]],
+        // Bar 1: Answering grit hook (E5 - D5 - E5 - G5 - A5)
+        [[0, 64, 2], [2, 62, 2], [4, 64, 4], [10, 67, 2], [12, 69, 2], [14, 71, 2]],
+        // Bar 2: High-energy octave jump (E6 -> D6 -> B5 -> A5 -> G5)
+        [[0, 76, 3], [3, 74, 3], [6, 71, 2], [8, 69, 3], [11, 67, 2], [13, 69, 3]],
+        // Bar 3: Tension brass stabs into Chorus
+        [[0, 71, 3], [4, 71, 2], [6, 74, 2], [8, 71, 4]],
+        // Bar 4: CHORUS — Soaring Royal Rumble Arena Anthem (C6 - B5 - G5 / D6 - A5)
+        [[0, 72, 3], [3, 71, 3], [6, 67, 2], [8, 74, 4], [12, 71, 2], [14, 69, 2]],
+        // Bar 5: Triumphal resolution (B5 -> E6 -> D6 -> B5)
+        [[0, 71, 4], [4, 76, 4], [8, 74, 3], [11, 71, 3], [14, 69, 2]],
+        // Bar 6: Chorus peak climb (C6 - D6 - E6 / F#6 - E6 - D6)
+        [[0, 72, 2], [2, 74, 2], [4, 76, 4], [8, 78, 3], [11, 76, 2], [13, 74, 3]],
+        // Bar 7: Brass fanfare stabs slamming back into Bar 1!
+        [[0, 71, 3], [3, 74, 3], [6, 76, 4], [12, 74, 2], [14, 71, 2]]
+      ];
+
+      const phrase = leadPhrases[bar];
+      for (let i = 0; i < phrase.length; i++) {
+        if (phrase[i][0] === sub) {
+          this._playRumbleLead(phrase[i][1], t, s16 * phrase[i][2] * 0.94, bar >= 4 ? 0.18 : 0.155);
+        }
+      }
+    },
+
+    startMusic() {
+      this.init();
+      if (!this.ctx || this.musicRunning) return;
+      this.musicRunning = true;
+      this.nextNoteTime = this.ctx.currentTime + 0.05;
+      const stepDur = 60 / 132 / 4; // 132 BPM 16th notes
+      this.musicTimer = setInterval(() => {
+        if (!this.ctx || !this.musicRunning) return;
+        if (this.ctx.state === 'suspended') return;
+        while (this.nextNoteTime < this.ctx.currentTime + 0.14) {
+          this._scheduleMusicStep(this.musicStep, this.nextNoteTime);
+          this.musicStep = (this.musicStep + 1) % 128;
+          this.nextNoteTime += stepDur;
+        }
+      }, 30);
+    },
+
+    stopMusic() {
+      this.musicRunning = false;
+      if (this.musicTimer) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
+    },
+
     tone(freq, dur, type = 'square', vol = 0.08, slideTo = null, delay = 0) {
       if (this.muted) return;
       this.init();
@@ -1555,7 +1962,9 @@
   }
 
   const JBB_QUOTES = {
-    boot: (k, c) => `HAHAHA! Grizz, he refuse to show up for de STEEL CAGE! More fun for Jean-Baptiste! ${k.name} vs ${c.name}—TAP NOW, mon ami!`,
+    preBlitz1: () => `BONJOUR, MES AMIS! Jean-Baptiste Bernard here at de GDBC mic! Grizz Hacksaw, he say dis is a bush-league circus and refuse to show up—so I hijack de broadcast! HAHAHA!`,
+    preBlitz2: (k, c) => `WELCOME TO GDBC MASCOT BLITZ! Thirty-six mascots, one giant steel cage, triple-tap timing—one clash take all! ${k.name} vs ${c.name}—TAP TO BEGIN, mon ami!`,
+    boot: (k, c) => `C'EST PARTI! ${k.name} defend de Steel Cage throne against ${c.name}! Lock your power and bullseye on de triple-tap, eh!`,
     ramp: (c) => `Regarde ça! Cage door swing open—${c.name} sprint in! Lock power and accuracy, eh—one clash take all!`,
     tap2High: (p) => `Tabarnak! ${p}% POWER! De ropes gonna stretch like a slingshot, mon chum!`,
     tap2Low: (p) => `Ooh la la, ${p}% power? Mon dieu, better nail tap three or you hit de steel cage like a poutine!`,
@@ -1584,7 +1993,7 @@
 
   const state = {
     time: 0,
-    phase: 'READY', // READY | METER_PWR | METER_ACC | RUN_CROSS | FINISHER_TOSS | WIN_TRANSITION | NEW_KING | ENTRANCE
+    phase: 'PRE_BLITZ_1', // PRE_BLITZ_1 | PRE_BLITZ_2 | READY | METER_PWR | METER_ACC | RUN_CROSS | FINISHER_TOSS | WIN_TRANSITION | NEW_KING | ENTRANCE
     phaseTimer: 0,
     phaseDuration: 1,
 
@@ -1761,8 +2170,9 @@
     state.streak = 0;
     resetBoutPositions();
     configureMeterForKing();
-    state.phase = 'READY';
-    setJBB(JBB_QUOTES.boot(state.king, state.challenger), 4.0, true);
+    state.phase = 'PRE_BLITZ_1';
+    state.crowdExcitement = 0.42;
+    setJBB(JBB_QUOTES.preBlitz1(), 5.0, true);
     updateTapBtn();
   }
 
@@ -1794,7 +2204,17 @@
     const mainEl = tapOverlayBtn.querySelector('.main');
     const subEl = tapOverlayBtn.querySelector('.sub');
 
-    if (p === 'READY') {
+    if (p === 'PRE_BLITZ_1') {
+      mainEl.textContent = 'NEXT ▶';
+      subEl.textContent = 'INTRO 1/2';
+      mobileTapBtn.textContent = 'TAP TO CONTINUE ▶ (INTRO 1/2)';
+    } else if (p === 'PRE_BLITZ_2') {
+      tapOverlayBtn.classList.add('acc-mode');
+      mobileTapBtn.classList.add('acc-mode');
+      mainEl.textContent = 'BLITZ!';
+      subEl.textContent = 'ENTER CAGE';
+      mobileTapBtn.textContent = 'TAP TO START MASCOT BLITZ ▶';
+    } else if (p === 'READY') {
       mainEl.textContent = 'TAP 1';
       subEl.textContent = 'START BAR';
       mobileTapBtn.textContent = 'TAP 1 — START TIMING BAR';
@@ -1832,7 +2252,22 @@
 
   function handlePrimaryTap() {
     AudioEngine.init();
-    if (state.phase === 'READY') {
+    AudioEngine.startMusic();
+    if (state.phase === 'PRE_BLITZ_1') {
+      state.phase = 'PRE_BLITZ_2';
+      state.crowdExcitement = 0.62;
+      AudioEngine.tapStart();
+      AudioEngine.jbbCackle();
+      spawnCameraFlashes(5);
+      setJBB(JBB_QUOTES.preBlitz2(state.king, state.challenger), 5.0, true);
+      updateTapBtn();
+    } else if (state.phase === 'PRE_BLITZ_2') {
+      state.phase = 'READY';
+      state.crowdExcitement = 0.28;
+      AudioEngine.ringBell();
+      setJBB(JBB_QUOTES.boot(state.king, state.challenger), 3.6, false);
+      updateTapBtn();
+    } else if (state.phase === 'READY') {
       state.phase = 'METER_PWR';
       state.meterVal = 0.02;
       state.meterDir = 1;
@@ -2156,8 +2591,8 @@
     if (state.cageShakeR > 0) state.cageShakeR = Math.max(0, state.cageShakeR - dt * 2.8);
     if (state.cageShakeTop > 0) state.cageShakeTop = Math.max(0, state.cageShakeTop - dt * 2.8);
 
-    const restLeft = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.14 : 0;
-    const restRight = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.14 : 0;
+    const restLeft = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.14 : 0;
+    const restRight = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.14 : 0;
     state.leftRopeFlex += (restLeft - state.leftRopeFlex) * Math.min(1, dt * 6.5);
     state.rightRopeFlex += (restRight - state.rightRopeFlex) * Math.min(1, dt * 6.5);
     state.backRopeFlex += (0 - state.backRopeFlex) * Math.min(1, dt * 6.5);
@@ -2797,7 +3232,7 @@
         lean: state.kLean, spin: state.kSpin,
         squashX: state.kSquashX, squashY: state.kSquashY,
         grabPose: state.kGrab,
-        bounce: (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6) * 1.8 : 0
+        bounce: (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6) * 1.8 : 0
       });
     };
     const drawChal = () => {
@@ -2810,7 +3245,7 @@
         lean: state.cLean, spin: state.cSpin,
         squashX: state.cSquashX, squashY: state.cSquashY,
         grabPose: state.cGrab,
-        bounce: (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6 + 1.5) * 1.8 : 0
+        bounce: (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6 + 1.5) * 1.8 : 0
       });
     };
 
@@ -2932,36 +3367,6 @@
     ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
     ctx.fillText(`PWR ${ch.pwr} SPD ${ch.spd} ACC ${ch.acc}`, 710, 41);
 
-    // Top-Banner Event Graphics (anchored strictly in y = 56..98 above center ring!)
-    if (state.phase === 'FINISHER_TOSS') {
-      const w = state.loserSide === 'chal' ? state.king : state.challenger;
-      pxRect(ctx, 110, 56, W - 220, 40, 'rgba(198,12,48,0.92)', '#ffe066');
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffe066'; ctx.font = '8.5px "Press Start 2P", monospace';
-      const crashTag = state.poppedGearCallout ? `★ ${state.poppedGearCallout} ★` :
-                       state.crashFixture === 'cage_roof' ? 'OVERHANGING CAGE ROOF CRASH!' :
-                       state.crashFixture === 'cage_wall' ? 'STEEL CAGE WALL SLAM!' :
-                       state.crashFixture === 'mat_thud' ? 'HEAVY CANVAS MAT THUD!' :
-                       `★ ${w.name.toUpperCase()} SIGNATURE TOSS! ★`;
-      ctx.fillText(crashTag, W / 2, 73);
-      ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
-      ctx.fillText(`${w.finisher.toUpperCase()}  (${state.kingTotal} vs ${state.chalTotal})`, W / 2, 89);
-    } else if (state.phase === 'WIN_TRANSITION') {
-      pxRect(ctx, W / 2 - 220, 56, 440, 40, 'rgba(10,20,34,0.94)', '#2bff65');
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#2bff65'; ctx.font = '11px "Press Start 2P", monospace';
-      ctx.fillText('CAGE MATCH KO! CROWN DEFENDED!', W / 2, 74);
-      ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
-      ctx.fillText(`STREAK: ${state.streak}  •  LOSER ROLLING OUT!`, W / 2, 90);
-    } else if (state.phase === 'NEW_KING') {
-      pxRect(ctx, W / 2 - 255, 56, 510, 44, 'rgba(198,12,48,0.96)', '#ffe066');
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffe066'; ctx.font = '11px "Press Start 2P", monospace';
-      ctx.fillText('NOUVEAU ROI! / NEW KING CROWNED!', W / 2, 75);
-      ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
-      ctx.fillText(`YOU NOW CONTROL ${state.king.name.toUpperCase()}!`, W / 2, 92);
-    }
-
     // ---------------------------------------------------------------------
     // BOTTOM SAFE ZONE (y = 346..450) — JBB Studio Cut-In + Triple-Tap Bar
     // ---------------------------------------------------------------------
@@ -2970,7 +3375,8 @@
 
     // Bottom-Left: Jean-Baptiste Bernard 1997 GDBC Studio Cut-In Box
     drawJeanBaptistePortrait(ctx, 8, 355, 62, 86, state.jbbTalkTimer > 0, state.jbbCackleTimer > 0, state.time);
-    pxShadedBox(ctx, 74, 355, 224, 86, '#0f172a', '#334155', 14, -18);
+    const introGlow = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2') && Math.floor(state.time * 4) % 2 === 0;
+    pxShadedBox(ctx, 74, 355, 224, 86, '#0f172a', introGlow ? '#ffe066' : '#334155', 14, -18);
     pxRect(ctx, 76, 357, 220, 15, '#1e293b');
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffe066'; ctx.font = '6.5px "Press Start 2P", monospace';
@@ -2986,10 +3392,16 @@
     const barX = 312, barY = 392, barW = 310, barH = 26;
     pxShadedBox(ctx, 304, 355, 326, 86, '#111b2e', '#64748b', 16, -20);
 
-    // Header Prompt
+    // Header Prompt (also hosts compact non-obstructing Pre-Blitz & Finisher callouts!)
     ctx.textAlign = 'center';
     const barCenterX = 304 + 163;
-    if (state.phase === 'READY') {
+    if (state.phase === 'PRE_BLITZ_1') {
+      ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
+      ctx.fillText('GDBC PRE-BLITZ BROADCAST (1/2)', barCenterX, 372);
+    } else if (state.phase === 'PRE_BLITZ_2') {
+      ctx.fillStyle = '#2bff65'; ctx.font = '7.5px "Press Start 2P", monospace';
+      ctx.fillText('GDBC MASCOT BLITZ • STEEL CAGE', barCenterX, 372);
+    } else if (state.phase === 'READY') {
       ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
       ctx.fillText('TRIPLE-TAP: TAP ANYWHERE TO START', barCenterX, 372);
     } else if (state.phase === 'METER_PWR') {
@@ -2998,9 +3410,38 @@
     } else if (state.phase === 'METER_ACC') {
       ctx.fillStyle = '#2bff65'; ctx.font = '8px "Press Start 2P", monospace';
       ctx.fillText('<- TAP 3: HIT GREEN BULLSEYE!', barCenterX, 372);
+    } else if (state.phase === 'FINISHER_TOSS') {
+      const w = state.loserSide === 'chal' ? state.king : state.challenger;
+      ctx.fillStyle = '#ffe066'; ctx.font = '6.5px "Press Start 2P", monospace';
+      ctx.fillText(w.finisher.toUpperCase().slice(0, 34), barCenterX, 372);
+    } else if (state.phase === 'WIN_TRANSITION') {
+      ctx.fillStyle = '#2bff65'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText(`CAGE KO! CROWN DEFENDED (STREAK ${state.streak})`, barCenterX, 372);
+    } else if (state.phase === 'NEW_KING') {
+      ctx.fillStyle = '#ffe066'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText('NOUVEAU ROI! NEW KING CROWNED!', barCenterX, 372);
     } else {
       ctx.fillStyle = '#7be8ff'; ctx.font = '7px "Press Start 2P", monospace';
       ctx.fillText(`SCORE: KING ${state.kingTotal || '--'} vs CHAL ${state.chalTotal || '--'}`, barCenterX, 372);
+    }
+
+    if (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2') {
+      // Clean Pre-Blitz Broadcast Cue Box inside the bottom safe zone (zero arena obstruction)
+      pxRect(ctx, barX, barY - 4, barW, barH + 10, '#090d16', '#7be8ff');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff'; ctx.font = '7px "Press Start 2P", monospace';
+      if (state.phase === 'PRE_BLITZ_1') {
+        ctx.fillText('HOST: JEAN-BAPTISTE BERNARD', barCenterX, barY + 9);
+      } else {
+        ctx.fillText(`${k.name.slice(0, 14)} vs ${ch.name.slice(0, 14)}`.toUpperCase(), barCenterX, barY + 9);
+      }
+      if (Math.floor(state.time * 3.2) % 2 === 0) {
+        ctx.fillStyle = '#ffe066'; ctx.font = '6.5px "Press Start 2P", monospace';
+        ctx.fillText(state.phase === 'PRE_BLITZ_1' ? 'TAP ANYWHERE FOR NEXT ▶' : 'TAP ANYWHERE TO ENTER CAGE ▶', barCenterX, barY + 24);
+      }
+      ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
+      ctx.fillText('♪ 16-BIT ROYAL RUMBLE THEME LIVE', barCenterX, 435);
+      return;
     }
 
     // Meter Track Background (Crisp Solid 16-Bit Track — No Gradient!)
@@ -3047,7 +3488,12 @@
     ctx.fillText(`PWR: ${state.playerPwr ? state.playerPwr + '%' : '--'}`, barX + 2, 433);
     ctx.textAlign = 'right';
     ctx.fillStyle = state.playerBullseye ? '#2bff65' : '#7be8ff';
-    ctx.fillText(`ACC: ${state.playerAcc ? state.playerAcc + '%' + (state.playerBullseye ? ' ★' : '') : '--'}`, barX + barW - 2, 433);
+    const rightStatus = (state.phase === 'FINISHER_TOSS' && state.poppedGearCallout)
+      ? state.poppedGearCallout
+      : (state.phase === 'NEW_KING'
+          ? `YOU ARE ${state.king.name.toUpperCase().slice(0, 14)}`
+          : `ACC: ${state.playerAcc ? state.playerAcc + '%' + (state.playerBullseye ? ' ★' : '') : '--'}`);
+    ctx.fillText(rightStatus, barX + barW - 2, 433);
   }
 
   // =========================================================================
@@ -3120,8 +3566,9 @@
 
   sfxBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    AudioEngine.muted = !AudioEngine.muted;
-    sfxBtn.textContent = AudioEngine.muted ? 'SFX OFF' : 'SFX ON';
+    AudioEngine.startMusic();
+    AudioEngine.setMuted(!AudioEngine.muted);
+    sfxBtn.textContent = AudioEngine.muted ? 'AUDIO OFF' : 'AUDIO ON';
   });
 
   window.addEventListener('keydown', (e) => {
@@ -3129,15 +3576,17 @@
       e.preventDefault();
       if (!e.repeat) triggerTapInput(null);
     } else if (e.code === 'KeyM') {
-      AudioEngine.muted = !AudioEngine.muted;
-      sfxBtn.textContent = AudioEngine.muted ? 'SFX OFF' : 'SFX ON';
+      AudioEngine.startMusic();
+      AudioEngine.setMuted(!AudioEngine.muted);
+      sfxBtn.textContent = AudioEngine.muted ? 'AUDIO OFF' : 'AUDIO ON';
     }
   });
 
-  // Boot straight into the Steel Cage Match on window load!
+  // Boot straight into Pre-Blitz Commentary & start the continuous 16-bit Royal Rumble backing track!
   window.onload = function () {
     buildAudience();
     bootInstantMatch();
+    AudioEngine.startMusic();
     requestAnimationFrame(gameLoop);
   };
 })();
