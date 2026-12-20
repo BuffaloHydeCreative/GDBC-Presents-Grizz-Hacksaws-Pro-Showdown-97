@@ -128,28 +128,39 @@
       display: block;
     }
 
-    /* Off-screen Producer Yell Banner */
-    #producer-banner {
+    /* Floating Off-Screen Camera Operator Yell (no text box) */
+    #camera-op-yell {
       position: absolute;
-      top: 44px;
+      bottom: 18%;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 36;
-      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
-      border: 3px solid #fef08a;
-      box-shadow: 0 4px 0 #000;
+      transform: translateX(-50%) rotate(-3deg) scale(0.92);
+      z-index: 38;
       color: #fef08a;
-      font-size: clamp(8px, 1.4vw, 11px);
-      padding: 6px 14px;
+      font-size: clamp(11px, 2.2vw, 18px);
       letter-spacing: 0.06em;
-      text-shadow: 2px 2px 0 #000;
+      text-align: center;
+      white-space: nowrap;
+      text-shadow:
+        3px 3px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000,
+        0 5px 0 #7f1d1d;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease;
     }
 
-    #producer-banner.active {
+    #camera-op-yell.active {
       opacity: 1;
+      transform: translateX(-50%) rotate(-3deg) scale(1);
+      animation: yell-shake 0.14s steps(2) infinite;
+    }
+
+    @keyframes yell-shake {
+      0%   { transform: translate(-50%, 0) rotate(-3deg); }
+      50%  { transform: translate(calc(-50% + 2px), -2px) rotate(-2deg); }
+      100% { transform: translate(calc(-50% - 2px), 1px) rotate(-3.5deg); }
     }
 
     /* Mascot Blitz Monitor Override Style */
@@ -655,8 +666,8 @@
       <!-- Secret Clickable Coffee Mug Hotspot -->
       <button id="coffee-hotspot" type="button" aria-label="Steaming Coffee Cup"></button>
 
-      <!-- Producer Off-Screen Shout Banner -->
-      <div id="producer-banner">PRODUCER: "GONE TO COMMERCIAL!"</div>
+      <!-- Floating Off-Screen Camera Operator Yell (No Box) -->
+      <div id="camera-op-yell">"CUT! ROLL COMMERCIAL!"</div>
 
       <!-- Top Broadcast Overlay -->
       <div id="top-hud">
@@ -807,7 +818,8 @@
     const tuneTitleEl = document.getElementById('tune-title');
     const tuneSubEl = document.getElementById('tune-sub');
     const coffeeHotspot = document.getElementById('coffee-hotspot');
-    const producerBanner = document.getElementById('producer-banner');
+    const cameraOpYell = document.getElementById('camera-op-yell');
+    const liveBadgeText = document.querySelector('.live-badge span');
     const ditherCanvas = document.getElementById('dither-canvas');
     const ditherCtx = ditherCanvas.getContext('2d');
     ditherCtx.imageSmoothingEnabled = false;
@@ -895,12 +907,18 @@
       blinkTimer: 2.2,
       muted: false,
       tuning: false,
-      // Secret Mascot Blitz Coffee-Cup Sequence
-      // 'idle' | 'producer' | 'spill' | 'grizz_exit' | 'mascot_enter' | 'mascot_point' | 'dither_out' | 'return_recover'
+      // Secret Mascot Blitz 7-Beat Cutscene State
+      // 'idle' | 'beat1_bell' | 'beat2_sip' | 'beat3_spill' | 'beat4_exit'
+      // | 'beat5_pause' | 'beat5_mascot_enter' | 'beat5_point_up'
+      // | 'beat6_flicker' | 'beat7_double_point' | 'dither_out' | 'return_recover'
       secretPhase: 'idle',
       secretTimer: 0,
       grizzX: 240,
-      mascotX: -50,
+      grizzY: 152,
+      mascotX: -48,
+      mascotY: 152,
+      mugOnDesk: true,
+      mascotFeetUp: false,
       mascotMode: false,
       ditherProgress: 0,
       staticRecoverTimer: 0
@@ -990,6 +1008,43 @@
       playNote(95,  0.14, 0.22, 'sawtooth', 0.11);
     }
 
+    function playStudioBellSfx() {
+      // Short crisp studio cue bell ring
+      playNote(1567.98, 0.00, 0.34, 'triangle', 0.14);
+      playNote(3135.96, 0.00, 0.20, 'sine',     0.07);
+      playNote(2093.00, 0.02, 0.28, 'sine',     0.05);
+    }
+
+    function playSipSfx() {
+      // Gentle slow coffee sip
+      playNote(280, 0.00, 0.18, 'sine', 0.05);
+      playNote(360, 0.16, 0.24, 'sine', 0.06);
+      playNote(430, 0.38, 0.18, 'triangle', 0.04);
+    }
+
+    function playStaticBurstSfx() {
+      // Short 16-bit CRT static flicker burst
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const len = Math.floor(ac.sampleRate * 0.26);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.09, ac.currentTime);
+        src.connect(gain);
+        gain.connect(ac.destination);
+        src.start();
+      } catch (e) {
+        // Ignore audio buffer errors
+      }
+    }
+
     function playMascotStingSfx() {
       playNote(330, 0.00, 0.08, 'square', 0.09);
       playNote(440, 0.08, 0.08, 'square', 0.09);
@@ -1004,21 +1059,23 @@
         const bezel = btn.querySelector('.bezel-label');
         if (enable) {
           btn.classList.add('mascot-blitz');
-          btn.classList.remove('static-recover');
           screen.style.background = 'linear-gradient(180deg, #7c2d12 0%, #1c1917 100%)';
           screen.innerHTML = `
-            <span class="ch-tag">CH 0${idx + 1}</span>
+            <span class="ch-tag">BLITZ</span>
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="8" fill="#ee7428" stroke="#000" stroke-width="1.5"/>
-              <path d="M12 4a8 8 0 0 1 0 16z" fill="#282d36"/>
-              <polygon points="8,10 11,10 9.5,12" fill="#000"/>
-              <polygon points="13,10 16,10 14.5,12" fill="#fa9440"/>
-              <rect x="9" y="14" width="6" height="2" fill="#fff"/>
+              <circle cx="5.5" cy="6.5" r="3" fill="#ee7428" stroke="#000" stroke-width="1.3"/>
+              <circle cx="18.5" cy="6.5" r="3" fill="#282d36" stroke="#000" stroke-width="1.3"/>
+              <polygon points="12,3 19,7 20,16 12,21 4,16 5,7" fill="#ee7428" stroke="#cbd5e1" stroke-width="1.4"/>
+              <polygon points="12,3 19,7 20,16 12,21" fill="#282d36"/>
+              <polygon points="7,10 11,10 9,12.5" fill="#000"/>
+              <polygon points="13,10 17,10 15,12.5" fill="#fa9440"/>
+              <polygon points="12,12.5 14.5,14.2 12,16 9.5,14.2" fill="#000" stroke="#fa9440" stroke-width="0.7"/>
+              <rect x="9" y="16.8" width="6" height="2" fill="#fff"/>
             </svg>
             <div class="league-code">MASCOT</div>
             <div class="league-sub" style="display:block;color:#fde68a;">BLITZ</div>
           `;
-          bezel.textContent = 'MASCOT.HTML';
+          bezel.textContent = 'MASCOT BLITZ';
         } else {
           btn.classList.remove('mascot-blitz');
           screen.style.background = ORIGINAL_MONITORS[idx].screenBg;
@@ -1030,13 +1087,18 @@
 
     function triggerCoffeeEasterEgg() {
       if (!state.started || state.tuning || state.secretPhase !== 'idle') return;
-      state.secretPhase = 'producer';
+      // Beat 1: Short bell ring + floating offscreen camera-operator shout (no text box)
+      state.secretPhase = 'beat1_bell';
       state.secretTimer = 0;
+      state.grizzX = 240;
+      state.grizzY = 152;
+      state.mugOnDesk = true;
+      state.mascotFeetUp = false;
       coffeeHotspot.classList.remove('active');
-      producerBanner.classList.add('active');
-      playSpillSfx();
-      chyronRoleEl.textContent = 'COMMERCIAL BREAK';
-      setGrizzQuote('"...Hey! Watch the coffee—OW!! HOT! HOT! I\'m going off-air, do NOT cut the desk!"');
+      lowerThird.classList.remove('active');
+      cameraOpYell.classList.add('active');
+      if (liveBadgeText) liveBadgeText.textContent = 'GDBC SPORTS • COMMERCIAL';
+      playStudioBellSfx();
     }
 
     function launchMascotBlitz() {
@@ -1551,9 +1613,11 @@
             const dist = Math.abs((px + py * 0.62) - sweepCenter);
             if (dist < bandHalf) {
               const norm = 1.0 - dist / bandHalf;
-              const boost = st === 1 || st === 2
-                ? Math.round(norm * 3) * 24
-                : (st === 3 ? Math.round(norm * 2) * 16 : Math.round(norm * 2) * 11);
+              const boost =
+                st === 1 || st === 2
+                  ? Math.round(norm * 3) * 24
+                  : (st === 3 ? Math.round(norm * 2) * 16 : Math.round(norm * 2) * 11);
+
               if (boost > 0) {
                 const o = pIdx * 4;
                 dst[o]     = bearQ555(dst[o] + boost);
@@ -1570,100 +1634,128 @@
     }
 
     // =========================================================================
-    // 6. 16-BIT PIXEL ART STUDIO & GRIZZ HACKSAW RENDERER (480 x 270)
+    // 6. 16-BIT EARLY-90S SPORTSCENTER STUDIO, DESK & CHARACTER RENDERERS
     // =========================================================================
     function pxRect(x, y, w, h, color) {
       ctx.fillStyle = color;
-      ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawSideMonitorBank(baseX, baseY, isRight, t, accent) {
+      // Early-90s multi-screen angled studio CRT wall wing (2x2 stacked monitors)
+      pxRect(baseX - 3, baseY - 3, 102, 74, '#0a0c0f');
+      pxRect(baseX - 1, baseY - 1, 98, 70, '#282d36');
+      pxRect(baseX - 1, baseY - 1, 98, 2, '#848c96');
+
+      const screenColors = [
+        ['#132e18', '#22c55e'],
+        ['#3b180b', '#fb923c'],
+        ['#0d2042', '#60a5fa'],
+        ['#36111d', '#f43f5e']
+      ];
+
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 2; col++) {
+          const idx = (row * 2 + col + (isRight ? 2 : 0)) % 4;
+          const sx = baseX + 3 + col * 47;
+          const sy = baseY + 3 + row * 33;
+
+          // Bezel & recessed screen
+          pxRect(sx, sy, 43, 29, '#16191e');
+          pxRect(sx + 2, sy + 2, 39, 24, '#050608');
+          pxRect(sx + 3, sy + 3, 37, 22, screenColors[idx][0]);
+
+          if (state.mascotMode) {
+            // Mascot Blitz takeover feed on auxiliary studio screens
+            pxRect(sx + 3, sy + 3, 37, 22, '#431407');
+            pxRect(sx + 6, sy + 6, 31, 4, '#ee7428');
+            const barW = 10 + Math.floor((Math.sin(t * 6 + idx) * 0.5 + 0.5) * 20);
+            pxRect(sx + 6, sy + 14, barW, 3, '#fde68a');
+            pxRect(sx + 6, sy + 19, 24, 2, '#ccd4dc');
+          } else {
+            // Animated mock live scores / highlight telemetry bars
+            pxRect(sx + 5, sy + 5, 16, 3, screenColors[idx][1]);
+            pxRect(sx + 24, sy + 5, 12, 3, '#ccd4dc');
+            const pulse = Math.floor((Math.sin(t * 3.5 + idx * 1.7) * 0.5 + 0.5) * 24) + 6;
+            pxRect(sx + 5, sy + 12, pulse, 3, accent);
+            pxRect(sx + 5, sy + 17, 28, 2, '#64748b');
+            pxRect(sx + 5, sy + 21, 19, 2, '#475569');
+          }
+
+          // Subtle CRT corner glare & tally LED
+          pxRect(sx + 4, sy + 4, 4, 1, 'rgba(255,255,255,0.35)');
+          pxRect(sx + 38, sy + 26, 2, 1, (Math.floor(t * 2 + idx) % 2 === 0) ? '#ef4444' : '#334155');
+        }
+      }
     }
 
     function drawStudioBackground(league, t) {
-      // GrizDen Broadcasting Corporation studio wall (charcoal/obsidian & warm steel)
-      const grad = ctx.createLinearGradient(0, 0, 0, 195);
-      grad.addColorStop(0, '#0a0c0f');
-      grad.addColorStop(0.55, '#16191e');
-      grad.addColorStop(1, '#232831');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 480, 270);
+      const W = canvas.width;
+      const H = canvas.height;
 
-      // Vertical brushed chrome & charcoal studio ribs
-      for (let i = 0; i < 16; i++) {
-        const x = i * 32;
-        pxRect(x, 0, 2, 185, 'rgba(204, 212, 220, 0.07)');
-        pxRect(x + 2, 0, 1, 185, 'rgba(0, 0, 0, 0.45)');
+      // Deep studio ceiling & rear architecture
+      pxRect(0, 0, W, H, '#0b0d12');
+      pxRect(0, 0, W, 30, '#06080b');
+
+      // Overhead studio lighting truss & warm GrizDen studio key lights
+      pxRect(0, 24, W, 4, '#1e2229');
+      for (let lx = 24; lx < W; lx += 48) {
+        pxRect(lx, 20, 12, 6, '#363c48');
+        pxRect(lx + 2, 26, 8, 2, '#fa9440');
       }
 
-      // Flanking Left & Right Multi-Screen CRT Video Walls (90s SportsCenter style)
-      drawSideMonitorWall(14, 96, t, '#ee7428', '#282d36');
-      drawSideMonitorWall(404, 96, t, '#fa9440', '#1e2229');
+      // Backlit frosted glass SportsCenter grid wall behind anchor
+      pxRect(126, 32, 228, 146, '#141923');
+      pxRect(130, 36, 220, 138, '#1b2230');
 
-      // Central behind-anchor backlit frosted glass & GrizDen burnt-orange halo
-      const pulse = 0.24 + Math.sin(t * 2.2) * 0.05;
-      ctx.fillStyle = '#c24a14';
-      ctx.globalAlpha = pulse;
-      ctx.fillRect(120, 96, 240, 84);
-      ctx.globalAlpha = 1;
-
-      // Frosted grid panes behind Grizz
-      for (let gx = 128; gx < 352; gx += 28) {
-        pxRect(gx, 98, 2, 82, 'rgba(204, 212, 220, 0.12)');
-      }
-      for (let gy = 104; gy < 178; gy += 22) {
-        pxRect(120, gy, 240, 2, 'rgba(204, 212, 220, 0.10)');
+      // Illuminated frosted glass tiles
+      for (let gy = 40; gy < 168; gy += 16) {
+        for (let gx = 134; gx < 346; gx += 22) {
+          const distCenter = Math.hypot(gx + 9 - 240, gy + 6 - 108);
+          const lit = distCenter < 68 ? '#273145' : '#1f2737';
+          pxRect(gx, gy, 19, 13, lit);
+          pxRect(gx, gy, 19, 1, '#334155');
+        }
       }
 
-      // Animated GrizDen burnt-orange & chrome horizon stripe across the studio wall
-      const stripeShift = Math.floor(t * 16) % 24;
-      for (let x = -24; x < 504; x += 24) {
-        pxRect(x + stripeShift, 118, 12, 3, '#ee7428');
-        pxRect(x + stripeShift + 12, 118, 12, 3, '#ccd4dc');
-      }
+      // GrizDen Network burnt-orange & chrome horizon bands across center wall
+      pxRect(126, 86, 228, 4, '#a2360e');
+      pxRect(126, 87, 228, 2, '#ee7428');
+      pxRect(126, 138, 228, 3, '#606872');
+      pxRect(126, 139, 228, 1, league.accent);
 
-      // Studio backdrop GrizDen Bear Logo watermark behind Grizz Hacksaw
+      // Central backlit GrizDen Bear Network Emblem behind the anchor chair
+      pxRect(204, 72, 72, 62, '#0f1115');
+      pxRect(206, 74, 68, 58, '#16191e');
+      pxRect(206, 74, 68, 2, '#ccd4dc');
       if (bearBasePixels) {
-        ctx.save();
-        ctx.globalAlpha = 0.22;
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(bearOffCanvas, 198, 98, 84, 75);
-        ctx.restore();
+        ctx.drawImage(bearOffCanvas, 214, 76, 52, 46);
       }
+
+      // Structural studio pillars framing the center anchor bay
+      pxRect(114, 28, 12, 152, '#282d36');
+      pxRect(116, 28, 3, 152, '#606872');
+      pxRect(354, 28, 12, 152, '#282d36');
+      pxRect(361, 28, 3, 152, '#606872');
+
+      // Left & Right 2x2 SportsCenter Auxiliary CRT Monitor Walls
+      drawSideMonitorBank(10, 86, false, t, league.accent);
+      drawSideMonitorBank(374, 86, true, t, league.accent);
+
+      // Studio floor & riser platform (visible on left/right wings so characters walk cleanly)
+      pxRect(0, 178, W, 92, '#0c0e13');
+      pxRect(0, 178, W, 3, '#282d36');
+      pxRect(42, 214, 396, 18, '#16191e');
+      pxRect(42, 214, 396, 2, '#ee7428');
     }
 
-    function drawSideMonitorWall(x, y, t, colorA, colorB) {
-      // Dark steel rack housing for stacked secondary CRT monitors
-      pxRect(x - 4, y - 4, 68, 76, '#020617');
-      pxRect(x - 2, y - 2, 64, 72, '#1e293b');
-      // 2x2 stacked TV monitors
-      const flicker = Math.sin(t * 6 + x) > 0.7;
-      pxRect(x, y, 28, 22, '#020617');
-      pxRect(x + 2, y + 2, 24, 18, flicker ? colorA : '#0f172a');
-      pxRect(x + 4, y + 6, 16, 2, '#f8fafc');
-      pxRect(x + 4, y + 10, 10, 2, '#facc15');
-
-      pxRect(x + 32, y, 28, 22, '#020617');
-      pxRect(x + 34, y + 2, 24, 18, '#0c4a6e');
-      pxRect(x + 36, y + 5, 18, 8, '#38bdf8');
-      pxRect(x + 36, y + 15, 14, 2, '#fff');
-
-      pxRect(x, y + 26, 28, 22, '#020617');
-      pxRect(x + 2, y + 28, 24, 18, colorB);
-      pxRect(x + 5, y + 32, 12, 10, '#f8fafc');
-
-      pxRect(x + 32, y + 26, 28, 22, '#020617');
-      pxRect(x + 34, y + 28, 24, 18, '#14532d');
-      pxRect(x + 36, y + 35, 20, 3, '#4ade80');
-
-      // Status LEDs along the bottom bezel
-      pxRect(x + 4, y + 56, 4, 4, '#ee7428');
-      pxRect(x + 12, y + 56, 4, 4, '#22c55e');
-      pxRect(x + 20, y + 56, 4, 4, '#ccd4dc');
-    }
-
-    function drawGrizzHacksaw(cx, cy, t, talking, blinking, standing = false, spilled = false) {
+    function drawGrizzHacksaw(cx, cy, t, talking, blinking, standing = false, spilled = false, coffeeAnim = null) {
       const bob = standing
         ? (Math.floor(t * 10) % 2 === 0 ? -2 : 0)
         : (Math.sin(t * 2.4) > 0.35 ? -1 : 0);
       const y = cy + bob;
+      const frustrated = spilled || standing || (coffeeAnim && coffeeAnim.mode === 'fumble');
 
       // Chair back behind Grizz (only when seated at the desk)
       if (!standing) {
@@ -1684,7 +1776,7 @@
       pxRect(cx - 4, y - 4, 8, 4, '#a2360e');
       pxRect(cx - 1, y + 4, 2, 2, '#ccd4dc'); // silver tie bar
 
-      // Hot coffee stain on shirt/tie during the commercial-break spill
+      // Hot coffee stain on shirt/tie after the lap spill
       if (spilled) {
         pxRect(cx - 7, y + 6, 15, 14, '#5c2d16');
         pxRect(cx - 4, y + 10, 9, 10, '#3b1c0e');
@@ -1694,13 +1786,14 @@
       pxRect(cx + 14, y + 6, 4, 4, '#fa9440');
 
       // Secret gag: no pants behind the desk — Fruit-of-the-Loom style underwear & legs!
+      // Drawn behind the desk so he never clips through it; fully revealed as he clears the right edge.
       if (standing) {
         pxRect(cx - 18, y + 26, 36, 14, '#0a0c0f');
         pxRect(cx - 16, y + 28, 32, 10, '#f8fafc');
         pxRect(cx - 16, y + 28, 32, 3, '#cbd5e1'); // elastic waistband
         pxRect(cx - 4,  y + 28, 8, 3, '#3b82f6');  // blue waistband label
         pxRect(cx - 2,  y + 34, 4, 4, '#cbd5e1');  // brief seam
-        const step = Math.sin(t * 14) * 5;
+        const step = Math.sin(t * 11) * 4;
         pxRect(cx - 12, y + 38, 8, 18 + step, '#d99b72');
         pxRect(cx + 4,  y + 38, 8, 18 - step, '#d99b72');
         pxRect(cx - 12, y + 54 + step, 8, 8, '#1e293b');
@@ -1709,85 +1802,144 @@
         pxRect(cx + 2,  y + 62 - step, 12, 5, '#0a0c0f');
       }
 
+      // Head tilt slightly back when sipping
+      const headY = (coffeeAnim && coffeeAnim.mode === 'sip') ? y - 2 : y;
+
       // Human Head, Neck & Ears (warm tan broadcast complexion)
-      pxRect(cx - 7, y - 9, 14, 6, '#d99b72'); // neck
-      pxRect(cx - 19, y - 27, 5, 10, '#c2835a'); // left ear
-      pxRect(cx + 14, y - 27, 5, 10, '#d99b72'); // right ear
+      pxRect(cx - 7, headY - 9, 14, 6, '#d99b72'); // neck
+      pxRect(cx - 19, headY - 27, 5, 10, '#c2835a'); // left ear
+      pxRect(cx + 14, headY - 27, 5, 10, '#d99b72'); // right ear
 
       // Square-jawed human head outline + shading
-      pxRect(cx - 16, y - 39, 32, 33, '#020617');
-      pxRect(cx - 14, y - 37, 28, 29, '#e5aa80');
-      pxRect(cx - 14, y - 37, 9, 29, '#cc8e63'); // shaded left side
-      pxRect(cx + 7, y - 37, 7, 29, '#f0bb94');  // lit right side
+      pxRect(cx - 16, headY - 39, 32, 33, '#020617');
+      pxRect(cx - 14, headY - 37, 28, 29, '#e5aa80');
+      pxRect(cx - 14, headY - 37, 9, 29, '#cc8e63'); // shaded left side
+      pxRect(cx + 7, headY - 37, 7, 29, '#f0bb94');  // lit right side
 
       // Classic swept salt-and-pepper anchor hair
-      pxRect(cx - 16, y - 42, 32, 9, '#020617');
-      pxRect(cx - 14, y - 40, 28, 7, '#64748b');
-      pxRect(cx - 12, y - 40, 22, 3, '#cbd5e1'); // silver crown highlight
-      pxRect(cx - 14, y - 34, 4, 8, '#475569');  // left sideburn
-      pxRect(cx + 10, y - 34, 4, 8, '#475569');  // right sideburn
+      pxRect(cx - 16, headY - 42, 32, 9, '#020617');
+      pxRect(cx - 14, headY - 40, 28, 7, '#64748b');
+      pxRect(cx - 12, headY - 40, 22, 3, '#cbd5e1'); // silver crown highlight
+      pxRect(cx - 14, headY - 34, 4, 8, '#475569');  // left sideburn
+      pxRect(cx + 10, headY - 34, 4, 8, '#475569');  // right sideburn
 
       // Over-the-ear classic broadcaster headset (band, ear cups, boom mic)
-      pxRect(cx - 16, y - 43, 32, 3, '#0f1115'); // top band
-      pxRect(cx - 21, y - 31, 6, 15, '#0a0c0f'); // left ear cup outline
-      pxRect(cx - 20, y - 29, 4, 11, '#363c48');
-      pxRect(cx - 19, y - 27, 2, 7, '#ee7428');  // GrizDen burnt-orange accent
-      pxRect(cx + 15, y - 31, 6, 15, '#0a0c0f'); // right ear cup outline
-      pxRect(cx + 16, y - 29, 4, 11, '#363c48');
-      pxRect(cx - 17, y - 16, 13, 2, '#a8b0ba'); // mic boom arm
-      pxRect(cx - 5, y - 17, 4, 4, '#0a0c0f');   // foam windscreen tip
+      pxRect(cx - 16, headY - 43, 32, 3, '#0f1115'); // top band
+      pxRect(cx - 21, headY - 31, 6, 15, '#0a0c0f'); // left ear cup outline
+      pxRect(cx - 20, headY - 29, 4, 11, '#363c48');
+      pxRect(cx - 19, headY - 27, 2, 7, '#ee7428');  // GrizDen burnt-orange accent
+      pxRect(cx + 15, headY - 31, 6, 15, '#0a0c0f'); // right ear cup outline
+      pxRect(cx + 16, headY - 29, 4, 11, '#363c48');
+      pxRect(cx - 17, headY - 16, 13, 2, '#a8b0ba'); // mic boom arm
+      pxRect(cx - 5, headY - 17, 4, 4, '#0a0c0f');   // foam windscreen tip
 
-      // Eyebrows
-      pxRect(cx - 12, y - 30, 9, 2, '#334155');
-      pxRect(cx + 3, y - 30, 9, 2, '#334155');
+      // Eyebrows (furrowed V-angle when frustrated/spilled)
+      if (frustrated) {
+        pxRect(cx - 12, headY - 31, 5, 2, '#334155');
+        pxRect(cx - 7,  headY - 29, 4, 2, '#334155');
+        pxRect(cx + 3,  headY - 29, 4, 2, '#334155');
+        pxRect(cx + 7,  headY - 31, 5, 2, '#334155');
+      } else {
+        pxRect(cx - 12, headY - 30, 9, 2, '#334155');
+        pxRect(cx + 3, headY - 30, 9, 2, '#334155');
+      }
 
       // Tinted 90s Broadcast Glasses (gold frames + subtle dark-blue tint)
-      pxRect(cx - 13, y - 27, 11, 7, '#f5b82e'); // left gold rim
-      pxRect(cx + 2, y - 27, 11, 7, '#f5b82e');  // right gold rim
-      pxRect(cx - 2, y - 25, 4, 2, '#f5b82e');   // nose bridge
-      pxRect(cx - 12, y - 26, 9, 5, '#1e293b');  // left tinted lens
-      pxRect(cx + 3, y - 26, 9, 5, '#1e293b');   // right tinted lens
+      pxRect(cx - 13, headY - 27, 11, 7, '#f5b82e'); // left gold rim
+      pxRect(cx + 2, headY - 27, 11, 7, '#f5b82e');  // right gold rim
+      pxRect(cx - 2, headY - 25, 4, 2, '#f5b82e');   // nose bridge
+      pxRect(cx - 12, headY - 26, 9, 5, '#1e293b');  // left tinted lens
+      pxRect(cx + 3, headY - 26, 9, 5, '#1e293b');   // right tinted lens
       if (!blinking) {
-        pxRect(cx - 11, y - 25, 3, 2, '#38bdf8'); // glass glint
-        pxRect(cx + 4, y - 25, 3, 2, '#38bdf8');
+        pxRect(cx - 11, headY - 25, 3, 2, '#38bdf8'); // glass glint
+        pxRect(cx + 4, headY - 25, 3, 2, '#38bdf8');
       }
 
       // Nose
-      pxRect(cx - 2, y - 20, 4, 4, '#cc8e63');
-      pxRect(cx - 1, y - 19, 2, 2, '#f0bb94');
+      pxRect(cx - 2, headY - 20, 4, 4, '#cc8e63');
+      pxRect(cx - 1, headY - 19, 2, 2, '#f0bb94');
 
       // Thick Handlebar Mustache (signature Grizz Hacksaw look)
-      pxRect(cx - 10, y - 16, 20, 4, '#020617');
-      pxRect(cx - 9, y - 15, 18, 3, '#475569');
-      pxRect(cx - 6, y - 15, 12, 1, '#94a3b8'); // salt-and-pepper highlight
-      pxRect(cx - 10, y - 14, 3, 3, '#334155'); // left curl
-      pxRect(cx + 7, y - 14, 3, 3, '#334155');  // right curl
+      pxRect(cx - 10, headY - 16, 20, 4, '#020617');
+      pxRect(cx - 9, headY - 15, 18, 3, '#475569');
+      pxRect(cx - 6, headY - 15, 12, 1, '#94a3b8'); // salt-and-pepper highlight
+      pxRect(cx - 10, headY - 14, 3, 3, '#334155'); // left curl
+      pxRect(cx + 7, headY - 14, 3, 3, '#334155');  // right curl
 
-      // Animated Mouth below mustache (talks when quote is typing)
-      const mouthOpen = talking && Math.floor(t * 14) % 2 === 0;
+      // Animated Mouth below mustache
+      const mouthOpen = (talking || (coffeeAnim && coffeeAnim.mode === 'drop')) && Math.floor(t * 14) % 2 === 0;
       if (mouthOpen) {
-        pxRect(cx - 5, y - 11, 10, 3, '#020617');
-        pxRect(cx - 3, y - 10, 6, 2, '#b91c1c');
+        pxRect(cx - 5, headY - 11, 10, 3, '#020617');
+        pxRect(cx - 3, headY - 10, 6, 2, '#b91c1c');
       } else {
-        pxRect(cx - 5, y - 11, 10, 2, '#8c5a3c');
+        pxRect(cx - 5, headY - 11, 10, 2, '#8c5a3c');
+      }
+
+      // Beat 2 & Beat 3: Coffee mug & arm animation (all cleanly behind the desk plane)
+      if (coffeeAnim) {
+        const p = coffeeAnim.p;
+        if (coffeeAnim.mode === 'raise' || coffeeAnim.mode === 'sip') {
+          const ease = coffeeAnim.mode === 'sip' ? 1 : (1 - Math.pow(1 - p, 2));
+          const mugX = 334 + (cx + 1 - 334) * ease;
+          const mugY = 165 + (headY - 14 - 165) * ease;
+          // Arm & sleeve reaching from right shoulder to mug
+          pxRect(cx + 18, y + 2, Math.max(8, mugX - (cx + 14)), 7, '#282d36');
+          pxRect(mugX + 6, mugY + 2, 6, 6, '#e5aa80'); // hand
+          // Steaming coffee mug
+          pxRect(mugX, mugY, 10, 10, '#da5e1c');
+          pxRect(mugX + 10, mugY + 2, 3, 6, '#eef4fa');
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+          ctx.fillRect(mugX + 2, mugY - 5 - (Math.floor(t * 6) % 4), 2, 4);
+        } else if (coffeeAnim.mode === 'fumble') {
+          // Stumbles cup in hand before dropping onto lap
+          const wobX = Math.sin(t * 48) * 3;
+          const mugX = cx + 6 + wobX;
+          const mugY = headY - 4 + p * 12;
+          pxRect(cx + 16, y + 2, 12, 7, '#282d36');
+          pxRect(mugX + 6, mugY + 3, 6, 6, '#e5aa80');
+          pxRect(mugX, mugY, 10, 10, '#da5e1c');
+          pxRect(mugX + 10, mugY + 2, 3, 6, '#eef4fa');
+          // Start of hot coffee sloshing out
+          pxRect(mugX - 3, mugY - 2, 3, 3, '#5c2d16');
+          pxRect(mugX + 2, mugY - 4, 2, 3, '#5c2d16');
+        } else if (coffeeAnim.mode === 'drop') {
+          // Mug tumbles straight down behind desk onto Grizz's lap
+          const dropY = (headY + 8) + p * 46;
+          if (dropY < 176) {
+            pxRect(cx + 2, dropY, 10, 9, '#da5e1c');
+            pxRect(cx + 12, dropY + 2, 3, 5, '#eef4fa');
+          }
+          // Hot coffee splash & steam puff rising above the desk edge (zero clipping!)
+          if (p > 0.25) {
+            const sp = (p - 0.25) / 0.75;
+            const splashY = 166 - Math.sin(sp * Math.PI) * 20;
+            pxRect(cx - 12 - sp * 10, splashY, 3, 3, '#5c2d16');
+            pxRect(cx + 4, splashY - 4, 4, 3, '#3b1c0e');
+            pxRect(cx + 14 + sp * 8, splashY + 2, 3, 3, '#5c2d16');
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+            ctx.fillRect(cx - 6, 162 - sp * 16, 3, 6);
+            ctx.fillRect(cx + 6, 160 - sp * 20, 3, 6);
+          }
+        }
       }
     }
 
     function drawBroadcastDesk(league) {
       // Early-90s SportsCenter sweeping metallic studio desk top (GrizDen Chrome & Charcoal)
-      pxRect(38, 173, 404, 11, '#0a0c0f');
-      pxRect(40, 175, 400, 7, '#424850');
-      pxRect(44, 175, 392, 2, '#ccd4dc');
+      // Sized with clean left/right studio floor wings so characters walk behind without clipping
+      pxRect(58, 173, 364, 11, '#0a0c0f');
+      pxRect(60, 175, 360, 7, '#424850');
+      pxRect(64, 175, 352, 2, '#ccd4dc');
 
       // Desk front body with angled charcoal/obsidian panels
-      pxRect(48, 184, 384, 40, '#0f1115');
-      pxRect(52, 188, 376, 32, '#1e2229');
+      pxRect(66, 184, 348, 40, '#0f1115');
+      pxRect(70, 188, 340, 32, '#1e2229');
       // GrizDen burnt-orange primary network stripe + selected league indicator
-      pxRect(52, 188, 376, 3, '#ee7428');
-      pxRect(138, 191, 204, 2, league.accent);
+      pxRect(70, 188, 340, 3, '#ee7428');
+      pxRect(142, 191, 196, 2, league.accent);
       // Chrome vertical trim dividers
-      pxRect(138, 192, 3, 28, '#606872');
-      pxRect(339, 192, 3, 28, '#606872');
+      pxRect(142, 192, 3, 28, '#606872');
+      pxRect(335, 192, 3, 28, '#606872');
 
       // Desk center GDBC + GrizDen Bear Logo plate
       pxRect(178, 194, 124, 22, '#0a0c0f');
@@ -1810,25 +1962,56 @@
       pxRect(110, 170, 22, 1, '#848c96');
       pxRect(110, 173, 20, 1, '#848c96');
 
-      pxRect(334, 165, 10, 10, '#da5e1c');
-      pxRect(344, 167, 3, 6, '#eef4fa');
+      if (state.mugOnDesk) {
+        pxRect(334, 165, 10, 10, '#da5e1c');
+        pxRect(344, 167, 3, 6, '#eef4fa');
 
-      // Animated steam wisps rising from the clickable coffee mug
-      if (state.secretPhase === 'idle' || state.secretPhase === 'return_recover') {
-        const sShift = Math.floor(state.time * 6) % 6;
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
-        ctx.fillRect(336, 159 - sShift, 2, 4);
-        ctx.fillRect(340, 157 - ((sShift + 3) % 6), 2, 4);
+        // Animated steam wisps rising from the clickable coffee mug
+        if (state.secretPhase === 'idle' || state.secretPhase === 'return_recover' || state.secretPhase === 'beat1_bell') {
+          const sShift = Math.floor(state.time * 6) % 6;
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+          ctx.fillRect(336, 159 - sShift, 2, 4);
+          ctx.fillRect(340, 157 - ((sShift + 3) % 6), 2, 4);
+        }
       }
     }
 
-    function drawGrizDenMascotAtDesk(cx, cy, t, pointing) {
-      const bob = Math.sin(t * 5) > 0 ? -1 : 0;
+    function drawMascotDeskFeet(cx, t) {
+      // Oversized GrizDen Bear Mascot feet kicked casually up on top of the desk!
+      const tap = Math.sin(t * 4.5) > 0.3 ? -1 : 0;
+      // Left mascot paw/sneaker resting on desk
+      pxRect(cx - 30, 161 + tap, 18, 13, '#0a0c0f');
+      pxRect(cx - 28, 163 + tap, 14, 9, '#da5e1c');
+      pxRect(cx - 28, 170 + tap, 14, 3, '#eef4fa'); // sneaker sole
+      pxRect(cx - 25, 165 + tap, 8, 2, '#fef08a');  // laces
+      // Right mascot paw/sneaker crossed slightly next to it
+      pxRect(cx - 10, 160 - tap, 18, 14, '#0a0c0f');
+      pxRect(cx - 8,  162 - tap, 14, 10, '#282d36');
+      pxRect(cx - 8,  170 - tap, 14, 3, '#eef4fa'); // sneaker sole
+      pxRect(cx - 5,  164 - tap, 8, 2, '#fa9440');  // laces
+    }
+
+    function drawGrizDenMascotAtDesk(cx, cy, t, pose = 'sit') {
+      const walking = pose === 'walk';
+      const bob = walking
+        ? (Math.floor(t * 10) % 2 === 0 ? -2 : 0)
+        : (Math.sin(t * 4) > 0.2 ? -1 : 0);
       const y = cy + bob;
 
-      // Chair back behind mascot
-      pxRect(cx - 26, y - 30, 52, 46, '#0f172a');
-      pxRect(cx - 24, y - 28, 48, 42, '#1e293b');
+      // Chair back behind mascot (always visible at desk center when seated)
+      if (!walking) {
+        pxRect(cx - 26, y - 30, 52, 46, '#0f172a');
+        pxRect(cx - 24, y - 28, 48, 42, '#1e293b');
+      }
+
+      // Mascot Legs (visible while walking in from off-screen left behind desk)
+      if (walking) {
+        const step = Math.sin(t * 11) * 5;
+        pxRect(cx - 14, y + 28, 10, 22 + step, '#282d36');
+        pxRect(cx + 4,  y + 28, 10, 22 - step, '#282d36');
+        pxRect(cx - 16, y + 48 + step, 14, 8, '#da5e1c');
+        pxRect(cx + 2,  y + 48 - step, 14, 8, '#da5e1c');
+      }
 
       // Mascot Torso (#00 GrizDen burnt-orange & charcoal jersey)
       pxRect(cx - 28, y - 6, 56, 36, '#0a0c0f');
@@ -1862,82 +2045,175 @@
       pxRect(cx - 7, y - 13, 3, 3, '#fff');
       pxRect(cx + 4, y - 13, 3, 3, '#fff');
 
-      // Cool point right at the camera (since mascots don't talk!)
-      if (pointing) {
+      // Beat 5/6: Pointing straight upward toward the overhead CRT screens
+      if (pose === 'point_up') {
+        const upBob = Math.sin(t * 10) > 0 ? -2 : 0;
+        pxRect(cx + 24, y - 28 + upBob, 12, 26, '#0a0c0f');
+        pxRect(cx + 26, y - 26 + upBob, 8, 22, '#282d36');
+        pxRect(cx + 25, y - 36 + upBob, 10, 10, '#ee7428'); // paw
+        pxRect(cx + 28, y - 45 + upBob, 4, 10, '#f8fafc');  // index finger pointing UP
+        pxRect(cx + 28, y - 51 + upBob, 4, 4, '#fef08a');   // twinkle spark
+      }
+
+      // Beat 7: Double-hand cool point directly at the camera!
+      if (pose === 'point_camera') {
         const pulse = Math.sin(t * 14) > 0 ? 1 : 0;
-        pxRect(cx + 22, y - 2, 14, 14, '#0a0c0f');
-        pxRect(cx + 24, y, 10, 10, '#ee7428');
-        pxRect(cx + 26 + pulse, y - 8, 4, 8, '#f8fafc'); // pointing index finger
-        pxRect(cx + 28, y - 13, 4, 4, '#fef08a'); // twinkle spark
+        // Left hand pointing straight at camera
+        pxRect(cx - 38, y - 4, 15, 15, '#0a0c0f');
+        pxRect(cx - 36, y - 2, 11, 11, '#ee7428');
+        pxRect(cx - 34, y + 1 + pulse, 7, 5, '#f8fafc'); // foreshortened pointing fingertip
+        pxRect(cx - 36, y - 8, 4, 4, '#fef08a');         // left twinkle spark
+
+        // Right hand pointing straight at camera
+        pxRect(cx + 23, y - 4, 15, 15, '#0a0c0f');
+        pxRect(cx + 25, y - 2, 11, 11, '#ee7428');
+        pxRect(cx + 27, y + 1 + pulse, 7, 5, '#f8fafc'); // foreshortened pointing fingertip
+        pxRect(cx + 32, y - 8, 4, 4, '#fef08a');         // right twinkle spark
       }
     }
 
     // =========================================================================
     // 7. MAIN ANIMATION LOOP
     // =========================================================================
-    let lastTime = performance.now();
+    let lastFrameTime = performance.now();
 
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
       state.time += dt;
 
-      // Periodic 16-bit SNES gleam sweep on the Splash GrizDen Bear Logo
-      if (!state.started && bearBasePixels) {
+      // Animate the 16-bit SNES Bear Logo gleam sweep while splash screen is visible
+      if (!state.started) {
         bearGleamPhase += dt * 0.58;
-        if (bearGleamPhase > 2.4) bearGleamPhase = -0.45;
+        if (bearGleamPhase > 2.4) {
+          bearGleamPhase = -0.45;
+        }
         renderSplashBearGleam(bearGleamPhase);
       }
 
-      // Update typewriter quote reveal
-      if (state.started && state.typingCursor < state.typingTarget.length) {
-        state.typingCursor += dt * 42;
-        const len = Math.floor(state.typingCursor);
-        grizzQuoteEl.textContent = state.typingTarget.slice(0, len);
+      // Typewriter reveal for Grizz Hacksaw's broadcast lower-third commentary
+      if (state.typingCursor < state.typingTarget.length) {
+        state.typingCursor = Math.min(
+          state.typingTarget.length,
+          state.typingCursor + dt * 52
+        );
+        grizzQuoteEl.textContent = state.typingTarget.slice(0, Math.floor(state.typingCursor));
       }
 
       if (state.talkingTimer > 0) {
         state.talkingTimer = Math.max(0, state.talkingTimer - dt);
       }
 
-      // Natural blinking cadence
+      // Periodic anchor eye blink
       state.blinkTimer -= dt;
-      let isBlinking = false;
-      if (state.blinkTimer <= 0) {
-        isBlinking = true;
-        if (state.blinkTimer <= -0.14) {
-          state.blinkTimer = 2.6 + Math.random() * 2.4;
-        }
+      if (state.blinkTimer <= -0.14) {
+        state.blinkTimer = 2.4 + Math.random() * 2.2;
       }
+      const isBlinking = state.blinkTimer <= 0;
 
-      // Advance Secret Mascot Blitz Cutscene
+      // Advance Secret Mascot Blitz 7-Beat Cutscene
       if (state.secretPhase !== 'idle') {
         state.secretTimer += dt;
-        if (state.secretPhase === 'producer' && state.secretTimer >= 1.55) {
-          state.secretPhase = 'grizz_exit';
+
+        // Beat 1: Short Bell Ring + Floating Camera Operator "CUT! ROLL COMMERCIAL!" (2.1s)
+        if (state.secretPhase === 'beat1_bell' && state.secretTimer >= 2.1) {
+          cameraOpYell.classList.remove('active');
+          state.secretPhase = 'beat2_sip';
           state.secretTimer = 0;
-          producerBanner.classList.remove('active');
-        } else if (state.secretPhase === 'grizz_exit') {
-          state.grizzX += dt * 190;
-          if (state.grizzX > 520) {
-            state.secretPhase = 'mascot_enter';
+          state.mugOnDesk = false;
+        }
+        // Beat 2: Grizz slowly raises coffee (0..1.35s) & takes a deep sip (1.35..2.8s)
+        else if (state.secretPhase === 'beat2_sip') {
+          if (state.secretTimer >= 1.35 && state.secretTimer - dt < 1.35) {
+            playSipSfx();
+          }
+          if (state.secretTimer >= 2.8) {
+            state.secretPhase = 'beat3_spill';
             state.secretTimer = 0;
-            state.mascotX = -60;
-            playMascotStingSfx();
+          }
+        }
+        // Beat 3: Stumbles cup (0..0.55s) -> falls on lap behind desk (0.55..2.1s)
+        else if (state.secretPhase === 'beat3_spill') {
+          if (state.secretTimer >= 0.55 && state.secretTimer - dt < 0.55) {
+            playSpillSfx();
+          }
+          if (state.secretTimer >= 2.1) {
+            state.secretPhase = 'beat4_exit';
+            state.secretTimer = 0;
+            state.grizzX = 240;
+            state.grizzY = 152;
+            lowerThird.classList.add('active');
+            chyronRoleEl.textContent = 'GRIZZ • OFF-AIR MIC';
+            leagueMetaEl.textContent = 'COMMERCIAL BREAK — STAND BY';
+            setGrizzQuote('"*grumble* ...scalding hot! I swear this is a mascot\'s fault... one of \'em greased my mug..."');
+          }
+        }
+        // Beat 4: Stands up behind desk (0..0.6s) & walks off-screen right behind desk (no clipping!)
+        else if (state.secretPhase === 'beat4_exit') {
+          if (state.secretTimer < 0.6) {
+            const upT = state.secretTimer / 0.6;
+            state.grizzY = 152 - upT * 18; // stands up to y = 134
+          } else {
+            state.grizzY = 134;
+            state.grizzX += dt * 88; // frustrated paced walk off right
+            if (state.grizzX > 510) {
+              // Beat 5a: 3.0-second silent pause with empty studio desk
+              state.secretPhase = 'beat5_pause';
+              state.secretTimer = 0;
+              lowerThird.classList.remove('active');
+            }
+          }
+        }
+        // Beat 5a: 3-second silent pause where nothing happens on screen
+        else if (state.secretPhase === 'beat5_pause' && state.secretTimer >= 3.0) {
+          state.secretPhase = 'beat5_mascot_enter';
+          state.secretTimer = 0;
+          state.mascotX = -48;
+          state.mascotY = 134;
+        }
+        // Beat 5b: GrizDen Bear Mascot walks in from left behind desk, sits, kicks feet up & points up
+        else if (state.secretPhase === 'beat5_mascot_enter') {
+          if (state.mascotX < 240) {
+            state.mascotX = Math.min(240, state.mascotX + dt * 96);
+            state.mascotY = 134;
+          } else if (state.mascotY < 152) {
+            state.mascotY = Math.min(152, state.mascotY + dt * 48);
+          } else {
+            state.mascotFeetUp = true;
+            state.secretPhase = 'beat5_point_up';
+            state.secretTimer = 0;
+          }
+        }
+        // Beat 5c: Feet kicked up on desk, points upward toward CRT screens (1.1s)
+        else if (state.secretPhase === 'beat5_point_up' && state.secretTimer >= 1.1) {
+          // Beat 6: All CRT screens statically flicker to GrizDen Mascot Blitz logo
+          state.secretPhase = 'beat6_flicker';
+          state.secretTimer = 0;
+          playStaticBurstSfx();
+          monitorBtns.forEach((btn) => btn.classList.add('static-recover'));
+        }
+        // Beat 6: Static flicker -> lock into GrizDen Mascot Blitz logo (1.7s)
+        else if (state.secretPhase === 'beat6_flicker') {
+          if (state.secretTimer >= 0.45 && !state.mascotMode) {
             applyMascotBlitzMonitors(true);
-            chyronRoleEl.textContent = 'GRIZDEN MASCOT • SILENT';
-            leagueMetaEl.textContent = 'ALL CHANNELS — MASCOT.HTML';
-            setGrizzQuote('"... ... ..." (Points straight at the camera. It\'s Mascot Blitz!)');
+            playMascotStingSfx();
+            if (liveBadgeText) liveBadgeText.textContent = 'GDBC • MASCOT BLITZ';
           }
-        } else if (state.secretPhase === 'mascot_enter') {
-          state.mascotX = Math.min(240, state.mascotX + dt * 210);
-          if (state.mascotX >= 240) {
-            state.secretPhase = 'mascot_point';
+          if (state.secretTimer >= 1.15) {
+            monitorBtns.forEach((btn) => btn.classList.remove('static-recover'));
+          }
+          if (state.secretTimer >= 1.7) {
+            // Beat 7: Mascot points with BOTH hands directly at the camera
+            state.secretPhase = 'beat7_double_point';
             state.secretTimer = 0;
+            playMascotStingSfx();
           }
-        } else if (state.secretPhase === 'mascot_point' && state.secretTimer >= 2.2) {
+        }
+        // Beat 7: Double-hand camera point hold (1.55s) -> cut to mascot.html
+        else if (state.secretPhase === 'beat7_double_point' && state.secretTimer >= 1.55) {
           launchMascotBlitz();
-        } else if (state.secretPhase === 'dither_out') {
+        }
+        else if (state.secretPhase === 'dither_out') {
           state.ditherProgress = Math.min(1.15, state.ditherProgress + dt * 1.45);
           renderDitherFade(state.ditherProgress);
           if (state.ditherProgress >= 1.15) {
@@ -1960,15 +2236,55 @@
       const league = getCurrentLeague();
       drawStudioBackground(league, state.time);
 
-      if (state.secretPhase === 'grizz_exit') {
-        // Draw desk first so Grizz walks off-right IN FULL VIEW wearing only his Fruit-of-the-Loom underwear!
+      // Character & Desk Layering (characters ALWAYS drawn behind desk so they never clip it!)
+      if (state.secretPhase === 'beat2_sip') {
+        const coffeeAnim = state.secretTimer < 1.35
+          ? { mode: 'raise', p: state.secretTimer / 1.35 }
+          : { mode: 'sip',   p: (state.secretTimer - 1.35) / 1.45 };
+        drawGrizzHacksaw(240, 152, state.time, false, false, false, false, coffeeAnim);
         drawBroadcastDesk(league);
-        drawGrizzHacksaw(state.grizzX, 152, state.time, false, false, true, true);
-      } else if (state.secretPhase === 'mascot_enter' || state.secretPhase === 'mascot_point' || state.secretPhase === 'dither_out') {
-        drawGrizDenMascotAtDesk(state.mascotX, 152, state.time, state.secretPhase === 'mascot_point' || state.secretPhase === 'dither_out');
+      } else if (state.secretPhase === 'beat3_spill') {
+        const coffeeAnim = state.secretTimer < 0.55
+          ? { mode: 'fumble', p: state.secretTimer / 0.55 }
+          : { mode: 'drop',   p: Math.min(1, (state.secretTimer - 0.55) / 1.1) };
+        drawGrizzHacksaw(240, 152, state.time, false, false, false, state.secretTimer >= 0.65, coffeeAnim);
         drawBroadcastDesk(league);
+      } else if (state.secretPhase === 'beat4_exit') {
+        // Grizz stands & walks off right BEHIND desk (no clipping; underwear revealed cleanly past right edge!)
+        drawGrizzHacksaw(state.grizzX, state.grizzY, state.time, true, false, true, true, null);
+        drawBroadcastDesk(league);
+      } else if (state.secretPhase === 'beat5_pause') {
+        // Empty chair behind the desk during the 3-second comedic pause
+        pxRect(214, 122, 52, 46, '#0f172a');
+        pxRect(216, 124, 48, 42, '#1e293b');
+        pxRect(218, 126, 44, 4, '#334155');
+        drawBroadcastDesk(league);
+      } else if (
+        state.secretPhase === 'beat5_mascot_enter' ||
+        state.secretPhase === 'beat5_point_up' ||
+        state.secretPhase === 'beat6_flicker' ||
+        state.secretPhase === 'beat7_double_point' ||
+        state.secretPhase === 'dither_out'
+      ) {
+        let mascotPose = 'sit';
+        if (state.secretPhase === 'beat5_mascot_enter' && state.mascotX < 240) {
+          mascotPose = 'walk';
+          // Show empty chair waiting at desk center while mascot walks in from left
+          pxRect(214, 122, 52, 46, '#0f172a');
+          pxRect(216, 124, 48, 42, '#1e293b');
+          pxRect(218, 126, 44, 4, '#334155');
+        } else if (state.secretPhase === 'beat5_point_up' || state.secretPhase === 'beat6_flicker') {
+          mascotPose = 'point_up';
+        } else if (state.secretPhase === 'beat7_double_point' || state.secretPhase === 'dither_out') {
+          mascotPose = 'point_camera';
+        }
+        drawGrizDenMascotAtDesk(state.mascotX, state.mascotY, state.time, mascotPose);
+        drawBroadcastDesk(league);
+        if (state.mascotFeetUp) {
+          drawMascotDeskFeet(240, state.time);
+        }
       } else {
-        drawGrizzHacksaw(240, 152, state.time, state.talkingTimer > 0, isBlinking, false, state.secretPhase === 'producer');
+        drawGrizzHacksaw(240, 152, state.time, state.talkingTimer > 0, isBlinking, false, false, null);
         drawBroadcastDesk(league);
       }
 
