@@ -1,0 +1,4703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>APEX '97: Grand Prix — GDBC Sports Racing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-void: #070b14;
+    --hud-bg: rgba(10, 17, 30, 0.94);
+    --hud-border: #4e80b8;
+    --hud-hi: #7be8ff;
+    --gold: #ffd166;
+    --mint: #5ce6b8;
+    --coral: #ff6b6b;
+    --text-main: #f4f8fc;
+    --text-dim: #98b2cc;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --desk-bar-h: 28px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: "Courier New", Courier, monospace;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Subtle 16-bit CRT micro-scanline & phosphor bezel sheen */
+  #viewport::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.11) 3px,
+        rgba(0, 0, 0, 0.11) 4px
+      ),
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 62%, rgba(4, 8, 18, 0.34) 100%);
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Global GDBC Sports Desk Return Bar */
+  .global-desk-bar {
+    position: fixed;
+    top: var(--safe-top);
+    left: var(--safe-left);
+    right: var(--safe-right);
+    height: var(--desk-bar-h);
+    background: linear-gradient(180deg, rgba(16, 28, 52, 0.96) 0%, rgba(7, 11, 20, 0.95) 100%);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    gap: 6px;
+    z-index: 75;
+    pointer-events: auto;
+  }
+
+  .global-desk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: linear-gradient(180deg, #a61e22 0%, #6b1114 100%);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: clamp(6px, 1.65vw, 8px);
+    padding: 4px 8px;
+    letter-spacing: 0.4px;
+    text-shadow: 1px 1px 0 #000000;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    border-radius: 3px;
+    transition: border-color 0.12s ease, transform 0.06s ease, filter 0.12s ease;
+  }
+
+  .global-desk-btn:hover { border-color: #ffffff; filter: brightness(1.14); }
+  .global-desk-btn:active { transform: translateY(1px); }
+  .global-desk-btn .desk-arrow { color: var(--gold); flex-shrink: 0; }
+
+  .global-desk-tag {
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 6.5px;
+    color: var(--hud-hi);
+    letter-spacing: 0.6px;
+    text-shadow: 1px 1px 0 #000000;
+    flex-shrink: 0;
+  }
+
+  /* Top Broadcast Telemetry Strip */
+  .top-hud-wrapper {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 4px + var(--safe-top));
+    left: calc(6px + var(--safe-left));
+    right: calc(6px + var(--safe-right));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 18;
+    transition: opacity 0.25s ease;
+  }
+
+  .top-hud-wrapper.hud-hidden { opacity: 0; pointer-events: none; }
+
+  .top-bar-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .timing-bug {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    max-width: 100%;
+  }
+
+  .league-badge {
+    background: #9b1c1c;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    color: var(--gold);
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 7px;
+    padding: 3px 5px;
+    flex-shrink: 0;
+  }
+
+  .pos-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pos-chip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 4px;
+    background: #0c1627;
+    border: 1px solid #355278;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: bold;
+    color: #dbeafe;
+  }
+
+  .pos-chip.is-player {
+    border-color: var(--gold);
+    background: #1b2842;
+    color: #ffffff;
+  }
+
+  .pos-num { color: var(--gold); font-size: 8.5px; }
+  .pos-swatch { width: 6px; height: 10px; display: inline-block; border: 1px solid #090d16; }
+
+  .right-hud-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .top-control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    pointer-events: auto;
+  }
+
+  .pixel-icon-btn {
+    background: var(--hud-bg);
+    border: 2px solid #76a4d1;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hud-hi);
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 0 6px;
+    min-height: 26px;
+    transition: border-color 0.12s ease, transform 0.06s ease;
+  }
+
+  .pixel-icon-btn:hover { border-color: var(--gold); background: #192b45; }
+  .pixel-icon-btn:active { transform: translateY(1px); }
+
+  .hud-stats {
+    pointer-events: auto;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+    padding: 3px 7px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .metric { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+  .metric-lbl { font-size: 7px; color: var(--text-dim); text-transform: uppercase; }
+  .metric-val { font-size: 9px; font-weight: bold; color: var(--hud-hi); }
+  .metric-val.gold { color: var(--gold); }
+  .metric-val.mint { color: var(--mint); }
+  .metric-val.coral { color: var(--coral); }
+
+  /* Bottom Transparent Triple-Click Meter */
+  .bottom-meter-dock {
+    position: fixed;
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    bottom: calc(6px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 20;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .bottom-meter-dock.hidden { opacity: 0; transform: translateY(130%); }
+
+  .turn-banner {
+    align-self: center;
+    background: rgba(10, 17, 30, 0.94);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    max-width: 100%;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+  }
+
+  .meter-row { display: flex; align-items: stretch; gap: 6px; pointer-events: auto; }
+
+  .meter-shell {
+    flex: 1;
+    background: rgba(7, 11, 20, 0.56);
+    border: 2px solid #7be8ff;
+    border-radius: 4px;
+    padding: 3px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+  }
+
+  .meter-track { position: relative; width: 100%; height: 28px; background: transparent; overflow: hidden; border-radius: 2px; }
+
+  .accuracy-zone {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 10%; width: 10%;
+    background: rgba(92, 230, 184, 0.28);
+    border-left: 2px solid #5ce6b8;
+    border-right: 2px solid #5ce6b8;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .accuracy-bullseye {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 14.7%; width: 0.6%; min-width: 2px;
+    background: #ffffff;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .meter-marker {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 10px;
+    background: #ffffff;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .meter-marker.locked-power {
+    background: linear-gradient(180deg, #ffd166 0%, #f59e0b 50%, #ffd166 100%);
+    box-shadow: 0 0 8px rgba(255, 209, 102, 0.85);
+    width: 8px;
+    z-index: 4;
+  }
+
+  .meter-marker.active { opacity: 1; }
+
+  .tap-action-btn {
+    min-height: 38px;
+    min-width: 126px;
+    background: linear-gradient(180deg, #ffe066 0%, #ffd166 55%, #f59e0b 100%);
+    border: 2px solid #ffffff;
+    border-radius: 4px;
+    color: #09101d;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 12px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 0 #050911, inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .tap-action-btn:active { transform: translateY(2px); }
+
+  /* Fade Curtain & Skip Intro */
+  .screen-fade-curtain {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 55;
+    transition: opacity 0.5s ease;
+  }
+
+  .screen-fade-curtain.fade-solid { opacity: 1; }
+
+  .skip-intro-btn {
+    position: fixed;
+    top: calc(var(--desk-bar-h) + 8px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    z-index: 50;
+    background: rgba(10, 17, 30, 0.92);
+    border: 2px solid #ffd166;
+    border-radius: 4px;
+    color: #ffd166;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #000000;
+    display: none;
+  }
+
+  .skip-intro-btn.visible { display: block; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    pointer-events: auto;
+    padding: calc(var(--desk-bar-h) + 6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  /* BuffaloHyde Creative Pre-Game Loading Splash */
+  .splash-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--desk-bar-h) + 10px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+    z-index: 65;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .splash-backdrop.open { display: flex; }
+
+  .splash-prod-logo-wrap {
+    width: min(74vw, 52vh, 320px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 67;
+    pointer-events: none;
+  }
+
+  #bhProductionLogoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #splashFlareCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 66;
+  }
+
+  .bh-loading-wrap {
+    margin-top: 10px;
+    width: min(68vw, 280px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 67;
+  }
+
+  .bh-loading-track {
+    width: 100%;
+    height: 10px;
+    background: #0c1220;
+    border: 2px solid #00A8A8;
+    border-radius: 2px;
+    padding: 1px;
+  }
+
+  .bh-loading-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00A8A8 0%, #58F8F0 55%, #E63946 100%);
+    transition: width 0.08s linear;
+  }
+
+  .bh-loading-label {
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 7px;
+    color: #98d8d8;
+    letter-spacing: 0.8px;
+  }
+
+  .splash-prompt-wrap {
+    margin-top: 14px;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 67;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .splash-prompt-wrap.visible { opacity: 1; }
+
+  .press-a-prompt {
+    background: transparent;
+    border: none;
+    color: #ffd166;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: clamp(12px, 3.4vw, 18px);
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    text-shadow: 0 0 10px rgba(224, 104, 36, 0.85), 2px 2px 0 #7a2808;
+    cursor: pointer;
+    padding: 8px 16px;
+    animation: snesBlink 1.05s steps(2, start) infinite;
+  }
+
+  .splash-sub-credit {
+    font-size: 9px;
+    color: #8fa3ba;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  @keyframes snesBlink {
+    0%, 62% { opacity: 1; }
+    63%, 100% { opacity: 0.12; }
+  }
+
+  /* =========================================================================
+     SUPER SOCCER x F1 16-BIT SETUP SCREEN (4 TEAMS + 4 CIRCUITS + PIT LAP)
+     ========================================================================= */
+  .snes-ea-modal {
+    position: relative;
+    width: 100%;
+    max-width: 840px;
+    max-height: calc(100dvh - var(--desk-bar-h) - 14px - var(--safe-top) - var(--safe-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(180deg, #0b1636 0%, #070d20 55%, #04070f 100%);
+    border: 3px solid #bcc8d8;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #2d3b52, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
+    padding: 7px 9px 9px;
+    color: #f4f8fc;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    text-align: center;
+  }
+
+  .snes-ea-modal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.20) 3px,
+      rgba(0, 0, 0, 0.20) 4px
+    );
+    z-index: 2;
+  }
+
+  .snes-ea-inner { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 5px; }
+
+  .snes-top-marquee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(180deg, #26354d 0%, #131d30 52%, #0a101d 100%);
+    border: 2px solid #7d92b0;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 0 #d5e1f2, 0 3px 0 #04070e;
+    padding: 5px 8px;
+  }
+
+  .snes-marquee-titles { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+  .snes-ea-tag { font-size: 6.5px; color: #7be8ff; letter-spacing: 0.8px; text-shadow: 1px 1px 0 #000; }
+  .snes-screen-title { font-size: clamp(9px, 2.3vw, 13px); color: #ffffff; letter-spacing: 0.7px; text-shadow: 2px 2px 0 #000; }
+  .marquee-right-cluster { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  .snes-jukebox-pill {
+    background: linear-gradient(180deg, #5b21b6 0%, #3b0764 100%);
+    border: 2px solid #00e5cc;
+    border-radius: 4px;
+    color: #00e5cc;
+    font-family: inherit;
+    font-size: 6.5px;
+    padding: 5px 6px;
+    line-height: 1.25;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .snes-jukebox-pill:hover { border-color: #ffd166; color: #ffd166; }
+
+  .snes-qtr-pill {
+    background: #060a14;
+    border: 2px solid #ffd166;
+    border-radius: 4px;
+    color: #ffd166;
+    font-size: 6.5px;
+    padding: 4px 5px;
+    line-height: 1.3;
+    text-shadow: 1px 1px 0 #000;
+    flex-shrink: 0;
+  }
+
+  .snes-matchup-stage {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .snes-vs-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 2px;
+  }
+
+  .carousel-center-crest {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 3px 0 #050811);
+  }
+
+  .snes-vs-badge {
+    background: linear-gradient(180deg, #c92a2a 0%, #7a1212 100%);
+    border: 2px solid #ffd166;
+    border-radius: 3px;
+    box-shadow: 0 3px 0 #000;
+    color: #ffffff;
+    font-size: 8.5px;
+    padding: 4px 6px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .snes-carousel-wing {
+    background: linear-gradient(180deg, #121d33 0%, #0a1120 100%);
+    border: 2px solid #00e5ff;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px #050912, 0 0 12px rgba(0, 229, 255, 0.24), 0 4px 0 #03060c;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .snes-carousel-wing.track-wing {
+    border-color: #ffd166;
+    box-shadow: inset 0 0 0 2px #050912, 0 0 12px rgba(255, 209, 102, 0.24), 0 4px 0 #03060c;
+  }
+
+  .snes-wing-role {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6.5px;
+    padding: 2px 4px;
+    background: #070c17;
+    border-bottom: 2px solid #364966;
+  }
+
+  .role-off { color: #7be8ff; }
+  .role-trk { color: #ffd166; }
+
+  .picker-pill {
+    font-size: 5.5px;
+    padding: 1px 4px;
+    background: #172338;
+    border: 1px solid #48648f;
+    border-radius: 2px;
+    color: #dbeafe;
+  }
+
+  .snes-team-banner {
+    padding: 4px 5px;
+    border: 2px solid #d0dcef;
+    border-radius: 3px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #000;
+    font-size: 7.5px;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-card-preview {
+    width: 100%;
+    height: 118px;
+    background: #08111f;
+    border: 2px solid #354c6e;
+    border-radius: 3px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .jam-stats-box {
+    background: #060b16;
+    border: 2px solid #2e4568;
+    border-radius: 3px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .jam-stat-row { display: grid; grid-template-columns: 30px 1fr 18px; align-items: center; gap: 4px; font-size: 6px; }
+  .jam-stat-lbl { color: #cbd5e1; text-align: left; }
+  .jam-seg-track { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; height: 6px; }
+  .jam-seg { background: #172338; border: 1px solid #09101c; }
+  .jam-seg.filled-spd { background: #ff922b; box-shadow: inset 0 1px 0 #ffe066; }
+  .jam-seg.filled-grp { background: #00e5ff; box-shadow: inset 0 1px 0 #e0fbff; }
+  .jam-seg.filled-pit { background: #5ce6b8; box-shadow: inset 0 1px 0 #c3fae8; }
+  .jam-stat-num { color: #ffd166; text-align: right; font-size: 6.5px; }
+
+  .jam-spec-line {
+    font-size: 5.5px;
+    color: #7be8ff;
+    text-align: center;
+    border-top: 1px solid #1f3352;
+    padding-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ss-bay-wrap {
+    background: linear-gradient(180deg, #0b1940 0%, #060d24 100%);
+    border: 2px solid #5c85d6;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px #04091a;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ss-grid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6px;
+    color: #ffd166;
+    padding: 0 2px;
+  }
+
+  .ss-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+  .ss-grid-tile {
+    position: relative;
+    background: linear-gradient(180deg, #152857 0%, #0b1636 65%, #070e24 100%);
+    border: 2px solid #5172b5;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 0 #04070e;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #e2e8f0;
+    min-height: 44px;
+    font-size: 6px;
+    transition: transform 0.06s ease, border-color 0.08s ease;
+  }
+
+  .ss-grid-tile:hover { border-color: #ffffff; }
+  .ss-grid-tile:active { transform: translateY(1px); }
+
+  .ss-grid-tile.sel-team {
+    border-color: #00e5ff;
+    box-shadow: inset 0 0 0 1px #ffd166, 0 0 10px rgba(0, 229, 255, 0.55);
+  }
+
+  .ss-grid-tile.sel-track {
+    border-color: #ffd166;
+    box-shadow: inset 0 0 0 1px #5ce6b8, 0 0 10px rgba(255, 209, 102, 0.55);
+  }
+
+  .tile-sub { font-size: 5px; color: #98b2cc; }
+
+  .snes-text-menu {
+    background: #060a14;
+    border: 2px solid #4d658a;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .snes-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 28px;
+    padding: 3px 6px;
+    background: #0d1628;
+    border: 1px solid #2e4366;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 6px;
+    color: #98b2cc;
+  }
+
+  .snes-menu-row:hover { border-color: #ffd166; color: #ffffff; }
+  .snes-row-label { color: #98b2cc; }
+  .snes-toggle-val { color: #ffd166; text-align: right; }
+
+  .snes-kickoff-row {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    min-height: 36px;
+    padding: 7px;
+    background: linear-gradient(180deg, #1c3d27 0%, #0f2417 100%);
+    border: 2px solid #5ce6b8;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #5ce6b8;
+    font-family: inherit;
+    font-size: clamp(9px, 2.5vw, 11px);
+    text-shadow: 2px 2px 0 #000;
+    letter-spacing: 0.8px;
+  }
+
+  .snes-kickoff-row:hover {
+    background: linear-gradient(180deg, #c92a2a 0%, #7a1212 100%);
+    border-color: #ffd166;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 107, 107, 0.45);
+  }
+
+  /* 90s Teal & Purple Chiptune Sound Deck Modal */
+  .sound-deck-modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(180deg, #1b0b38 0%, #0d132b 58%, #060a17 100%);
+    border: 3px solid #00e5cc;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #7b2cbf, 0 12px 32px rgba(0, 0, 0, 0.92), 0 0 18px rgba(0, 229, 204, 0.28);
+    padding: 12px 14px;
+    color: #f4f8fc;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    text-align: left;
+  }
+
+  .sound-deck-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #7b2cbf;
+  }
+
+  .sound-deck-title { font-size: 10px; color: #00e5cc; text-shadow: 2px 2px 0 #000; }
+  .sound-deck-sub { font-size: 6.5px; color: #d0bfff; margin-top: 3px; }
+  .sound-close-btn { background: #2b0f4c; border: 2px solid #ff6b6b; border-radius: 3px; color: #ffffff; font-family: inherit; font-size: 8px; padding: 5px 8px; cursor: pointer; }
+
+  .sound-lcd-panel { background: #050914; border: 2px solid #3c5c82; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sound-lcd-row { display: flex; align-items: center; justify-content: space-between; font-size: 7.5px; color: #ffd166; }
+  .sound-step-strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .sound-step-led { height: 7px; background: #142238; border: 1px solid #243b5e; }
+  .sound-step-led.active { background: #00e5cc; border-color: #ffffff; box-shadow: 0 0 6px #00e5cc; }
+
+  .sound-track-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .sound-track-btn { width: 100%; background: linear-gradient(90deg, #161f38 0%, #241142 100%); border: 2px solid #51688a; border-radius: 4px; color: #e2e8f0; font-family: inherit; font-size: 8px; padding: 9px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .sound-track-btn.active-track { background: linear-gradient(90deg, #007f73 0%, #5b21b6 100%); border-color: #ffd166; color: #ffffff; }
+  .sound-transport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sound-ctrl-btn { background: #122038; border: 2px solid #00e5cc; border-radius: 4px; color: #00e5cc; font-family: inherit; font-size: 7px; min-height: 34px; cursor: pointer; }
+  .sound-ctrl-btn.warn { border-color: #ffd166; color: #ffd166; }
+  .sound-ctrl-btn.stop { border-color: #ff6b6b; color: #ff6b6b; }
+
+  @media (max-width: 720px) {
+    :root { --desk-bar-h: 26px; }
+    .global-desk-bar { padding: 0 5px; }
+    .global-desk-btn { font-size: 6px; padding: 3px 6px; gap: 4px; }
+    .global-desk-tag { display: none; }
+    .top-bar-row { flex-direction: column; align-items: stretch; gap: 3px; }
+    .timing-bug { justify-content: space-between; padding: 3px 5px; }
+    .pos-chip { font-size: 7.5px; padding: 1px 3px; }
+    .right-hud-group { justify-content: space-between; width: 100%; }
+    .hud-stats { flex: 1; justify-content: space-around; gap: 4px; padding: 2px 5px; }
+    .pixel-icon-btn { padding: 0 5px; min-height: 24px; font-size: 8px; }
+    .team-card-preview { height: 74px; }
+    .ss-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .ss-grid-tile { min-height: 36px; font-size: 5.5px; }
+    .snes-text-menu { grid-template-columns: repeat(3, 1fr); }
+    .snes-menu-row { min-height: 24px; padding: 2px 4px; font-size: 5.2px; }
+    .carousel-center-crest { width: 32px; height: 32px; }
+    .snes-vs-badge { font-size: 6.5px; padding: 3px 4px; }
+    .snes-team-banner { font-size: 6px; padding: 3px; }
+    .tap-action-btn { min-width: 104px; font-size: 9.5px; padding: 0 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Global Return Bar to Grizz Hacksaw's Sport Desk -->
+  <div id="globalDeskBar" class="global-desk-bar">
+    <a id="btnBackToDesk" class="global-desk-btn" href="index.html">
+      <span class="desk-arrow">&#9664;</span>
+      <span>BACK TO GRIZZ HACKSAW'S SPORT DESK</span>
+    </a>
+    <span class="global-desk-tag">GDBC SPORTS '97</span>
+  </div>
+
+  <!-- Fade-to-Black Transition Curtain -->
+  <div id="fadeCurtain" class="screen-fade-curtain"></div>
+
+  <!-- Skip Intro Button during GDBC Broadcast Intro -->
+  <button id="btnSkipIntro" class="skip-intro-btn" type="button">SKIP INTRO &#9658;&#9658;</button>
+
+  <!-- Top Broadcast Timing Tower & Control Strip -->
+  <div id="topHudWrapper" class="top-hud-wrapper hud-hidden">
+    <div class="top-bar-row">
+      <div class="timing-bug">
+        <span class="league-badge">APEX '97</span>
+        <div id="posStrip" class="pos-strip"></div>
+      </div>
+
+      <div class="right-hud-group">
+        <div class="top-control-cluster">
+          <button id="btnMatchup" class="pixel-icon-btn" type="button">SETUP</button>
+          <button id="btnRestart" class="pixel-icon-btn" type="button">RESTART</button>
+          <button id="btnSoundDeck" class="pixel-icon-btn" type="button" style="border-color:#00e5cc;color:#00e5cc;">MUSIC</button>
+          <button id="btnAudio" class="pixel-icon-btn" type="button">SFX:ON</button>
+        </div>
+
+        <div class="hud-stats">
+          <div class="metric">
+            <span class="metric-lbl">LAP</span>
+            <span id="hudLap" class="metric-val gold">1 / 5</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">PHASE</span>
+            <span id="hudPhase" class="metric-val gold">GRID</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">PIT</span>
+            <span id="hudPitPlan" class="metric-val mint">L2</span>
+          </div>
+          <div class="metric">
+            <span class="metric-lbl">TIME</span>
+            <span id="hudClock" class="metric-val">0:00.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Transparent Triple-Click Gauge -->
+  <div id="bottomMeterDock" class="bottom-meter-dock hidden">
+    <div id="turnBanner" class="turn-banner">LAUNCH: TAP 1 TO START RPM GAUGE</div>
+    <div class="meter-row">
+      <div id="meterShell" class="meter-shell">
+        <div id="meterTrack" class="meter-track">
+          <div class="accuracy-zone"></div>
+          <div class="accuracy-bullseye"></div>
+          <div id="powerLockMarker" class="meter-marker locked-power" style="left:0%;"></div>
+          <div id="accSweepMarker" class="meter-marker" style="left:0%;"></div>
+        </div>
+      </div>
+      <button id="btnTapAction" class="tap-action-btn" type="button">TAP 1: START</button>
+    </div>
+  </div>
+
+  <!-- BuffaloHyde Creative Pre-Game Loading Splash -->
+  <div id="splashModal" class="splash-backdrop open" role="dialog" aria-label="BuffaloHyde Creative Loading Screen">
+    <div class="splash-prod-logo-wrap">
+      <canvas id="bhProductionLogoCanvas" width="360" height="360" aria-label="BuffaloHyde Creative Production Logo"></canvas>
+    </div>
+    <div class="bh-loading-wrap">
+      <div class="bh-loading-track"><div id="bhLoadingFill" class="bh-loading-fill"></div></div>
+      <div id="bhLoadingLabel" class="bh-loading-label">WARMING THE V10 ENGINES...</div>
+    </div>
+    <canvas id="splashFlareCanvas"></canvas>
+    <div id="splashPromptWrap" class="splash-prompt-wrap">
+      <button id="btnPressA" class="press-a-prompt" type="button">TAP TO START</button>
+      <div class="splash-sub-credit">&copy; APEX '97 GRAND PRIX &bull; GDBC SERIES</div>
+    </div>
+  </div>
+
+  <!-- 16-Bit Team, Circuit & Pit Lap Strategy Setup Modal -->
+  <div id="setupModal" class="modal-backdrop">
+    <div class="snes-ea-modal">
+      <div class="snes-ea-inner">
+        <div class="snes-top-marquee">
+          <div class="snes-marquee-titles">
+            <span class="snes-ea-tag">APEX '97 &bull; GDBC SPORTS</span>
+            <span class="snes-screen-title">TEAM &amp; CIRCUIT SELECT</span>
+          </div>
+          <div class="marquee-right-cluster">
+            <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">&#9834; TRACKS</button>
+            <div class="snes-qtr-pill">5 LAPS &bull; 4 CARS<br />MAPPED PIT LANE</div>
+          </div>
+        </div>
+
+        <div class="snes-matchup-stage">
+          <!-- Team / Driver Card -->
+          <div class="snes-carousel-wing">
+            <div class="snes-wing-role">
+              <span class="role-off">CHASSIS &amp; DRIVER</span>
+              <span id="teamNumBadge" class="picker-pill">#5</span>
+            </div>
+            <div id="teamBanner" class="snes-team-banner">ORSO ROSSO</div>
+            <canvas id="previewTeamCard" class="team-card-preview" width="288" height="124"></canvas>
+            <div class="jam-stats-box">
+              <div class="jam-stat-row">
+                <span class="jam-stat-lbl">SPD</span>
+                <div id="statTeamSpd" class="jam-seg-track"></div>
+                <span id="numTeamSpd" class="jam-stat-num">9</span>
+              </div>
+              <div class="jam-stat-row">
+                <span class="jam-stat-lbl">GRP</span>
+                <div id="statTeamGrp" class="jam-seg-track"></div>
+                <span id="numTeamGrp" class="jam-stat-num">9</span>
+              </div>
+              <div class="jam-stat-row">
+                <span class="jam-stat-lbl">PIT</span>
+                <div id="statTeamPit" class="jam-seg-track"></div>
+                <span id="numTeamPit" class="jam-stat-num">9</span>
+              </div>
+              <div id="teamDriverLine" class="jam-spec-line">Marco Grizzelli &bull; AGGRESSIVE</div>
+            </div>
+          </div>
+
+          <!-- Center Apex GP Crest -->
+          <div class="snes-vs-pillar">
+            <canvas id="menuLogoCanvas" class="carousel-center-crest" width="96" height="96" aria-label="APEX '97 Crest"></canvas>
+            <div class="snes-vs-badge">GP</div>
+          </div>
+
+          <!-- Circuit Preview Card -->
+          <div class="snes-carousel-wing track-wing">
+            <div class="snes-wing-role">
+              <span class="role-trk">1997 CIRCUIT</span>
+              <span id="trackTypeBadge" class="picker-pill">STREET</span>
+            </div>
+            <div id="trackBanner" class="snes-team-banner">SAINT LAWRENCE GP</div>
+            <canvas id="previewTrackCard" class="team-card-preview" width="288" height="124"></canvas>
+            <div class="jam-stats-box">
+              <div id="trackHazardLine" class="jam-spec-line" style="border-top:none;padding-top:1px;color:#ffd166;">WALL OF CHAMPIONS CHICANE</div>
+              <div id="trackMascotLine" class="jam-spec-line" style="color:#5ce6b8;">Ti-Ours Boum-Boum &bull; Kodiak's Bridge</div>
+              <div id="trackMetaLine" class="jam-spec-line" style="color:#cbd5e1;">5 Laps &bull; Mapped Pit Entry &bull; Back-Straight Surge</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Teams Click Bay -->
+        <div class="ss-bay-wrap">
+          <div class="ss-grid-header">
+            <span>SELECT CONSTRUCTOR</span>
+            <span>4 OFFICIAL '97 ENTRIES</span>
+          </div>
+          <div id="teamGrid" class="ss-grid-4"></div>
+        </div>
+
+        <!-- 4 Circuits Click Bay -->
+        <div class="ss-bay-wrap">
+          <div class="ss-grid-header">
+            <span>SELECT CIRCUIT</span>
+            <span>UNIQUE ATMOSPHERE &amp; PIT ROAD</span>
+          </div>
+          <div id="trackGrid" class="ss-grid-4"></div>
+        </div>
+
+        <!-- Controls Row (Difficulty, Pit Lap Strategy, SFX) -->
+        <div class="snes-text-menu" role="menu">
+          <button id="rowToggleDiff" class="snes-menu-row" type="button">
+            <span class="snes-row-label">AI PACE</span>
+            <span id="txtToggleDiff" class="snes-toggle-val">PRO</span>
+          </button>
+          <button id="rowTogglePitLap" class="snes-menu-row" type="button">
+            <span class="snes-row-label">PIT LAP</span>
+            <span id="txtTogglePitLap" class="snes-toggle-val">LAP 2</span>
+          </button>
+          <button id="rowToggleSfx" class="snes-menu-row" type="button">
+            <span class="snes-row-label">SFX</span>
+            <span id="txtToggleSfx" class="snes-toggle-val">ON</span>
+          </button>
+          <button id="btnStartRace" class="snes-kickoff-row" type="button">
+            <span>&#9873;</span>
+            <span>LIGHTS OUT &mdash; START GRAND PRIX</span>
+            <span>&#9873;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 90s Teal & Purple Chiptune Sound Deck Modal -->
+  <div id="soundDeckModal" class="modal-backdrop">
+    <div class="sound-deck-modal" role="dialog" aria-label="APEX '97 Soundtrack Control">
+      <div class="sound-deck-header">
+        <div>
+          <div class="sound-deck-title">APEX '97 SOUND DECK</div>
+          <div class="sound-deck-sub">URSUS AUDIO ENGINE &bull; SERIES EDITION</div>
+        </div>
+        <button id="btnCloseSoundDeck" class="sound-close-btn" type="button">EXIT</button>
+      </div>
+      <div class="sound-lcd-panel">
+        <div class="sound-lcd-row">
+          <span id="deckNowPlaying">TRACK: EUROBEAT GRAND PRIX</span>
+          <span id="deckBpmReadout">138 BPM</span>
+        </div>
+        <div class="sound-lcd-row" style="color:#7be8ff;">
+          <span id="deckBarStep">BAR 1/8 &bull; STEP 01</span>
+          <span id="deckMixReadout">MIX: MENU</span>
+        </div>
+        <div id="deckStepStrip" class="sound-step-strip"></div>
+      </div>
+      <div class="sound-track-list">
+        <button id="btnTrackEuro" class="sound-track-btn active-track" type="button">
+          <span>01. EUROBEAT GRAND PRIX</span>
+          <span style="color:#ffd166;">MENU GROOVE</span>
+        </button>
+        <button id="btnTrackV10" class="sound-track-btn" type="button">
+          <span>02. TURBO V10 OVERDRIVE</span>
+          <span style="color:#00e5cc;">TRACK ANTHEM</span>
+        </button>
+      </div>
+      <div class="sound-transport-grid">
+        <button id="btnDeckVolToggle" class="sound-ctrl-btn" type="button">MIX: MENU</button>
+        <button id="btnDeckFadeOut" class="sound-ctrl-btn warn" type="button">FADE OUT</button>
+        <button id="btnDeckStop" class="sound-ctrl-btn stop" type="button">&#9632; STOP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initApexGrandPrix() {
+"use strict";
+
+// ============================================================================
+// 1. 4-TEAM APEX '97 BIBLE, 4 OFFICIAL CIRCUITS & DRIVER AGGRESSION STYLES
+// ============================================================================
+const RACING_TEAMS = [
+  {
+    id: 1, key: "orsorosso", name: "ORSO ROSSO", shortName: "ORSO ROSSO", code: "GRI",
+    carNum: "5", driver: "Marco Grizzelli", inspo: "1997 Ferrari F310B",
+    primary: "#DC0000", secondary: "#FFFFFF", accent: "#111111", wingCol: "#111111",
+    helmetMain: "#DC0000", helmetStripe: "#FFD100", crewSuit: "#DC0000",
+    sponsorText: "ORSO", emblemLabel: "MARANELLO V10",
+    stats: { spd: 9, grp: 9, pit: 9 },
+    style: { name: "AGGRESSIVE", aggression: 0.88, avoidProg: 0.0072, avoidLat: 0.36, brakeYield: 0.22, riskRate: 0.44 },
+    aiBase: 1.004,
+    jbbReport: "Regarde \u00e7a, mon ami! That red machine, Orso Rosso\u2014she is fast like a greased beaver on the Saint Lawrence ice, eh! Marco Grizzelli, he drive with zero fear and big European attitude, slicing the chicane like warm butter. Grizz Hacksaw, he don't understand the Euro formula, he just grumble about the pit stop\u2014mais moi, I say watch that red nosecone fly, tabarnak!"
+  },
+  {
+    id: 2, key: "macarthurs", name: "MacArthurs Racing", shortName: "MacARTHURS", code: "LIN",
+    carNum: "9", driver: "Mika Lindholm", inspo: "90s Red & White Chevron",
+    primary: "#FFFFFF", secondary: "#FF1E00", accent: "#141414", wingCol: "#141414",
+    helmetMain: "#005F9E", helmetStripe: "#FFFFFF", crewSuit: "#141414",
+    sponsorText: "KODIAK'S", emblemLabel: "SHOP KODIAK'S EST. 1954",
+    stats: { spd: 10, grp: 8, pit: 9 },
+    style: { name: "CALCULATED", aggression: 0.34, avoidProg: 0.0102, avoidLat: 0.50, brakeYield: 0.60, riskRate: 0.12 },
+    aiBase: 1.000,
+    jbbReport: "Ah, MacArthurs Racing\u2014sponsored by Kodiak's Department Store, where I buy my good winter flannel, oui! Look at that red-and-white rocket ship, and Mika Lindholm inside with ice cubes in his veins, eh! He don't talk much on the radio, he just mash the pedal on the back straight and let the Kodiak's logo blur past the camera!"
+  },
+  {
+    id: 3, key: "bernhardt", name: "Bernhardt Motorclub", shortName: "BERNHARDT", code: "BOR",
+    carNum: "3", driver: "Jacques Boreal", inspo: "90s Royal Blue & Yellow",
+    primary: "#00205B", secondary: "#FFD100", accent: "#FFFFFF", wingCol: "#FFFFFF",
+    helmetMain: "#00A3E0", helmetStripe: "#FFD100", crewSuit: "#00205B",
+    sponsorText: "BERNHARDT", emblemLabel: "LATE-BRAKING AERO",
+    stats: { spd: 9, grp: 10, pit: 8 },
+    style: { name: "LATE-BRAKER", aggression: 0.82, avoidProg: 0.0076, avoidLat: 0.38, brakeYield: 0.28, riskRate: 0.36 },
+    aiBase: 1.008,
+    jbbReport: "Mon dieu, turn up the volume on your TV set because here come the pride of French Canada, Jacques Boreal in the Bernhardt Motorclub! Blue, yellow, and white\u2014c'est magnifique! Nobody brake later than our boy Jacques, eh! Grizz say his racing suit is too baggy, mais Grizz don't know nothing\u2014Jacques is going to win the whole championship for us, hein!"
+  },
+  {
+    id: 4, key: "meade", name: "Autosport Meade", shortName: "MEADE", code: "MAC",
+    carNum: "7", driver: "Callum MacLeod", inspo: "90s Cyan, Yellow & Green",
+    primary: "#00A3E0", secondary: "#FFD100", accent: "#00843D", wingCol: "#00843D",
+    helmetMain: "#00205B", helmetStripe: "#FFFFFF", crewSuit: "#00843D",
+    sponsorText: "MEADE", emblemLabel: "KODIAK'S ENDPLATES",
+    stats: { spd: 8, grp: 9, pit: 10 },
+    style: { name: "BRAWLER", aggression: 0.92, avoidProg: 0.0068, avoidLat: 0.34, brakeYield: 0.16, riskRate: 0.50 },
+    aiBase: 0.994,
+    jbbReport: "Sacr\u00e9 bleu, look at the bright colors on Autosport Meade\u2014cyan and yellow like a summer carnival! Inside the cockpit is that tough Scottish lad Callum MacLeod, with a jaw like a cinderblock and heavy right foot, eh! He wrestle that steering wheel through the hairpin like he fighting a wild grizzly\u2014and if a mascot wave a flag by the pit wall, Callum give him a big wink!"
+  }
+];
+
+const CIRCUITS = [
+  {
+    id: 1, key: "saintlawrence", name: "Saint Lawrence GP", shortName: "ST. LAWRENCE",
+    typeBadge: "ISLAND GP", hazardName: "WALL OF CHAMPIONS CHICANE",
+    mascotText: "Ti-Ours Boum-Boum \u2022 Kodiak's Bridge",
+    skyTop: "#1f5ca8", skyBot: "#9ad6f8", grassA: "#2b7a3d", grassB: "#226532",
+    rumbleA: "#dc2626", rumbleB: "#f8fafc", wallCol: "#cbd5e1", asphaltA: "#363d49", asphaltB: "#2d333d",
+    isNight: false, apexLp: 0.60, topMph: 208,
+    mapPts: [[0.14,0.72],[0.38,0.72],[0.48,0.62],[0.62,0.52],[0.84,0.40],[0.90,0.30],[0.82,0.22],[0.60,0.34],[0.34,0.48],[0.16,0.58]],
+    pitPts: [[0.18,0.79],[0.40,0.79]],
+    jbbNotes: "Bienvenue \u00e0 la maison, mes amis! This is my backyard, the Saint Lawrence Grand Prix\u2014and if Jacques Boreal don't win here in front of the home crowd, I throw my headset into the river, tabarnak! Watch out on that second back straight when the camera zoom in tight: you miss your line by two inches on tap three, and that concrete Wall of Champions will eat your suspension for breakfast\u2014just ask Ti-Ours Boum-Boum, who is waving a giant Kodiak's Department Store flag right above the pit wall!"
+  },
+  {
+    id: 2, key: "harbourbay", name: "Harbour Bay Circuit", shortName: "HARBOUR BAY",
+    typeBadge: "CORKSCREW", hazardName: "BLIND CORKSCREW DROP",
+    mascotText: "Chomper Fin-Bear \u2022 Sand Traps",
+    skyTop: "#246eb9", skyBot: "#cbe7f5", grassA: "#a3915a", grassB: "#8f7c4a",
+    rumbleA: "#006341", rumbleB: "#f8fafc", wallCol: "#d6cbb5", asphaltA: "#393d44", asphaltB: "#2e3239",
+    isNight: false, apexLp: 0.44, topMph: 196,
+    mapPts: [[0.16,0.70],[0.38,0.72],[0.46,0.52],[0.32,0.38],[0.48,0.22],[0.68,0.26],[0.78,0.44],[0.88,0.62],[0.66,0.74],[0.36,0.78]],
+    pitPts: [[0.20,0.78],[0.42,0.78]],
+    jbbNotes: "Mon dieu, my stomach is in my throat just looking at that hill in Harbour Bay! When the cars climb up to the Corkscrew on the back straight, you cannot even see the asphalt\u2014you just aim for the blue sky and pray to Sainte-Anne, eh! Grizz Hacksaw hate how Chomper Fin-Bear is playing his tuba by the hairpin, mais moi, I love it\u2014just don't miss your accuracy lock on tap three or you going straight into the California sand trap!"
+  },
+  {
+    id: 3, key: "sunvalley", name: "Sun Valley Grand Prix", shortName: "SUN VALLEY",
+    typeBadge: "NIGHT STREET", hazardName: "NEON CASINO 90\u00b0 WALLS",
+    mascotText: "Searchlights \u2022 Downtown Strip",
+    skyTop: "#09061a", skyBot: "#2b164d", grassA: "#1b1429", grassB: "#130d1f",
+    rumbleA: "#f59e0b", rumbleB: "#111827", wallCol: "#64748b", asphaltA: "#272b3a", asphaltB: "#202431",
+    isNight: true, apexLp: 0.42, topMph: 202,
+    mapPts: [[0.14,0.72],[0.54,0.72],[0.54,0.50],[0.84,0.50],[0.84,0.24],[0.46,0.24],[0.46,0.44],[0.14,0.44]],
+    pitPts: [[0.20,0.80],[0.46,0.80]],
+    jbbNotes: "Ooh la la, look at all the bright casino lights in Sun Valley\u2014even in the afternoon, this place shine like a Christmas tree, oui! Grizz is grumbling in the booth about the high-roller glitz, mais moi, I already put twenty bucks on Bernhardt Motorclub at the blackjack table! Keep your elbows tucked in on the back straightaway, because those concrete street walls don't move an inch if you get greedy on speed!"
+  },
+  {
+    id: 4, key: "appalachian", name: "Appalachian Speedway", shortName: "APPALACHIAN",
+    typeBadge: "SUPER OVAL", hazardName: "BANKED TURNS & BRICKS",
+    mascotText: "Barnaby Buzz-Bear \u2022 Scoring Pagoda",
+    skyTop: "#1d5fa8", skyBot: "#a5daf9", grassA: "#2c7c41", grassB: "#256937",
+    rumbleA: "#e11d48", rumbleB: "#f8fafc", wallCol: "#e2e8f0", asphaltA: "#383d48", asphaltB: "#2f343e",
+    isNight: false, apexLp: 0.43, topMph: 234,
+    mapPts: [[0.22,0.74],[0.78,0.74],[0.90,0.62],[0.90,0.34],[0.78,0.22],[0.22,0.22],[0.10,0.34],[0.10,0.62]],
+    pitPts: [[0.28,0.66],[0.72,0.66]],
+    jbbNotes: "Hold onto your tuque, eh\u2014two hundred and thirty miles an hour around four giant corners at Appalachian Motor Speedway! There is nowhere to hide on this big oval; it is pure speed, pure draft, and big guts! If your pit crew fumble the air-gun during the Lap One pit stop adjustment, c'est fini\u2014you might as well park the car and go eat corn dogs with Barnaby Buzz-Bear in the infield!"
+  }
+];
+
+const DIFFICULTIES = [
+  {
+    label: "ROOKIE",
+    aiMult: 0.955,
+    aiInputMean: 0.77,
+    aiInputJitter: 0.07,
+    aiPitReactionSim: 1.08,
+    packCatchMax: 1.045,
+    packEaseMin: 0.935
+  },
+  {
+    label: "PRO",
+    aiMult: 0.995,
+    aiInputMean: 0.875,
+    aiInputJitter: 0.055,
+    aiPitReactionSim: 0.82,
+    packCatchMax: 1.085,
+    packEaseMin: 0.955
+  },
+  {
+    label: "ACE",
+    aiMult: 1.022,
+    aiInputMean: 0.945,
+    aiInputJitter: 0.036,
+    aiPitReactionSim: 0.60,
+    packCatchMax: 1.115,
+    packEaseMin: 0.978
+  }
+];
+
+const WORLD = {
+  W: 1280,
+  H: 720,
+  SWEET_CENTER: 0.15,
+  SWEET_HALF: 0.052,
+  TOTAL_LAPS: 5,
+  LAP_UNITS: 9600,
+  SEG_LEN: 12,
+  SEGS_PER_LAP: 800,
+  DRAW_SEGS: 145,
+  HORIZON_Y: 264,
+  PLAYER_Y: 588,
+  CAM_HEIGHT: 324,
+  CAM_BEHIND: 96,
+  ROAD_HALF_W: 420
+};
+
+// All 4 starting grid slots sit strictly BEHIND the start/finish line at progress = 0.0
+const START_GRID = [
+  { prog: -0.0026, lane: -0.36 }, // P1 Pole
+  { prog: -0.0046, lane:  0.36 }, // P2
+  { prog: -0.0066, lane: -0.36 }, // P3 (Player default)
+  { prog: -0.0086, lane:  0.36 }  // P4
+];
+
+// Synchronized Pit Lane geometry & car transition windows (entry apron -> pit wall -> box -> exit apron)
+const PIT_ZONE = {
+  ENTRY_LP: 0.900,       // Pit lane asphalt & entry apron opens (no wall blocking)
+  WALL_START_LP: 0.922,  // Concrete pit wall starts dividing track & pit lane
+  BOX_LP: 0.964,         // Center of team pit box stalls
+  WALL_END_LP: 0.028,    // Concrete pit wall ends (exit merge apron opens)
+  EXIT_LP: 0.060         // Pit lane fully rejoins main racing surface
+};
+
+// Staggered team pit stalls along pit lane (P1 closest to pit exit, P4 furthest back)
+const PIT_STALL_LPS = [0.978, 0.969, 0.960, 0.951];
+
+function hasPitLane(lp) { return lp >= PIT_ZONE.ENTRY_LP || lp <= PIT_ZONE.EXIT_LP; }
+function hasPitWall(lp) { return lp >= PIT_ZONE.WALL_START_LP || lp <= PIT_ZONE.WALL_END_LP; }
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+function smoothWindow(x, a, b, ramp) {
+  if (x <= a - ramp || x >= b + ramp) return 0;
+  if (x < a) { const t = (x - (a - ramp)) / ramp; return t * t * (3 - 2 * t); }
+  if (x > b) { const t = ((b + ramp) - x) / ramp; return t * t * (3 - 2 * t); }
+  return 1;
+}
+
+function getBarSpeedMultiplier(rating) {
+  const r = clamp(rating || 8, 6, 10);
+  return +(1.14 - ((r - 6) / 4) * 0.44).toFixed(2);
+}
+
+function computeAccuracyScore(cursorPos) {
+  const dist = Math.abs(cursorPos - WORLD.SWEET_CENTER);
+  if (dist <= 0.015) return 1.0;
+  if (dist <= WORLD.SWEET_HALF) return 0.82 + 0.18 * (1 - dist / WORLD.SWEET_HALF);
+  return Math.max(0.05, 0.78 - (dist - WORLD.SWEET_HALF) * 1.48);
+}
+
+function fmtRaceTime(sec) {
+  const s = Math.max(0, sec || 0);
+  const mins = Math.floor(s / 60);
+  const rem = (s - mins * 60).toFixed(1).padStart(4, "0");
+  return `${mins}:${rem}`;
+}
+
+// Smooth periodic progress delta helper (returns shortest signed delta)
+function normLp(progress) {
+  return ((progress % 1) + 1) % 1;
+}
+
+// ============================================================================
+// 2. PROCEDURAL 5-LAP CIRCUIT GEOMETRY, BANKING, HILLS & LONG BACK STRAIGHTS
+// ============================================================================
+function getTrackSample(circuitKey, progress) {
+  const lp = normLp(progress);
+  let curve = 0;
+  let elev = 0;
+  let bank = 0;
+  let idealLane = 0;
+  let isChicane = false;
+  let isHairpin = false;
+  let isCorkscrew = false;
+  let isWallOfChamps = false;
+  let isBridge = false;
+  let isCasino = false;
+  let hazardName = "";
+
+  if (circuitKey === "saintlawrence") {
+    // 1. Saint Lawrence GP: Riverfront straights, Hairpin, long flat-out Back Straight (0.58-0.80) & Wall of Champions
+    const wT1L = smoothWindow(lp, 0.11, 0.15, 0.020);
+    const wT1R = smoothWindow(lp, 0.17, 0.22, 0.020);
+    const wChic2 = smoothWindow(lp, 0.33, 0.38, 0.020);
+    const wHairpin = smoothWindow(lp, 0.50, 0.57, 0.024);
+    const wWoCL = smoothWindow(lp, 0.81, 0.84, 0.016);
+    const wWoCR = smoothWindow(lp, 0.85, 0.88, 0.015);
+
+    curve = wT1L * -0.68 + wT1R * 0.72 + wChic2 * 0.55 + wHairpin * -1.05 + wWoCL * -0.82 + wWoCR * 0.88;
+    elev = Math.sin(lp * Math.PI * 2) * 14 + Math.sin(lp * Math.PI * 6) * 6;
+    isChicane = wT1L > 0.2 || wT1R > 0.2 || wChic2 > 0.2 || wWoCL > 0.2 || wWoCR > 0.2;
+    isHairpin = wHairpin > 0.35;
+    isWallOfChamps = lp >= 0.81 && lp <= 0.885;
+    isBridge = (lp >= 0.43 && lp <= 0.46) || (lp >= 0.70 && lp <= 0.73);
+    if (isWallOfChamps) hazardName = "WALL OF CHAMPIONS";
+    else if (isHairpin) hazardName = "RIVER HAIRPIN";
+
+    idealLane = clamp(curve * 0.46, -0.56, 0.56);
+    if (lp >= 0.64 && lp < 0.78) idealLane = -0.22 * smoothWindow(lp, 0.66, 0.76, 0.025);
+  } else if (circuitKey === "harbourbay") {
+    // 2. Harbour Bay Circuit: Coastal sweepers, long uphill Back Straight (0.37-0.59) & Corkscrew plunge
+    const wAndretti = smoothWindow(lp, 0.11, 0.19, 0.020);
+    const wFastR = smoothWindow(lp, 0.27, 0.34, 0.022);
+    const wCorkL = smoothWindow(lp, 0.60, 0.65, 0.018);
+    const wCorkR = smoothWindow(lp, 0.66, 0.72, 0.018);
+    const wLast = smoothWindow(lp, 0.80, 0.86, 0.020);
+
+    curve = wAndretti * -0.92 + wFastR * 0.68 + wCorkL * -1.05 + wCorkR * 0.90 + wLast * -0.78;
+    const hillRise = smoothWindow(lp, 0.46, 0.585, 0.090);
+    const corkDip = smoothWindow(lp, 0.66, 0.74, 0.055);
+    elev = hillRise * 175 - corkDip * 55 + Math.sin(lp * Math.PI * 2) * 18;
+    isCorkscrew = lp >= 0.58 && lp <= 0.73;
+    isHairpin = wAndretti > 0.45;
+    if (isCorkscrew) hazardName = "THE CORKSCREW DROP";
+    else if (isHairpin) hazardName = "COASTAL HAIRPIN";
+
+    idealLane = clamp(curve * 0.48, -0.58, 0.58);
+  } else if (circuitKey === "sunvalley") {
+    // 3. Sun Valley Night Street Circuit: Tight 90-degree corners & long glowing Casino Strip straight (0.34-0.61)
+    const wT1 = smoothWindow(lp, 0.12, 0.17, 0.015);
+    const wT2 = smoothWindow(lp, 0.26, 0.31, 0.015);
+    const wStrip = smoothWindow(lp, 0.34, 0.61, 0.02);
+    const wT3 = smoothWindow(lp, 0.63, 0.68, 0.015);
+    const wT4 = smoothWindow(lp, 0.75, 0.80, 0.015);
+    const wT5 = smoothWindow(lp, 0.83, 0.87, 0.014);
+
+    curve = wT1 * 0.96 + wT2 * -0.96 + wT3 * 0.98 + wT4 * 0.96 + wT5 * -0.84;
+    elev = 0;
+    isCasino = wStrip > 0.1 || (lp >= 0.06 && lp <= 0.15);
+    isChicane = wT1 > 0.3 || wT2 > 0.3 || wT3 > 0.3 || wT4 > 0.3;
+    if (wT3 > 0.4 || wT4 > 0.4) hazardName = "CASINO 90\u00b0 WALL";
+
+    idealLane = clamp(curve * 0.50, -0.58, 0.58);
+  } else {
+    // 4. Appalachian Motor Speedway: High-banked 4-corner Indy Brickyard super-oval with long backstretch (0.37-0.59)
+    const wC1 = smoothWindow(lp, 0.09, 0.19, 0.028);
+    const wC2 = smoothWindow(lp, 0.26, 0.36, 0.028);
+    const wC3 = smoothWindow(lp, 0.60, 0.70, 0.028);
+    const wC4 = smoothWindow(lp, 0.76, 0.86, 0.028);
+    const inCorner = wC1 + wC2 + wC3 + wC4;
+
+    curve = -inCorner * 0.64;
+    bank = inCorner * 0.12;
+    elev = 0;
+    if (inCorner > 0.4) hazardName = "HIGH-BANKED TURN";
+
+    idealLane = 0.28 - inCorner * 0.74;
+    if (lp >= 0.92 || lp < 0.06) idealLane *= 0.4;
+  }
+
+  return {
+    lp,
+    curve,
+    elev,
+    bank,
+    idealLane,
+    isChicane,
+    isHairpin,
+    isCorkscrew,
+    isWallOfChamps,
+    isBridge,
+    isCasino,
+    hazardName
+  };
+}
+
+// ============================================================================
+// 3. 16-BIT RACING CHIPTUNE SOUND ENGINE (EUROBEAT GP & TURBO V10 OVERDRIVE)
+// ============================================================================
+const NOTE_FREQS = (() => {
+  const NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+  const FREQ = {};
+  for (let oct = 1; oct <= 7; oct++) {
+    for (let i = 0; i < 12; i++) {
+      FREQ[`${NAMES[i]}${oct}`] = +(440 * Math.pow(2, ((oct + 1) * 12 + i - 69) / 12)).toFixed(2);
+    }
+  }
+  return FREQ;
+})();
+
+function buildTrackSteps(bars, totalBars) {
+  const len = totalBars || 8;
+  const arr = new Array(len * 16).fill(null);
+  for (let b = 0; b < len; b++) {
+    const list = bars[b] || [];
+    for (let i = 0; i < list.length; i++) arr[b * 16 + list[i].s] = list[i];
+  }
+  return arr;
+}
+
+const EUROBEAT_GP_SCORE = (() => {
+  const pump = (n1, n2) => Array.from({ length: 16 }, (_, s) => ({ s, n: s % 2 === 0 ? n1 : n2, len: 1 }));
+  return {
+    TITLE: "Eurobeat Grand Prix", ID: "eurobeatGP", BPM: 138, TOTAL: 128, FREQ: NOTE_FREQS,
+    lead: buildTrackSteps([
+      [{ s: 0, n: "A4", len: 2 }, { s: 2, n: "C5", len: 2 }, { s: 4, n: "E5", len: 3 }, { s: 8, n: "D5", len: 2 }, { s: 10, n: "C5", len: 2 }, { s: 12, n: "B4", len: 2 }, { s: 14, n: "C5", len: 2 }],
+      [{ s: 0, n: "G4", len: 2 }, { s: 2, n: "B4", len: 2 }, { s: 4, n: "D5", len: 4 }, { s: 8, n: "C5", len: 2 }, { s: 10, n: "B4", len: 2 }, { s: 12, n: "A4", len: 4 }],
+      [{ s: 0, n: "F4", len: 2 }, { s: 2, n: "A4", len: 2 }, { s: 4, n: "C5", len: 3 }, { s: 8, n: "E5", len: 3 }, { s: 12, n: "D5", len: 2 }, { s: 14, n: "C5", len: 2 }],
+      [{ s: 0, n: "E5", len: 4 }, { s: 4, n: "D5", len: 2 }, { s: 6, n: "C5", len: 2 }, { s: 8, n: "B4", len: 4 }, { s: 12, n: "G4", len: 2 }, { s: 14, n: "B4", len: 2 }],
+      [{ s: 0, n: "A5", len: 2 }, { s: 3, n: "G5", len: 2 }, { s: 6, n: "E5", len: 2 }, { s: 8, n: "F5", len: 2 }, { s: 10, n: "G5", len: 2 }, { s: 12, n: "A5", len: 4 }],
+      [{ s: 0, n: "G5", len: 2 }, { s: 3, n: "F5", len: 2 }, { s: 6, n: "D5", len: 2 }, { s: 8, n: "E5", len: 2 }, { s: 10, n: "D5", len: 2 }, { s: 12, n: "C5", len: 4 }],
+      [{ s: 0, n: "F5", len: 2 }, { s: 2, n: "G5", len: 2 }, { s: 4, n: "A5", len: 4 }, { s: 8, n: "G5", len: 2 }, { s: 10, n: "F5", len: 2 }, { s: 12, n: "E5", len: 4 }],
+      [{ s: 0, n: "E5", len: 2 }, { s: 2, n: "F#5", len: 2 }, { s: 4, n: "Ab5", len: 4 }, { s: 8, n: "A5", len: 2 }, { s: 10, n: "B5", len: 2 }, { s: 12, n: "E5", len: 4 }]
+    ], 8),
+    bass: buildTrackSteps([
+      pump("A1", "A2"), pump("G1", "G2"), pump("F1", "F2"), pump("E1", "E2"),
+      pump("A1", "A2"), pump("G1", "G2"), pump("F1", "F2"), pump("E1", "E2")
+    ], 8),
+    drums: Array.from({ length: 128 }, (_, i) => {
+      const s = i % 16;
+      const arr = [];
+      if (s % 4 === 0) arr.push("K");
+      if (s === 4 || s === 12) arr.push("S");
+      if (s % 2 === 1) arr.push("H");
+      if (s === 14) arr.push("O");
+      return arr;
+    })
+  };
+})();
+
+const TURBO_V10_SCORE = (() => {
+  const drive = (n) => [0,2,3,6,8,10,12,14].map((s) => ({ s, n, len: 1 }));
+  return {
+    TITLE: "Turbo V10 Overdrive", ID: "turboV10", BPM: 130, TOTAL: 128, FREQ: NOTE_FREQS,
+    lead: buildTrackSteps([
+      [{ s: 0, n: "E4", len: 2 }, { s: 4, n: "G4", len: 2 }, { s: 6, n: "A4", len: 2 }, { s: 8, n: "B4", len: 4 }, { s: 12, n: "A4", len: 2 }, { s: 14, n: "G4", len: 2 }],
+      [{ s: 0, n: "D5", len: 2 }, { s: 2, n: "B4", len: 2 }, { s: 4, n: "A4", len: 2 }, { s: 6, n: "G4", len: 2 }, { s: 8, n: "E4", len: 6 }],
+      [{ s: 0, n: "C5", len: 2 }, { s: 4, n: "B4", len: 2 }, { s: 6, n: "A4", len: 2 }, { s: 8, n: "G4", len: 2 }, { s: 10, n: "A4", len: 2 }, { s: 12, n: "B4", len: 4 }],
+      [{ s: 0, n: "B4", len: 2 }, { s: 2, n: "A4", len: 2 }, { s: 4, n: "G4", len: 2 }, { s: 6, n: "F#4", len: 2 }, { s: 8, n: "E4", len: 8 }],
+      [{ s: 0, n: "E5", len: 2 }, { s: 3, n: "E5", len: 2 }, { s: 6, n: "D5", len: 2 }, { s: 8, n: "B4", len: 2 }, { s: 10, n: "D5", len: 2 }, { s: 12, n: "E5", len: 4 }],
+      [{ s: 0, n: "F#5", len: 2 }, { s: 3, n: "F#5", len: 2 }, { s: 6, n: "E5", len: 2 }, { s: 8, n: "D5", len: 4 }, { s: 12, n: "B4", len: 4 }],
+      [{ s: 0, n: "G5", len: 2 }, { s: 2, n: "F#5", len: 2 }, { s: 4, n: "E5", len: 2 }, { s: 6, n: "D5", len: 2 }, { s: 8, n: "E5", len: 4 }, { s: 12, n: "B4", len: 4 }],
+      [{ s: 0, n: "A4", len: 2 }, { s: 2, n: "B4", len: 2 }, { s: 4, n: "C5", len: 2 }, { s: 6, n: "D5", len: 2 }, { s: 8, n: "B4", len: 4 }, { s: 12, n: "E5", len: 4 }]
+    ], 8),
+    bass: buildTrackSteps([
+      drive("E2"), drive("E2"), drive("C2"), drive("D2"),
+      drive("E2"), drive("D2"), drive("C2"), drive("B1")
+    ], 8),
+    drums: Array.from({ length: 128 }, (_, i) => {
+      const s = i % 16;
+      const arr = [];
+      if (s === 0 || s === 6 || s === 8 || s === 10) arr.push("K");
+      if (s === 4 || s === 12) arr.push("S");
+      if (s % 2 === 0) arr.push("H");
+      return arr;
+    })
+  };
+})();
+
+const UrsusAudioEngine = (() => {
+  let ctx = null, bus = null, timer = null, playing = false, muted = false, noiseBuf = null;
+  let score = EUROBEAT_GP_SCORE, step = 0, nextT = 0, volMode = "FULL";
+  const VOL = { FULL: 0.14, BACKGROUND: 0.07 };
+
+  function ensure(sharedCtx) {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = sharedCtx || new AC();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    bus = ctx.createGain();
+    bus.gain.value = muted ? 0 : VOL[volMode];
+    bus.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  function synthNote(freq, dur, t0, type, peak) {
+    if (!ctx || !bus || !freq) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(bus);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function synthDrum(code, t0) {
+    if (!ctx || !bus) return;
+    if (code === "K") {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(160, t0);
+      o.frequency.exponentialRampToValueAtTime(46, t0 + 0.09);
+      g.gain.setValueAtTime(0.42, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
+      o.connect(g); g.connect(bus);
+      o.start(t0); o.stop(t0 + 0.11);
+    } else if (code === "S") {
+      synthNote(210, 0.06, t0, "triangle", 0.18);
+      if (noiseBuf) {
+        const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+        const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1900;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.22, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+        src.connect(flt); flt.connect(g); g.connect(bus);
+        src.start(t0); src.stop(t0 + 0.09);
+      }
+    } else if (noiseBuf) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const flt = ctx.createBiquadFilter(); flt.type = "highpass"; flt.frequency.value = code === "O" ? 5400 : 7600;
+      const g = ctx.createGain(); g.gain.setValueAtTime(code === "O" ? 0.07 : 0.04, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + (code === "O" ? 0.07 : 0.03));
+      src.connect(flt); flt.connect(g); g.connect(bus);
+      src.start(t0); src.stop(t0 + 0.08);
+    }
+  }
+
+  function tick() {
+    if (!playing || !ctx) return;
+    while (nextT < ctx.currentTime + 0.12) {
+      const d = 60 / score.BPM / 4;
+      const l = score.lead[step], b = score.bass[step], dr = score.drums[step];
+      if (l) synthNote(score.FREQ[l.n], Math.max(0.05, l.len * d * 0.86), nextT, score.ID === "eurobeatGP" ? "sawtooth" : "square", 0.12);
+      if (b) synthNote(score.FREQ[b.n], Math.max(0.04, b.len * d * 0.78), nextT, "triangle", 0.24);
+      if (dr && dr.length) {
+        for (let i = 0; i < dr.length; i++) synthDrum(dr[i], nextT);
+      }
+      nextT += d;
+      step = (step + 1) % score.TOTAL;
+    }
+  }
+
+  function applyGain() {
+    if (!bus || !ctx) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(muted ? 0 : VOL[volMode], ctx.currentTime, 0.04);
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    step = 0;
+    if (bus && ctx) bus.gain.setValueAtTime(0, ctx.currentTime);
+  }
+
+  return {
+    unlockAudio: ensure,
+    playTrack(key, opts) {
+      const o = opts || {};
+      stop();
+      ensure(o.sharedCtx);
+      if (!ctx) return;
+      score = key === "turboV10" ? TURBO_V10_SCORE : EUROBEAT_GP_SCORE;
+      volMode = o.volMode === "BACKGROUND" ? "BACKGROUND" : "FULL";
+      applyGain();
+      step = 0; nextT = ctx.currentTime + 0.03; playing = true;
+      timer = setInterval(tick, 25);
+    },
+    stop,
+    fadeOut(sec) {
+      const f = sec || 1.0;
+      if (!playing || !ctx || !bus) { stop(); return; }
+      bus.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + f);
+      setTimeout(stop, Math.ceil(f * 1000) + 40);
+    },
+    setVolumeMode(m) { if (VOL[m] !== undefined) { volMode = m; if (playing) applyGain(); } },
+    setMuted(m) { muted = !!m; if (playing) applyGain(); },
+    isPlaying: () => playing,
+    getStatus: () => ({
+      isPlaying: playing,
+      trackId: score.ID,
+      title: score.TITLE,
+      bpm: score.BPM,
+      currentStep: step,
+      totalBars: score.TOTAL / 16,
+      volMode
+    })
+  };
+})();
+
+// ============================================================================
+// 4. LIVE V10 ENGINE & TRACKSIDE SFX ENGINE
+// ============================================================================
+const RaceAudio = (() => {
+  let ctx = null, master = null, muted = false, noiseBuf = null;
+  let engOsc = null, engSub = null, engGain = null;
+
+  function ensureStarted() {
+    try {
+      if (ctx) { if (ctx.state === "suspended") ctx.resume().catch(() => {}); return; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.44;
+      master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+      engGain = ctx.createGain();
+      engGain.gain.value = 0.0001;
+      const flt = ctx.createBiquadFilter();
+      flt.type = "lowpass"; flt.frequency.value = 780;
+      engOsc = ctx.createOscillator(); engOsc.type = "sawtooth"; engOsc.frequency.value = 90;
+      engSub = ctx.createOscillator(); engSub.type = "triangle"; engSub.frequency.value = 45;
+      engOsc.connect(flt); engSub.connect(flt); flt.connect(engGain); engGain.connect(master);
+      engOsc.start(); engSub.start();
+
+      UrsusAudioEngine.unlockAudio(ctx);
+      UrsusAudioEngine.setMuted(muted);
+    } catch (_) {}
+  }
+
+  function tone(type, f1, f2, dur, vol, delay) {
+    if (!ctx || muted) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t0);
+    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    g.gain.setValueAtTime(vol || 0.14, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function noise(freq, q, dur, vol, delay) {
+    if (!ctx || muted || !noiseBuf) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = freq; flt.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol || 0.22, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(master);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  return {
+    ensureStarted,
+    getContext: () => ctx,
+    isMuted: () => muted,
+    toggleMute() {
+      ensureStarted();
+      muted = !muted;
+      if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.44, ctx.currentTime, 0.03);
+      UrsusAudioEngine.setMuted(muted);
+      const b = document.getElementById("btnAudio");
+      if (b) b.textContent = muted ? "SFX:OFF" : "SFX:ON";
+      const s = document.getElementById("txtToggleSfx");
+      if (s) s.textContent = muted ? "OFF" : "ON";
+    },
+    setEngineRpm(mph, active) {
+      if (!ctx || !engOsc || !engGain) return;
+      if (!active || muted) {
+        engGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06);
+        return;
+      }
+      const norm = clamp(mph / 225, 0, 1.15);
+      const gearFrac = (norm * 5.2) % 1;
+      const baseHz = 78 + norm * 165 + gearFrac * 68;
+      engOsc.frequency.setTargetAtTime(baseHz, ctx.currentTime, 0.05);
+      engSub.frequency.setTargetAtTime(baseHz * 0.5, ctx.currentTime, 0.05);
+      engGain.gain.setTargetAtTime(0.04 + norm * 0.04, ctx.currentTime, 0.06);
+    },
+    tap: (step) => { ensureStarted(); const f = [440, 659.25, 880][step % 3]; tone("square", f, f * 1.12, 0.06, 0.14); },
+    gantryBeep: () => { ensureStarted(); tone("square", 520, 520, 0.14, 0.16); },
+    lightsOut: () => { ensureStarted(); tone("sawtooth", 880, 1180, 0.34, 0.22); noise(1400, 1.0, 0.24, 0.22); },
+    airGun: () => { ensureStarted(); tone("sawtooth", 1420, 2100, 0.12, 0.16); tone("sawtooth", 1320, 2240, 0.14, 0.14, 0.18); },
+    pitDone: () => { ensureStarted(); tone("square", 784, 1046, 0.12, 0.18); },
+    flyby: () => {
+      ensureStarted();
+      tone("sawtooth", 390, 125, 0.34, 0.18);
+      noise(1650, 1.1, 0.28, 0.15);
+    },
+    kerbRumble: () => { ensureStarted(); noise(420, 1.4, 0.18, 0.18); },
+    wallScrape: () => { ensureStarted(); noise(1150, 0.9, 0.32, 0.30); tone("sawtooth", 145, 58, 0.24, 0.24); },
+    sandCrunch: () => { ensureStarted(); noise(920, 0.75, 0.38, 0.26); },
+    crashCrunch: () => {
+      ensureStarted();
+      noise(900, 0.75, 0.44, 0.42);
+      noise(2600, 1.4, 0.28, 0.26, 0.04);
+      tone("sawtooth", 132, 34, 0.36, 0.34);
+      tone("square", 210, 48, 0.18, 0.22, 0.06);
+      tone("triangle", 480, 110, 0.12, 0.14, 0.14);
+    },
+    helmetPop: () => {
+      ensureStarted();
+      tone("triangle", 360, 140, 0.08, 0.18);
+      noise(1800, 2.2, 0.05, 0.12);
+    },
+    carReset: () => {
+      ensureStarted();
+      tone("square", 440, 660, 0.10, 0.12);
+      tone("square", 660, 880, 0.12, 0.10, 0.08);
+    },
+    slowMoDrop: () => { ensureStarted(); tone("sawtooth", 210, 62, 0.36, 0.15); },
+    cameraFlash: () => { ensureStarted(); noise(4200, 2.2, 0.03, 0.05); },
+    checkeredFlag: () => {
+      ensureStarted();
+      [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => tone("square", f, f, 0.16, 0.14, i * 0.09));
+    },
+    typeTick: () => { tone("square", 740, 620, 0.022, 0.04); },
+    victoryFanfare: () => {
+      ensureStarted();
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => tone("square", f, f, 0.18, 0.15, i * 0.085));
+    }
+  };
+})();
+
+// ============================================================================
+// 5. BUFFALOHYDE CREATIVE 16-BIT SNES PRODUCTION LOGO ENGINE
+// ============================================================================
+const BuffaloHydeLogoEngine = (() => {
+  const LOGICAL_W = 360, LOGICAL_H = 360;
+  const baseCanvas = document.createElement("canvas");
+  baseCanvas.width = LOGICAL_W; baseCanvas.height = LOGICAL_H;
+  const baseCtx = baseCanvas.getContext("2d", { willReadFrequently: true });
+  const frameCanvas = document.createElement("canvas");
+  frameCanvas.width = LOGICAL_W; frameCanvas.height = LOGICAL_H;
+  const frameCtx = frameCanvas.getContext("2d", { willReadFrequently: true });
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const SPARKS = [{x:285,y:153,p:0,c:"#FFF"},{x:180,y:85,p:1.4,c:"#FF9AA2"},{x:155,y:40,p:2.7,c:"#58F8F0"},{x:205,y:40,p:4.1,c:"#58F8F0"},{x:256,y:256,p:5.2,c:"#FFF"}];
+  let built = false;
+
+  const q5 = (v) => Math.round((Math.round((Math.max(0, Math.min(255, v)) / 255) * 31) / 31) * 255);
+
+  function fillPoly(c, pts, fill, stroke, lw) {
+    c.save(); c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); }
+    c.restore();
+  }
+  function drawCirc(c, x, y, r, fill, stroke, lw) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); }
+    c.restore();
+  }
+  function drawPetal(c, x, y, ang, len, w, fill, stroke, lw) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.beginPath();
+    c.moveTo(0, 0); c.bezierCurveTo(len * 0.35, -w, len * 0.85, -w * 0.85, len, 0);
+    c.bezierCurveTo(len * 0.85, w * 0.85, len * 0.35, w, 0, 0); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); }
+    c.restore();
+  }
+
+  function buildMasterLogoSprite() {
+    baseCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+    const sx = 180, sy = 126, sr = 104;
+    drawCirc(baseCtx, sx, sy, sr + 2, "#07090C");
+    baseCtx.save(); baseCtx.beginPath(); baseCtx.moveTo(sx, sy); baseCtx.arc(sx, sy, sr, Math.PI * 0.5, Math.PI * 1.5); baseCtx.closePath(); baseCtx.fillStyle = "#00A8A8"; baseCtx.fill(); baseCtx.restore();
+    baseCtx.save(); baseCtx.beginPath(); baseCtx.moveTo(sx, sy); baseCtx.arc(sx, sy, sr, -Math.PI * 0.5, Math.PI * 0.5); baseCtx.closePath(); baseCtx.fillStyle = "#B81D24"; baseCtx.fill(); baseCtx.restore();
+    const g = baseCtx.createRadialGradient(sx, sy - 12, 10, sx, sy, sr - 6);
+    g.addColorStop(0, "#22262A"); g.addColorStop(1, "#101214");
+    drawCirc(baseCtx, sx, sy, sr - 6, g, "#090A0C", 1.5);
+
+    baseCtx.save(); baseCtx.beginPath(); baseCtx.arc(sx, sy, sr - 7, 0, Math.PI * 2); baseCtx.clip();
+    [{x:155,y:42},{x:205,y:42}].forEach((r) => {
+      drawCirc(baseCtx, r.x, r.y, 11, "#C82028", "#0D0F12", 1.2);
+      drawCirc(baseCtx, r.x, r.y, 6.5, "#00A8A8");
+      drawCirc(baseCtx, r.x, r.y + 1, 3.2, "#262B2E");
+    });
+    [{x:102,y:132},{x:258,y:132}].forEach((d) => {
+      for (let i = 0; i < 10; i++) drawPetal(baseCtx, d.x, d.y, (i / 10) * Math.PI * 2, 15, 3.4, "#141618", "#C82028", 1.3);
+      drawCirc(baseCtx, d.x, d.y, 4.8, "#141618", "#00A8A8", 1.3);
+    });
+    [[-11,-10],[11,-10],[-11,10],[11,10]].forEach(([ox, oy]) => drawCirc(baseCtx, 180 + ox, 88 + oy, 13.5, "#384040", "#00A8A8", 2.2));
+    drawCirc(baseCtx, 180, 88, 9.5, "#C82028", "#0D0F12", 2);
+    baseCtx.restore();
+
+    const bison = [[166,121],[184,108],[204,99],[225,99],[244,107],[260,121],[274,136],[292,148],[307,158],[315,169],[315,185],[307,198],[293,203],[286,217],[281,210],[275,215],[269,211],[265,232],[261,253],[262,261],[247,261],[235,244],[232,224],[228,229],[225,221],[194,212],[167,212],[184,241],[188,257],[172,257],[162,247],[144,212],[116,228],[104,235],[113,255],[116,263],[97,263],[85,242],[81,208],[75,218],[71,207],[78,183],[96,154],[111,136],[140,129]];
+    fillPoly(baseCtx, bison, "#07090C", "#07090C", 6.5);
+    fillPoly(baseCtx, bison, "#0C0E11", "#00A8A8", 4.2);
+    baseCtx.save(); baseCtx.beginPath(); baseCtx.moveTo(bison[0][0], bison[0][1]);
+    for (let i = 1; i < bison.length; i++) baseCtx.lineTo(bison[i][0], bison[i][1]);
+    baseCtx.closePath(); baseCtx.clip();
+    baseCtx.fillStyle = "#191E24"; baseCtx.fillRect(68, 96, 155, 174);
+    baseCtx.strokeStyle = "#00A8A8"; baseCtx.lineWidth = 3;
+    baseCtx.beginPath(); baseCtx.moveTo(196,102); baseCtx.lineTo(215,138); baseCtx.lineTo(228,154); baseCtx.lineTo(217,168); baseCtx.lineTo(225,182); baseCtx.lineTo(232,224); baseCtx.stroke();
+    fillPoly(baseCtx, [[232,241],[243,247],[252,244],[263,256],[263,263],[246,263]], "#B8F0F0", "#00A8A8", 2.2);
+    baseCtx.restore();
+    fillPoly(baseCtx, [[284,148],[291,159],[292,169],[285,173],[278,170],[275,161],[279,154]], "#C7F1EF", "#00A8A8", 2.4);
+
+    baseCtx.save();
+    baseCtx.textAlign = "center"; baseCtx.textBaseline = "middle";
+    baseCtx.font = 'bold 21px "Press Start 2P", monospace';
+    baseCtx.fillStyle = "#07090C";
+    for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 3; oy++) baseCtx.fillText("BUFFALOHYDE", 180 + ox, 296 + oy);
+    baseCtx.fillStyle = "#AD1C21"; baseCtx.fillText("BUFFALOHYDE", 180, 296);
+    baseCtx.font = 'bold 12px "Press Start 2P", monospace';
+    baseCtx.fillStyle = "#07090C";
+    for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) baseCtx.fillText("CREATIVE", 180 + ox, 325 + oy);
+    baseCtx.fillStyle = "#E8F4F4"; baseCtx.fillText("CREATIVE", 180, 325);
+    baseCtx.fillStyle = "#00A8A8"; baseCtx.fillRect(68, 323, 34, 3);
+    baseCtx.fillStyle = "#AD1C21"; baseCtx.fillRect(258, 323, 34, 3);
+    baseCtx.restore();
+
+    const img = baseCtx.getImageData(0, 0, LOGICAL_W, LOGICAL_H);
+    const d = img.data;
+    for (let y = 0; y < LOGICAL_H; y++) for (let x = 0; x < LOGICAL_W; x++) {
+      const i = (y * LOGICAL_W + x) * 4;
+      if (d[i + 3] < 128) { d[i + 3] = 0; continue; }
+      d[i + 3] = 255;
+      const thr = (BAYER[y & 3][x & 3] - 7.5) * 0.95;
+      d[i] = q5(d[i] + thr); d[i + 1] = q5(d[i + 1] + thr); d[i + 2] = q5(d[i + 2] + thr);
+    }
+    baseCtx.putImageData(img, 0, 0);
+    built = true;
+  }
+
+  function renderFrame(targetCtx, elapsed) {
+    if (!targetCtx) return;
+    if (!built) buildMasterLogoSprite();
+    frameCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+    frameCtx.globalAlpha = Math.floor(Math.min(1, elapsed / 0.72) * 8) / 8;
+    frameCtx.drawImage(baseCanvas, 0, 0);
+    frameCtx.globalAlpha = 1;
+
+    const periodic = (elapsed - 0.65) % 4.5;
+    if (elapsed > 0.65 && periodic >= 0 && periodic < 0.75) {
+      const pos = -140 + (periodic / 0.75) * 620;
+      frameCtx.save(); frameCtx.globalCompositeOperation = "source-atop";
+      frameCtx.fillStyle = "rgba(220,255,252,0.34)";
+      frameCtx.beginPath(); frameCtx.moveTo(pos, 0); frameCtx.lineTo(pos + 24, 0); frameCtx.lineTo(pos - 136, LOGICAL_H); frameCtx.lineTo(pos - 160, LOGICAL_H); frameCtx.closePath(); frameCtx.fill();
+      frameCtx.restore();
+    }
+    if (elapsed >= 0.72) {
+      for (let i = 0; i < SPARKS.length; i++) {
+        const sp = SPARKS[i];
+        const w = Math.sin(elapsed * 3.2 + sp.p);
+        if (w > 0.65) {
+          frameCtx.fillStyle = sp.c;
+          frameCtx.fillRect(sp.x - 1, sp.y, 3, 1);
+          frameCtx.fillRect(sp.x, sp.y - 1, 1, 3);
+        }
+      }
+    }
+    targetCtx.imageSmoothingEnabled = false;
+    targetCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+    targetCtx.drawImage(frameCanvas, 0, 0);
+  }
+
+  return { buildMasterLogoSprite, renderFrame };
+})();
+
+// ============================================================================
+// 6. 16-BIT SNES PIXEL HELPERS, F1 CHASSIS SPRITES, CREST & CIRCUIT MAPS
+// ============================================================================
+function px(g, x, y, w, h, color) {
+  g.fillStyle = color;
+  g.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+}
+
+function drawQuad(g, x1, y1, x2, y2, x3, y3, x4, y4, color) {
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(x1, y1);
+  g.lineTo(x2, y2);
+  g.lineTo(x3, y3);
+  g.lineTo(x4, y4);
+  g.closePath();
+  g.fill();
+}
+
+function drawPoly(g, pts, fill, stroke, lw) {
+  if (!pts || pts.length < 3) return;
+  g.save();
+  g.beginPath();
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke && (lw === undefined || lw > 0)) {
+    g.strokeStyle = stroke;
+    g.lineWidth = lw === undefined ? 2 : lw;
+    g.lineJoin = "miter";
+    g.stroke();
+  }
+  g.restore();
+}
+
+const SNESPixel = (() => {
+  const BAYER_4X4 = [
+    [ 0,  8,  2, 10],
+    [12,  4, 14,  6],
+    [ 3, 11,  1,  9],
+    [15,  7, 13,  5]
+  ];
+
+  function q555(v) {
+    const c = v < 0 ? 0 : (v > 255 ? 255 : v);
+    return Math.round((Math.round((c / 255) * 31) / 31) * 255);
+  }
+
+  function quantizeCanvas(c, ditherAmt, binaryAlpha) {
+    const dAmt = ditherAmt === undefined ? 0.85 : ditherAmt;
+    const binA = binaryAlpha === undefined ? true : binaryAlpha;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const d = img.data;
+    for (let y = 0; y < c.height; y++) {
+      const bRow = BAYER_4X4[y & 3];
+      for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        if (binA) {
+          if (d[i + 3] < 96) { d[i + 3] = 0; continue; }
+          d[i + 3] = 255;
+        } else if (d[i + 3] === 0) continue;
+        const thr = (bRow[x & 3] - 7.5) * dAmt;
+        d[i] = q555(d[i] + thr); d[i + 1] = q555(d[i + 1] + thr); d[i + 2] = q555(d[i + 2] + thr);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function bevelBox(g, x, y, w, h, base, hi, sh, ol, s) {
+    const stroke = ol === undefined ? "#090d16" : ol;
+    const sz = s === undefined ? 2 : s;
+    if (stroke) px(g, x - sz, y - sz, w + sz * 2, h + sz * 2, stroke);
+    px(g, x, y, w, h, base);
+    if (hi) { px(g, x, y, w, sz, hi); px(g, x, y, sz, h, hi); }
+    if (sh) { px(g, x, y + h - sz, w, sz, sh); px(g, x + w - sz, y, sz, h, sh); }
+  }
+
+  function ditherBand(g, x, y, w, h, color, step, mode) {
+    const st = step || 2;
+    const m = mode || 1;
+    g.fillStyle = color;
+    const x0 = Math.floor(x / st) * st;
+    const y0 = Math.floor(y / st) * st;
+    const thr = m === 1 ? 4 : (m === 2 ? 8 : 12);
+    for (let py = y0; py < y + h; py += st) {
+      const r = BAYER_4X4[(Math.floor(py / st)) & 3];
+      for (let pxX = x0; pxX < x + w; pxX += st) {
+        if (r[(Math.floor(pxX / st)) & 3] < thr) g.fillRect(pxX, py, st, st);
+      }
+    }
+  }
+
+  function pxLine(g, x0, y0, x1, y1, color, thick) {
+    g.fillStyle = color;
+    const st = Math.max(1, thick || 2);
+    let ix0 = Math.round(x0 / st), iy0 = Math.round(y0 / st);
+    const ix1 = Math.round(x1 / st), iy1 = Math.round(y1 / st);
+    const dx = Math.abs(ix1 - ix0), dy = Math.abs(iy1 - iy0);
+    const sx = ix0 < ix1 ? 1 : -1, sy = iy0 < iy1 ? 1 : -1;
+    let err = dx - dy;
+    let guard = 0;
+    while (guard++ < 1000) {
+      g.fillRect(ix0 * st, iy0 * st, st, st);
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = err * 2;
+      if (e2 > -dy) { err -= dy; ix0 += sx; }
+      if (e2 < dx) { err += dx; iy0 += sy; }
+    }
+  }
+
+  function pxEllipse(g, cx, cy, rx, ry, fillCol, outlineCol, step) {
+    const st = step || 2;
+    const startY = Math.floor((cy - ry) / st) * st;
+    const endY = Math.ceil((cy + ry) / st) * st;
+    for (let y = startY; y <= endY; y += st) {
+      const ny = (y - cy) / Math.max(1, ry);
+      if (ny * ny > 1) continue;
+      const span = Math.sqrt(1 - ny * ny) * rx;
+      const xL = Math.floor((cx - span) / st) * st;
+      const xR = Math.ceil((cx + span) / st) * st;
+      if (outlineCol) {
+        g.fillStyle = outlineCol;
+        g.fillRect(xL - st, y, (xR - xL) + st * 2, st);
+        if (y === startY || y === endY) g.fillRect(xL, y + (y === startY ? -st : st), xR - xL, st);
+      }
+      g.fillStyle = fillCol;
+      g.fillRect(xL, y, Math.max(st, xR - xL), st);
+    }
+  }
+
+  return { BAYER_4X4, q555, quantizeCanvas, bevelBox, ditherBand, pxLine, pxEllipse };
+})();
+
+// Pre-baked 16-bit APEX '97 Checkered Crest Logo
+const apexCrestCanvas = document.createElement("canvas");
+apexCrestCanvas.width = 96; apexCrestCanvas.height = 96;
+(function bakeApexCrest() {
+  const g = apexCrestCanvas.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  drawPoly(g, [[48, 8], [86, 26], [78, 72], [48, 88], [18, 72], [10, 26]], "#090d16", "#090d16", 5);
+  drawPoly(g, [[48, 12], [82, 28], [74, 69], [48, 84], [22, 69], [14, 28]], "#111b33", "#ffd166", 3);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 4; c++) {
+      px(g, 24 + c * 6, 24 + r * 6, 6, 6, ((r + c) & 1) === 0 ? "#ffffff" : "#111111");
+      px(g, 48 + c * 6, 24 + r * 6, 6, 6, ((r + c) & 1) === 1 ? "#ffffff" : "#111111");
+    }
+  }
+  drawPoly(g, [[20, 48], [76, 48], [70, 56], [26, 56]], "#dc2626", "#ffd166", 1.5);
+  g.fillStyle = "#ffffff"; g.font = 'bold 8.5px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText("APEX 97", 48, 71);
+  SNESPixel.quantizeCanvas(apexCrestCanvas, 0.72, true);
+})();
+
+// 16-bit F1 Side Profile Sprite (for Team Select preview card & podium)
+function drawF1CarSideProfile(g, team, cx, cy, sc) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(cx), Math.round(cy));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 22, 86, 6, "rgba(0,0,0,0.42)", null, 2);
+  SNESPixel.bevelBox(g, -82, -16, 16, 30, team.wingCol, team.secondary, "#090d16", ol, 1.8);
+  SNESPixel.bevelBox(g, 60, 8, 22, 8, team.wingCol, team.secondary, "#090d16", ol, 1.5);
+  drawPoly(g, [[-64, 14], [-64, -12], [-18, -22], [12, -8], [72, 6], [70, 14]], team.primary, ol, 2.5);
+  if (team.key === "macarthurs") {
+    drawPoly(g, [[-64, 14], [-64, -12], [-22, -20], [-8, 14]], "#FF1E00", null, 0);
+    drawPoly(g, [[28, -4], [72, 6], [70, 14], [38, 14]], "#FF1E00", null, 0);
+  } else if (team.key === "bernhardt") {
+    drawPoly(g, [[-50, -4], [44, 4], [42, 12], [-50, 8]], "#FFD100", null, 0);
+  } else if (team.key === "meade") {
+    drawPoly(g, [[-58, -2], [38, 3], [38, 10], [-58, 10]], "#FFD100", null, 0);
+    px(g, -54, 10, 88, 4, "#00843D");
+  } else {
+    px(g, -52, 8, 96, 4, team.secondary);
+  }
+  drawPoly(g, [[-26, -20], [-14, -36], [-2, -32], [2, -16]], team.primary, ol, 2);
+  SNESPixel.pxEllipse(g, 14, -14, 9, 8.5, team.helmetMain, ol, 1.2);
+  px(g, 12, -16, 10, 3, team.helmetStripe);
+  px(g, 18, -14, 5, 4, "#090d16");
+  g.fillStyle = team.key === "macarthurs" ? "#FFFFFF" : (team.key === "bernhardt" ? "#00205B" : "#FFFFFF");
+  g.font = 'bold 6px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText(team.sponsorText.slice(0, 7), -18, 8);
+  [[-50, 14], [44, 15]].forEach(([wx, wy]) => {
+    SNESPixel.pxEllipse(g, wx, wy, 15, 15, "#151820", ol, 1.5);
+    SNESPixel.pxEllipse(g, wx, wy, 7.5, 7.5, "#94a3b8", ol, 1);
+    px(g, wx - 2, wy - 2, 4, 4, "#090d16");
+  });
+  g.restore();
+}
+
+// 16-bit F1 Behind-the-Car Sprite (Player & AI rivals)
+function drawF1CarRear(g, team, x, y, sc, steer, brake, smoke, exhaust, tagText, isPlayer, isNight) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  const rollShift = clamp(steer, -1, 1) * 4;
+
+  // Ground contact shadow
+  SNESPixel.pxEllipse(g, 0, 5, 35, 6, "rgba(0,0,0,0.40)", null, 2);
+
+  // Subtle headlight glow ahead on night circuit
+  if (isNight && isPlayer) {
+    drawPoly(g, [[-26, -4], [-58, -50], [58, -50], [26, -4]], "rgba(255,248,200,0.08)", null, 0);
+  }
+
+  // Rear slick tires with turn skew & tread sheen
+  SNESPixel.bevelBox(g, -30 + rollShift * 0.25, -16, 13, 21, "#161920", "#3b4252", "#090d16", ol, 1.5);
+  SNESPixel.bevelBox(g, 17 + rollShift * 0.25, -16, 13, 21, "#161920", "#3b4252", "#090d16", ol, 1.5);
+  // Subtle wheel motion bands
+  px(g, -29 + rollShift * 0.25, -8, 11, 2, "rgba(255,255,255,0.08)");
+  px(g, 18 + rollShift * 0.25, -8, 11, 2, "rgba(255,255,255,0.08)");
+
+  // Tire smoke when spinning wheels on launch
+  if (smoke > 0.05) {
+    const sr = 6 + smoke * 10;
+    SNESPixel.pxEllipse(g, -24, 2, sr, sr * 0.5, `rgba(226,232,240,${(smoke * 0.65).toFixed(2)})`, null, 2);
+    SNESPixel.pxEllipse(g, 24, 2, sr, sr * 0.5, `rgba(226,232,240,${(smoke * 0.65).toFixed(2)})`, null, 2);
+  }
+
+  // Diffuser & rain light
+  SNESPixel.bevelBox(g, -17, -6, 34, 8, "#111827", "#334155", "#090d16", ol, 1.2);
+  px(g, -3, -4, 6, 4, brake ? "#ff2222" : (isNight ? "#dc2626" : "#7f1d1d"));
+  if (brake || isNight) {
+    SNESPixel.pxEllipse(g, 0, -2, brake ? 9 : 6, brake ? 5.5 : 3.5, brake ? "rgba(255,40,40,0.45)" : "rgba(255,40,40,0.22)", null, 2);
+  }
+
+  // Sculpted sidepods & livery
+  SNESPixel.bevelBox(g, -19, -18, 38, 13, team.primary, "rgba(255,255,255,0.28)", "rgba(0,0,0,0.28)", ol, 1.5);
+  if (team.key === "macarthurs") {
+    px(g, -19, -18, 10, 13, "#FF1E00"); px(g, 9, -18, 10, 13, "#FF1E00");
+  } else if (team.key === "bernhardt") {
+    px(g, -19, -12, 38, 4, "#FFD100");
+  } else if (team.key === "meade") {
+    px(g, -19, -13, 38, 4, "#FFD100"); px(g, -19, -9, 38, 3, "#00843D");
+  } else {
+    px(g, -19, -10, 38, 3, team.secondary);
+  }
+
+  // Exhaust flame burst on launch/overdrive
+  if (exhaust > 0.1) {
+    drawPoly(g, [[-10, -4], [-6, 8 + exhaust * 10], [-2, -4]], "#ffd166", "#ff6b00", 1);
+    drawPoly(g, [[2, -4], [6, 8 + exhaust * 10], [10, -4]], "#ffd166", "#ff6b00", 1);
+  }
+
+  // Engine cover, airbox & driver helmet
+  drawPoly(g, [[-9 + rollShift * 0.4, -17], [-5 + rollShift * 0.7, -33], [5 + rollShift * 0.7, -33], [9 + rollShift * 0.4, -17]], team.primary, ol, 1.5);
+  SNESPixel.pxEllipse(g, rollShift * 0.65, -28, 6.5, 6, team.helmetMain, ol, 1.2);
+  px(g, -4 + rollShift * 0.65, -31, 8, 2.5, team.helmetStripe);
+
+  // Rear Wing assembly
+  SNESPixel.bevelBox(g, -24 + rollShift * 0.5, -28, 48, 8, team.wingCol, team.secondary, "#090d16", ol, 1.5);
+  px(g, -25 + rollShift * 0.5, -34, 4, 18, team.wingCol);
+  px(g, 21 + rollShift * 0.5, -34, 4, 18, team.wingCol);
+  g.fillStyle = team.key === "bernhardt" ? "#00205B" : "#FFFFFF";
+  g.font = 'bold 4.5px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText(team.key === "macarthurs" ? "KODIAK'S" : team.carNum, rollShift * 0.5, -22.5);
+
+  if (tagText && !isPlayer) {
+    SNESPixel.bevelBox(g, -18, -50, 36, 11, "rgba(9,15,28,0.88)", team.secondary, "#090d16", ol, 1);
+    g.fillStyle = "#ffffff"; g.font = 'bold 5.5px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText(tagText, 0, -42.5);
+  }
+  g.restore();
+}
+
+// Circuit Mini-Map (used in both Setup Preview & live bottom-right HUD)
+function drawCircuitMap(g, cir, x, y, w, h, cars, showHudBox) {
+  if (showHudBox) {
+    SNESPixel.bevelBox(g, x, y, w, h, "rgba(9,15,28,0.88)", "#4e80b8", "#090d16", "#090d16", 2);
+  }
+  const pad = showHudBox ? 10 : 12;
+  const mapPt = (p) => [x + pad + p[0] * (w - pad * 2), y + pad + p[1] * (h - pad * 2)];
+  const pts = cir.mapPts;
+
+  g.save();
+  if (cir.pitPts && cir.pitPts.length >= 2) {
+    const p0 = mapPt(cir.pitPts[0]), p1 = mapPt(cir.pitPts[1]);
+    g.strokeStyle = "#ffd166"; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+  }
+  g.lineJoin = "round"; g.lineCap = "round";
+  g.strokeStyle = "#090d16"; g.lineWidth = showHudBox ? 8 : 11;
+  g.beginPath();
+  pts.forEach((p, idx) => { const mp = mapPt(p); if (idx === 0) g.moveTo(mp[0], mp[1]); else g.lineTo(mp[0], mp[1]); });
+  g.closePath(); g.stroke();
+
+  g.strokeStyle = cir.isNight ? "#a855f7" : "#94a3b8"; g.lineWidth = showHudBox ? 4 : 6;
+  g.stroke();
+
+  const sp = mapPt(pts[0]);
+  px(g, sp[0] - 3, sp[1] - 4, 6, 8, "#ffffff");
+  px(g, sp[0] - 3, sp[1] - 4, 3, 4, "#111111");
+  px(g, sp[0], sp[1], 3, 4, "#111111");
+
+  if (cars && cars.length) {
+    const interpolateMap = (lp) => {
+      const f = normLp(lp) * pts.length;
+      const i0 = Math.floor(f) % pts.length;
+      const i1 = (i0 + 1) % pts.length;
+      const u = f - Math.floor(f);
+      return [
+        pts[i0][0] + (pts[i1][0] - pts[i0][0]) * u,
+        pts[i0][1] + (pts[i1][1] - pts[i0][1]) * u
+      ];
+    };
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i];
+      const mp = mapPt(interpolateMap(c.progress));
+      const r = c.isPlayer ? 4.5 : 3;
+      SNESPixel.pxEllipse(g, mp[0], mp[1], r, r, c.isPlayer ? "#ffd166" : c.team.primary, "#090d16", 1);
+    }
+  }
+  g.restore();
+}
+
+function renderTeamPreviewCard() {
+  const c = document.getElementById("previewTeamCard");
+  if (!c) return;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const t = RACING_TEAMS[game.teamIdx];
+  px(g, 0, 0, c.width, c.height, "#0d1629");
+  SNESPixel.ditherBand(g, 0, 0, c.width, 62, t.primary, 2, 1);
+  px(g, 0, 62, c.width, 4, t.secondary);
+  px(g, 0, 66, c.width, 58, "#1e2430");
+  for (let gx = 0; gx < c.width; gx += 32) px(g, gx, 66, 2, 58, "rgba(255,255,255,0.06)");
+  g.fillStyle = "rgba(255,255,255,0.22)"; g.font = 'bold 8px "Press Start 2P", monospace'; g.textAlign = "left";
+  g.fillText(t.emblemLabel, 10, 18);
+  drawF1CarSideProfile(g, t, c.width * 0.52, 82, 1.32);
+}
+
+function renderTrackPreviewCard() {
+  const c = document.getElementById("previewTrackCard");
+  if (!c) return;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const cir = CIRCUITS[game.trackIdx];
+  px(g, 0, 0, c.width, 52, cir.skyTop);
+  SNESPixel.ditherBand(g, 0, 26, c.width, 26, cir.skyBot, 2, 2);
+  px(g, 0, 52, c.width, 72, cir.grassA);
+  SNESPixel.ditherBand(g, 0, 52, c.width, 72, cir.grassB, 4, 1);
+  if (cir.key === "sunvalley") {
+    for (let bx = 14; bx < c.width; bx += 42) {
+      px(g, bx, 18 + (bx % 12), 24, 34, "#1e1b4b");
+      px(g, bx + 4, 24 + (bx % 12), 16, 4, "#f472b6");
+    }
+  }
+  drawCircuitMap(g, cir, 24, 8, c.width - 48, c.height - 16, null, false);
+}
+
+function drawJbbPortrait(g, x, y, sz, nowSec) {
+  const s = Math.max(2, Math.floor(sz / 24));
+  px(g, x, y, sz, sz, "#091529");
+  SNESPixel.ditherBand(g, x + 2, y + 2, sz - 4, sz - 4, "#1e3a5f", s, 2);
+  const cx = x + Math.floor(sz * 0.5), by = y + sz - 2;
+  const bob = Math.sin(nowSec * 14) > 0 ? 1 : 0;
+  px(g, cx - 10*s, by - 8*s, 20*s, 8*s, "#090d16");
+  px(g, cx - 9*s, by - 7*s, 18*s, 7*s, "#00205B");
+  px(g, cx - 3*s, by - 7*s, 6*s, 7*s, "#ffffff");
+  px(g, cx - 1*s, by - 7*s, 2*s, 7*s, "#dc2626");
+  px(g, cx - 7*s, by - 18*s, 14*s, 11*s, "#090d16");
+  px(g, cx - 6*s, by - 17*s, 12*s, 10*s, "#e8be96");
+  px(g, cx - 7*s, by - 22*s, 14*s, 6*s, "#00205B");
+  px(g, cx - 7*s, by - 18*s, 14*s, 2*s, "#ffd166");
+  px(g, cx - 8*s, by - 16*s, 2*s, 5*s, "#334155");
+  px(g, cx + 6*s, by - 16*s, 2*s, 5*s, "#334155");
+  px(g, cx - 4*s, by - 14*s, 2*s, 2*s, "#090d16");
+  px(g, cx + 2*s, by - 14*s, 2*s, 2*s, "#090d16");
+  px(g, cx - 4*s, by - 11*s, 8*s, 2*s, "#4a2518");
+  px(g, cx - 2*s, by - 9*s, 4*s, (1 + bob) * s, "#7f1d1d");
+}
+
+// ============================================================================
+// 7. GAME STATE, RACE SETUP, TRIPLE-TAP PHASES & MULTI-BODY RAGDOLL WRECKS
+// ============================================================================
+const game = {
+  phase: "SPLASH",
+  splashElapsed: 0,
+  splashPromptShown: false,
+  teamIdx: 0,
+  trackIdx: 0,
+  diffIdx: 1,
+  pitLap: 2,
+  cars: [],
+  playerCar: null,
+  meterStep: 0,
+  meterPos: 0,
+  meterDir: 1,
+  meterReturnSpeed: 0.9,
+  lastLockedPwr: 0,
+  gantryStep: 0,
+  gantryTimer: 0,
+  lightsOutFlash: 0,
+  pitHoldTimer: 0,
+  pitHoldMax: 1,
+  pitInputWaitTime: 0,
+  apexInputTimer: 0,
+  carPitLift: 0,
+  hazardHit: false,
+  hazardTimer: 0,
+  slowMoCrashTimer: 0,
+  crashCamPullback: 0,
+  lastPhaseResultText: "",
+  lastPhaseBannerTimer: 0,
+  simScale: 1.0,
+  camZoom: 1.0,
+  camLateral: 0,
+  camCurve: 0,
+  camBank: 0,
+  introStage: 0,
+  introPage: 0,
+  introPageCount: 1,
+  introElapsed: 0,
+  introLastChars: 0,
+  endStage: 0,
+  endElapsed: 0,
+  endLastChars: 0,
+  flashSparks: [],
+  particles: [],
+  ragdolls: [],
+  wrecks: [],
+  debris: [],
+  shake: 0,
+  raceClock: 0,
+  finishOrder: [],
+  apexDone: { 1: false, 2: false, 3: false, 4: false, 5: false },
+  passedFlags: {},
+  manualSteerOffset: 0,
+  keysHeld: { left: false, right: false }
+};
+
+// Cached DOM strings to eliminate per-frame DOM thrashing
+const hudCache = {
+  posKey: "",
+  lap: "",
+  phase: "",
+  clock: "",
+  pitPlan: "",
+  banner: "",
+  tapBtn: ""
+};
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const snesBuf = document.createElement("canvas");
+const sCtx = snesBuf.getContext("2d");
+const worldBuf = document.createElement("canvas");
+worldBuf.width = 640;
+worldBuf.height = 360;
+const wCtx = worldBuf.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+sCtx.imageSmoothingEnabled = false;
+wCtx.imageSmoothingEnabled = false;
+
+let gridsBuilt = false;
+
+function setHudText(id, cacheKey, val) {
+  if (hudCache[cacheKey] === val) return;
+  hudCache[cacheKey] = val;
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function buildSetupGridsDOM() {
+  if (gridsBuilt) return;
+  const tg = document.getElementById("teamGrid");
+  const trkG = document.getElementById("trackGrid");
+  tg.innerHTML = "";
+  trkG.innerHTML = "";
+
+  RACING_TEAMS.forEach((t, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ss-grid-tile";
+    btn.style.background = `linear-gradient(180deg, ${t.primary} 0%, #090d16 100%)`;
+    btn.setAttribute("data-idx", String(idx));
+    const nm = document.createElement("span");
+    nm.style.textShadow = "1px 1px 0 #000";
+    nm.textContent = t.shortName;
+    const sub = document.createElement("span");
+    sub.className = "tile-sub";
+    sub.style.color = "#ffd166";
+    sub.textContent = `#${t.carNum} ${t.code}`;
+    btn.append(nm, sub);
+    btn.addEventListener("click", () => {
+      RaceAudio.ensureStarted(); RaceAudio.tap(0);
+      game.teamIdx = idx;
+      syncSetupUI();
+    });
+    tg.appendChild(btn);
+  });
+
+  CIRCUITS.forEach((cir, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ss-grid-tile";
+    btn.setAttribute("data-idx", String(idx));
+    const nm = document.createElement("span");
+    nm.textContent = cir.shortName;
+    const sub = document.createElement("span");
+    sub.className = "tile-sub";
+    sub.textContent = cir.typeBadge;
+    btn.append(nm, sub);
+    btn.addEventListener("click", () => {
+      RaceAudio.ensureStarted(); RaceAudio.tap(1);
+      game.trackIdx = idx;
+      syncSetupUI();
+    });
+    trkG.appendChild(btn);
+  });
+  gridsBuilt = true;
+}
+
+function renderStatSegments(elId, val, cls) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    const s = document.createElement("div");
+    s.className = "jam-seg" + (i <= val ? ` ${cls}` : "");
+    el.appendChild(s);
+  }
+}
+
+function syncSetupUI() {
+  const t = RACING_TEAMS[game.teamIdx];
+  const cir = CIRCUITS[game.trackIdx];
+  const mc = document.getElementById("menuLogoCanvas");
+  if (mc) {
+    const mg = mc.getContext("2d");
+    mg.imageSmoothingEnabled = false;
+    mg.clearRect(0, 0, mc.width, mc.height);
+    mg.drawImage(apexCrestCanvas, 0, 0, mc.width, mc.height);
+  }
+
+  document.getElementById("teamNumBadge").textContent = `#${t.carNum}`;
+  document.getElementById("teamBanner").textContent = t.name.toUpperCase();
+  document.getElementById("teamBanner").style.background = `linear-gradient(90deg, ${t.primary}, ${t.accent})`;
+  renderStatSegments("statTeamSpd", t.stats.spd, "filled-spd");
+  renderStatSegments("statTeamGrp", t.stats.grp, "filled-grp");
+  renderStatSegments("statTeamPit", t.stats.pit, "filled-pit");
+  document.getElementById("numTeamSpd").textContent = t.stats.spd;
+  document.getElementById("numTeamGrp").textContent = t.stats.grp;
+  document.getElementById("numTeamPit").textContent = t.stats.pit;
+  document.getElementById("teamDriverLine").textContent = `${t.driver} \u2022 ${t.style.name}`;
+
+  document.getElementById("trackBanner").textContent = cir.name.toUpperCase();
+  document.getElementById("trackBanner").style.background = cir.isNight
+    ? "linear-gradient(90deg, #4c1d95, #0f172a)"
+    : "linear-gradient(90deg, #1d4ed8, #0f172a)";
+  document.getElementById("trackTypeBadge").textContent = cir.typeBadge;
+  document.getElementById("trackHazardLine").textContent = cir.hazardName;
+  document.getElementById("trackMascotLine").textContent = cir.mascotText;
+  document.getElementById("trackMetaLine").textContent = `5 Laps \u2022 ${cir.topMph} MPH Top \u2022 Back-Straight Surge`;
+
+  document.getElementById("txtToggleDiff").textContent = DIFFICULTIES[game.diffIdx].label;
+  document.getElementById("txtTogglePitLap").textContent = `LAP ${game.pitLap}`;
+  document.getElementById("txtToggleSfx").textContent = RaceAudio.isMuted() ? "OFF" : "ON";
+
+  document.querySelectorAll("#teamGrid .ss-grid-tile").forEach((b) => {
+    b.classList.toggle("sel-team", parseInt(b.getAttribute("data-idx"), 10) === game.teamIdx);
+  });
+  document.querySelectorAll("#trackGrid .ss-grid-tile").forEach((b) => {
+    b.classList.toggle("sel-track", parseInt(b.getAttribute("data-idx"), 10) === game.trackIdx);
+  });
+
+  renderTeamPreviewCard();
+  renderTrackPreviewCard();
+}
+
+function buildRaceGrid() {
+  const cir = CIRCUITS[game.trackIdx];
+  const diff = DIFFICULTIES[game.diffIdx];
+  // Longer full-length Grand Prix laps (~19-21s/lap) while visually faster along 9600 world units!
+  const baseTopRate = (cir.topMph / 205) * 0.052;
+  const laneBiases = [-0.24, 0.24, -0.08, 0.12];
+
+  game.cars = RACING_TEAMS.map((team, idx) => {
+    const isPlayer = idx === game.teamIdx;
+    const gridSlot = isPlayer ? 2 : (idx < game.teamIdx ? idx : idx - 1);
+    const slotInfo = START_GRID[gridSlot] || START_GRID[2];
+    // Each NPC independently rolls a purely random pit strategy (Laps 1-4) for unpredictable undercuts & overcuts
+    const aiPitLap = 1 + Math.floor(Math.random() * (WORLD.TOTAL_LAPS - 1));
+    return {
+      team,
+      style: team.style || { name: "AGGRESSIVE", aggression: 0.8, avoidProg: 0.0072, avoidLat: 0.36, brakeYield: 0.22, riskRate: 0.40 },
+      isPlayer,
+      gridSlot,
+      pitBoxLp: PIT_STALL_LPS[gridSlot % 4],
+      laneBias: isPlayer ? 0 : laneBiases[gridSlot % 4],
+      lane: slotInfo.lane,
+      targetLane: slotInfo.lane,
+      currentLat: slotInfo.lane,
+      lastEscapeDir: 0,
+      progress: slotInfo.prog,
+      speed: 0,
+      maxSpd: (baseTopRate + (team.stats.spd - 8) * 0.0014) * (isPlayer ? 1.0 : diff.aiMult * (team.aiBase || 1.0)),
+      linePrecision: isPlayer ? 0.84 : clamp(diff.aiInputMean + (team.stats.grp - 8) * 0.015, 0.68, 0.98),
+      speedBoost: 1.0,
+      overdriveTimer: 0,
+      overdriveBonus: 0,
+      tireGripMult: 1.0,
+      draftBonus: 0,
+      pitLap: isPlayer ? game.pitLap : aiPitLap,
+      pitState: "ON_TRACK",
+      pitTime: 2.0,
+      aiPitHold: 0,
+      aiPitRoll: null,
+      pitDone: false,
+      aiApexDone: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      finished: false,
+      finishTime: 0,
+      smoke: 0,
+      exhaust: 0,
+      brake: false,
+      crashState: "NONE",
+      crashProgress: 0,
+      crashLane: 0,
+      ghostTimer: 0,
+      crashCooldown: 0,
+      activeWreck: null,
+      aiSurge: 0.988 + Math.random() * 0.024
+    };
+  });
+  game.playerCar = game.cars.find((c) => c.isPlayer) || game.cars[0];
+  game.gantryStep = 0;
+  game.gantryTimer = 0.55;
+  game.lightsOutFlash = 0;
+  game.meterStep = 0;
+  game.meterPos = 0;
+  game.meterDir = 1;
+  game.lastLockedPwr = 0;
+  game.pitHoldTimer = 0;
+  game.pitHoldMax = 1;
+  game.pitInputWaitTime = 0;
+  game.apexInputTimer = 0;
+  game.carPitLift = 0;
+  game.hazardHit = false;
+  game.hazardTimer = 0;
+  game.slowMoCrashTimer = 0;
+  game.crashCamPullback = 0;
+  game.lastPhaseResultText = "";
+  game.lastPhaseBannerTimer = 0;
+  game.simScale = 1.0;
+  game.camZoom = 1.0;
+  game.camLateral = game.playerCar.currentLat;
+  game.camCurve = 0;
+  game.camBank = 0;
+  game.flashSparks = [];
+  game.particles = [];
+  game.ragdolls = [];
+  game.wrecks = [];
+  game.debris = [];
+  game.shake = 0;
+  game.raceClock = 0;
+  game.finishOrder = [];
+  game.apexDone = { 1: false, 2: false, 3: false, 4: false, 5: false };
+  game.passedFlags = {};
+  game.manualSteerOffset = 0;
+
+  hudCache.posKey = "";
+  hudCache.lap = "";
+  hudCache.phase = "";
+  hudCache.clock = "";
+  hudCache.pitPlan = "";
+  hudCache.banner = "";
+  hudCache.tapBtn = "";
+  setHudText("hudPitPlan", "pitPlan", `L${game.pitLap}`);
+  setHudText("hudLap", "lap", `1 / ${WORLD.TOTAL_LAPS}`);
+  setHudText("hudClock", "clock", "0:00.0");
+  updateTopTimingTower(true);
+}
+
+function startGrandPrixFromMenu() {
+  RaceAudio.ensureStarted();
+  RaceAudio.tap(2);
+  UrsusAudioEngine.stop();
+  buildRaceGrid();
+  document.getElementById("setupModal").classList.remove("open");
+  document.getElementById("soundDeckModal").classList.remove("open");
+  document.getElementById("bottomMeterDock").classList.add("hidden");
+  document.getElementById("topHudWrapper").classList.add("hud-hidden");
+  document.getElementById("fadeCurtain").classList.add("fade-solid");
+  document.getElementById("btnSkipIntro").classList.add("visible");
+  game.phase = "INTRO_CUTSCENE";
+  game.introStage = 0; game.introPage = 0; game.introPageCount = 1;
+  game.introElapsed = 0; game.introLastChars = 0;
+}
+
+function advanceIntroCutscene() {
+  if (game.phase !== "INTRO_CUTSCENE") return;
+  RaceAudio.ensureStarted();
+  RaceAudio.tap(1);
+  if (game.introStage === 1 || game.introStage === 2) {
+    if (game.introPage < game.introPageCount - 1) {
+      game.introPage += 1; game.introElapsed = 0; game.introLastChars = 0; return;
+    }
+    game.introStage += 1; game.introPage = 0; game.introPageCount = 1;
+    game.introElapsed = 0; game.introLastChars = 0;
+    return;
+  }
+  finishIntroToGrid();
+}
+
+function finishIntroToGrid() {
+  document.getElementById("setupModal").classList.remove("open");
+  document.getElementById("soundDeckModal").classList.remove("open");
+  document.getElementById("fadeCurtain").classList.remove("fade-solid");
+  document.getElementById("btnSkipIntro").classList.remove("visible");
+  document.getElementById("topHudWrapper").classList.remove("hud-hidden");
+  UrsusAudioEngine.playTrack("turboV10", { volMode: "BACKGROUND", sharedCtx: RaceAudio.getContext() });
+  game.phase = "LAUNCH_INPUT";
+  game.meterStep = 0; game.meterPos = 0; game.meterDir = 1; game.lastLockedPwr = 0;
+  game.gantryStep = 0; game.gantryTimer = 0.55; game.lightsOutFlash = 0;
+  setHudText("hudPhase", "phase", "LAUNCH");
+  document.getElementById("bottomMeterDock").classList.remove("hidden");
+  updateMeterUI();
+}
+
+function updateMeterUI() {
+  const pc = game.playerCar;
+  if (!pc) return;
+  const rating = game.phase === "PIT_INPUT"
+    ? pc.team.stats.pit
+    : (game.phase === "APEX_INPUT" ? pc.team.stats.grp : pc.team.stats.spd);
+  const spdMult = getBarSpeedMultiplier(rating);
+
+  const pLock = document.getElementById("powerLockMarker");
+  const aCur = document.getElementById("accSweepMarker");
+  const label = game.phase === "LAUNCH_INPUT"
+    ? "GRID LAUNCH"
+    : (game.phase === "PIT_INPUT" ? "PIT BOX SERVICE" : `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} BACK STRAIGHT`);
+
+  if (game.meterStep === 0) {
+    setHudText("turnBanner", "banner", `${label}: TAP 1 TO START (${spdMult.toFixed(2)}x BAR)`);
+    setHudText("btnTapAction", "tapBtn", "TAP 1: START");
+    pLock.classList.remove("active");
+    aCur.classList.remove("active");
+  } else if (game.meterStep === 1) {
+    const noun = game.phase === "PIT_INPUT" ? "AIR-GUN SPEED" : (game.phase === "APEX_INPUT" ? "V10 BOOST" : "LAUNCH TORQUE");
+    setHudText("turnBanner", "banner", `${label}: TAP 2 TO LOCK ${noun} (${Math.round(game.meterPos * 100)}%)`);
+    setHudText("btnTapAction", "tapBtn", game.phase === "PIT_INPUT" ? "TAP 2: CREW" : "TAP 2: SPEED");
+    pLock.classList.add("active");
+    pLock.style.left = `calc(${(game.meterPos * 100).toFixed(1)}% - 4px)`;
+    aCur.classList.remove("active");
+  } else {
+    const noun = game.phase === "PIT_INPUT" ? "FRESH GRIP & WING" : "RACING LINE";
+    setHudText("turnBanner", "banner", `${label}: TAP 3 IN GREEN FOR ${noun}!`);
+    setHudText("btnTapAction", "tapBtn", "TAP 3: LOCK!");
+    pLock.classList.add("active");
+    pLock.style.left = `calc(${(game.lastLockedPwr * 100).toFixed(1)}% - 4px)`;
+    aCur.classList.add("active");
+    aCur.style.left = `calc(${(game.meterPos * 100).toFixed(1)}% - 5px)`;
+  }
+}
+
+function handlePlayerTap() {
+  RaceAudio.ensureStarted();
+  if (game.phase === "INTRO_CUTSCENE") { advanceIntroCutscene(); return; }
+  if (game.phase === "END_GAME_CUTSCENE") { advanceEndGameCutscene(); return; }
+  if (game.phase !== "LAUNCH_INPUT" && game.phase !== "APEX_INPUT" && game.phase !== "PIT_INPUT") return;
+
+  const pc = game.playerCar;
+  if (!pc) return;
+  const rating = game.phase === "PIT_INPUT"
+    ? pc.team.stats.pit
+    : (game.phase === "APEX_INPUT" ? pc.team.stats.grp : pc.team.stats.spd);
+  const spdMult = getBarSpeedMultiplier(rating);
+  RaceAudio.tap(game.meterStep);
+
+  if (game.meterStep === 0) {
+    game.meterStep = 1; game.meterPos = 0.04; game.meterDir = 1;
+    updateMeterUI();
+  } else if (game.meterStep === 1) {
+    game.lastLockedPwr = clamp(game.meterPos, 0.08, 1);
+    game.meterReturnSpeed = (0.46 + game.lastLockedPwr * 0.90) * spdMult;
+    game.meterStep = 2; game.meterDir = -1;
+    updateMeterUI();
+  } else {
+    const pwr = game.lastLockedPwr || 0.72;
+    const acc = computeAccuracyScore(game.meterPos);
+    document.getElementById("bottomMeterDock").classList.add("hidden");
+    applyPhaseTapResult(pwr, acc);
+  }
+}
+
+function spawnSparksOrDust(x, y, count, col) {
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI * Math.random();
+    const s = 45 + Math.random() * 145;
+    game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 28, sz: 2 + (i % 4), col, life: 0.42 + Math.random() * 0.30 });
+  }
+}
+
+function spawnCrewRagdoll(x, y, suitCol, helmetCol) {
+  game.ragdolls.push({
+    x, y,
+    vx: 150 + Math.random() * 100,
+    vy: -240 - Math.random() * 90,
+    ang: 0,
+    vang: 9 + Math.random() * 6,
+    suitCol,
+    helmetCol,
+    life: 2.2
+  });
+}
+
+// Simulated Triple-Tap input rolls for NPC drivers (scales with Difficulty + Constructor stats)
+function rollAiTripleTap(car, diff, phaseType) {
+  const statVal = phaseType === "PIT"
+    ? car.team.stats.pit
+    : (phaseType === "APEX" ? car.team.stats.grp : car.team.stats.spd);
+  const statBonus = (statVal - 8.5) * 0.012;
+  const mean = clamp(diff.aiInputMean + statBonus, 0.62, 0.985);
+  const j = diff.aiInputJitter;
+  const pwr = clamp(mean + (Math.random() * 2 - 1) * j, 0.52, 0.99);
+  const acc = clamp(mean + (Math.random() * 2 - 1) * j, 0.48, 0.99);
+  return { pwr, acc };
+}
+
+function applyPhaseTapResult(pwr, acc) {
+  const pc = game.playerCar;
+  const cir = CIRCUITS[game.trackIdx];
+  const diff = DIFFICULTIES[game.diffIdx];
+
+  if (game.phase === "LAUNCH_INPUT") {
+    game.gantryStep = 6;
+    game.lightsOutFlash = 1.15;
+    RaceAudio.lightsOut();
+    const quality = pwr * 0.48 + acc * 0.52;
+    pc.speed = pc.maxSpd * (0.30 + quality * 0.44);
+    pc.speedBoost = 0.94 + quality * 0.16;
+    pc.linePrecision = acc;
+    pc.exhaust = 1.0;
+    if (acc < 0.50) {
+      pc.smoke = 1.0;
+      RaceAudio.kerbRumble();
+      game.lastPhaseResultText = "WHEELSPIN! HIGH RPM LAUNCH";
+    } else if (acc >= 0.85) {
+      game.lastPhaseResultText = "ROCKET LAUNCH! LIGHTS OUT & GO!";
+    } else {
+      game.lastPhaseResultText = "LIGHTS OUT — INTO TURN 1!";
+    }
+    game.lastPhaseBannerTimer = 1.9;
+    // NPCs execute their own difficulty-scaled Launch Triple-Tap using identical physics!
+    game.cars.forEach((c) => {
+      if (!c.isPlayer) {
+        const roll = rollAiTripleTap(c, diff, "LAUNCH");
+        const aiQ = roll.pwr * 0.48 + roll.acc * 0.52;
+        c.speed = c.maxSpd * (0.30 + aiQ * 0.44);
+        c.speedBoost = 0.94 + aiQ * 0.16;
+        c.linePrecision = roll.acc;
+        c.exhaust = 0.85;
+        if (roll.acc < 0.55) c.smoke = 0.75;
+      }
+    });
+    game.phase = "RACING";
+    game.simScale = 1.0;
+    setHudText("hudPhase", "phase", "LAP 1");
+  } else if (game.phase === "APEX_INPUT") {
+    game.simScale = 1.0;
+    pc.speedBoost = 0.92 + pwr * 0.16 + acc * 0.08;
+    pc.linePrecision = acc;
+    pc.exhaust = 1.0;
+    if (acc < 0.36) {
+      pc.overdriveTimer = 0;
+      pc.overdriveBonus = 0;
+      game.hazardHit = true;
+      game.hazardTimer = 1.4;
+      game.shake = 9;
+      if (cir.key === "harbourbay") {
+        RaceAudio.sandCrunch();
+        spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 12, 20, "#d4a373");
+        game.lastPhaseResultText = "WIDE INTO SAND TRAP! MARSHAL DOWN!";
+      } else {
+        RaceAudio.wallScrape();
+        spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
+        game.lastPhaseResultText = cir.key === "saintlawrence" ? "CLIPPED WALL OF CHAMPIONS!" : "SCRAPED THE BARRIER!";
+      }
+      spawnCrewRagdoll(WORLD.W * 0.5 + 110, WORLD.PLAYER_Y - 80, "#f97316", "#ffd166");
+      game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
+      pc.speed *= 0.74;
+    } else {
+      // Sustained V10 Back-Straight Overtake Surge to reel in & pass cars down the long straight!
+      const burstQ = pwr * 0.55 + acc * 0.45;
+      pc.overdriveTimer = 2.6 + burstQ * 2.4;
+      pc.overdriveBonus = Math.max(0, (burstQ - 0.42) * 0.24);
+      if (acc >= 0.85 && pwr >= 0.82) {
+        game.lastPhaseResultText = "V10 OVERDRIVE SURGE! GO FOR THE PASS!";
+      } else if (acc >= 0.85) {
+        game.lastPhaseResultText = "PERFECT LINE! CHARGING DOWN THE STRAIGHT!";
+      } else {
+        game.lastPhaseResultText = "HELD THE LINE — FULL THROTTLE!";
+      }
+    }
+    game.lastPhaseBannerTimer = 1.9;
+    game.phase = "RACING";
+    setHudText("hudPhase", "phase", `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)}`);
+  } else if (game.phase === "PIT_INPUT") {
+    const pitFactor = (pwr * 0.52 + acc * 0.48);
+    let stopDur = clamp(2.80 - pitFactor * 1.45 - (pc.team.stats.pit - 8) * 0.16, 1.05, 3.0);
+    pc.tireGripMult = 0.94 + acc * 0.16;
+    pc.speedBoost = 0.95 + acc * 0.12;
+    RaceAudio.airGun();
+    spawnSparksOrDust(WORLD.W * 0.5 - 60, WORLD.PLAYER_Y - 10, 10, "#e2e8f0");
+    spawnSparksOrDust(WORLD.W * 0.5 + 60, WORLD.PLAYER_Y - 10, 10, "#e2e8f0");
+    if (acc < 0.35) {
+      stopDur += 0.85;
+      game.shake = 7;
+      spawnCrewRagdoll(WORLD.W * 0.5 + 16, WORLD.PLAYER_Y - 60, pc.team.crewSuit, "#ffffff");
+      game.lastPhaseResultText = `FUMBLE! FRONT JACK MAN HIT! (${stopDur.toFixed(2)}s)`;
+    } else if (pitFactor >= 0.84) {
+      game.lastPhaseResultText = `LIGHTNING PIT STOP! ${stopDur.toFixed(2)}s`;
+    } else {
+      game.lastPhaseResultText = `FRESH RUBBER & WING! ${stopDur.toFixed(2)}s`;
+    }
+    pc.pitTime = +stopDur.toFixed(2);
+    game.lastPhaseBannerTimer = 2.0;
+    game.pitHoldTimer = stopDur;
+    game.pitHoldMax = stopDur;
+    game.carPitLift = 1.0;
+    game.simScale = 1.0;
+    game.phase = "PIT_SERVICE_HOLD";
+    setHudText("hudPhase", "phase", "PIT BOX");
+  }
+}
+
+function spawnCameraFlash() {
+  game.flashSparks.push({ x: 80 + Math.random() * 1120, y: 70 + Math.random() * 140, r: 12 + Math.random() * 18, maxLife: 0.20, life: 0.20 });
+  RaceAudio.cameraFlash();
+}
+
+// ============================================================================
+// 8. MULTI-BODY CAR IMPACT COLLISION & RAGDOLL WRECK ENGINE
+// ============================================================================
+function spawnCarWreck(car, impactDir, colProg, colLat, resetLane, impactForce) {
+  const f = clamp(impactForce || 1.0, 0.75, 1.45);
+  car.crashState = "CRASHED";
+  car.crashProgress = Math.min(WORLD.TOTAL_LAPS - 0.015, Math.max(0.02, colProg));
+  car.crashLane = resetLane;
+  car.speed = 0;
+  car.smoke = 0;
+  car.exhaust = 0;
+  car.brake = false;
+
+  const sideSign = impactDir >= 0 ? 1 : -1;
+  const wreck = {
+    car,
+    team: car.team,
+    prog: car.crashProgress,
+    elapsed: 0,
+    maxDur: 2.75,
+    chassis: {
+      lx: colLat, lz: 0, lh: 14,
+      vx: sideSign * (0.46 + Math.random() * 0.22) * f,
+      vz: (22 + Math.random() * 18) * f,
+      vh: (160 + Math.random() * 60) * f,
+      roll: sideSign * 0.2,
+      vRoll: sideSign * (8.0 + Math.random() * 3.8) * f,
+      bounces: 0,
+      settled: false
+    },
+    driver: {
+      lx: colLat, lz: 4, lh: 26,
+      vx: sideSign * (0.68 + Math.random() * 0.28) * f,
+      vz: (16 + Math.random() * 18) * f,
+      vh: (255 + Math.random() * 65) * f,
+      ang: 0,
+      vang: sideSign * (11 + Math.random() * 5),
+      flailPhase: Math.random() * 6.28,
+      bounces: 0,
+      settled: false
+    },
+    helmet: {
+      lx: colLat + sideSign * 0.05, lz: 6, lh: 34,
+      vx: sideSign * (0.90 + Math.random() * 0.32) * f,
+      vz: (26 + Math.random() * 20) * f,
+      vh: (295 + Math.random() * 65) * f,
+      ang: 0,
+      vang: sideSign * (14 + Math.random() * 7),
+      bounces: 0,
+      settled: false
+    },
+    wheels: [-1, 0, 1].map((wi) => ({
+      lx: colLat + wi * 0.14,
+      lz: 2 + Math.abs(wi) * 3,
+      lh: 12 + Math.random() * 10,
+      vx: (sideSign * 0.52 + wi * 0.42 + (Math.random() - 0.5) * 0.28) * f,
+      vz: (12 + Math.random() * 24) * f,
+      vh: (165 + Math.random() * 105) * f,
+      ang: Math.random() * 6,
+      vang: (Math.random() - 0.5) * 18,
+      bounces: 0,
+      settled: false
+    })),
+    shards: Array.from({ length: 6 }, (_, si) => ({
+      lx: colLat + (Math.random() - 0.5) * 0.12,
+      lz: Math.random() * 6,
+      lh: 18 + Math.random() * 12,
+      vx: (Math.random() - 0.5) * 1.3 * f,
+      vz: (6 + Math.random() * 24) * f,
+      vh: (170 + Math.random() * 150) * f,
+      ang: Math.random() * 6,
+      vang: (Math.random() - 0.5) * 20,
+      col: si % 3 === 0 ? car.team.primary : (si % 3 === 1 ? car.team.secondary : "#14171d"),
+      w: 9 + (si % 3) * 4,
+      h: 5 + (si % 2) * 3,
+      settled: false
+    }))
+  };
+
+  car.activeWreck = wreck;
+  game.wrecks.push(wreck);
+}
+
+function triggerCarCollision(carA, carB) {
+  const colProg = (carA.progress + carB.progress) * 0.5;
+  const midLat = (carA.currentLat + carB.currentLat) * 0.5;
+  const aLeft = carA.currentLat <= carB.currentLat;
+  const dirA = aLeft ? -1 : 1;
+  const dirB = -dirA;
+  const resetLaneA = clamp(midLat + dirA * 0.42, -0.78, 0.78);
+  const resetLaneB = clamp(midLat + dirB * 0.42, -0.78, 0.78);
+
+  const relSpeed = Math.abs(carA.speed - carB.speed) / Math.max(0.01, carA.maxSpd);
+  const impactForce = clamp(0.88 + relSpeed * 0.70 + (carA.style.aggression + carB.style.aggression) * 0.16, 0.85, 1.4);
+
+  spawnCarWreck(carA, dirA, colProg, carA.currentLat, resetLaneA, impactForce);
+  spawnCarWreck(carB, dirB, colProg, carB.currentLat, resetLaneB, impactForce);
+
+  const involvesPlayer = carA.isPlayer || carB.isPlayer;
+  if (involvesPlayer) {
+    game.shake = 14;
+    game.simScale = 0.25;
+    game.slowMoCrashTimer = 0.42;
+    spawnCameraFlash();
+    spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 12, 22, "#ffd166");
+    spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 4, 14, "#ff6b6b");
+    RaceAudio.crashCrunch();
+    setTimeout(() => RaceAudio.helmetPop(), 140);
+    game.lastPhaseResultText = `CRASH! ${carA.team.code} & ${carB.team.code} \u2014 RESETTING!`;
+    game.lastPhaseBannerTimer = 2.6;
+    setHudText("hudPhase", "phase", "CRASH!");
+  } else if (Math.abs(colProg - game.playerCar.progress) < 0.055) {
+    game.shake = Math.max(game.shake, 5);
+    RaceAudio.crashCrunch();
+    game.lastPhaseResultText = `${carA.team.code} & ${carB.team.code} TANGLED!`;
+    game.lastPhaseBannerTimer = 2.0;
+  }
+}
+
+function stepWreckBody(b, dt, grav, restitution, fric, wallBounce) {
+  if (b.settled) return;
+  b.lx += b.vx * dt;
+  b.lz += b.vz * dt;
+  b.lh += b.vh * dt;
+  b.vh -= grav * dt;
+  if (b.ang !== undefined) b.ang += (b.vang || 0) * dt;
+  if (b.roll !== undefined) b.roll += (b.vRoll || 0) * dt;
+  if (b.flailPhase !== undefined) b.flailPhase += dt * 19;
+
+  if (b.lx > 0.94) { b.lx = 0.94; b.vx = -Math.abs(b.vx) * wallBounce; }
+  else if (b.lx < -0.94) { b.lx = -0.94; b.vx = Math.abs(b.vx) * wallBounce; }
+
+  if (b.lh <= 0) {
+    b.lh = 0;
+    if (Math.abs(b.vh) > 55) {
+      b.vh = -b.vh * restitution;
+      b.vx *= fric;
+      b.vz *= fric;
+      if (b.vang !== undefined) b.vang *= 0.65;
+      if (b.vRoll !== undefined) b.vRoll *= 0.62;
+      b.bounces = (b.bounces || 0) + 1;
+    } else {
+      b.vh = 0;
+      b.vx *= Math.pow(0.06, dt);
+      b.vz *= Math.pow(0.06, dt);
+      if (b.vang !== undefined) b.vang *= Math.pow(0.04, dt);
+      if (b.vRoll !== undefined) b.vRoll *= Math.pow(0.04, dt);
+      if (Math.abs(b.vx) < 0.04 && Math.abs(b.vz) < 1.2) {
+        b.vx = 0; b.vz = 0;
+        if (b.vang !== undefined) b.vang = 0;
+        if (b.vRoll !== undefined) b.vRoll = 0;
+        b.settled = true;
+      }
+    }
+  }
+}
+
+function resetCarFromCrash(car) {
+  car.crashState = "NONE";
+  car.activeWreck = null;
+  car.progress = car.crashProgress;
+  car.lane = car.crashLane;
+  car.targetLane = car.crashLane;
+  car.currentLat = car.crashLane;
+  car.speed = car.maxSpd * 0.30;
+  car.exhaust = 0.85;
+  car.brake = false;
+  car.ghostTimer = 2.4;
+  car.crashCooldown = 4.6;
+  if (car.isPlayer) {
+    game.simScale = 1.0;
+    game.slowMoCrashTimer = 0;
+    RaceAudio.carReset();
+    spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 12, 12, "#7be8ff");
+    game.lastPhaseResultText = "BACK ON TRACK \u2014 GO! GO! GO!";
+    game.lastPhaseBannerTimer = 1.4;
+    const curLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, car.progress)) + 1);
+    setHudText("hudPhase", "phase", `LAP ${curLap}`);
+  }
+}
+
+function updateWrecks(dt) {
+  for (let i = game.wrecks.length - 1; i >= 0; i--) {
+    const wk = game.wrecks[i];
+    wk.elapsed += dt;
+    stepWreckBody(wk.chassis, dt, 760, 0.28, 0.52, 0.42);
+    stepWreckBody(wk.driver,  dt, 720, 0.26, 0.50, 0.45);
+    stepWreckBody(wk.helmet,  dt, 700, 0.42, 0.62, 0.52);
+    for (let wi = 0; wi < wk.wheels.length; wi++) stepWreckBody(wk.wheels[wi], dt, 740, 0.45, 0.68, 0.55);
+    for (let si = 0; si < wk.shards.length; si++) stepWreckBody(wk.shards[si], dt, 680, 0.32, 0.55, 0.45);
+
+    const piecesSettled = wk.chassis.settled && wk.driver.settled && wk.helmet.settled;
+    if ((wk.elapsed >= 1.15 && piecesSettled) || wk.elapsed >= wk.maxDur) {
+      resetCarFromCrash(wk.car);
+      game.wrecks.splice(i, 1);
+    }
+  }
+}
+
+function checkTrackCollisions() {
+  // Never trigger crashes during Apex slow-mo, Launch, Pit Stop, or the opening 2.4s sprint
+  if (game.phase !== "RACING" || game.raceClock < 2.4) return;
+  for (let i = 0; i < game.cars.length; i++) {
+    const a = game.cars[i];
+    if (a.finished || a.pitState !== "ON_TRACK" || a.crashState !== "NONE" || a.ghostTimer > 0 || a.progress < 0.04) continue;
+    for (let j = i + 1; j < game.cars.length; j++) {
+      const b = game.cars[j];
+      if (b.finished || b.pitState !== "ON_TRACK" || b.crashState !== "NONE" || b.ghostTimer > 0 || b.progress < 0.04) continue;
+      if (a.crashCooldown > 0 && b.crashCooldown > 0) continue;
+      const dProg = Math.abs(a.progress - b.progress);
+      const dLat = Math.abs(a.currentLat - b.currentLat);
+      if (dProg < 0.0018 && dLat < 0.22) {
+        triggerCarCollision(a, b);
+        break;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 9. MAIN SIMULATION UPDATE LOOP
+// ============================================================================
+function updateTopTimingTower(force) {
+  const sorted = game.cars.slice().sort((a, b) => {
+    if (a.finished && b.finished) return a.finishTime - b.finishTime;
+    if (a.finished) return -1;
+    if (b.finished) return 1;
+    return b.progress - a.progress;
+  });
+  const key = sorted.map((c) => c.team.code).join("-");
+  if (!force && hudCache.posKey === key) return;
+  hudCache.posKey = key;
+
+  const strip = document.getElementById("posStrip");
+  if (!strip) return;
+  strip.innerHTML = "";
+  sorted.forEach((c, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "pos-chip" + (c.isPlayer ? " is-player" : "");
+    const num = document.createElement("span"); num.className = "pos-num"; num.textContent = `P${idx + 1}`;
+    const sw = document.createElement("span"); sw.className = "pos-swatch"; sw.style.background = c.team.primary;
+    const code = document.createElement("span"); code.textContent = c.team.code;
+    chip.append(num, sw, code);
+    strip.appendChild(chip);
+  });
+}
+
+function updateSimulation(dt) {
+  game.shake = Math.max(0, game.shake - 18 * dt);
+  game.lastPhaseBannerTimer = Math.max(0, game.lastPhaseBannerTimer - dt);
+  game.lightsOutFlash = Math.max(0, game.lightsOutFlash - dt);
+  game.hazardTimer = Math.max(0, game.hazardTimer - dt);
+  if (game.hazardTimer <= 0) game.hazardHit = false;
+  if (game.slowMoCrashTimer > 0) {
+    game.slowMoCrashTimer -= dt;
+    if (game.slowMoCrashTimer <= 0 && game.phase === "RACING") game.simScale = 1.0;
+  }
+
+  // Smooth optional manual steering lane nudge (A/D or ArrowLeft/ArrowRight)
+  if (game.phase === "RACING" && game.playerCar && game.playerCar.pitState === "ON_TRACK" && game.playerCar.crashState === "NONE") {
+    const steerInput = (game.keysHeld.right ? 1 : 0) - (game.keysHeld.left ? 1 : 0);
+    if (steerInput !== 0) {
+      game.manualSteerOffset = clamp(game.manualSteerOffset + steerInput * dt * 1.45, -0.68, 0.68);
+    } else {
+      game.manualSteerOffset *= Math.pow(0.24, dt);
+      if (Math.abs(game.manualSteerOffset) < 0.005) game.manualSteerOffset = 0;
+    }
+  } else {
+    game.manualSteerOffset *= Math.pow(0.08, dt);
+  }
+
+  for (let i = game.flashSparks.length - 1; i >= 0; i--) {
+    game.flashSparks[i].life -= dt;
+    if (game.flashSparks[i].life <= 0) game.flashSparks.splice(i, 1);
+  }
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.life -= dt;
+    if (p.life <= 0) game.particles.splice(i, 1);
+  }
+  for (let i = game.ragdolls.length - 1; i >= 0; i--) {
+    const rg = game.ragdolls[i];
+    rg.x += rg.vx * dt; rg.y += rg.vy * dt; rg.vy += 640 * dt; rg.ang += rg.vang * dt; rg.life -= dt;
+    if (rg.y > 670) { rg.y = 670; rg.vy = -rg.vy * 0.35; rg.vx *= 0.72; rg.vang *= 0.7; }
+    if (rg.life <= 0) game.ragdolls.splice(i, 1);
+  }
+  for (let i = game.debris.length - 1; i >= 0; i--) {
+    const db = game.debris[i];
+    db.x += db.vx * dt; db.y += db.vy * dt; db.vy += 520 * dt; db.rot += db.vRot * dt; db.life -= dt;
+    if (db.life <= 0) game.debris.splice(i, 1);
+  }
+
+  if (game.phase === "SPLASH") {
+    game.splashElapsed += dt;
+    const pct = Math.min(100, Math.round((game.splashElapsed / 0.95) * 100));
+    document.getElementById("bhLoadingFill").style.width = `${pct}%`;
+    document.getElementById("bhLoadingLabel").textContent = pct >= 100 ? "GRID IS SET!" : `WARMING THE V10 ENGINES... ${pct}%`;
+    if (!game.splashPromptShown && game.splashElapsed >= 0.95) {
+      game.splashPromptShown = true;
+      document.getElementById("splashPromptWrap").classList.add("visible");
+    }
+    RaceAudio.setEngineRpm(0, false);
+    return;
+  }
+
+  if (game.phase === "INTRO_CUTSCENE") {
+    game.introElapsed += dt;
+    if (game.introStage === 0 && game.introElapsed >= 0.55) {
+      document.getElementById("fadeCurtain").classList.remove("fade-solid");
+      game.introStage = 1; game.introPage = 0; game.introElapsed = 0; game.introLastChars = 0;
+    }
+    RaceAudio.setEngineRpm(0, false);
+    return;
+  }
+
+  if (game.phase === "END_GAME_CUTSCENE") {
+    game.endElapsed += dt;
+    if (game.endStage === 1 && Math.random() < 0.45) {
+      const winner = game.finishOrder[0] || game.playerCar;
+      game.particles.push({
+        x: 340 + Math.random() * 600, y: 120 + Math.random() * 140,
+        vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 50,
+        sz: 4 + (Math.random() < 0.5 ? 2 : 0),
+        col: Math.random() < 0.45 ? "#ffd166" : winner.team.primary,
+        life: 1.9
+      });
+    }
+    RaceAudio.setEngineRpm(0, false);
+    return;
+  }
+
+  if (game.phase === "SETUP") {
+    RaceAudio.setEngineRpm(0, false);
+    return;
+  }
+
+  if (game.phase === "LAUNCH_INPUT") {
+    game.gantryTimer -= dt;
+    if (game.gantryTimer <= 0 && game.gantryStep < 5) {
+      game.gantryStep += 1;
+      game.gantryTimer = 0.58;
+      RaceAudio.gantryBeep();
+    }
+  }
+
+  // Update triple-click meter during active input phases
+  if (game.phase === "LAUNCH_INPUT" || game.phase === "APEX_INPUT" || game.phase === "PIT_INPUT") {
+    const pc = game.playerCar;
+    const rating = game.phase === "PIT_INPUT" ? pc.team.stats.pit : (game.phase === "APEX_INPUT" ? pc.team.stats.grp : pc.team.stats.spd);
+    const spdMult = getBarSpeedMultiplier(rating);
+    if (game.meterStep === 1) {
+      game.meterPos += game.meterDir * 0.80 * spdMult * dt;
+      if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      else if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      updateMeterUI();
+    } else if (game.meterStep === 2) {
+      game.meterPos += game.meterDir * game.meterReturnSpeed * dt;
+      if (game.meterPos <= 0) { game.meterPos = 0; game.meterDir = 1; }
+      else if (game.meterPos >= 1) { game.meterPos = 1; game.meterDir = -1; }
+      updateMeterUI();
+    }
+
+    if (game.phase === "LAUNCH_INPUT") {
+      // Stationary starting grid before Lights Out
+      RaceAudio.setEngineRpm(22 + game.meterPos * 45, true);
+      return;
+    } else if (game.phase === "APEX_INPUT") {
+      // Live slow-motion apex zoom: all cars continue moving smoothly!
+      game.simScale = 0.22;
+      game.apexInputTimer += dt;
+      if (Math.random() < 0.08) spawnCameraFlash();
+    } else if (game.phase === "PIT_INPUT") {
+      // Live pit stop: player sits in pit box while NPCs continue driving on track (slow input lets them pass!)
+      game.simScale = 0.55;
+      game.pitInputWaitTime += dt * game.simScale;
+    }
+  }
+
+  if (game.phase === "PIT_SERVICE_HOLD") {
+    game.simScale = 1.0;
+    game.pitHoldTimer -= dt;
+    if (Math.random() < 0.25) spawnSparksOrDust(WORLD.W * 0.5 + (Math.random() < 0.5 ? -54 : 54), WORLD.PLAYER_Y - 12, 2, "#ffd166");
+    if (game.pitHoldTimer <= 0) {
+      game.carPitLift = 0;
+      game.playerCar.pitState = "PIT_EXIT";
+      game.phase = "RACING";
+      RaceAudio.pitDone();
+      setHudText("hudPhase", "phase", "PIT EXIT");
+    }
+  }
+
+  const effDt = dt * game.simScale;
+  const pc = game.playerCar;
+  const cir = CIRCUITS[game.trackIdx];
+  const diff = DIFFICULTIES[game.diffIdx];
+  game.raceClock += effDt;
+
+  // Update active multi-body car/driver/helmet ragdoll wrecks
+  updateWrecks(effDt);
+
+  // Pull camera slightly back during player wrecks so the tumbling car, driver & helmet stay framed!
+  const targetPullback = pc.crashState === "CRASHED" ? 0.0052 : 0;
+  game.crashCamPullback += (targetPullback - game.crashCamPullback) * Math.min(1, dt * 6.5);
+
+  const targetZoom = game.phase === "APEX_INPUT"
+    ? 1.24
+    : (game.phase === "PIT_INPUT" || game.phase === "PIT_SERVICE_HOLD"
+      ? 1.12
+      : (pc.crashState === "CRASHED" ? 1.10 : 1.0));
+  game.camZoom += (targetZoom - game.camZoom) * Math.min(1, dt * 5.8);
+
+  for (let i = 0; i < game.cars.length; i++) {
+    const car = game.cars[i];
+    if (car.finished) continue;
+    car.smoke = Math.max(0, car.smoke - dt * 0.85);
+    car.exhaust = Math.max(0, car.exhaust - dt * 1.35);
+    car.ghostTimer = Math.max(0, car.ghostTimer - dt);
+    car.crashCooldown = Math.max(0, car.crashCooldown - dt);
+    car.overdriveTimer = Math.max(0, car.overdriveTimer - effDt);
+
+    if (car.crashState === "CRASHED") {
+      car.speed = 0;
+      car.brake = false;
+      continue;
+    }
+
+    const smp = getTrackSample(cir.key, car.progress);
+    const curLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, car.progress)) + 1);
+    const onPitLap = !car.pitDone && (curLap === car.pitLap);
+    const prevProg = car.progress;
+
+    // Pit entry warning callout for the player approaching the pit lane apron
+    if (car.isPlayer && onPitLap && car.pitState === "ON_TRACK" && smp.lp >= 0.84 && smp.lp < PIT_ZONE.ENTRY_LP && game.lastPhaseBannerTimer <= 0) {
+      game.lastPhaseResultText = "BOX THIS LAP \u2014 PIT ENTRY RIGHT";
+      game.lastPhaseBannerTimer = 1.5;
+    }
+
+    // Pit lane entry transition (only when not paused in APEX_INPUT)
+    if (car.pitState === "ON_TRACK" && onPitLap && smp.lp >= PIT_ZONE.ENTRY_LP && smp.lp < 0.945 && (!car.isPlayer || game.phase === "RACING")) {
+      car.pitState = "PIT_ENTRY";
+      if (car.isPlayer) {
+        game.lastPhaseResultText = "ENTERING PIT LANE \u2014 50 MPH LIMITER";
+        game.lastPhaseBannerTimer = 1.6;
+        setHudText("hudPhase", "phase", "PIT ENTRY");
+      } else if (game.lastPhaseBannerTimer <= 0) {
+        game.lastPhaseResultText = `${car.team.code} DIVES INTO PIT LANE (LAP ${curLap})!`;
+        game.lastPhaseBannerTimer = 1.5;
+      }
+    }
+
+    if (car.pitState === "PIT_ENTRY") {
+      const pitSpd = car.maxSpd * 0.34;
+      car.speed += (pitSpd - car.speed) * Math.min(1, effDt * 4.5);
+      car.brake = car.speed > pitSpd * 1.08;
+      // Smoothly move across the open pit entry apron (0.855..0.892) before the concrete pit wall starts
+      const entryT = clamp((smp.lp - PIT_ZONE.ENTRY_LP) / (PIT_ZONE.WALL_START_LP - PIT_ZONE.ENTRY_LP), 0, 1);
+      const entryLat = smp.lp >= PIT_ZONE.WALL_START_LP ? 1.40 : (0.35 + entryT * 1.05);
+      car.lane += (entryLat - car.lane) * Math.min(1, effDt * 7.0);
+      car.currentLat += (car.lane - car.currentLat) * Math.min(1, effDt * 8.0);
+      car.progress += car.speed * effDt;
+      const newPitLp = normLp(car.progress);
+      if (newPitLp >= car.pitBoxLp && newPitLp < 0.995) {
+        car.progress = Math.floor(car.progress) + car.pitBoxLp;
+        car.speed = 0;
+        car.lane = 1.40;
+        car.currentLat = 1.40;
+        car.pitState = "PIT_STOP";
+        if (car.isPlayer) {
+          game.phase = "PIT_INPUT";
+          game.meterStep = 0; game.meterPos = 0; game.meterDir = 1; game.lastLockedPwr = 0;
+          game.pitInputWaitTime = 0;
+          setHudText("hudPhase", "phase", "PIT BOX");
+          document.getElementById("bottomMeterDock").classList.remove("hidden");
+          updateMeterUI();
+        } else {
+          const pitRoll = rollAiTripleTap(car, diff, "PIT");
+          const aiPitFactor = pitRoll.pwr * 0.52 + pitRoll.acc * 0.48;
+          const aiService = clamp(2.80 - aiPitFactor * 1.45 - (car.team.stats.pit - 8) * 0.16, 1.05, 3.0);
+          car.aiPitRoll = pitRoll;
+          car.pitTime = +(aiService + diff.aiPitReactionSim).toFixed(2);
+          car.aiPitHold = car.pitTime;
+        }
+      }
+      continue;
+    }
+
+    if (car.pitState === "PIT_STOP") {
+      if (!car.isPlayer) {
+        car.aiPitHold -= effDt;
+        if (car.aiPitHold <= 0) {
+          const pitRoll = car.aiPitRoll || rollAiTripleTap(car, diff, "PIT");
+          car.tireGripMult = 0.94 + pitRoll.acc * 0.16;
+          car.speedBoost = 0.95 + pitRoll.acc * 0.12;
+          car.pitState = "PIT_EXIT";
+        }
+      }
+      continue;
+    }
+
+    if (car.pitState === "PIT_EXIT") {
+      const pitExitSpd = car.maxSpd * 0.58;
+      car.speed += (pitExitSpd - car.speed) * Math.min(1, effDt * 3.2);
+      car.brake = false;
+      car.progress += car.speed * effDt;
+      if (!car.isPlayer && pc.pitState === "PIT_STOP" && prevProg < pc.progress && car.progress >= pc.progress) {
+        RaceAudio.flyby();
+        game.lastPhaseResultText = `${car.team.code} BEATS YOU OUT OF PIT LANE!`;
+        game.lastPhaseBannerTimer = 1.6;
+      }
+      const newLp = normLp(car.progress);
+      // Stay cleanly in pit lane while beside the concrete pit wall (lp > 0.5 or lp < WALL_END_LP)
+      let mergeLat = 1.40;
+      if (newLp >= PIT_ZONE.WALL_END_LP && newLp < 0.45) {
+        const exitT = clamp((newLp - PIT_ZONE.WALL_END_LP) / (PIT_ZONE.EXIT_LP - PIT_ZONE.WALL_END_LP), 0, 1);
+        mergeLat = 1.40 - exitT * 1.02;
+      }
+      car.lane += (mergeLat - car.lane) * Math.min(1, effDt * 6.5);
+      car.currentLat += (car.lane - car.currentLat) * Math.min(1, effDt * 8.0);
+      if (newLp >= PIT_ZONE.EXIT_LP && newLp < 0.45) {
+        car.pitState = "ON_TRACK";
+        car.pitDone = true;
+        car.exhaust = 0.85;
+        if (car.isPlayer) {
+          game.lastPhaseResultText = "MERGED BACK ON TRACK \u2014 FULL V10!";
+          game.lastPhaseBannerTimer = 1.4;
+          setHudText("hudPhase", "phase", `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(car.progress) + 1)}`);
+        }
+      }
+      continue;
+    }
+
+    // NPC simulated Back-Straight Triple-Tap surge when crossing the circuit's back-straight zone each lap
+    if (!car.isPlayer && !car.aiApexDone[curLap] && smp.lp >= cir.apexLp && smp.lp < cir.apexLp + 0.06) {
+      car.aiApexDone[curLap] = true;
+      const apexRoll = rollAiTripleTap(car, diff, "APEX");
+      car.speedBoost = 0.92 + apexRoll.pwr * 0.16 + apexRoll.acc * 0.08;
+      car.linePrecision = apexRoll.acc;
+      car.exhaust = 0.85;
+      if (apexRoll.acc < 0.42) {
+        car.speed *= 0.86;
+        car.overdriveTimer = 0;
+        car.overdriveBonus = 0;
+      } else {
+        const aiBurstQ = apexRoll.pwr * 0.55 + apexRoll.acc * 0.45;
+        car.overdriveTimer = 2.6 + aiBurstQ * 2.4;
+        car.overdriveBonus = Math.max(0, (aiBurstQ - 0.42) * 0.24);
+      }
+    }
+
+    // Slipstream draft detection & smooth difficulty-balanced pack competitiveness
+    let drafting = false;
+    if (car.progress > 0.03) {
+      for (let j = 0; j < game.cars.length; j++) {
+        if (i === j) continue;
+        const other = game.cars[j];
+        if (other.finished || other.pitState !== "ON_TRACK" || other.crashState !== "NONE") continue;
+        const dProg = other.progress - car.progress;
+        if (dProg > 0.0025 && dProg < 0.022 && Math.abs(other.currentLat - car.currentLat) < 0.30) {
+          drafting = true; break;
+        }
+      }
+    }
+    car.draftBonus += ((drafting ? 0.085 : 0) - car.draftBonus) * Math.min(1, effDt * 3.0);
+
+    // Do NOT slow NPCs down while player is in the pit box or crashed!
+    let aiPackMult = 1.0;
+    if (!car.isPlayer && pc.pitState === "ON_TRACK" && pc.crashState === "NONE") {
+      const gapToPlayer = car.progress - pc.progress;
+      if (gapToPlayer < -0.05) {
+        const catchT = clamp((-gapToPlayer - 0.05) / 0.15, 0, 1);
+        aiPackMult = 1.0 + catchT * (diff.packCatchMax - 1.0);
+      } else if (gapToPlayer > 0.14) {
+        const easeT = clamp((gapToPlayer - 0.14) / 0.16, 0, 1);
+        aiPackMult = 1.0 - easeT * (1.0 - diff.packEaseMin);
+      }
+    }
+
+    // Corner braking, ideal racing line & AI spacing
+    const activeOverdrive = car.overdriveTimer > 0 ? car.overdriveBonus * Math.min(1, car.overdriveTimer / 0.8) : 0;
+    if (activeOverdrive > 0.05) car.exhaust = Math.max(car.exhaust, 0.55);
+    const cornerLoad = Math.abs(smp.curve);
+    const targetCornerMult = cir.key === "appalachian"
+      ? (1.0 - cornerLoad * 0.06)
+      : clamp(1.0 - cornerLoad * (0.42 - (car.linePrecision - 0.5) * 0.14), 0.52, 1.0);
+    const desiredSpd = car.maxSpd * (car.speedBoost + car.draftBonus + activeOverdrive) * car.tireGripMult * targetCornerMult * (car.isPlayer ? 1.0 : car.aiSurge * aiPackMult);
+    car.brake = desiredSpd < car.speed * 0.91;
+    const accelRate = car.brake ? 3.8 : 2.2;
+    car.speed += (desiredSpd - car.speed) * Math.min(1, effDt * accelRate);
+
+    let desiredLane = smp.idealLane + car.laneBias * (1 - cornerLoad * 0.55);
+    if (car.isPlayer) desiredLane += game.manualSteerOffset;
+    if (Math.abs(smp.curve) > 0.25 && car.linePrecision < 0.74) {
+      const washOut = (0.76 - car.linePrecision) * 1.15;
+      desiredLane = clamp(desiredLane - Math.sign(smp.curve) * washOut, -0.84, 0.84);
+    }
+
+    // Active car spacing & crash avoidance with hysteresis (prevents side-to-side twitching!)
+    let avoidPush = 0;
+    let speedYield = 1.0;
+    const st = car.style;
+    if (car.progress > 0.015) {
+      let hasThreat = false;
+      for (let j = 0; j < game.cars.length; j++) {
+        if (i === j) continue;
+        const other = game.cars[j];
+        if (other.finished || other.pitState !== "ON_TRACK" || other.crashState !== "NONE" || other.ghostTimer > 0) continue;
+        const dProg = other.progress - car.progress;
+        const absProg = Math.abs(dProg);
+        const dLat = car.currentLat - other.currentLat;
+        const absLat = Math.abs(dLat);
+
+        if (absProg < st.avoidProg && absLat < st.avoidLat) {
+          hasThreat = true;
+          const roomLeft = other.currentLat + 0.82;
+          const roomRight = 0.82 - other.currentLat;
+          let escapeDir = car.lastEscapeDir;
+          if (escapeDir === 0) {
+            escapeDir = absLat > 0.06 ? Math.sign(dLat) : (roomLeft >= roomRight ? -1 : 1);
+            car.lastEscapeDir = escapeDir;
+          }
+          if (car.currentLat > 0.70 && escapeDir > 0) { escapeDir = -1; car.lastEscapeDir = -1; }
+          if (car.currentLat < -0.70 && escapeDir < 0) { escapeDir = 1; car.lastEscapeDir = 1; }
+          const closeness = 1 - (absLat / st.avoidLat);
+
+          const recklessDive = (!car.isPlayer && car.crashCooldown <= 0 && st.riskRate > 0.3 && Math.abs(smp.curve) > 0.38 && absProg < 0.0026 && Math.random() < st.riskRate * 0.02);
+          if (recklessDive) avoidPush -= escapeDir * 0.12;
+          else avoidPush += escapeDir * (0.28 + closeness * 0.44);
+
+          if (dProg > 0 && absProg < st.avoidProg * 0.85 && absLat < 0.28 && !recklessDive) {
+            const brakeAmt = clamp((1 - absProg / st.avoidProg) * st.brakeYield, 0, 0.40);
+            speedYield = Math.min(speedYield, 1 - brakeAmt);
+          }
+        }
+      }
+      if (!hasThreat) car.lastEscapeDir = 0;
+    }
+
+    if (speedYield < 1.0) {
+      car.speed *= Math.pow(speedYield, effDt * 3.2);
+      if (speedYield < 0.82) car.brake = true;
+    }
+    car.targetLane = clamp(desiredLane + avoidPush, -0.84, 0.84);
+    car.lane += (car.targetLane - car.lane) * Math.min(1, effDt * (2.8 + car.linePrecision * 2.0));
+    car.lane = clamp(car.lane, -0.86, 0.86);
+    car.currentLat += (car.lane - car.currentLat) * Math.min(1, effDt * 6.5);
+
+    car.progress += car.speed * effDt;
+
+    // Live flyby audio & alert when an NPC roars past on the main straight while player is pitting!
+    if (!car.isPlayer && pc.pitState === "PIT_STOP" && prevProg < pc.progress && car.progress >= pc.progress) {
+      RaceAudio.flyby();
+      game.lastPhaseResultText = `${car.team.code} FLIES PAST WHILE YOU PIT!`;
+      game.lastPhaseBannerTimer = 1.6;
+    }
+
+    if (!car.isPlayer && !game.passedFlags[car.team.id] && pc.progress > car.progress + 0.005) {
+      game.passedFlags[car.team.id] = true;
+    }
+
+    if (car.progress >= WORLD.TOTAL_LAPS) {
+      car.progress = WORLD.TOTAL_LAPS;
+      car.finished = true;
+      car.finishTime = game.raceClock;
+      game.finishOrder.push(car);
+    }
+  }
+
+  // Trigger Slow-Mo Back-Straight Surge Adjustment once per lap (Laps 1-5)
+  if (game.phase === "RACING" && pc.pitState === "ON_TRACK" && pc.crashState === "NONE" && !pc.finished) {
+    const pLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+    const pLp = normLp(pc.progress);
+    if (!game.apexDone[pLap] && pLp >= cir.apexLp && pLp < cir.apexLp + 0.03) {
+      game.apexDone[pLap] = true;
+      game.phase = "APEX_INPUT";
+      game.meterStep = 0; game.meterPos = 0; game.meterDir = 1; game.lastLockedPwr = 0;
+      game.apexInputTimer = 0;
+      game.simScale = 0.22;
+      RaceAudio.slowMoDrop();
+      setHudText("hudPhase", "phase", "BACK STR.");
+      document.getElementById("bottomMeterDock").classList.remove("hidden");
+      updateMeterUI();
+    }
+  }
+
+  // Safety auto-lock if player drifts past the live slow-mo back-straight window without finishing Tap 3
+  if (game.phase === "APEX_INPUT" && !pc.finished) {
+    const pLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+    const pLp = normLp(pc.progress);
+    const nearPitEntry = !pc.pitDone && pLap === pc.pitLap && pLp >= PIT_ZONE.ENTRY_LP - 0.015;
+    const pastApexWindow = pLp >= cir.apexLp + 0.095 || pc.progress >= WORLD.TOTAL_LAPS - 0.020;
+    if (nearPitEntry || pastApexWindow) {
+      document.getElementById("bottomMeterDock").classList.add("hidden");
+      applyPhaseTapResult(game.lastLockedPwr || 0.48, 0.30);
+    }
+  }
+
+  // Detect wheel-to-wheel collisions & trigger ragdoll wrecks
+  checkTrackCollisions();
+
+  game.camLateral += (pc.currentLat - game.camLateral) * Math.min(1, dt * 6.5);
+  const pSmp = getTrackSample(cir.key, pc.progress);
+  game.camCurve += (pSmp.curve - game.camCurve) * Math.min(1, dt * 4.5);
+  game.camBank += (pSmp.bank - game.camBank) * Math.min(1, dt * 4.0);
+
+  const curMph = Math.round((pc.speed / Math.max(0.01, pc.maxSpd)) * cir.topMph);
+  RaceAudio.setEngineRpm(curMph, !pc.finished && pc.crashState === "NONE" && game.phase !== "PIT_INPUT" && game.phase !== "PIT_SERVICE_HOLD");
+
+  setHudText("hudLap", "lap", `${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} / ${WORLD.TOTAL_LAPS}`);
+  setHudText("hudClock", "clock", fmtRaceTime(game.raceClock));
+  updateTopTimingTower(false);
+
+  if (pc.finished) finalizeRaceFinish();
+}
+
+function finalizeRaceFinish() {
+  const cir = CIRCUITS[game.trackIdx];
+  game.cars.forEach((c) => {
+    if (!c.finished) {
+      const rem = Math.max(0.01, WORLD.TOTAL_LAPS - c.progress);
+      c.finished = true;
+      c.finishTime = game.raceClock + rem / Math.max(0.03, c.maxSpd * 0.9);
+      game.finishOrder.push(c);
+    }
+  });
+  game.finishOrder.sort((a, b) => a.finishTime - b.finishTime);
+  RaceAudio.checkeredFlag();
+  RaceAudio.setEngineRpm(0, false);
+  document.getElementById("bottomMeterDock").classList.add("hidden");
+  document.getElementById("topHudWrapper").classList.add("hud-hidden");
+  game.phase = "END_GAME_CUTSCENE";
+  game.endStage = 1; game.endElapsed = 0; game.endLastChars = 0;
+  game.lastPhaseResultText = `CHECKERED FLAG AT ${cir.shortName}!`;
+}
+
+function advanceEndGameCutscene() {
+  RaceAudio.ensureStarted();
+  RaceAudio.tap(1);
+  if (game.endStage === 1) {
+    game.endStage = 2; game.endElapsed = 0; game.endLastChars = 0;
+  } else {
+    document.getElementById("setupModal").classList.add("open");
+    game.phase = "SETUP";
+    syncSetupUI();
+    UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() });
+  }
+}
+
+// ============================================================================
+// 10. TRUE OUTRUN PSEUDO-3D TRACK RENDERER, PIT LANE, SCENERY & RAGDOLLS
+// ============================================================================
+function drawGantryLights(g, cx, groundY, halfRoadW, scale, step) {
+  const legX = Math.max(24, halfRoadW * 1.12);
+  const legH = 165 * scale;
+  const barH = Math.max(8, 22 * scale);
+  const topY = groundY - legH;
+  const legW = Math.max(5, 18 * scale);
+
+  g.save();
+  // Vertical steel support towers strictly outside both kerbs
+  SNESPixel.bevelBox(g, cx - legX - legW * 0.5, topY + barH * 0.6, legW, legH, "#1f293b", "#64748b", "#090d16", "#090d16", 1.5);
+  SNESPixel.bevelBox(g, cx + legX - legW * 0.5, topY + barH * 0.6, legW, legH, "#1f293b", "#64748b", "#090d16", "#090d16", 1.5);
+
+  // Overhead truss beam
+  SNESPixel.bevelBox(g, cx - legX - legW * 0.6, topY, (legX + legW * 0.6) * 2, barH, "#334155", "#94a3b8", "#0f172a", "#090d16", 2);
+  if (scale > 0.35) {
+    g.fillStyle = "#ffd166";
+    g.font = `bold ${Math.max(5, Math.round(10 * scale))}px "Press Start 2P", monospace`;
+    g.textAlign = "center";
+    g.fillText("APEX '97 \u2022 GDBC SPORTS", cx, topY + barH * 0.72);
+  }
+
+  // 5-Red-Light Start Signal Pod (turns brief bright green flash on Lights Out!)
+  const podW = 192 * scale;
+  const podH = 38 * scale;
+  const podY = topY + barH + 2 * scale;
+  SNESPixel.bevelBox(g, cx - podW * 0.5, podY, podW, podH, "#090d16", "#334155", "#090d16", "#cbd5e1", Math.max(1, 1.5 * scale));
+  for (let i = 0; i < 5; i++) {
+    const lx = cx + (-72 + i * 36) * scale;
+    const ly = podY + podH * 0.5;
+    const lr = Math.max(2, 11 * scale);
+    const isRed = step >= 1 && step <= 5 && i < step;
+    const isGreenGo = step === 6;
+    const col = isGreenGo ? "#22c55e" : (isRed ? "#ff1e1e" : "#2b1215");
+    SNESPixel.pxEllipse(g, lx, ly, lr, lr, col, "#090d16", Math.max(1, scale));
+    if (isRed || isGreenGo) {
+      SNESPixel.pxEllipse(g, lx - lr * 0.25, ly - lr * 0.25, lr * 0.32, lr * 0.32, isGreenGo ? "#bbf7d0" : "#ffc9c9", null, 1);
+    }
+  }
+  g.restore();
+}
+
+function drawCrewFigure(g, x, y, sc, suitCol, helmetCol, lollipopState) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 2, 10, 3, "rgba(0,0,0,0.28)", null, 1.5);
+  SNESPixel.bevelBox(g, -7, -18, 6, 17, suitCol, "#fff", ol, ol, 1.2);
+  SNESPixel.bevelBox(g, 1, -18, 6, 17, suitCol, "#fff", ol, ol, 1.2);
+  SNESPixel.bevelBox(g, -9, -38, 18, 22, suitCol, "rgba(255,255,255,0.25)", "#090d16", ol, 1.5);
+  if (lollipopState === "HOLD" || lollipopState === "GO") {
+    SNESPixel.pxLine(g, 9, -34, 18, -54, suitCol, 5);
+    const signCol = lollipopState === "GO" ? "#22c55e" : "#ffd166";
+    SNESPixel.bevelBox(g, 8, -72, 24, 16, signCol, "#fff", ol, ol, 1.2);
+    g.fillStyle = "#090d16"; g.font = 'bold 5.5px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText(lollipopState === "GO" ? "GO" : "BRK", 20, -61);
+  }
+  SNESPixel.pxEllipse(g, 0, -45, 7, 7, helmetCol, ol, 1.2);
+  px(g, -4, -47, 8, 3, "#090d16");
+  g.restore();
+}
+
+function drawRoadsideProp(g, cir, smp, side, x, y, sc, segIdx) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  if (cir.key === "sunvalley") {
+    // Tall glowing neon streetlamp
+    px(g, -3, -94, 6, 94, "#475569");
+    const armDir = -side;
+    px(g, armDir > 0 ? 0 : -24, -94, 24, 5, "#64748b");
+    SNESPixel.pxEllipse(g, armDir * 22, -88, 9, 5, "#fde047", null, 1.5);
+    SNESPixel.pxEllipse(g, armDir * 22, -84, 18, 12, "rgba(253,224,71,0.14)", null, 2);
+  } else if (cir.key === "harbourbay") {
+    // Coastal Cypress / Pine tree
+    px(g, -5, -24, 10, 24, "#5c3d2e");
+    drawPoly(g, [[-26, -20], [0, -78], [26, -20]], segIdx % 2 === 0 ? "#1f5f3c" : "#277049", ol, 1.5);
+    drawPoly(g, [[-20, -46], [0, -96], [20, -46]], "#2f855a", ol, 1.5);
+  } else if (cir.key === "appalachian") {
+    // Trackside speed flag pole / spectator tower banner
+    px(g, -2, -72, 4, 72, "#94a3b8");
+    const fCol = segIdx % 2 === 0 ? "#e11d48" : "#ffd166";
+    SNESPixel.bevelBox(g, side > 0 ? -24 : 2, -70, 22, 13, fCol, "#fff", ol, ol, 1);
+  } else {
+    // Saint Lawrence leafy park tree + red/white race boards
+    px(g, -5, -28, 10, 28, "#5a3a22");
+    SNESPixel.pxEllipse(g, 0, -48, 24, 22, "#2f7d3a", ol, 2);
+    SNESPixel.pxEllipse(g, -8, -56, 12, 10, "#43a047", null, 2);
+  }
+  g.restore();
+}
+
+function drawChevronBoard(g, x, y, sc, dirRight) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  px(g, -2, -16, 4, 16, "#475569");
+  SNESPixel.bevelBox(g, -18, -42, 36, 26, "#111827", "#334155", "#090d16", ol, 1.5);
+  const s = dirRight ? 1 : -1;
+  drawPoly(g, [[-8 * s, -38], [6 * s, -29], [-8 * s, -20], [-2 * s, -29]], "#ffd166", null, 0);
+  g.restore();
+}
+
+function drawOverheadBridge(g, cir, cx, groundY, halfRoadW, scale) {
+  const legX = Math.max(24, halfRoadW * 1.15);
+  const legH = 148 * scale;
+  const barH = Math.max(10, 32 * scale);
+  const topY = groundY - legH;
+  const legW = Math.max(5, 16 * scale);
+  g.save();
+  px(g, cx - legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
+  px(g, cx + legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
+  SNESPixel.bevelBox(g, cx - legX - legW, topY, (legX + legW) * 2, barH, "#991b1b", "#ffd166", "#450a0a", "#090d16", 2);
+  if (scale > 0.25) {
+    g.fillStyle = "#ffffff";
+    g.font = `bold ${Math.max(5, Math.round(11 * scale))}px "Press Start 2P", monospace`;
+    g.textAlign = "center";
+    g.fillText("KODIAK'S EST. 1954", cx, topY + barH * 0.68);
+  }
+  g.restore();
+}
+
+function drawRagdoll(g, rg) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(rg.x), Math.round(rg.y));
+  g.rotate(rg.ang);
+  SNESPixel.pxLine(g, -6, 6, -12, 22, ol, 7);
+  SNESPixel.pxLine(g, -6, 6, -12, 22, rg.suitCol, 4);
+  SNESPixel.pxLine(g, 6, 6, 12, 22, ol, 7);
+  SNESPixel.pxLine(g, 6, 6, 12, 22, rg.suitCol, 4);
+  SNESPixel.pxLine(g, -8, -8, -22, -16, ol, 7);
+  SNESPixel.pxLine(g, -8, -8, -22, -16, rg.suitCol, 4);
+  SNESPixel.pxLine(g, 8, -8, 22, -16, ol, 7);
+  SNESPixel.pxLine(g, 8, -8, 22, -16, rg.suitCol, 4);
+  SNESPixel.bevelBox(g, -9, -12, 18, 20, rg.suitCol, "#fff", ol, ol, 1.5);
+  SNESPixel.pxEllipse(g, 0, -20, 9, 9, rg.helmetCol, ol, 1.5);
+  px(g, -5, -22, 10, 4, "#090d16");
+  g.restore();
+}
+
+function drawWreckCarChassis(g, team, x, y, sc, roll) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  g.rotate(roll);
+  SNESPixel.bevelBox(g, -22, -4, 44, 9, "#111827", "#334155", "#090d16", ol, 1.5);
+  SNESPixel.bevelBox(g, -20, -14, 40, 13, team.primary, "rgba(255,255,255,0.28)", "rgba(0,0,0,0.3)", ol, 1.5);
+  if (team.key === "macarthurs") {
+    px(g, -20, -14, 11, 13, "#FF1E00"); px(g, 9, -14, 11, 13, "#FF1E00");
+  } else if (team.key === "bernhardt") {
+    px(g, -20, -9, 40, 4, "#FFD100");
+  } else if (team.key === "meade") {
+    px(g, -20, -10, 40, 4, "#FFD100"); px(g, -20, -6, 40, 3, "#00843D");
+  }
+  px(g, -6, -15, 12, 7, "#090d16");
+  drawPoly(g, [[-7, -14], [-4, -26], [4, -26], [7, -14]], team.primary, ol, 1.5);
+  SNESPixel.bevelBox(g, -23, -24, 46, 7, team.wingCol, team.secondary, ol, ol, 1.2);
+  g.restore();
+}
+
+function drawWreckDriverRagdoll(g, team, x, y, sc, ang, flailPhase) {
+  const ol = "#090d16";
+  const w1 = Math.sin(flailPhase) * 11, w2 = Math.cos(flailPhase * 1.25) * 11;
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  g.rotate(ang);
+  SNESPixel.pxLine(g, -5, 6, -11 + w1 * 0.4, 22, ol, 7);
+  SNESPixel.pxLine(g, -5, 6, -11 + w1 * 0.4, 22, team.crewSuit, 4);
+  SNESPixel.pxLine(g, 5, 6, 11 - w1 * 0.4, 22, ol, 7);
+  SNESPixel.pxLine(g, 5, 6, 11 - w1 * 0.4, 22, team.crewSuit, 4);
+  SNESPixel.pxLine(g, -8, -8, -20, -14 + w2, ol, 7);
+  SNESPixel.pxLine(g, -8, -8, -20, -14 + w2, team.crewSuit, 4);
+  SNESPixel.pxLine(g, 8, -8, 20, -14 - w2, ol, 7);
+  SNESPixel.pxLine(g, 8, -8, 20, -14 - w2, team.crewSuit, 4);
+  SNESPixel.bevelBox(g, -9, -12, 18, 20, team.crewSuit, "rgba(255,255,255,0.28)", "rgba(0,0,0,0.3)", ol, 1.8);
+  px(g, -9, -4, 18, 3, team.secondary);
+  SNESPixel.pxEllipse(g, 0, -18, 6, 6, "#f8fafc", ol, 1.2);
+  px(g, -3, -20, 6, 3, "#e0ac69");
+  g.restore();
+}
+
+function drawCarWreck(g, wk, projectPoint) {
+  const toScreen = (piece) => {
+    const pt = projectPoint(wk.prog + piece.lz / WORLD.LAP_UNITS, piece.lx);
+    if (!pt || pt.scale < 0.10 || pt.scale > 2.6) return null;
+    return pt;
+  };
+
+  for (let i = 0; i < wk.shards.length; i++) {
+    const sh = wk.shards[i];
+    const pt = toScreen(sh);
+    if (!pt) continue;
+    g.save();
+    g.translate(Math.round(pt.sx), Math.round(pt.sy - sh.lh * pt.scale));
+    g.scale(pt.scale, pt.scale);
+    g.rotate(sh.ang);
+    SNESPixel.bevelBox(g, -sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h, sh.col, "#ffffff", "#090d16", "#090d16", 1);
+    g.restore();
+  }
+
+  for (let i = 0; i < wk.wheels.length; i++) {
+    const wh = wk.wheels[i];
+    const pt = toScreen(wh);
+    if (!pt) continue;
+    SNESPixel.pxEllipse(g, pt.sx, pt.sy + 2, 10 * pt.scale, 3 * pt.scale, "rgba(0,0,0,0.28)", null, 1.5);
+    g.save();
+    g.translate(Math.round(pt.sx), Math.round(pt.sy - wh.lh * pt.scale));
+    g.scale(pt.scale, pt.scale);
+    g.rotate(wh.ang);
+    SNESPixel.pxEllipse(g, 0, 0, 10, 10, "#161920", "#090d16", 1.5);
+    SNESPixel.pxEllipse(g, 0, 0, 5, 5, "#94a3b8", "#090d16", 1);
+    px(g, -1, -4, 2, 3, "#090d16");
+    g.restore();
+  }
+
+  const cpt = toScreen(wk.chassis);
+  if (cpt) {
+    const shShrink = clamp(1 - wk.chassis.lh / 240, 0.35, 1);
+    SNESPixel.pxEllipse(g, cpt.sx, cpt.sy + 4, 34 * cpt.scale * shShrink, 6 * cpt.scale * shShrink, "rgba(0,0,0,0.34)", null, 2);
+    drawWreckCarChassis(g, wk.team, cpt.sx, cpt.sy - wk.chassis.lh * cpt.scale, cpt.scale * 1.9, wk.chassis.roll);
+  }
+
+  const dpt = toScreen(wk.driver);
+  if (dpt) {
+    SNESPixel.pxEllipse(g, dpt.sx, dpt.sy + 3, 14 * dpt.scale, 4 * dpt.scale, "rgba(0,0,0,0.28)", null, 1.5);
+    drawWreckDriverRagdoll(g, wk.team, dpt.sx, dpt.sy - wk.driver.lh * dpt.scale, dpt.scale * 1.35, wk.driver.ang, wk.driver.flailPhase);
+  }
+
+  const hpt = toScreen(wk.helmet);
+  if (hpt) {
+    SNESPixel.pxEllipse(g, hpt.sx, hpt.sy + 2, 9 * hpt.scale, 3 * hpt.scale, "rgba(0,0,0,0.26)", null, 1.5);
+    g.save();
+    g.translate(Math.round(hpt.sx), Math.round(hpt.sy - wk.helmet.lh * hpt.scale));
+    g.scale(hpt.scale * 1.35, hpt.scale * 1.35);
+    g.rotate(wk.helmet.ang);
+    SNESPixel.pxEllipse(g, 0, 0, 9, 8.5, wk.team.helmetMain, "#090d16", 1.2);
+    px(g, -6, -3, 12, 3, wk.team.helmetStripe);
+    px(g, -4, 0, 9, 4, "#090d16");
+    g.restore();
+  }
+}
+
+function drawRoadsideMascotFlag(g, cir, x, y, sc, nowSec) {
+  const ol = "#090d16";
+  const wave = Math.round(Math.sin(nowSec * 9) * 4);
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  if (cir.key === "saintlawrence") {
+    px(g, 14, -56, 3, 44, "#e2e8f0");
+    SNESPixel.bevelBox(g, 17, -56 + wave * 0.4, 22, 14, "#dc2626", "#ffd166", ol, ol, 1);
+    SNESPixel.bevelBox(g, -10, -28, 20, 24, "#9E1B32", "#F3E9D2", ol, ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#9E1B32", ol, 1.2);
+    px(g, -9, -43, 18, 5, "#0F1E36");
+  } else if (cir.key === "harbourbay") {
+    drawPoly(g, [[-12, -24], [-22, -32], [-10, -14]], "#94a3b8", ol, 1.2);
+    SNESPixel.bevelBox(g, -10, -28, 20, 24, "#006341", "#EFB21E", ol, ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#6B4423", ol, 1.2);
+    SNESPixel.bevelBox(g, 10, -28, 12, 14, "#EFB21E", "#fff", ol, ol, 1.2);
+  } else if (cir.key === "appalachian") {
+    SNESPixel.bevelBox(g, -10, -28, 20, 24, "#1d4ed8", "#ffd166", ol, ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#7C4D25", ol, 1.2);
+    px(g, 12, -36, 4, 14, "#d97706");
+  } else {
+    SNESPixel.bevelBox(g, -10, -28, 20, 24, "#7e22ce", "#facc15", ol, ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#fde047", ol, 1.2);
+  }
+  g.restore();
+}
+
+function drawPseudo3DRaceView(g, nowSec) {
+  const cir = CIRCUITS[game.trackIdx];
+  const pc = game.playerCar;
+  const HORIZON_Y = WORLD.HORIZON_Y;
+  const PLAYER_Y = WORLD.PLAYER_Y;
+  const CAM_HEIGHT = WORLD.CAM_HEIGHT;
+  const CAM_BEHIND = WORLD.CAM_BEHIND;
+  const CAM_DEPTH = CAM_BEHIND;
+  const ROAD_HALF_W = WORLD.ROAD_HALF_W;
+  const SEG_LEN = WORLD.SEG_LEN;
+  const SEGS_PER_LAP = WORLD.SEGS_PER_LAP;
+  const DRAW_SEGS = WORLD.DRAW_SEGS;
+
+  // Widen fill bounds so banked oval horizon roll never leaves corner gaps
+  g.save();
+  if (Math.abs(game.camBank) > 0.002) {
+    g.translate(WORLD.W * 0.5, WORLD.H * 0.5);
+    g.rotate(game.camBank);
+    g.translate(-WORLD.W * 0.5, -WORLD.H * 0.5);
+  }
+
+  // 1. Sky backdrop & unique circuit horizon landmarks
+  px(g, -260, -180, WORLD.W + 520, HORIZON_Y + 210, cir.skyTop);
+  SNESPixel.ditherBand(g, -260, 80, WORLD.W + 520, 120, cir.skyBot, 4, 1);
+  px(g, -260, 196, WORLD.W + 520, HORIZON_Y - 170, cir.skyBot);
+
+  const parallax = (game.camCurve * 160 + pc.progress * 900) % WORLD.W;
+  if (cir.key === "sunvalley") {
+    for (let sx = 0; sx < 4; sx++) {
+      const bx = 180 + sx * 300;
+      const sway = Math.sin(nowSec * 1.4 + sx * 1.7) * 90;
+      drawPoly(g, [[bx - 12, HORIZON_Y], [bx + 12, HORIZON_Y], [bx + sway + 64, -40], [bx + sway - 64, -40]], "rgba(255,232,160,0.08)", null, 0);
+    }
+    for (let i = -2; i < 14; i++) {
+      const bx = i * 130 - (parallax * 0.25) % 130;
+      const bh = 68 + ((Math.abs(i) * 37) & 63);
+      px(g, bx, HORIZON_Y - bh, 86, bh + 16, "#150e2b");
+      px(g, bx + 8, HORIZON_Y - bh + 12, 70, 6, Math.abs(i) % 2 === 0 ? "#ec4899" : "#22d3ee");
+      for (let wy = HORIZON_Y - bh + 28; wy < HORIZON_Y - 8; wy += 16) {
+        px(g, bx + 12, wy, 10, 6, "#fde047");
+        px(g, bx + 36, wy, 10, 6, "#38bdf8");
+        px(g, bx + 60, wy, 10, 6, "#f472b6");
+      }
+    }
+  } else if (cir.key === "harbourbay") {
+    for (let i = -2; i < 10; i++) {
+      const hx = i * 240 - (parallax * 0.2) % 240;
+      drawPoly(g, [[hx, HORIZON_Y + 8], [hx + 120, HORIZON_Y - 78 - ((Math.abs(i) * 19) & 31)], [hx + 240, HORIZON_Y + 8]], "#857348", null, 0);
+    }
+  } else if (cir.key === "appalachian") {
+    px(g, -240, HORIZON_Y - 46, WORLD.W + 480, 52, "#cbd5e1");
+    for (let gx = -220; gx < WORLD.W + 240; gx += 42) px(g, gx, HORIZON_Y - 44, 4, 48, "#64748b");
+    const pagX = 960 - (parallax * 0.12) % 280;
+    SNESPixel.bevelBox(g, pagX, HORIZON_Y - 122, 46, 122, "#f8fafc", "#fff", "#94a3b8", "#090d16", 2);
+    for (let py = HORIZON_Y - 114; py < HORIZON_Y - 18; py += 14) px(g, pagX + 8, py, 30, 6, "#0f172a");
+  } else {
+    for (let i = -2; i < 12; i++) {
+      const bx = i * 160 - (parallax * 0.2) % 160;
+      const bh = 42 + ((Math.abs(i) * 29) & 31);
+      px(g, bx, HORIZON_Y - bh, 72, bh + 6, "#475569");
+    }
+    px(g, -260, HORIZON_Y - 14, WORLD.W + 520, 20, "#38bdf8");
+  }
+
+  // Base ground plane under horizon
+  px(g, -260, HORIZON_Y, WORLD.W + 520, WORLD.H - HORIZON_Y + 180, cir.grassB);
+
+  // 2. TRUE OUTRUN NEAR-TO-FAR SEGMENT PROJECTION
+  const camProg = pc.progress - (CAM_BEHIND / WORLD.LAP_UNITS) - game.crashCamPullback;
+  const baseSegFloat = camProg * SEGS_PER_LAP;
+  const baseSegIdx = Math.floor(baseSegFloat);
+  const frac = baseSegFloat - baseSegIdx;
+  const camSmp = getTrackSample(cir.key, camProg);
+  const playerElev = getTrackSample(cir.key, pc.progress).elev;
+  const camElev = camSmp.elev + (playerElev - camSmp.elev) * 0.30;
+
+  const segs = new Array(DRAW_SEGS + 1);
+  let xOff = 0;
+  let dx = 0;
+
+  for (let n = 0; n <= DRAW_SEGS; n++) {
+    const segIdx = baseSegIdx + n;
+    const segProg = segIdx / SEGS_PER_LAP;
+    const d = Math.max(8, (n - frac) * SEG_LEN);
+    const smp = getTrackSample(cir.key, segProg);
+    const z = CAM_DEPTH / d;
+
+    segs[n] = {
+      n, segIdx, segProg, lp: smp.lp, smp, d, z,
+      rawX: xOff,
+      rawElev: smp.elev,
+      sxCenter: 0,
+      sy: 0,
+      halfW: ROAD_HALF_W * z,
+      clipY: WORLD.H + 180
+    };
+
+    // Integrate curvature moving AWAY from camera (never whips road beneath player car!)
+    dx += smp.curve * 1.05;
+    xOff += dx;
+  }
+
+  // Anchor horizontal curve shift exactly at the player car's plane so the player stays glued to their lane!
+  const pFloat = (pc.progress - camProg) * SEGS_PER_LAP + frac;
+  const pI0 = clamp(Math.floor(pFloat), 0, DRAW_SEGS - 1);
+  const pU = clamp(pFloat - pI0, 0, 1);
+  const xOffAtPlayer = segs[pI0].rawX + (segs[pI0 + 1].rawX - segs[pI0].rawX) * pU;
+
+  // Apply final screen projection & compute true NEAR-TO-FAR horizon crest occlusion
+  let maxY = WORLD.H + 180;
+  for (let n = 0; n <= DRAW_SEGS; n++) {
+    const sg = segs[n];
+    sg.sxCenter = WORLD.W * 0.5 + ((sg.rawX - xOffAtPlayer) - game.camLateral * ROAD_HALF_W) * sg.z;
+    sg.sy = HORIZON_Y + (CAM_HEIGHT - (sg.rawElev - camElev)) * sg.z;
+    sg.clipY = maxY;
+    if (sg.d >= 18 && sg.sy < maxY) {
+      maxY = sg.sy;
+    }
+  }
+
+  // Projection helper placing ANY track object accurately on the road/hill surface
+  const projectPoint = (objProg, lat) => {
+    const distAhead = (objProg - camProg) * WORLD.LAP_UNITS;
+    if (distAhead < 14 || distAhead > DRAW_SEGS * SEG_LEN - 4) return null;
+    const fIdx = distAhead / SEG_LEN + frac;
+    const i0 = Math.floor(fIdx);
+    if (i0 < 0 || i0 >= DRAW_SEGS) return null;
+    const u = fIdx - i0;
+    const a = segs[i0], b = segs[i0 + 1];
+    const sy = a.sy + (b.sy - a.sy) * u;
+    const clipY = a.clipY + (b.clipY - a.clipY) * u;
+    if (sy > clipY + 6) return null;
+    const sxCenter = a.sxCenter + (b.sxCenter - a.sxCenter) * u;
+    const halfW = a.halfW + (b.halfW - a.halfW) * u;
+    const z = a.z + (b.z - a.z) * u;
+    return { sx: sxCenter + lat * halfW, sxCenter, sy, halfW, scale: z, z };
+  };
+
+  // 3. FAR-TO-NEAR road trapezoid raster pass + synchronized roadside props & cars
+  const curLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+  const pitBoxProg = Math.round(pc.progress - pc.pitBoxLp) + pc.pitBoxLp;
+
+  // Group upright cars and active wrecks into closest segment buckets so occlusion is exact!
+  const carBuckets = new Map();
+  for (let i = 0; i < game.cars.length; i++) {
+    const car = game.cars[i];
+    if (car.isPlayer || car.crashState === "CRASHED") continue;
+    const distAhead = (car.progress - camProg) * WORLD.LAP_UNITS;
+    if (distAhead < 14 || distAhead > DRAW_SEGS * SEG_LEN - 8) continue;
+    const bucket = clamp(Math.round(distAhead / SEG_LEN + frac), 1, DRAW_SEGS);
+    if (!carBuckets.has(bucket)) carBuckets.set(bucket, []);
+    carBuckets.get(bucket).push(car);
+  }
+
+  for (let n = DRAW_SEGS; n >= 1; n--) {
+    const far = segs[n];
+    const near = segs[n - 1];
+    if (near.d < 10) continue;
+
+    // Skip segments strictly hidden behind a closer hill/Corkscrew crest
+    if (far.sy >= near.clipY + 2 && near.sy >= near.clipY + 2) continue;
+
+    const y1 = Math.min(near.sy, near.clipY);
+    const y2 = far.sy;
+    if (y2 >= y1) continue;
+
+    const segBand = ((far.segIdx % 2) + 2) % 2;
+    const longBand = ((Math.floor(far.segIdx / 2) % 2) + 2) % 2;
+    const smp = far.smp;
+
+    // Ground grass / desert / sand band
+    px(g, -260, y2, WORLD.W + 520, y1 - y2 + 1.5, longBand === 0 ? cir.grassA : cir.grassB);
+
+    // Track left/right edges at near (1) and far (2)
+    const cx1 = near.sxCenter, cx2 = far.sxCenter;
+    const hw1 = near.halfW, hw2 = far.halfW;
+    const kw1 = hw1 * 0.10, kw2 = hw2 * 0.10;
+
+    // Outer concrete retaining wall / Wall of Champions / night street wall
+    if (cir.isNight || smp.isWallOfChamps || cir.key === "appalachian") {
+      const wCol = smp.isWallOfChamps ? (segBand === 0 ? "#ffffff" : "#f59e0b") : cir.wallCol;
+      const wh1 = hw1 * 0.13, wh2 = hw2 * 0.13;
+      const wallL1 = cx1 - hw1 - kw1 - hw1 * 0.08, wallL2 = cx2 - hw2 - kw2 - hw2 * 0.08;
+      drawQuad(g, wallL1, y1 - wh1, wallL1 + hw1 * 0.07, y1 - wh1, wallL2 + hw2 * 0.07, y2 - wh2, wallL2, y2 - wh2, wCol);
+      drawQuad(g, wallL1, y1, wallL1 + hw1 * 0.07, y1, wallL2 + hw2 * 0.07, y2, wallL2, y2, "#64748b");
+      if (!hasPitLane(smp.lp)) {
+        const wallR1 = cx1 + hw1 + kw1 + hw1 * 0.01, wallR2 = cx2 + hw2 + kw2 + hw2 * 0.01;
+        drawQuad(g, wallR1, y1 - wh1, wallR1 + hw1 * 0.07, y1 - wh1, wallR2 + hw2 * 0.07, y2 - wh2, wallR2, y2 - wh2, wCol);
+        drawQuad(g, wallR1, y1, wallR1 + hw1 * 0.07, y1, wallR2 + hw2 * 0.07, y2, wallR2, y2, "#64748b");
+      }
+    }
+
+    // Mapped Right-Hand Pit Lane beside start/finish window (with open entry & exit aprons!)
+    if (hasPitLane(smp.lp)) {
+      const pitIn1 = cx1 + hw1 * 1.07, pitIn2 = cx2 + hw2 * 1.07;
+      const pitOut1 = cx1 + hw1 * 1.80, pitOut2 = cx2 + hw2 * 1.80;
+      drawQuad(g, pitIn1, y1, pitOut1, y1, pitOut2, y2, pitIn2, y2, segBand === 0 ? "#242933" : "#1e232c");
+
+      // Red/white 50 MPH limiter stripe along pit lane
+      if (segBand === 0) {
+        drawQuad(g, pitIn1 + hw1 * 0.06, y1, pitIn1 + hw1 * 0.14, y1, pitIn2 + hw2 * 0.14, y2, pitIn2 + hw2 * 0.06, y2, "#facc15");
+      }
+
+      // Painted team pit box stall markers for all 4 staggered constructor stalls
+      for (let stIdx = 0; stIdx < game.cars.length; stIdx++) {
+        const stCar = game.cars[stIdx];
+        if (Math.abs(smp.lp - stCar.pitBoxLp) <= 0.0032) {
+          drawQuad(g, cx1 + hw1 * 1.15, y1, cx1 + hw1 * 1.66, y1, cx2 + hw2 * 1.66, y2, cx2 + hw2 * 1.15, y2, stCar.team.primary);
+          if (stCar.isPlayer && segBand === 0) {
+            drawQuad(g, cx1 + hw1 * 1.12, y1, cx1 + hw1 * 1.16, y1, cx2 + hw2 * 1.16, y2, cx2 + hw2 * 1.12, y2, "#ffd166");
+          }
+          break;
+        }
+      }
+
+      // Concrete Pit Wall ONLY between WALL_START_LP and WALL_END_LP (leaving open entry/exit!)
+      if (hasPitWall(smp.lp)) {
+        const pwCol = longBand === 0 ? "#e2e8f0" : "#94a3b8";
+        drawQuad(g, cx1 + hw1 * 1.00, y1, cx1 + hw1 * 1.08, y1, cx2 + hw2 * 1.08, y2, cx2 + hw2 * 1.00, y2, pwCol);
+      } else {
+        // Painted yellow entry/exit chevron tarmac apron
+        if (segBand === 0) {
+          drawQuad(g, cx1 + hw1 * 0.98, y1, cx1 + hw1 * 1.08, y1, cx2 + hw2 * 1.08, y2, cx2 + hw2 * 0.98, y2, "#ffd166");
+        }
+      }
+    }
+
+    // Left & Right rumble kerbs
+    const kerbCol = longBand === 0 ? cir.rumbleA : cir.rumbleB;
+    drawQuad(g, cx1 - hw1 - kw1, y1, cx1 - hw1, y1, cx2 - hw2, y2, cx2 - hw2 - kw2, y2, kerbCol);
+    drawQuad(g, cx1 + hw1, y1, cx1 + hw1 + kw1, y1, cx2 + hw2 + kw2, y2, cx2 + hw2, y2, kerbCol);
+
+    // Asphalt racing surface
+    drawQuad(g, cx1 - hw1, y1, cx1 + hw1, y1, cx2 + hw2, y2, cx2 - hw2, y2, segBand === 0 ? cir.asphaltA : cir.asphaltB);
+
+    // Subtle track shoulder white lines
+    const edgeW1 = Math.max(1.5, hw1 * 0.02), edgeW2 = Math.max(1, hw2 * 0.02);
+    drawQuad(g, cx1 - hw1, y1, cx1 - hw1 + edgeW1, y1, cx2 - hw2 + edgeW2, y2, cx2 - hw2, y2, "rgba(248,250,252,0.75)");
+    drawQuad(g, cx1 + hw1 - edgeW1, y1, cx1 + hw1, y1, cx2 + hw2, y2, cx2 + hw2 - edgeW2, y2, "rgba(248,250,252,0.75)");
+
+    // Dashed centerline / ideal racing groove (glows mint approaching Apex Zoom!)
+    const nearLineX = cx1 + near.smp.idealLane * hw1;
+    const farLineX = cx2 + smp.idealLane * hw2;
+    const lw1 = Math.max(2, hw1 * 0.036), lw2 = Math.max(1.5, hw2 * 0.036);
+    const apexHighlight = Math.abs(smp.lp - cir.apexLp) < 0.06;
+    if (apexHighlight || longBand === 0) {
+      drawQuad(
+        g, nearLineX - lw1, y1, nearLineX + lw1, y1, farLineX + lw2, y2, farLineX - lw2, y2,
+        apexHighlight ? "rgba(92,230,184,0.52)" : "rgba(255,209,102,0.22)"
+      );
+    }
+
+    // Crisp Checkered Start/Finish Line (or authentic Yard of Bricks on Appalachian Speedway!)
+    const dStart = smp.lp > 0.5 ? smp.lp - 1 : smp.lp;
+    if (Math.abs(dStart) <= 0.0018) {
+      const cols = cir.key === "appalachian" ? 16 : 12;
+      const rowIdx = Math.floor(((dStart + 0.0018) / 0.0036) * 3);
+      for (let c = 0; c < cols; c++) {
+        const u0 = -1 + (c / cols) * 2;
+        const u1 = -1 + ((c + 1) / cols) * 2;
+        let sqCol;
+        if (cir.key === "appalachian") {
+          const bOff = (c + rowIdx * 2) % 3;
+          sqCol = bOff === 0 ? "#9b2226" : (bOff === 1 ? "#b8501c" : "#7f1d1d");
+        } else {
+          sqCol = ((c + rowIdx) & 1) === 0 ? "#ffffff" : "#111111";
+        }
+        drawQuad(g, cx1 + u0 * hw1, y1, cx1 + u1 * hw1, y1, cx2 + u1 * hw2, y2, cx2 + u0 * hw2, y2, sqCol);
+      }
+    }
+
+    // Trackside corner chevrons, trees, streetlights & pit garage backdrops
+    if (far.z > 0.08 && far.z < 1.35) {
+      if (Math.abs(smp.curve) > 0.45 && (far.segIdx % 5 === 0)) {
+        const outSide = smp.curve > 0 ? -1 : 1;
+        drawChevronBoard(g, cx2 + outSide * (hw2 * 1.24), y2, far.z * 1.45, smp.curve > 0);
+      } else if (far.segIdx % 9 === 0) {
+        if (!hasPitLane(smp.lp)) {
+          drawRoadsideProp(g, cir, smp, 1, cx2 + hw2 * 1.48, y2, far.z * 1.65, far.segIdx);
+        }
+        drawRoadsideProp(g, cir, smp, -1, cx2 - hw2 * 1.48, y2, far.z * 1.65, far.segIdx);
+      }
+      // Pit Garage canopy stalls behind pit lane
+      if (hasPitWall(smp.lp) && (far.segIdx % 4 === 0)) {
+        const gpX = cx2 + hw2 * 1.98;
+        const gw = Math.max(8, 120 * far.z);
+        const gh = Math.max(6, 72 * far.z);
+        SNESPixel.bevelBox(g, gpX, y2 - gh, gw, gh, "#1e293b", "#64748b", "#090d16", "#090d16", Math.max(1, far.z * 1.5));
+        px(g, gpX, y2 - gh, gw, Math.max(2, 14 * far.z), pc.team.primary);
+      }
+    }
+
+    // Overhead sponsor bridge (Kodiak's Bridge on Saint Lawrence GP!)
+    if (cir.key === "saintlawrence" && (Math.abs(smp.lp - 0.44) < 0.0007 || Math.abs(smp.lp - 0.71) < 0.0007)) {
+      drawOverheadBridge(g, cir, cx2, y2, hw2, far.z);
+    }
+
+    // Render any rival cars sitting cleanly in this depth slice
+    const sliceCars = carBuckets.get(n);
+    if (sliceCars) {
+      for (let ci = 0; ci < sliceCars.length; ci++) {
+        const car = sliceCars[ci];
+        const pt = projectPoint(car.progress, car.currentLat);
+        if (!pt || pt.scale < 0.12 || pt.scale > 2.3) continue;
+        const isBlinking = car.ghostTimer > 0 && Math.floor(nowSec * 14) % 2 === 0;
+        if (isBlinking) g.globalAlpha = 0.45;
+        drawF1CarRear(g, car.team, pt.sx, pt.sy, pt.scale * 2.02, game.camCurve * 0.5, car.brake, car.smoke, car.exhaust, car.team.code, false, cir.isNight);
+        if (isBlinking) g.globalAlpha = 1;
+      }
+    }
+  }
+
+  // 4. Painted white U-shaped Starting Grid Slot Boxes (strictly BEHIND progress = 0.0!)
+  if (pc.progress < 0.05 || pc.progress > WORLD.TOTAL_LAPS - 0.06) {
+    const baseLap = pc.progress > WORLD.TOTAL_LAPS - 0.08 ? WORLD.TOTAL_LAPS : 0;
+    for (let gi = 0; gi < START_GRID.length; gi++) {
+      const sl = START_GRID[gi];
+      const frontP = baseLap + sl.prog + 0.0009;
+      const backP = baseLap + sl.prog - 0.0006;
+      const pFL = projectPoint(frontP, sl.lane - 0.24);
+      const pFR = projectPoint(frontP, sl.lane + 0.24);
+      const pBL = projectPoint(backP, sl.lane - 0.24);
+      const pBR = projectPoint(backP, sl.lane + 0.24);
+      if (pFL && pFR) {
+        const lw = Math.max(2, Math.round(5 * pFL.scale));
+        g.save();
+        g.strokeStyle = "#f8fafc";
+        g.lineWidth = lw;
+        g.lineCap = "square";
+        g.beginPath();
+        g.moveTo(pFL.sx, pFL.sy);
+        g.lineTo(pFR.sx, pFR.sy);
+        g.stroke();
+        if (pBL) { g.beginPath(); g.moveTo(pFL.sx, pFL.sy); g.lineTo(pBL.sx, pBL.sy); g.stroke(); }
+        if (pBR) { g.beginPath(); g.moveTo(pFR.sx, pFR.sy); g.lineTo(pBR.sx, pBR.sy); g.stroke(); }
+        g.restore();
+      }
+    }
+  }
+
+  // 5. Pit crew figures & lollipop sign man at the nearest lap's pit box
+  const crewPt = projectPoint(pitBoxProg, 1.40);
+  if (crewPt && crewPt.scale > 0.16 && crewPt.scale < 2.2) {
+    const cs = crewPt.scale * 1.45;
+    const lpState = game.phase === "PIT_INPUT" || game.phase === "PIT_SERVICE_HOLD" ? "HOLD" : (pc.pitState === "PIT_EXIT" ? "GO" : "IDLE");
+    drawCrewFigure(g, crewPt.sx - 50 * cs, crewPt.sy, cs, pc.team.crewSuit, "#ffffff", "IDLE");
+    drawCrewFigure(g, crewPt.sx + 50 * cs, crewPt.sy, cs, pc.team.crewSuit, "#ffffff", "IDLE");
+    drawCrewFigure(g, crewPt.sx, crewPt.sy - 26 * cs, cs, "#111827", "#ffd166", lpState);
+  }
+
+  // Trackside waving mascot
+  const mascotPt = projectPoint(Math.floor(Math.max(0, pc.progress)) + 0.04, -1.26);
+  if (mascotPt && mascotPt.scale > 0.18 && mascotPt.scale < 2.0) {
+    drawRoadsideMascotFlag(g, cir, mascotPt.sx, mascotPt.sy, mascotPt.scale * 1.5, nowSec);
+  }
+
+  // 5-Red-Light Start/Finish Gantry (anchored strictly outside both kerbs!)
+  const nearLapInt = Math.max(0, Math.round(pc.progress));
+  const gantryPt = projectPoint(nearLapInt, 0);
+  if (gantryPt && gantryPt.scale > 0.12 && gantryPt.scale < 2.2) {
+    const gStep = nearLapInt === 0 ? game.gantryStep : 0;
+    drawGantryLights(g, gantryPt.sxCenter, gantryPt.sy, gantryPt.halfW, gantryPt.scale * 1.45, gStep);
+  }
+
+  // 6. Player car sprite (always seated solidly on its asphalt lane at PLAYER_Y!)
+  if (pc.crashState !== "CRASHED") {
+    const pPt = projectPoint(pc.progress, pc.currentLat);
+    const drawY = pPt ? pPt.sy : PLAYER_Y;
+    const drawX = pPt ? pPt.sx : WORLD.W * 0.5;
+    const steerVis = clamp(game.camCurve * 0.68 + (pc.targetLane - pc.lane) * 2.4 + game.manualSteerOffset * 0.6, -1, 1);
+    const liftY = game.carPitLift * 10;
+    const kerbBuzz = Math.abs(pc.currentLat) > 0.80 && pc.pitState === "ON_TRACK" && pc.speed > pc.maxSpd * 0.35
+      ? Math.round(Math.sin(nowSec * 55) * 2)
+      : 0;
+    const isBlinking = pc.ghostTimer > 0 && Math.floor(nowSec * 14) % 2 === 0;
+    if (isBlinking) g.globalAlpha = 0.45;
+    drawF1CarRear(g, pc.team, drawX, drawY - liftY + kerbBuzz, 2.05, steerVis, pc.brake, pc.smoke, pc.exhaust, null, true, cir.isNight);
+    if (isBlinking) g.globalAlpha = 1;
+    // Live Pit Stop countdown / live clock above car while sitting in the pit box
+    if (game.phase === "PIT_INPUT") {
+      SNESPixel.bevelBox(g, drawX - 78, drawY - 122, 156, 26, "rgba(9,15,28,0.92)", "#ff6b6b", "#ffd166", "#090d16", 2);
+      g.fillStyle = "#ffd166"; g.font = 'bold 9.5px "Press Start 2P", monospace'; g.textAlign = "center";
+      g.fillText(`BOX LIVE ${game.pitInputWaitTime.toFixed(1)}s`, drawX, drawY - 104);
+    } else if (game.phase === "PIT_SERVICE_HOLD") {
+      SNESPixel.bevelBox(g, drawX - 66, drawY - 122, 132, 26, "rgba(9,15,28,0.92)", "#ffd166", "#5ce6b8", "#090d16", 2);
+      g.fillStyle = "#5ce6b8"; g.font = 'bold 11px "Press Start 2P", monospace'; g.textAlign = "center";
+      g.fillText(`${Math.max(0, game.pitHoldTimer).toFixed(2)}s`, drawX, drawY - 104);
+    }
+  }
+
+  // 7. Active multi-body car/driver/helmet ragdoll wrecks projected onto track!
+  const sortedWrecks = game.wrecks.slice().sort((a, b) => b.prog - a.prog);
+  for (let i = 0; i < sortedWrecks.length; i++) {
+    drawCarWreck(g, sortedWrecks[i], projectPoint);
+  }
+
+  for (let i = 0; i < game.debris.length; i++) {
+    const db = game.debris[i];
+    g.save();
+    g.translate(Math.round(db.x), Math.round(db.y));
+    g.rotate(db.rot);
+    SNESPixel.bevelBox(g, -14, -8, 28, 16, db.col, "#fff", "#090d16", "#090d16", 1.5);
+    g.restore();
+  }
+  for (let i = 0; i < game.ragdolls.length; i++) drawRagdoll(g, game.ragdolls[i]);
+  for (let i = 0; i < game.particles.length; i++) {
+    const p = game.particles[i];
+    px(g, p.x - p.sz * 0.5, p.y - p.sz * 0.5, Math.max(2, p.sz), Math.max(2, p.sz), p.col);
+  }
+  for (let i = 0; i < game.flashSparks.length; i++) {
+    const fl = game.flashSparks[i];
+    const a = Math.max(0, fl.life / fl.maxLife);
+    SNESPixel.pxEllipse(g, fl.x, fl.y, fl.r, fl.r, `rgba(255,255,255,${(a * 0.85).toFixed(2)})`, null, 2);
+  }
+
+  // High-speed edge wind lines above 168 MPH
+  const curMph = (pc.speed / Math.max(0.01, pc.maxSpd)) * cir.topMph;
+  if (game.phase === "RACING" && curMph > 168) {
+    const alpha = clamp((curMph - 168) / 80, 0.08, 0.35);
+    g.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+    for (let li = 0; li < 6; li++) {
+      const ly = ((nowSec * 900 + li * 130) % WORLD.H);
+      px(g, li % 2 === 0 ? 18 + (li * 13) : WORLD.W - 60 - (li * 11), ly, 36, 4, g.fillStyle);
+    }
+  }
+
+  // Brief bright green flash tint on Lights Out!
+  if (game.lightsOutFlash > 0.7) {
+    px(g, -260, -180, WORLD.W + 520, WORLD.H + 360, `rgba(92,230,184,${((game.lightsOutFlash - 0.7) * 0.32).toFixed(2)})`);
+  }
+
+  g.restore();
+}
+
+function drawRaceTelemetry(g) {
+  const pc = game.playerCar;
+  const cir = CIRCUITS[game.trackIdx];
+  if (!pc || game.phase === "INTRO_CUTSCENE" || game.phase === "END_GAME_CUTSCENE" || game.phase === "SETUP" || game.phase === "SPLASH") return;
+
+  const mph = Math.round((pc.speed / Math.max(0.01, pc.maxSpd)) * cir.topMph);
+  const gear = mph < 40 ? 1 : (mph < 82 ? 2 : (mph < 120 ? 3 : (mph < 156 ? 4 : (mph < 188 ? 5 : 6))));
+
+  const sx = 18, sy = 548;
+  SNESPixel.bevelBox(g, sx, sy, 206, 62, "rgba(8,14,28,0.92)", "#7be8ff", "#090d16", "#090d16", 3);
+  g.fillStyle = "#98b2cc"; g.font = 'bold 7.5px "Press Start 2P", monospace'; g.textAlign = "left";
+  g.fillText(`GEAR ${gear}`, sx + 10, sy + 16);
+  g.fillStyle = mph >= cir.topMph * 0.92 ? "#ff6b6b" : "#ffd166";
+  g.font = 'bold 16px "Press Start 2P", monospace';
+  g.fillText(`${String(mph).padStart(3, " ")} MPH`, sx + 10, sy + 42);
+  for (let i = 0; i < 8; i++) {
+    const on = (mph / Math.max(1, cir.topMph)) * 8 >= i + 0.4;
+    px(g, sx + 10 + i * 23, sy + 50, 18, 6, on ? (i >= 6 ? "#ff4d4f" : (i >= 4 ? "#ffd166" : "#5ce6b8")) : "#1e293b");
+  }
+
+  drawCircuitMap(g, cir, WORLD.W - 156, 490, 138, 120, game.cars, true);
+
+  if (game.lastPhaseBannerTimer > 0 && game.lastPhaseResultText) {
+    SNESPixel.bevelBox(g, 290, 96, 700, 36, "rgba(9,15,28,0.92)", "#ffd166", "#7be8ff", "#090d16", 3);
+    g.fillStyle = "#ffd166"; g.font = 'bold 11.5px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText(game.lastPhaseResultText, WORLD.W * 0.5, 119);
+  }
+}
+
+function getPaginatedLines(g, fullText, maxW, maxLines) {
+  const words = fullText.split(" ");
+  const lines = [];
+  let cur = "";
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const test = cur ? `${cur} ${w}` : w;
+    if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  const pages = [];
+  for (let i = 0; i < lines.length; i += maxLines) pages.push(lines.slice(i, i + maxLines));
+  return pages.length ? pages : [[""]];
+}
+
+function drawJbbBroadcastBox(g, title, fullQuote, elapsed, nowSec, pageIdx, trackPages) {
+  const bx = 110, bw = 1060, portSz = 84, textW = bw - 144, lineH = 22, maxLines = 5;
+  g.font = 'bold 16px "Courier New", monospace';
+  const pages = getPaginatedLines(g, fullQuote, textW, maxLines);
+  if (trackPages) game.introPageCount = pages.length;
+  const safePage = Math.max(0, Math.min(pages.length - 1, pageIdx || 0));
+  const pageLines = pages[safePage];
+  const pageText = pageLines.join(" ");
+
+  const chars = Math.min(pageText.length, Math.floor(elapsed * 95) + 18);
+  if (chars > game.introLastChars && chars % 4 === 0) RaceAudio.typeTick();
+  game.introLastChars = chars;
+
+  const bh = Math.max(126, 56 + pageLines.length * lineH + 20);
+  const by = WORLD.H - bh - 14;
+  SNESPixel.bevelBox(g, bx, by, bw, bh, "rgba(10,17,30,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
+  drawJbbPortrait(g, bx + 12, by + 18, portSz, nowSec);
+  px(g, bx + 110, by + 14, bw - 126, 24, "#00205B");
+  g.fillStyle = "#ffd166"; g.font = 'bold 12px "Courier New", monospace'; g.textAlign = "left";
+  g.fillText(title, bx + 120, by + 30);
+
+  g.fillStyle = "#ffffff"; g.font = 'bold 16px "Courier New", monospace';
+  let rem = chars;
+  for (let i = 0; i < pageLines.length; i++) {
+    if (rem <= 0) break;
+    g.fillText(pageLines[i].slice(0, rem), bx + 114, by + 58 + i * lineH);
+    rem -= pageLines[i].length + 1;
+  }
+
+  if (Math.sin(nowSec * 6.5) > -0.3) {
+    g.fillStyle = "#ffd166"; g.font = 'bold 11px "Courier New", monospace'; g.textAlign = "right";
+    g.fillText(safePage < pages.length - 1 ? `*TAP FOR MORE (${safePage + 1}/${pages.length}) \u25BA` : "*TAP FOR NEXT \u25BA", bx + bw - 16, by + bh - 12);
+  }
+}
+
+function drawBroadcastBackdrop(g, nowSec, hideCards) {
+  const cir = CIRCUITS[game.trackIdx];
+  const t = RACING_TEAMS[game.teamIdx];
+  px(g, 0, 0, WORLD.W, WORLD.H, cir.isNight ? "#09061a" : "#0b1426");
+  SNESPixel.ditherBand(g, 0, 0, WORLD.W, 420, cir.skyBot, 4, 1);
+  px(g, 0, 420, WORLD.W, 300, "#1c2433");
+  if (!hideCards) {
+    SNESPixel.bevelBox(g, 200, 120, 880, 220, "#0b1526", "#ffd166", "#7be8ff", "#090d16", 4);
+    drawF1CarSideProfile(g, t, 460, 240, 1.9);
+    drawCircuitMap(g, cir, 740, 146, 290, 168, null, true);
+  }
+  g.fillStyle = "#ffd166"; g.font = 'bold 16px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText(cir.name.toUpperCase(), 640, 82);
+  const pulse = Math.sin(nowSec * 5) > 0;
+  if (pulse) {
+    SNESPixel.bevelBox(g, 1020, 34, 96, 26, "#dc2626", "#fca5a5", "#7f1d1d", "#090d16", 2);
+    g.fillStyle = "#fff"; g.font = 'bold 10px "Press Start 2P", monospace'; g.fillText("ON AIR", 1068, 51);
+  }
+}
+
+function renderWorld(nowMs) {
+  const nowSec = nowMs * 0.001;
+  const shX = game.shake > 0 ? Math.round((Math.random() - 0.5) * game.shake) * 2 : 0;
+  const shY = game.shake > 0 ? Math.round((Math.random() - 0.5) * game.shake) * 2 : 0;
+
+  wCtx.save();
+  wCtx.imageSmoothingEnabled = false;
+  wCtx.clearRect(0, 0, worldBuf.width, worldBuf.height);
+  wCtx.scale(0.5, 0.5);
+  wCtx.translate(shX, shY);
+
+  if (game.phase === "INTRO_CUTSCENE") {
+    drawBroadcastBackdrop(wCtx, nowSec, false);
+  } else if (game.phase === "END_GAME_CUTSCENE") {
+    const winner = game.finishOrder[0] || game.playerCar;
+    drawBroadcastBackdrop(wCtx, nowSec, game.endStage === 1);
+    if (game.endStage === 1) {
+      drawF1CarSideProfile(wCtx, winner.team, 640, 296, 2.35);
+      for (let i = 0; i < game.particles.length; i++) {
+        const p = game.particles[i];
+        px(wCtx, p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz, p.col);
+      }
+    }
+  } else if (game.playerCar) {
+    // Anchor camera zoom cleanly near the player car so the car never drops behind the bottom meter dock!
+    if (game.camZoom > 1.002) {
+      wCtx.translate(WORLD.W * 0.5, 536);
+      wCtx.scale(game.camZoom, game.camZoom);
+      wCtx.translate(-WORLD.W * 0.5, -536);
+    }
+    drawPseudo3DRaceView(wCtx, nowSec);
+  }
+  wCtx.restore();
+
+  if (game.phase === "APEX_INPUT") {
+    wCtx.save();
+    wCtx.scale(0.5, 0.5);
+    SNESPixel.ditherBand(wCtx, 0, 0, WORLD.W, 66, "rgba(0,0,0,0.48)", 4, 2);
+    SNESPixel.ditherBand(wCtx, 0, WORLD.H - 66, WORLD.W, 66, "rgba(0,0,0,0.48)", 4, 2);
+    wCtx.restore();
+  }
+
+  sCtx.save();
+  sCtx.imageSmoothingEnabled = false;
+  sCtx.clearRect(0, 0, WORLD.W, WORLD.H);
+  sCtx.drawImage(worldBuf, 0, 0, worldBuf.width, worldBuf.height, 0, 0, WORLD.W, WORLD.H);
+
+  drawRaceTelemetry(sCtx);
+  if (game.phase === "INTRO_CUTSCENE") {
+    const t = RACING_TEAMS[game.teamIdx];
+    const cir = CIRCUITS[game.trackIdx];
+    if (game.introStage === 1) {
+      drawJbbBroadcastBox(sCtx, `JEAN-BAPTISTE BERNARD \u2022 ${t.name}`, t.jbbReport, game.introElapsed, nowSec, game.introPage, true);
+    } else if (game.introStage === 2) {
+      drawJbbBroadcastBox(sCtx, `JEAN-BAPTISTE BERNARD \u2022 ${cir.name.toUpperCase()}`, cir.jbbNotes, game.introElapsed, nowSec, game.introPage, true);
+    }
+  } else if (game.phase === "END_GAME_CUTSCENE") {
+    const winner = game.finishOrder[0] || game.playerCar;
+    if (game.endStage === 1) {
+      SNESPixel.bevelBox(sCtx, 230, 412, 820, 240, "rgba(9,15,28,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
+      sCtx.fillStyle = "#ffd166"; sCtx.font = 'bold 16px "Press Start 2P", monospace'; sCtx.textAlign = "center";
+      sCtx.fillText(`CHECKERED FLAG \u2022 ${winner.team.shortName} WINS!`, 640, 454);
+      sCtx.font = 'bold 12px "Courier New", monospace'; sCtx.textAlign = "left";
+      game.finishOrder.forEach((c, idx) => {
+        sCtx.fillStyle = c.isPlayer ? "#ffd166" : "#ffffff";
+        const tag = c.isPlayer ? " (YOU)" : "";
+        sCtx.fillText(`P${idx + 1}   ${c.team.name.padEnd(22, " ")} ${c.team.driver.padEnd(18, " ")} ${fmtRaceTime(c.finishTime)}${tag}`, 280, 498 + idx * 30);
+      });
+      sCtx.fillStyle = "#5ce6b8"; sCtx.textAlign = "center";
+      sCtx.fillText("*TAP FOR JEAN-BAPTISTE BERNARD'S WRAP \u25BA", 640, 632);
+    } else {
+      const pPos = game.finishOrder.findIndex((c) => c.isPlayer) + 1;
+      const summary = pPos === 1
+        ? `Sacr\u00e9 bleu! What a drive, mon ami! ${winner.team.driver} takes P1 in ${fmtRaceTime(winner.finishTime)}! Champagne on the podium tonight, oui! Tap to return to setup!`
+        : `Great racing out there, eh! ${winner.team.driver} steals the checkered flag in ${fmtRaceTime(winner.finishTime)}, and you bring it home in P${pPos}! Tap to run it back!`;
+      drawJbbBroadcastBox(sCtx, "JEAN-BAPTISTE BERNARD \u2022 GDBC FINISH WRAP", summary, game.endElapsed, nowSec, 0, false);
+    }
+  }
+  sCtx.restore();
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#070b14";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const scale = Math.min(canvas.width / WORLD.W, canvas.height / WORLD.H);
+  const dw = WORLD.W * scale, dh = WORLD.H * scale;
+  ctx.drawImage(snesBuf, 0, 0, WORLD.W, WORLD.H, (canvas.width - dw) * 0.5, (canvas.height - dh) * 0.5, dw, dh);
+}
+
+// ============================================================================
+// 11. SPLASH FX, SOUND DECK, CONTROLS, RESIZE & MAIN LOOP
+// ============================================================================
+function renderSplashFX() {
+  if (game.phase !== "SPLASH") return;
+  const bhCanvas = document.getElementById("bhProductionLogoCanvas");
+  if (bhCanvas) BuffaloHydeLogoEngine.renderFrame(bhCanvas.getContext("2d"), game.splashElapsed);
+  const flare = document.getElementById("splashFlareCanvas");
+  if (!flare) return;
+  if (flare.width !== window.innerWidth || flare.height !== window.innerHeight) {
+    flare.width = window.innerWidth; flare.height = window.innerHeight;
+  }
+  const fg = flare.getContext("2d"); fg.clearRect(0, 0, flare.width, flare.height);
+  if (game.splashElapsed > 0.15 && game.splashElapsed < 0.85) {
+    const a = Math.sin(((game.splashElapsed - 0.15) / 0.70) * Math.PI) * 0.35;
+    fg.fillStyle = `rgba(0,168,168,${a.toFixed(3)})`;
+    fg.fillRect(0, flare.height * 0.42 - 12, flare.width, 24);
+  }
+}
+
+function dismissSplashToMenu() {
+  if (game.phase !== "SPLASH") return;
+  RaceAudio.ensureStarted();
+  RaceAudio.victoryFanfare();
+  game.phase = "SETUP";
+  document.getElementById("splashModal").classList.remove("open");
+  document.getElementById("setupModal").classList.add("open");
+  syncSetupUI();
+  UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() });
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  canvas.height = Math.max(200, Math.floor(window.innerHeight * dpr));
+  snesBuf.width = WORLD.W;
+  snesBuf.height = WORLD.H;
+}
+
+function bindControls() {
+  const backBtn = document.getElementById("btnBackToDesk");
+  if (backBtn) {
+    backBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    backBtn.addEventListener("click", () => { UrsusAudioEngine.stop(); RaceAudio.setEngineRpm(0, false); });
+  }
+
+  document.getElementById("splashModal").addEventListener("pointerdown", (e) => { e.preventDefault(); dismissSplashToMenu(); });
+  document.getElementById("btnPressA").addEventListener("click", (e) => { e.stopPropagation(); dismissSplashToMenu(); });
+
+  document.getElementById("rowToggleDiff").addEventListener("click", () => {
+    game.diffIdx = (game.diffIdx + 1) % DIFFICULTIES.length;
+    syncSetupUI(); RaceAudio.tap(0);
+  });
+  document.getElementById("rowTogglePitLap").addEventListener("click", () => {
+    game.pitLap = game.pitLap >= 4 ? 2 : game.pitLap + 1;
+    syncSetupUI(); RaceAudio.tap(1);
+  });
+  document.getElementById("rowToggleSfx").addEventListener("click", () => { RaceAudio.toggleMute(); syncSetupUI(); });
+  document.getElementById("btnStartRace").addEventListener("click", startGrandPrixFromMenu);
+
+  document.getElementById("btnTapAction").addEventListener("pointerdown", (e) => { e.preventDefault(); handlePlayerTap(); });
+  document.getElementById("meterShell").addEventListener("pointerdown", (e) => { e.preventDefault(); handlePlayerTap(); });
+  canvas.addEventListener("pointerdown", (e) => {
+    if (
+      game.phase === "INTRO_CUTSCENE" ||
+      game.phase === "END_GAME_CUTSCENE" ||
+      game.phase === "LAUNCH_INPUT" ||
+      game.phase === "APEX_INPUT" ||
+      game.phase === "PIT_INPUT"
+    ) {
+      e.preventDefault();
+      handlePlayerTap();
+    }
+  });
+  document.getElementById("btnSkipIntro").addEventListener("click", () => { RaceAudio.tap(1); finishIntroToGrid(); });
+  document.getElementById("btnMatchup").addEventListener("click", () => {
+    RaceAudio.tap(0); RaceAudio.setEngineRpm(0, false);
+    document.getElementById("bottomMeterDock").classList.add("hidden");
+    document.getElementById("setupModal").classList.add("open");
+    game.phase = "SETUP";
+    syncSetupUI();
+    UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() });
+  });
+  document.getElementById("btnRestart").addEventListener("click", () => {
+    RaceAudio.tap(1);
+    buildRaceGrid();
+    finishIntroToGrid();
+  });
+  document.getElementById("btnAudio").addEventListener("click", () => RaceAudio.toggleMute());
+
+  const deckModal = document.getElementById("soundDeckModal");
+  const strip = document.getElementById("deckStepStrip");
+  const leds = Array.from({ length: 16 }, () => { const d = document.createElement("div"); d.className = "sound-step-led"; strip.appendChild(d); return d; });
+  const refreshDeck = () => {
+    if (!deckModal.classList.contains("open")) return;
+    const st = UrsusAudioEngine.getStatus();
+    document.getElementById("deckNowPlaying").textContent = st.isPlaying ? `\u25B6 ${st.title.toUpperCase()}` : "\u25A0 STOPPED";
+    document.getElementById("deckBpmReadout").textContent = `${st.bpm} BPM`;
+    document.getElementById("deckBarStep").textContent = `BAR ${Math.floor(st.currentStep / 16) + 1}/${st.totalBars} \u2022 STEP ${String((st.currentStep % 16) + 1).padStart(2, "0")}`;
+    document.getElementById("deckMixReadout").textContent = `MIX: ${st.volMode === "FULL" ? "MENU" : "RACE"}`;
+    document.getElementById("btnTrackEuro").classList.toggle("active-track", st.isPlaying && st.trackId === "eurobeatGP");
+    document.getElementById("btnTrackV10").classList.toggle("active-track", st.isPlaying && st.trackId === "turboV10");
+    leds.forEach((l, i) => l.classList.toggle("active", st.isPlaying && i === (st.currentStep % 16)));
+  };
+  const openDeck = () => { RaceAudio.ensureStarted(); RaceAudio.tap(0); deckModal.classList.add("open"); refreshDeck(); };
+  document.getElementById("btnSoundDeck").addEventListener("click", openDeck);
+  document.getElementById("btnMenuSoundDeck").addEventListener("click", openDeck);
+  document.getElementById("btnCloseSoundDeck").addEventListener("click", () => deckModal.classList.remove("open"));
+  document.getElementById("btnTrackEuro").addEventListener("click", () => { UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() }); refreshDeck(); });
+  document.getElementById("btnTrackV10").addEventListener("click", () => { UrsusAudioEngine.playTrack("turboV10", { volMode: "BACKGROUND", sharedCtx: RaceAudio.getContext() }); refreshDeck(); });
+  document.getElementById("btnDeckVolToggle").addEventListener("click", () => { UrsusAudioEngine.setVolumeMode(UrsusAudioEngine.getStatus().volMode === "FULL" ? "BACKGROUND" : "FULL"); refreshDeck(); });
+  document.getElementById("btnDeckFadeOut").addEventListener("click", () => { UrsusAudioEngine.fadeOut(1.0); refreshDeck(); });
+  document.getElementById("btnDeckStop").addEventListener("click", () => { UrsusAudioEngine.stop(); refreshDeck(); });
+  setInterval(refreshDeck, 80);
+
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (e.key === "ArrowLeft" || k === "a") { game.keysHeld.left = true; if (game.phase === "RACING") e.preventDefault(); }
+    if (e.key === "ArrowRight" || k === "d") { game.keysHeld.right = true; if (game.phase === "RACING") e.preventDefault(); }
+    if (game.phase === "SPLASH" && (e.code === "Space" || e.key === "Enter")) { e.preventDefault(); dismissSplashToMenu(); return; }
+    if (game.phase === "INTRO_CUTSCENE" && e.key === "Escape") { finishIntroToGrid(); return; }
+    if (e.code === "Space" || e.key === "Enter" || k === "x") {
+      e.preventDefault();
+      if (!e.repeat) handlePlayerTap();
+    } else if (k === "m") {
+      RaceAudio.toggleMute();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    if (e.key === "ArrowLeft" || k === "a") game.keysHeld.left = false;
+    if (e.key === "ArrowRight" || k === "d") game.keysHeld.right = false;
+  });
+  window.addEventListener("blur", () => { game.keysHeld.left = false; game.keysHeld.right = false; });
+}
+
+let lastMs = performance.now();
+function loop(nowMs) {
+  try {
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
+    lastMs = nowMs;
+    updateSimulation(dt);
+    renderWorld(nowMs);
+    renderSplashFX();
+  } catch (err) {
+    console.error("APEX '97 frame error:", err);
+  }
+  requestAnimationFrame(loop);
+}
+
+window.onload = function () {
+  try {
+    BuffaloHydeLogoEngine.buildMasterLogoSprite();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        BuffaloHydeLogoEngine.buildMasterLogoSprite();
+        syncSetupUI();
+      });
+    }
+    buildSetupGridsDOM();
+    buildRaceGrid();
+    syncSetupUI();
+    resizeCanvas();
+    bindControls();
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
+    requestAnimationFrame(loop);
+  } catch (err) {
+    console.error("APEX '97 Grand Prix init error:", err);
+  }
+};
+})();
+</script>
+</body>
+</html>
