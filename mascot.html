@@ -67,23 +67,35 @@
   }
 
   /* Compact Corner Audio Toggle (Anchored in Top-Right Safe Zone, Never Obstructs Ring) */
-  #sfx-btn {
+  #sfx-btn,
+  #desk-btn {
     position: absolute;
     top: 6px;
-    right: 6px;
     z-index: 20;
     font-family: "Press Start 2P", monospace;
-    font-size: clamp(7px, 1.1vw, 9px);
-    padding: 6px 8px;
+    font-size: clamp(6px, 0.92vw, 8.5px);
+    padding: 6px 11px;
     color: #ffe066;
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     border: 2px solid #94a3b8;
-    border-radius: 4px;
+    border-radius: 9999px;
     box-shadow: 0 2px 0 #090d16;
     cursor: pointer;
     touch-action: manipulation;
+    white-space: nowrap;
   }
-  #sfx-btn:active {
+  #sfx-btn {
+    right: 6px;
+  }
+  #desk-btn {
+    left: 6px;
+    color: #f8fafc;
+    border-color: #7be8ff;
+    font-size: clamp(5.5px, 0.78vw, 7.5px);
+    padding: 6px 10px;
+  }
+  #sfx-btn:active,
+  #desk-btn:active {
     transform: translateY(1px);
   }
 
@@ -212,6 +224,7 @@
 <div id="app-shell">
   <div id="stage-wrap">
     <canvas id="game-canvas" width="800" height="450" aria-label="GDBC Mascot Blitz Steel Cage Match"></canvas>
+    <button id="desk-btn" type="button" aria-label="Return to Sports Desk">&#9664; RETURN TO SPORTS DESK</button>
     <button id="sfx-btn" type="button" aria-label="Toggle Sound Effects">SFX ON</button>
     <button id="tap-overlay-btn" type="button" aria-label="Tap to Trigger Timing Meter">
       <span class="main">TAP 1</span>
@@ -232,6 +245,7 @@
   // =========================================================================
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
+  const deskBtn = document.getElementById('desk-btn');
   const sfxBtn = document.getElementById('sfx-btn');
   const tapOverlayBtn = document.getElementById('tap-overlay-btn');
   const mobileTapBtn = document.getElementById('mobile-tap-btn');
@@ -245,18 +259,22 @@
     BOT_Y: 288,
     TOP_L: 210,
     TOP_R: 590,
-    BOT_L: 162,
-    BOT_R: 638,
+    BOT_L: 168,
+    BOT_R: 632,
     CENTER_X: 400,
     LANE_Y: 248,
-    LEFT_LEAN_X: 204,
-    RIGHT_LEAN_X: 596
+    LEFT_LEAN_X: 222,
+    RIGHT_LEAN_X: 578
   };
 
-  // Giant Steel Cage Interior Physics Bounds (contains losing ragdoll + popped gear!)
+  // Giant Steel Cage Exterior & Interior Physics Bounds (sits outside the ring ropes!)
   const CAGE = {
-    LEFT: 186,
-    RIGHT: 614,
+    TOP_L: RING.TOP_L - 22,
+    TOP_R: RING.TOP_R + 22,
+    BOT_L: RING.BOT_L - 20,
+    BOT_R: RING.BOT_R + 20,
+    LEFT: 178,
+    RIGHT: 622,
     TOP: 84,
     FLOOR_Y: 256
   };
@@ -1593,8 +1611,8 @@
     clashWinner: 'king',
 
     // Ring Mascot Positions & Continuous Rope-Bounce Physics
-    kx: RING.LEFT_LEAN_X, ky: RING.LANE_Y, kvx: 0, kFacing: 1, kLean: -0.18, kSpin: 0, kSquashX: 1, kSquashY: 1, kHurt: false, kAtk: false, kGrab: null,
-    cx: RING.RIGHT_LEAN_X, cy: RING.LANE_Y, cvx: 0, cFacing: -1, cLean: 0.18, cSpin: 0, cSquashX: 1, cSquashY: 1, cHurt: false, cAtk: false, cGrab: null,
+    kx: RING.LEFT_LEAN_X, ky: RING.LANE_Y, kvx: 0, kFacing: 1, kLean: -0.12, kSpin: 0, kSquashX: 1, kSquashY: 1, kHurt: false, kAtk: false, kGrab: null,
+    cx: RING.RIGHT_LEAN_X, cy: RING.LANE_Y, cvx: 0, cFacing: -1, cLean: 0.12, cSpin: 0, cSquashX: 1, cSquashY: 1, cHurt: false, cAtk: false, cGrab: null,
     kBounced: false,
     cBounced: false,
     rampProgress: 1,
@@ -1607,8 +1625,8 @@
     crashFixture: null, // 'cage_wall' | 'cage_roof' | 'mat_thud'
     poppedGearCallout: '',
 
-    leftRopeFlex: -0.18,
-    rightRopeFlex: 0.18,
+    leftRopeFlex: -0.14,
+    rightRopeFlex: 0.14,
     backRopeFlex: 0,
 
     // Ragdoll & Post-Settlement Exit Sequence
@@ -1703,7 +1721,7 @@
     state.ky = RING.LANE_Y;
     state.kvx = 0;
     state.kFacing = 1;
-    state.kLean = -0.20;
+    state.kLean = -0.12;
     state.kSpin = 0;
     state.kSquashX = 1; state.kSquashY = 1;
     state.kHurt = false; state.kAtk = false; state.kGrab = null;
@@ -1713,14 +1731,14 @@
     state.cy = RING.LANE_Y;
     state.cvx = 0;
     state.cFacing = -1;
-    state.cLean = 0.20;
+    state.cLean = 0.12;
     state.cSpin = 0;
     state.cSquashX = 1; state.cSquashY = 1;
     state.cHurt = false; state.cAtk = false; state.cGrab = null;
     state.cBounced = false;
 
-    state.leftRopeFlex = -0.18;
-    state.rightRopeFlex = 0.18;
+    state.leftRopeFlex = -0.14;
+    state.rightRopeFlex = 0.14;
     state.backRopeFlex = 0;
     state.ragdoll = null;
     state.loserExit = null;
@@ -2138,8 +2156,8 @@
     if (state.cageShakeR > 0) state.cageShakeR = Math.max(0, state.cageShakeR - dt * 2.8);
     if (state.cageShakeTop > 0) state.cageShakeTop = Math.max(0, state.cageShakeTop - dt * 2.8);
 
-    const restLeft = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.18 : 0;
-    const restRight = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.18 : 0;
+    const restLeft = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.14 : 0;
+    const restRight = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.14 : 0;
     state.leftRopeFlex += (restLeft - state.leftRopeFlex) * Math.min(1, dt * 6.5);
     state.rightRopeFlex += (restRight - state.rightRopeFlex) * Math.min(1, dt * 6.5);
     state.backRopeFlex += (0 - state.backRopeFlex) * Math.min(1, dt * 6.5);
@@ -2193,8 +2211,8 @@
         state.cx = RING.RIGHT_LEAN_X;
         state.cy = RING.LANE_Y;
         state.cFacing = -1;
-        state.cLean = 0.20;
-        state.rightRopeFlex = 0.24;
+        state.cLean = 0.12;
+        state.rightRopeFlex = 0.20;
         state.cageDoorOpen = 0;
         state.crowdExcitement = 0.28;
         AudioEngine.cageClang(0.5);
@@ -2302,7 +2320,7 @@
       state.kx += (RING.LEFT_LEAN_X - state.kx) * Math.min(1, dt * 4.8);
       state.ky = RING.LANE_Y;
       state.kFacing = 1;
-      state.kLean = -0.18;
+      state.kLean = -0.12;
       state.kGrab = (state.phase === 'NEW_KING') ? 'hoist' : null;
       const exitDone = !state.loserExit || state.loserExit.stage === 'done';
       if (state.phaseTimer <= 0 && exitDone) {
@@ -2489,8 +2507,8 @@
     const O = '#090d16';
     const topY = -60;
     const botY = RING.TOP_Y;
-    const xL = RING.TOP_L;
-    const xR = RING.TOP_R;
+    const xL = CAGE.TOP_L;
+    const xR = CAGE.TOP_R;
     const shX = (state.cageShakeL - state.cageShakeR) * Math.sin(state.time * 58) * 3;
     const shY = state.cageShakeTop * Math.sin(state.time * 54) * 3;
 
@@ -2544,7 +2562,75 @@
     ctx.restore();
   }
 
-  function drawSteelCageSideAndRoof() {
+  function drawSteelCageSideWalls() {
+    const frontTopY = 74;
+    const shL = state.cageShakeL * Math.sin(state.time * 62) * 5;
+    const shR = state.cageShakeR * Math.sin(state.time * 62) * 5;
+
+    // 1. LEFT STEEL CAGE SIDE MESH (placed cleanly outside the ring ropes & behind leaning mascots)
+    ctx.save();
+    ctx.translate(shL, 0);
+    ctx.beginPath();
+    ctx.moveTo(CAGE.TOP_L, -60);
+    ctx.lineTo(CAGE.BOT_L, frontTopY);
+    ctx.lineTo(CAGE.BOT_L, RING.BOT_Y);
+    ctx.lineTo(CAGE.TOP_L, RING.TOP_Y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(30,41,59,0.28)';
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(203,213,225,0.52)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let y = -40; y <= RING.BOT_Y + 40; y += 14) {
+      ctx.moveTo(CAGE.BOT_L - 8, y);
+      ctx.lineTo(CAGE.TOP_L + 8, y - 42);
+      ctx.moveTo(CAGE.BOT_L - 8, y - 42);
+      ctx.lineTo(CAGE.TOP_L + 8, y);
+    }
+    ctx.stroke();
+    for (let t = 0.25; t < 1; t += 0.25) {
+      const rx = CAGE.TOP_L + (CAGE.BOT_L - CAGE.TOP_L) * t;
+      ctx.fillStyle = 'rgba(148,163,184,0.45)';
+      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // 2. RIGHT STEEL CAGE SIDE MESH (placed cleanly outside the ring ropes & behind leaning mascots)
+    ctx.save();
+    ctx.translate(shR, 0);
+    ctx.beginPath();
+    ctx.moveTo(CAGE.TOP_R, -60);
+    ctx.lineTo(CAGE.BOT_R, frontTopY);
+    ctx.lineTo(CAGE.BOT_R, RING.BOT_Y);
+    ctx.lineTo(CAGE.TOP_R, RING.TOP_Y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(30,41,59,0.28)';
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(203,213,225,0.52)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let y = -40; y <= RING.BOT_Y + 40; y += 14) {
+      ctx.moveTo(CAGE.TOP_R - 8, y - 42);
+      ctx.lineTo(CAGE.BOT_R + 8, y);
+      ctx.moveTo(CAGE.TOP_R - 8, y);
+      ctx.lineTo(CAGE.BOT_R + 8, y - 42);
+    }
+    ctx.stroke();
+    for (let t = 0.25; t < 1; t += 0.25) {
+      const rx = CAGE.TOP_R + (CAGE.BOT_R - CAGE.TOP_R) * t;
+      ctx.fillStyle = 'rgba(148,163,184,0.45)';
+      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawSteelCageFrontPostsAndRoof() {
     const O = '#090d16';
     const backTopY = 20;
     const frontTopY = 74;
@@ -2552,80 +2638,27 @@
     const shR = state.cageShakeR * Math.sin(state.time * 62) * 5;
     const shT = state.cageShakeTop * Math.sin(state.time * 58) * 4;
 
-    // 1. LEFT STEEL CAGE WALL
+    // Front Left & Right Steel Corner Posts
     ctx.save();
     ctx.translate(shL, 0);
-    ctx.beginPath();
-    ctx.moveTo(RING.TOP_L, -60);
-    ctx.lineTo(RING.BOT_L, frontTopY);
-    ctx.lineTo(RING.BOT_L, RING.BOT_Y);
-    ctx.lineTo(RING.TOP_L, RING.TOP_Y);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(30,41,59,0.28)';
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(203,213,225,0.52)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let y = -40; y <= RING.BOT_Y + 40; y += 14) {
-      ctx.moveTo(RING.BOT_L - 8, y);
-      ctx.lineTo(RING.TOP_L + 8, y - 42);
-      ctx.moveTo(RING.BOT_L - 8, y - 42);
-      ctx.lineTo(RING.TOP_L + 8, y);
-    }
-    ctx.stroke();
-    for (let t = 0.25; t < 1; t += 0.25) {
-      const rx = RING.TOP_L + (RING.BOT_L - RING.TOP_L) * t;
-      ctx.fillStyle = 'rgba(148,163,184,0.45)';
-      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
-    }
-    ctx.restore();
-    pxShadedBox(ctx, RING.BOT_L - 8, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
-    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, RING.BOT_L - 4, ry, 3, 3, '#e2e8f0');
+    pxShadedBox(ctx, CAGE.BOT_L - 8, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
+    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_L - 4, ry, 3, 3, '#e2e8f0');
     ctx.restore();
 
-    // 2. RIGHT STEEL CAGE WALL
     ctx.save();
     ctx.translate(shR, 0);
-    ctx.beginPath();
-    ctx.moveTo(RING.TOP_R, -60);
-    ctx.lineTo(RING.BOT_R, frontTopY);
-    ctx.lineTo(RING.BOT_R, RING.BOT_Y);
-    ctx.lineTo(RING.TOP_R, RING.TOP_Y);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(30,41,59,0.28)';
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(203,213,225,0.52)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let y = -40; y <= RING.BOT_Y + 40; y += 14) {
-      ctx.moveTo(RING.TOP_R - 8, y - 42);
-      ctx.lineTo(RING.BOT_R + 8, y);
-      ctx.moveTo(RING.TOP_R - 8, y);
-      ctx.lineTo(RING.BOT_R + 8, y - 42);
-    }
-    ctx.stroke();
-    for (let t = 0.25; t < 1; t += 0.25) {
-      const rx = RING.TOP_R + (RING.BOT_R - RING.TOP_R) * t;
-      ctx.fillStyle = 'rgba(148,163,184,0.45)';
-      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
-    }
-    ctx.restore();
-    pxShadedBox(ctx, RING.BOT_R - 3, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
-    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, RING.BOT_R + 1, ry, 3, 3, '#e2e8f0');
+    pxShadedBox(ctx, CAGE.BOT_R - 3, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
+    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_R + 1, ry, 3, 3, '#e2e8f0');
     ctx.restore();
 
-    // 3. TOP OVERHANGING STEEL CAGE CEILING
+    // TOP OVERHANGING STEEL CAGE CEILING
     ctx.save();
     ctx.translate(0, shT);
     ctx.beginPath();
-    ctx.moveTo(RING.TOP_L - 8, backTopY - 40);
-    ctx.lineTo(RING.TOP_R + 8, backTopY - 40);
-    ctx.lineTo(RING.BOT_R + 8, frontTopY);
-    ctx.lineTo(RING.BOT_L - 8, frontTopY);
+    ctx.moveTo(CAGE.TOP_L - 8, backTopY - 40);
+    ctx.lineTo(CAGE.TOP_R + 8, backTopY - 40);
+    ctx.lineTo(CAGE.BOT_R + 8, frontTopY);
+    ctx.lineTo(CAGE.BOT_L - 8, frontTopY);
     ctx.closePath();
     ctx.fillStyle = 'rgba(15,23,42,0.44)';
     ctx.fill();
@@ -2637,20 +2670,20 @@
     ctx.beginPath();
     for (let i = 0; i <= 18; i++) {
       const u = i / 18;
-      const tx = (RING.TOP_L - 8) + (RING.TOP_R - RING.TOP_L + 16) * u;
-      const bx = (RING.BOT_L - 8) + (RING.BOT_R - RING.BOT_L + 16) * u;
+      const tx = (CAGE.TOP_L - 8) + (CAGE.TOP_R - CAGE.TOP_L + 16) * u;
+      const bx = (CAGE.BOT_L - 8) + (CAGE.BOT_R - CAGE.BOT_L + 16) * u;
       ctx.moveTo(tx, backTopY - 40);
       ctx.lineTo(bx, frontTopY);
     }
     for (let gy = backTopY; gy <= frontTopY; gy += 12) {
-      ctx.moveTo(RING.BOT_L - 12, gy);
-      ctx.lineTo(RING.BOT_R + 12, gy);
+      ctx.moveTo(CAGE.BOT_L - 12, gy);
+      ctx.lineTo(CAGE.BOT_R + 12, gy);
     }
     ctx.stroke();
     ctx.restore();
 
-    pxShadedBox(ctx, RING.BOT_L - 9, frontTopY - 5, (RING.BOT_R - RING.BOT_L) + 18, 9, '#94a3b8', O, 40, -38);
-    for (let bx = RING.BOT_L + 10; bx < RING.BOT_R - 10; bx += 28) {
+    pxShadedBox(ctx, CAGE.BOT_L - 9, frontTopY - 5, (CAGE.BOT_R - CAGE.BOT_L) + 18, 9, '#94a3b8', O, 40, -38);
+    for (let bx = CAGE.BOT_L + 10; bx < CAGE.BOT_R - 10; bx += 28) {
       pxRect(ctx, bx, frontTopY - 2, 12, 3, '#334155');
     }
     pxShadedBox(ctx, W / 2 - 58, frontTopY - 7, 116, 13, '#1e293b', '#ffe066');
@@ -2694,9 +2727,9 @@
       ctx.fillStyle = `rgba(255,244,180,${a * 0.6})`;
       ctx.fillRect(f.x - 6, f.y - 6, 12, 12);
     });
-
-    // Giant Steel Cage — Back Wall
+    // Giant Steel Cage — Back Wall & Exterior Side Mesh Walls (drawn behind ring ropes & mascots)
     drawSteelCageBack();
+    drawSteelCageSideWalls();
 
     // Ring Apron / Skirt
     const ringW = RING.BOT_R - RING.BOT_L;
@@ -2796,8 +2829,8 @@
     pxShadedBox(ctx, RING.BOT_L - 5, RING.BOT_Y - 40, 10, 44, '#0057b8', '#090d16');
     pxShadedBox(ctx, RING.BOT_R - 5, RING.BOT_Y - 40, 10, 44, '#c60c30', '#090d16');
 
-    // Giant Steel Cage — Side Walls & Overhanging Top Roof
-    drawSteelCageSideAndRoof();
+    // Giant Steel Cage — Front Corner Posts & Overhanging Top Roof
+    drawSteelCageFrontPostsAndRoof();
 
     // Settled Loser Rolling Off the Front of the Ring (Bottom) & Walking Off-Screen Left!
     if (state.loserExit && state.loserExit.stage !== 'done') {
@@ -2865,39 +2898,39 @@
     pxRect(ctx, 0, 0, W, 52, 'rgba(9,13,22,0.92)');
     pxRect(ctx, 0, 50, W, 3, '#334155');
 
-    // Left Plate: Reigning KING (User)
-    pxShadedBox(ctx, 8, 5, 290, 40, '#112240', '#ffe066', 18, -22);
-    pxRect(ctx, 11, 8, 6, 34, k.c1);
-    pxRect(ctx, 17, 8, 3, 34, k.c2);
+    // Left Plate: Reigning KING (User) — leaves top-left corner clear for Return to Sports Desk pill
+    pxShadedBox(ctx, 166, 5, 200, 40, '#112240', '#ffe066', 18, -22);
+    pxRect(ctx, 169, 8, 5, 34, k.c1);
+    pxRect(ctx, 174, 8, 3, 34, k.c2);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffe066'; ctx.font = '7px "Press Start 2P", monospace';
-    ctx.fillText(`★ KING (YOU) • ${k.league}`, 26, 18);
-    ctx.fillStyle = '#ffffff'; ctx.font = '8.5px "Press Start 2P", monospace';
-    ctx.fillText(k.name.toUpperCase().slice(0, 22), 26, 31);
-    ctx.fillStyle = '#94a3b8'; ctx.font = '6px "Press Start 2P", monospace';
-    ctx.fillText(`PWR ${k.pwr}  SPD ${k.spd}  ACC ${k.acc}`, 26, 41);
+    ctx.fillStyle = '#ffe066'; ctx.font = '6.5px "Press Start 2P", monospace';
+    ctx.fillText(`★ KING • ${k.league}`, 182, 17);
+    ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText(k.name.toUpperCase().slice(0, 16), 182, 30);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
+    ctx.fillText(`PWR ${k.pwr} SPD ${k.spd} ACC ${k.acc}`, 182, 41);
 
     // Center Broadcast Bug: GDBC '97 + Streak
-    pxShadedBox(ctx, 306, 5, 188, 40, '#c60c30', '#ffffff', 22, -28);
+    pxShadedBox(ctx, 372, 5, 148, 40, '#c60c30', '#ffffff', 22, -28);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffe066'; ctx.font = '7px "Press Start 2P", monospace';
-    ctx.fillText("GDBC '97 • MASCOT BLITZ", W / 2, 17);
-    ctx.fillStyle = '#ffffff'; ctx.font = '9px "Press Start 2P", monospace';
-    ctx.fillText(`STREAK: ${state.streak}`, W / 2, 31);
-    ctx.fillStyle = '#fde047'; ctx.font = '6px "Press Start 2P", monospace';
-    ctx.fillText(`BEST ${saveData.bestStreak}  •  KO ${state.kos}`, W / 2, 41);
+    ctx.fillStyle = '#ffe066'; ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillText("GDBC '97 • BLITZ", 446, 16);
+    ctx.fillStyle = '#ffffff'; ctx.font = '8.5px "Press Start 2P", monospace';
+    ctx.fillText(`STREAK: ${state.streak}`, 446, 30);
+    ctx.fillStyle = '#fde047'; ctx.font = '5.5px "Press Start 2P", monospace';
+    ctx.fillText(`BEST ${saveData.bestStreak} • KO ${state.kos}`, 446, 41);
 
-    // Right Plate: Incoming Challenger (leave right margin clear for SFX button)
-    pxShadedBox(ctx, 502, 5, 228, 40, '#112240', '#7be8ff', 18, -22);
-    pxRect(ctx, 721, 8, 6, 34, ch.c1);
-    pxRect(ctx, 718, 8, 3, 34, ch.c2);
+    // Right Plate: Incoming Challenger — leaves top-right corner clear for SFX pill
+    pxShadedBox(ctx, 526, 5, 200, 40, '#112240', '#7be8ff', 18, -22);
+    pxRect(ctx, 718, 8, 5, 34, ch.c1);
+    pxRect(ctx, 715, 8, 3, 34, ch.c2);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#7be8ff'; ctx.font = '7px "Press Start 2P", monospace';
-    ctx.fillText(`CHALLENGER • ${ch.league}`, 712, 18);
-    ctx.fillStyle = '#ffffff'; ctx.font = '8px "Press Start 2P", monospace';
-    ctx.fillText(ch.name.toUpperCase().slice(0, 19), 712, 31);
-    ctx.fillStyle = '#94a3b8'; ctx.font = '6px "Press Start 2P", monospace';
-    ctx.fillText(`PWR ${ch.pwr}  SPD ${ch.spd}  ACC ${ch.acc}`, 712, 41);
+    ctx.fillStyle = '#7be8ff'; ctx.font = '6.5px "Press Start 2P", monospace';
+    ctx.fillText(`CHAL • ${ch.league}`, 710, 17);
+    ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.fillText(ch.name.toUpperCase().slice(0, 16), 710, 30);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
+    ctx.fillText(`PWR ${ch.pwr} SPD ${ch.spd} ACC ${ch.acc}`, 710, 41);
 
     // Top-Banner Event Graphics (anchored strictly in y = 56..98 above center ring!)
     if (state.phase === 'FINISHER_TOSS') {
@@ -2964,25 +2997,31 @@
       ctx.fillText('TAP 2: LOCK MAX POWER (RIGHT) ->', barCenterX, 372);
     } else if (state.phase === 'METER_ACC') {
       ctx.fillStyle = '#2bff65'; ctx.font = '8px "Press Start 2P", monospace';
-      ctx.fillText('<- TAP 3: NAIL GREEN BULLSEYE!', barCenterX, 372);
+      ctx.fillText('<- TAP 3: HIT GREEN BULLSEYE!', barCenterX, 372);
     } else {
-      ctx.fillStyle = '#7be8ff'; ctx.font = '7.5px "Press Start 2P", monospace';
-      ctx.fillText(`YOU: ${state.kingTotal}  VS  AI: ${state.chalTotal}`, barCenterX, 372);
+      ctx.fillStyle = '#7be8ff'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText(`SCORE: KING ${state.kingTotal || '--'} vs CHAL ${state.chalTotal || '--'}`, barCenterX, 372);
     }
 
-    // Meter Track Background
+    // Meter Track Background (Crisp Solid 16-Bit Track — No Gradient!)
     pxRect(ctx, barX, barY, barW, barH, '#090d16', '#94a3b8');
+    pxRect(ctx, barX + 2, barY + 2, barW - 4, barH - 4, '#152238');
 
-    // Power Gradient Zone (Right side)
-    const pwrGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-    pwrGrad.addColorStop(0, '#1e3a8a');
-    pwrGrad.addColorStop(0.55, '#eab308');
-    pwrGrad.addColorStop(0.85, '#f97316');
-    pwrGrad.addColorStop(1, '#ef4444');
-    ctx.fillStyle = pwrGrad;
-    ctx.fillRect(barX + 2, barY + 2, barW - 4, barH - 4);
+    // Crisp Pixel Scale Notches (25%, 50%, 75%)
+    [0.25, 0.5, 0.75].forEach(mark => {
+      pxRect(ctx, barX + mark * barW - 1, barY + 2, 2, barH - 4, '#243654');
+    });
 
-    // Accuracy Bullseye Sweet Spot (Left-side green/gold zone scaled by King's ACC stat)
+    // Flat Solid Power Fill (No Gradient!)
+    const activePwrRatio = state.phase === 'METER_PWR'
+      ? state.meterVal
+      : (state.playerPwr > 0 ? state.playerPwr / 100 : 0);
+    if (activePwrRatio > 0) {
+      const fillW = Math.max(2, Math.round((barW - 4) * activePwrRatio));
+      pxRect(ctx, barX + 2, barY + 2, fillW, barH - 4, '#eab308');
+    }
+
+    // Accuracy / Finishing Move Green Bullseye Sweet Spot (Scaled by King's ACC stat)
     const bsX = barX + (state.bullseyeCenter - state.bullseyeWidth * 0.5) * barW;
     const bsW = state.bullseyeWidth * barW;
     pxRect(ctx, bsX, barY + 2, bsW, barH - 4, '#22c55e');
@@ -3055,7 +3094,7 @@
   // =========================================================================
   let lastTapMs = 0;
   function triggerTapInput(ev) {
-    if (ev && ev.target === sfxBtn) return;
+    if (ev && (ev.target === sfxBtn || ev.target === deskBtn)) return;
     if (ev) ev.preventDefault();
     const now = performance.now();
     if (now - lastTapMs < 75) return; // Debounce double touch/click fire
@@ -3068,6 +3107,16 @@
   canvas.addEventListener('pointerdown', triggerTapInput);
   tapOverlayBtn.addEventListener('pointerdown', triggerTapInput);
   mobileTapBtn.addEventListener('pointerdown', triggerTapInput);
+
+  deskBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    AudioEngine.tapStart();
+    try {
+      sessionStorage.setItem('gdbc_return_from_mascot', '1');
+      sessionStorage.setItem('gdbc_from_mascot_blitz', '1');
+      window.location.href = 'index.html';
+    } catch (err) {}
+  });
 
   sfxBtn.addEventListener('click', (e) => {
     e.stopPropagation();
