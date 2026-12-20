@@ -809,6 +809,21 @@
       [0, 0.09, 0.18, 0.28].forEach((d, idx) => {
         this.tone(360 + idx * 55, 0.065, 'square', 0.055, 290 + idx * 45, d);
       });
+    },
+    tunnelRunInSting() {
+      // Mid-90s WWF Royal Rumble entrance buzzer/horn stab + twin pyro crackle
+      this.tone(330, 0.22, 'sawtooth', 0.10, 330, 0);
+      this.tone(495, 0.24, 'square', 0.08, 495, 0.02);
+      this.tone(660, 0.30, 'sawtooth', 0.09, 690, 0.09);
+      this.noise(0.28, 0.16, 2600, 0.06);
+      this.noise(0.22, 0.13, 3200, 0.18);
+    },
+    chyronSlide() {
+      // Flashy 90s broadcast graphic whoosh + metallic lock thump on crawl slowdown
+      this.noise(0.14, 0.11, 3800, 0);
+      this.tone(880, 0.12, 'sawtooth', 0.07, 260, 0);
+      this.tone(145, 0.18, 'triangle', 0.14, 58, 0.09);
+      this.tone(587, 0.16, 'square', 0.065, 880, 0.11);
     }
   };
 
@@ -1963,9 +1978,10 @@
 
   const JBB_QUOTES = {
     preBlitz1: () => `BONJOUR, MES AMIS! Jean-Baptiste Bernard here at de GDBC mic! Grizz Hacksaw, he say dis is a bush-league circus and refuse to show up—so I hijack de broadcast! HAHAHA!`,
-    preBlitz2: (k, c) => `WELCOME TO GDBC MASCOT BLITZ! Thirty-six mascots, one giant steel cage, triple-tap timing—one clash take all! ${k.name} vs ${c.name}—TAP TO BEGIN, mon ami!`,
+    preBlitz2: (k) => `WELCOME TO GDBC MASCOT BLITZ! Thirty-six mascots, one giant steel cage, triple-tap timing—one clash take all! ${k.name} hold de throne—TAP FOR ENTRANT #1, mon ami!`,
+    tunnelIntro: (c) => `ALERTE AU TUNNEL! Regarde ça—dat's ${c.name} (${c.team}) bursting through de curtain! Watch out for ${c.finisher}, eh!`,
     boot: (k, c) => `C'EST PARTI! ${k.name} defend de Steel Cage throne against ${c.name}! Lock your power and bullseye on de triple-tap, eh!`,
-    ramp: (c) => `Regarde ça! Cage door swing open—${c.name} sprint in! Lock power and accuracy, eh—one clash take all!`,
+    ramp: (c) => `Regarde ça! Cage door swing open—${c.name} sprint down de lights and breach de ropes! One clash take all!`,
     tap2High: (p) => `Tabarnak! ${p}% POWER! De ropes gonna stretch like a slingshot, mon chum!`,
     tap2Low: (p) => `Ooh la la, ${p}% power? Mon dieu, better nail tap three or you hit de steel cage like a poutine!`,
     bullseye: () => `MAGNIFIQUE! Bullseye! Full speed off de ropes—lock de cage, C'EST PARTI!`,
@@ -1993,7 +2009,7 @@
 
   const state = {
     time: 0,
-    phase: 'PRE_BLITZ_1', // PRE_BLITZ_1 | PRE_BLITZ_2 | READY | METER_PWR | METER_ACC | RUN_CROSS | FINISHER_TOSS | WIN_TRANSITION | NEW_KING | ENTRANCE
+    phase: 'PRE_BLITZ_1', // PRE_BLITZ_1 | PRE_BLITZ_2 | TUNNEL_INTRO | ENTRANCE | READY | METER_PWR | METER_ACC | RUN_CROSS | FINISHER_TOSS | WIN_TRANSITION | NEW_KING
     phaseTimer: 0,
     phaseDuration: 1,
 
@@ -2022,9 +2038,19 @@
     // Ring Mascot Positions & Continuous Rope-Bounce Physics
     kx: RING.LEFT_LEAN_X, ky: RING.LANE_Y, kvx: 0, kFacing: 1, kLean: -0.12, kSpin: 0, kSquashX: 1, kSquashY: 1, kHurt: false, kAtk: false, kGrab: null,
     cx: RING.RIGHT_LEAN_X, cy: RING.LANE_Y, cvx: 0, cFacing: -1, cLean: 0.12, cSpin: 0, cSquashX: 1, cSquashY: 1, cHurt: false, cAtk: false, cGrab: null,
+    cBounce: 0,
     kBounced: false,
     cBounced: false,
     rampProgress: 1,
+    entranceDepth: 'in_ring', // 'behind_ropes' | 'breach' | 'in_ring'
+    breachTwangPlayed: false,
+
+    // Tunnel Entrance Pop-Up Cutscene State
+    tunnelElapsed: 0,
+    tunnelDuration: 2.85,
+    tunnelAnimTime: 0,
+    tunnelChyronPlayed: false,
+    tunnelPyro: [],
 
     // Dynamic Steel Cage & Rope Flex
     cageShakeL: 0,
@@ -2037,6 +2063,9 @@
     leftRopeFlex: -0.14,
     rightRopeFlex: 0.14,
     backRopeFlex: 0,
+    backRopeTopOff: 0,
+    backRopeMidOff: 0,
+    backRopeBotOff: 0,
 
     // Ragdoll & Post-Settlement Exit Sequence
     ragdoll: null,
@@ -2144,11 +2173,17 @@
     state.cSpin = 0;
     state.cSquashX = 1; state.cSquashY = 1;
     state.cHurt = false; state.cAtk = false; state.cGrab = null;
+    state.cBounce = 0;
     state.cBounced = false;
+    state.entranceDepth = 'in_ring';
+    state.breachTwangPlayed = false;
 
     state.leftRopeFlex = -0.14;
     state.rightRopeFlex = 0.14;
     state.backRopeFlex = 0;
+    state.backRopeTopOff = 0;
+    state.backRopeMidOff = 0;
+    state.backRopeBotOff = 0;
     state.ragdoll = null;
     state.loserExit = null;
     state.allSettledHold = 0;
@@ -2164,6 +2199,60 @@
     state.crowdExcitement = 0.28;
   }
 
+  function spawnTunnelPyroBurst(count = 26) {
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      state.tunnelPyro.push({
+        x: side * (58 + Math.random() * 22),
+        y: 38 + Math.random() * 14,
+        vx: side * (14 + Math.random() * 52) + (Math.random() - 0.5) * 24,
+        vy: -(115 + Math.random() * 145),
+        size: 2 + Math.random() * 3.5,
+        col: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#ffe066' : '#fb923c'),
+        life: 0.7 + Math.random() * 0.75
+      });
+    }
+  }
+
+  function startChallengerTunnelIntro(challengerMascot) {
+    state.challenger = challengerMascot;
+    state.phase = 'TUNNEL_INTRO';
+    state.tunnelElapsed = 0;
+    state.tunnelDuration = 2.85;
+    state.tunnelAnimTime = 0;
+    state.tunnelChyronPlayed = false;
+    state.tunnelPyro = [];
+    state.crowdExcitement = 0.84;
+    state.cageDoorOpen = 0;
+    spawnTunnelPyroBurst(30);
+    spawnCameraFlashes(7);
+    AudioEngine.tunnelRunInSting();
+    setJBB(JBB_QUOTES.tunnelIntro(state.challenger), 3.1, true);
+    updateTapBtn();
+  }
+
+  function beginAisleEntrance() {
+    state.cx = RING.CENTER_X;
+    state.cy = 74;
+    state.cFacing = -1;
+    state.cLean = 0.08;
+    state.cBounce = 0;
+    state.cGrab = null;
+    state.cSquashX = 1;
+    state.cSquashY = 1;
+    state.rampProgress = 0;
+    state.entranceDepth = 'behind_ropes';
+    state.breachTwangPlayed = false;
+    state.phase = 'ENTRANCE';
+    state.phaseTimer = 1.52;
+    state.phaseDuration = 1.52;
+    state.crowdExcitement = 0.72;
+    spawnCameraFlashes(5);
+    AudioEngine.cageClang(0.45);
+    setJBB(JBB_QUOTES.ramp(state.challenger), 2.8, false);
+    updateTapBtn();
+  }
+
   function bootInstantMatch() {
     state.king = pickRandomMascot(-1);
     state.challenger = pickRandomMascot(state.king.id);
@@ -2177,21 +2266,10 @@
   }
 
   function spawnNextChallenger() {
-    state.challenger = pickRandomMascot(state.king.id);
+    const nextChal = pickRandomMascot(state.king.id);
     resetBoutPositions();
     configureMeterForKing();
-    state.cx = RING.CENTER_X;
-    state.cy = 86;
-    state.cFacing = -1;
-    state.cLean = 0;
-    state.rampProgress = 0;
-    state.phase = 'ENTRANCE';
-    state.phaseTimer = 1.18;
-    state.phaseDuration = 1.18;
-    state.crowdExcitement = 0.55;
-    AudioEngine.cageClang(0.45);
-    setJBB(JBB_QUOTES.ramp(state.challenger), 3.0, false);
-    updateTapBtn();
+    startChallengerTunnelIntro(nextChal);
   }
 
   // =========================================================================
@@ -2230,6 +2308,18 @@
       mainEl.textContent = 'TAP 3';
       subEl.textContent = 'BULLSEYE!';
       mobileTapBtn.textContent = 'TAP 3 — LOCK ACCURACY!';
+    } else if (p === 'TUNNEL_INTRO') {
+      tapOverlayBtn.classList.add('locked');
+      mobileTapBtn.classList.add('locked');
+      mainEl.textContent = 'RUN-IN!';
+      subEl.textContent = 'TUNNEL CAM';
+      mobileTapBtn.textContent = 'CHALLENGER TUNNEL RUN-IN...';
+    } else if (p === 'ENTRANCE') {
+      tapOverlayBtn.classList.add('locked');
+      mobileTapBtn.classList.add('locked');
+      mainEl.textContent = 'RING IN';
+      subEl.textContent = 'AISLE RUN';
+      mobileTapBtn.textContent = 'CHALLENGER ENTERING CAGE...';
     } else {
       tapOverlayBtn.classList.add('locked');
       mobileTapBtn.classList.add('locked');
@@ -2259,14 +2349,10 @@
       AudioEngine.tapStart();
       AudioEngine.jbbCackle();
       spawnCameraFlashes(5);
-      setJBB(JBB_QUOTES.preBlitz2(state.king, state.challenger), 5.0, true);
+      setJBB(JBB_QUOTES.preBlitz2(state.king), 5.0, true);
       updateTapBtn();
     } else if (state.phase === 'PRE_BLITZ_2') {
-      state.phase = 'READY';
-      state.crowdExcitement = 0.28;
-      AudioEngine.ringBell();
-      setJBB(JBB_QUOTES.boot(state.king, state.challenger), 3.6, false);
-      updateTapBtn();
+      startChallengerTunnelIntro(state.challenger);
     } else if (state.phase === 'READY') {
       state.phase = 'METER_PWR';
       state.meterVal = 0.02;
@@ -2591,11 +2677,16 @@
     if (state.cageShakeR > 0) state.cageShakeR = Math.max(0, state.cageShakeR - dt * 2.8);
     if (state.cageShakeTop > 0) state.cageShakeTop = Math.max(0, state.cageShakeTop - dt * 2.8);
 
-    const restLeft = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.14 : 0;
-    const restRight = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.14 : 0;
+    const restLeft = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'TUNNEL_INTRO' || state.phase === 'ENTRANCE' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? -0.14 : 0;
+    const restRight = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? 0.14 : 0;
     state.leftRopeFlex += (restLeft - state.leftRopeFlex) * Math.min(1, dt * 6.5);
     state.rightRopeFlex += (restRight - state.rightRopeFlex) * Math.min(1, dt * 6.5);
     state.backRopeFlex += (0 - state.backRopeFlex) * Math.min(1, dt * 6.5);
+    if (state.phase !== 'ENTRANCE') {
+      state.backRopeTopOff += (0 - state.backRopeTopOff) * Math.min(1, dt * 9);
+      state.backRopeMidOff += (0 - state.backRopeMidOff) * Math.min(1, dt * 9);
+      state.backRopeBotOff += (0 - state.backRopeBotOff) * Math.min(1, dt * 9);
+    }
 
     state.kSquashX += (1 - state.kSquashX) * Math.min(1, dt * 10);
     state.kSquashY += (1 - state.kSquashY) * Math.min(1, dt * 10);
@@ -2623,35 +2714,117 @@
       if (state.flashes[i].life <= 0) state.flashes.splice(i, 1);
     }
 
-    if (state.phase === 'ENTRANCE') {
-      state.phaseTimer -= dt;
-      const p = Math.min(1, 1 - state.phaseTimer / state.phaseDuration);
-      state.rampProgress = p;
-      state.cageDoorOpen = p < 0.62 ? Math.min(1, p * 4.5) : Math.max(0, 1 - (p - 0.62) * 4.5);
-      if (p < 0.56) {
-        const a = p / 0.56;
-        state.cx = RING.CENTER_X;
-        state.cy = 86 + a * (RING.LANE_Y - 86);
-        state.cFacing = -1;
-        state.cLean = 0;
-        if (a > 0.52 && a < 0.72) state.backRopeFlex = Math.sin((a - 0.52) / 0.2 * Math.PI) * 0.9;
-      } else {
-        const b = (p - 0.56) / 0.44;
-        state.cx = RING.CENTER_X + b * (RING.RIGHT_LEAN_X - RING.CENTER_X);
-        state.cy = RING.LANE_Y;
-        state.cFacing = 1;
-        state.cLean = b * 0.14;
+    if (state.phase === 'TUNNEL_INTRO') {
+      state.tunnelElapsed += dt;
+      // Keep the background stadium fan atmosphere lively & flashing behind the pop-up port!
+      state.crowdExcitement = 0.84;
+      if (Math.random() < dt * 7.5) spawnCameraFlashes(1);
+
+      // Full-speed run-in out of the curtain (0..0.88s), then dramatic crawl-speed slowdown (~0.11x)!
+      const inCrawl = state.tunnelElapsed >= 0.88;
+      const crawlRate = inCrawl
+        ? Math.max(0.11, 1.0 - Math.min(1, (state.tunnelElapsed - 0.88) / 0.18) * 0.89)
+        : 1.0;
+      state.tunnelAnimTime += dt * crawlRate;
+
+      if (inCrawl && !state.tunnelChyronPlayed) {
+        state.tunnelChyronPlayed = true;
+        AudioEngine.chyronSlide();
+        spawnTunnelPyroBurst(18);
+        spawnCameraFlashes(5);
       }
+
+      // Update tunnel stage pyro sparks at matching crawl time-scale
+      const pDt = dt * (inCrawl ? 0.16 : 1.0);
+      if (!inCrawl && Math.random() < dt * 18) spawnTunnelPyroBurst(2);
+      for (let i = state.tunnelPyro.length - 1; i >= 0; i--) {
+        const sp = state.tunnelPyro[i];
+        sp.life -= pDt;
+        sp.x += sp.vx * pDt;
+        sp.y += sp.vy * pDt;
+        sp.vy += 240 * pDt;
+        if (sp.life <= 0) state.tunnelPyro.splice(i, 1);
+      }
+
+      if (state.tunnelElapsed >= state.tunnelDuration) {
+        beginAisleEntrance();
+      }
+    } else if (state.phase === 'ENTRANCE') {
+      state.phaseTimer -= dt;
+      const p = Math.min(1, Math.max(0, 1 - state.phaseTimer / state.phaseDuration));
+      state.rampProgress = p;
+      if (Math.random() < dt * 4.5) spawnCameraFlashes(1);
+
+      if (p < 0.42) {
+        // Stage 1: Sprint straight down the flashing-light aisle BEHIND cage frame & back ropes
+        const a = p / 0.42;
+        state.entranceDepth = 'behind_ropes';
+        state.cageDoorOpen = Math.min(1, p * 6.0);
+        state.cx = RING.CENTER_X;
+        state.cy = 74 + a * (163 - 74);
+        state.cFacing = 1;
+        state.cLean = 0.10;
+        state.cBounce = 0;
+        state.cGrab = null;
+        state.backRopeTopOff = 0;
+        state.backRopeMidOff = 0;
+        state.backRopeBotOff = 0;
+      } else if (p < 0.68) {
+        // Stage 2: Physically BREACH between the parted ropes (lift top rope OVER head, press mid/bot ropes UNDER boots!)
+        const b = (p - 0.42) / 0.26;
+        const arch = Math.sin(b * Math.PI);
+        state.entranceDepth = 'breach';
+        state.cageDoorOpen = 1.0;
+        if (!state.breachTwangPlayed) {
+          state.breachTwangPlayed = true;
+          AudioEngine.ropeTwang(0.65);
+        }
+        state.cx = RING.CENTER_X + b * 22;
+        state.cy = 163 + b * (190 - 163);
+        state.cFacing = 1;
+        state.cGrab = 'reach';
+        state.cLean = 0.20 * arch;
+        state.cSquashY = 1 - 0.20 * arch;
+        state.cSquashX = 1 + 0.10 * arch;
+        state.cBounce = -10 * arch;
+        // Quadratic curve control offsets: top cable arches high above head/hat; mid & bottom cables press below stepping boots
+        state.backRopeTopOff = -82 * arch;
+        state.backRopeMidOff = 54 * arch;
+        state.backRopeBotOff = 38 * arch;
+      } else {
+        // Stage 3: Inside the ring! Parted ropes twang & snap back BEHIND challenger while cage door closes
+        const c = (p - 0.68) / 0.32;
+        const snapOsc = Math.sin(c * Math.PI * 3.5) * (1 - c);
+        state.entranceDepth = 'in_ring';
+        state.cageDoorOpen = Math.max(0, 1 - c * 2.1);
+        state.backRopeTopOff = snapOsc * 16;
+        state.backRopeMidOff = -snapOsc * 13;
+        state.backRopeBotOff = -snapOsc * 10;
+        state.cx = (RING.CENTER_X + 22) + c * (RING.RIGHT_LEAN_X - (RING.CENTER_X + 22));
+        state.cy = 190 + c * (RING.LANE_Y - 190);
+        state.cFacing = 1;
+        state.cGrab = null;
+        state.cBounce = 0;
+        state.cLean = 0.14;
+      }
+
       if (state.phaseTimer <= 0) {
         state.cx = RING.RIGHT_LEAN_X;
         state.cy = RING.LANE_Y;
         state.cFacing = -1;
         state.cLean = 0.12;
-        state.rightRopeFlex = 0.20;
+        state.cBounce = 0;
+        state.cGrab = null;
+        state.entranceDepth = 'in_ring';
+        state.backRopeTopOff = 0;
+        state.backRopeMidOff = 0;
+        state.backRopeBotOff = 0;
+        state.rightRopeFlex = 0.22;
         state.cageDoorOpen = 0;
         state.crowdExcitement = 0.28;
         AudioEngine.cageClang(0.5);
         AudioEngine.ringBell();
+        setJBB(JBB_QUOTES.boot(state.king, state.challenger), 2.8, false);
         state.phase = 'READY';
         updateTapBtn();
       }
@@ -2947,16 +3120,29 @@
     const shX = (state.cageShakeL - state.cageShakeR) * Math.sin(state.time * 58) * 3;
     const shY = state.cageShakeTop * Math.sin(state.time * 54) * 3;
 
+    // Center Back Cage Door dimensions (aligned with the 84px flashing-light entrance aisle)
+    const doorX = W / 2 - 42, doorY = 86, doorW = 84, doorH = botY - doorY;
+    const openPx = state.cageDoorOpen * 44;
+    const leafW = Math.max(8, doorW - openPx * 1.7);
+
     ctx.save();
     ctx.translate(shX, shY);
 
-    ctx.fillStyle = 'rgba(12,20,34,0.34)';
-    ctx.fillRect(xL, topY, xR - xL, botY - topY);
-
+    // Clip out the open doorway gap so challengers sprinting down the aisle behind the cage never get covered by mesh!
     ctx.save();
     ctx.beginPath();
     ctx.rect(xL, topY, xR - xL, botY - topY);
-    ctx.clip();
+    if (openPx > 2) {
+      const gapX = doorX + leafW;
+      const gapW = Math.max(0, (doorX + doorW - 2) - gapX);
+      if (gapW > 1) {
+        ctx.rect(gapX, doorY + 2, gapW, doorH - 2);
+      }
+    }
+    ctx.clip('evenodd');
+
+    ctx.fillStyle = 'rgba(12,20,34,0.34)';
+    ctx.fillRect(xL, topY, xR - xL, botY - topY);
 
     const step = 16;
     ctx.strokeStyle = 'rgba(182,198,218,0.42)';
@@ -2970,27 +3156,20 @@
     }
     ctx.stroke();
 
-    [64, 118].forEach(gy => {
+    [56, 118].forEach(gy => {
       pxShadedBox(ctx, xL, gy, xR - xL, 5, '#64748b', O, 28, -32);
     });
+    ctx.restore();
 
-    // Center Back Cage Door (swings open when challengers sprint in!)
-    const doorX = W / 2 - 40, doorY = 104, doorW = 80, doorH = botY - doorY;
-    const openPx = state.cageDoorOpen * 36;
-    if (openPx > 2) {
-      ctx.fillStyle = 'rgba(26,35,53,0.75)';
-      ctx.fillRect(doorX + 2, doorY + 2, doorW - 4, doorH - 2);
-    }
+    // Door Frame Posts, Lintel & Swinging Hinged Mesh Leaf
     pxShadedBox(ctx, doorX - 4, doorY - 4, 6, doorH + 4, '#94a3b8', O, 32, -32);
     pxShadedBox(ctx, doorX + doorW - 2, doorY - 4, 6, doorH + 4, '#94a3b8', O, 32, -32);
     pxShadedBox(ctx, doorX - 4, doorY - 5, doorW + 8, 6, '#94a3b8', O, 32, -32);
 
-    const leafW = Math.max(8, doorW - openPx * 1.65);
-    pxRect(ctx, doorX + 2, doorY + 1, leafW - 4, doorH - 2, 'rgba(148,163,184,0.22)', '#cbd5e1');
+    pxRect(ctx, doorX + 2, doorY + 1, Math.max(4, leafW - 4), doorH - 2, 'rgba(148,163,184,0.22)', '#cbd5e1');
     if (state.cageDoorOpen < 0.1) {
-      pxShadedBox(ctx, doorX + doorW - 10, doorY + 34, 8, 12, '#ffe066', O);
+      pxShadedBox(ctx, doorX + doorW - 10, doorY + 42, 8, 12, '#ffe066', O);
     }
-    ctx.restore();
 
     pxShadedBox(ctx, xL - 6, topY, 10, botY - topY + 4, '#94a3b8', O, 36, -34);
     pxShadedBox(ctx, xR - 4, topY, 10, botY - topY + 4, '#94a3b8', O, 36, -34);
@@ -2998,6 +3177,7 @@
   }
 
   function drawSteelCageSideWalls() {
+    const backTopY = 24;
     const frontTopY = 74;
     const shL = state.cageShakeL * Math.sin(state.time * 62) * 5;
     const shR = state.cageShakeR * Math.sin(state.time * 62) * 5;
@@ -3006,7 +3186,7 @@
     ctx.save();
     ctx.translate(shL, 0);
     ctx.beginPath();
-    ctx.moveTo(CAGE.TOP_L, -60);
+    ctx.moveTo(CAGE.TOP_L, backTopY);
     ctx.lineTo(CAGE.BOT_L, frontTopY);
     ctx.lineTo(CAGE.BOT_L, RING.BOT_Y);
     ctx.lineTo(CAGE.TOP_L, RING.TOP_Y);
@@ -3028,7 +3208,7 @@
     for (let t = 0.25; t < 1; t += 0.25) {
       const rx = CAGE.TOP_L + (CAGE.BOT_L - CAGE.TOP_L) * t;
       ctx.fillStyle = 'rgba(148,163,184,0.45)';
-      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
+      ctx.fillRect(rx - 1, backTopY, 2, RING.BOT_Y - backTopY);
     }
     ctx.restore();
     ctx.restore();
@@ -3037,7 +3217,7 @@
     ctx.save();
     ctx.translate(shR, 0);
     ctx.beginPath();
-    ctx.moveTo(CAGE.TOP_R, -60);
+    ctx.moveTo(CAGE.TOP_R, backTopY);
     ctx.lineTo(CAGE.BOT_R, frontTopY);
     ctx.lineTo(CAGE.BOT_R, RING.BOT_Y);
     ctx.lineTo(CAGE.TOP_R, RING.TOP_Y);
@@ -3059,7 +3239,7 @@
     for (let t = 0.25; t < 1; t += 0.25) {
       const rx = CAGE.TOP_R + (CAGE.BOT_R - CAGE.TOP_R) * t;
       ctx.fillStyle = 'rgba(148,163,184,0.45)';
-      ctx.fillRect(rx - 1, -60, 2, RING.BOT_Y + 60);
+      ctx.fillRect(rx - 1, backTopY, 2, RING.BOT_Y - backTopY);
     }
     ctx.restore();
     ctx.restore();
@@ -3067,7 +3247,7 @@
 
   function drawSteelCageFrontPostsAndRoof() {
     const O = '#090d16';
-    const backTopY = 20;
+    const backTopY = 24;
     const frontTopY = 74;
     const shL = state.cageShakeL * Math.sin(state.time * 62) * 5;
     const shR = state.cageShakeR * Math.sin(state.time * 62) * 5;
@@ -3076,77 +3256,120 @@
     // Front Left & Right Steel Corner Posts
     ctx.save();
     ctx.translate(shL, 0);
-    pxShadedBox(ctx, CAGE.BOT_L - 8, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
-    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_L - 4, ry, 3, 3, '#e2e8f0');
+    pxShadedBox(ctx, CAGE.BOT_L - 8, frontTopY - 4, 11, RING.BOT_Y - frontTopY + 8, '#94a3b8', O, 38, -36);
+    for (let ry = 86; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_L - 4, ry, 3, 3, '#e2e8f0');
     ctx.restore();
 
     ctx.save();
     ctx.translate(shR, 0);
-    pxShadedBox(ctx, CAGE.BOT_R - 3, -60, 11, RING.BOT_Y + 64, '#94a3b8', O, 38, -36);
-    for (let ry = 80; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_R + 1, ry, 3, 3, '#e2e8f0');
+    pxShadedBox(ctx, CAGE.BOT_R - 3, frontTopY - 4, 11, RING.BOT_Y - frontTopY + 8, '#94a3b8', O, 38, -36);
+    for (let ry = 86; ry < RING.BOT_Y; ry += 26) pxRect(ctx, CAGE.BOT_R + 1, ry, 3, 3, '#e2e8f0');
     ctx.restore();
 
-    // TOP OVERHANGING STEEL CAGE CEILING
+    // Overhanging Top Steel Cage Roof Canopy & Riveted Front Girder
     ctx.save();
-    ctx.translate(0, shT);
+    ctx.translate((shL + shR) * 0.35, shT);
+
     ctx.beginPath();
-    ctx.moveTo(CAGE.TOP_L - 8, backTopY - 40);
-    ctx.lineTo(CAGE.TOP_R + 8, backTopY - 40);
-    ctx.lineTo(CAGE.BOT_R + 8, frontTopY);
-    ctx.lineTo(CAGE.BOT_L - 8, frontTopY);
+    ctx.moveTo(CAGE.TOP_L, backTopY);
+    ctx.lineTo(CAGE.TOP_R, backTopY);
+    ctx.lineTo(CAGE.BOT_R, frontTopY);
+    ctx.lineTo(CAGE.BOT_L, frontTopY);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(15,23,42,0.44)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
     ctx.fill();
 
     ctx.save();
     ctx.clip();
-    ctx.strokeStyle = 'rgba(203,213,225,0.58)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.50)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    for (let i = 0; i <= 18; i++) {
-      const u = i / 18;
-      const tx = (CAGE.TOP_L - 8) + (CAGE.TOP_R - CAGE.TOP_L + 16) * u;
-      const bx = (CAGE.BOT_L - 8) + (CAGE.BOT_R - CAGE.BOT_L + 16) * u;
-      ctx.moveTo(tx, backTopY - 40);
-      ctx.lineTo(bx, frontTopY);
-    }
-    for (let gy = backTopY; gy <= frontTopY; gy += 12) {
-      ctx.moveTo(CAGE.BOT_L - 12, gy);
-      ctx.lineTo(CAGE.BOT_R + 12, gy);
+    for (let x = CAGE.BOT_L - 80; x <= CAGE.BOT_R + 80; x += 16) {
+      ctx.moveTo(x, backTopY);
+      ctx.lineTo(x + 56, frontTopY);
+      ctx.moveTo(x + 56, backTopY);
+      ctx.lineTo(x, frontTopY);
     }
     ctx.stroke();
+
+    // Interior Steel Roof Cross-Trusses
+    [0.25, 0.5, 0.75].forEach(u => {
+      const bx = CAGE.TOP_L + (CAGE.TOP_R - CAGE.TOP_L) * u;
+      const fx = CAGE.BOT_L + (CAGE.BOT_R - CAGE.BOT_L) * u;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bx, backTopY);
+      ctx.lineTo(fx, frontTopY);
+      ctx.stroke();
+    });
     ctx.restore();
 
-    pxShadedBox(ctx, CAGE.BOT_L - 9, frontTopY - 5, (CAGE.BOT_R - CAGE.BOT_L) + 18, 9, '#94a3b8', O, 40, -38);
-    for (let bx = CAGE.BOT_L + 10; bx < CAGE.BOT_R - 10; bx += 28) {
-      pxRect(ctx, bx, frontTopY - 2, 12, 3, '#334155');
+    // Angled Side Roof Support Beams
+    ctx.strokeStyle = O;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(CAGE.TOP_L, backTopY); ctx.lineTo(CAGE.BOT_L, frontTopY);
+    ctx.moveTo(CAGE.TOP_R, backTopY); ctx.lineTo(CAGE.BOT_R, frontTopY);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(CAGE.TOP_L, backTopY); ctx.lineTo(CAGE.BOT_L, frontTopY);
+    ctx.moveTo(CAGE.TOP_R, backTopY); ctx.lineTo(CAGE.BOT_R, frontTopY);
+    ctx.stroke();
+
+    // Rear & Front Overhanging Roof Steel Girders
+    pxShadedBox(ctx, CAGE.TOP_L - 6, backTopY - 3, (CAGE.TOP_R - CAGE.TOP_L) + 12, 6, '#64748b', O, 28, -32);
+    pxShadedBox(ctx, CAGE.BOT_L - 8, frontTopY - 4, (CAGE.BOT_R - CAGE.BOT_L) + 16, 8, '#94a3b8', O, 38, -34);
+    for (let rx = CAGE.BOT_L + 6; rx <= CAGE.BOT_R - 6; rx += 28) {
+      pxRect(ctx, rx, frontTopY - 1, 3, 3, '#e2e8f0');
     }
-    pxShadedBox(ctx, W / 2 - 58, frontTopY - 7, 116, 13, '#1e293b', '#ffe066');
-    ctx.fillStyle = '#ffe066'; ctx.font = '6px "Press Start 2P", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('STEEL CAGE', W / 2, frontTopY + 2);
     ctx.restore();
   }
 
   function renderArenaWorld() {
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(-220, -140, W + 440, H + 280);
+    // 1. Arena Bowl Backdrop, Bleacher Risers & Ringside Floor
+    pxRect(ctx, -120, -90, W + 240, H + 200, '#0a101d');
 
-    // Bleacher Risers (North)
+    // North Tiered Bleacher Risers (Flanking the Center Entrance Tunnel)
     for (let r = 0; r < 3; r++) {
-      const y = 68 + r * 26;
-      pxRect(ctx, -180, y, W + 360, 26, r % 2 === 0 ? '#111827' : '#161f30');
-      pxRect(ctx, -180, y, W + 360, 2, '#24324a');
+      const by = 68 + r * 26;
+      const col = r % 2 === 0 ? '#111a2e' : '#162138';
+      pxRect(ctx, -40, by, 388, 25, col);
+      pxRect(ctx, 452, by, 388, 25, col);
+      pxRect(ctx, -40, by, 388, 2, '#1e293b');
+      pxRect(ctx, 452, by, 388, 2, '#1e293b');
     }
-    // Ringside Floor Concrete
-    pxRect(ctx, -220, 174, W + 440, 200, '#101520');
 
-    // Center Entrance Ramp
-    pxShadedBox(ctx, W / 2 - 42, 48, 84, 128, '#1a2335', '#7be8ff');
+    // Ringside Arena Floor & Crowd Barrier Wall
+    pxRect(ctx, -60, 148, W + 120, 250, '#131c2e');
+    pxShadedBox(ctx, -40, 146, W / 2 - 2, 8, '#334155', '#090d16', 20, -24);
+    pxShadedBox(ctx, W / 2 + 42, 146, W / 2 - 2, 8, '#334155', '#090d16', 20, -24);
+
+    // West & East Ringside Bleacher Seating Risers
+    pxShadedBox(ctx, -20, 162, 164, 152, '#0f172a', '#1e293b', 14, -18);
+    pxShadedBox(ctx, W - 144, 162, 164, 152, '#0f172a', '#1e293b', 14, -18);
+
+    // Padded Ringside Safety Mat Around the Steel Cage
+    pxRect(ctx, 146, 156, W - 292, 198, '#1a253b', '#090d16');
+
+    // Backstage Entrance Tunnel Archway Leading onto the Aisle
+    pxShadedBox(ctx, W / 2 - 50, 24, 100, 30, '#1e293b', '#64748b', 22, -26);
+    pxRect(ctx, W / 2 - 38, 30, 76, 22, '#050811');
+
+    // Center Entrance Ramp ("Flashing Light Aisle" strobes rapidly during challenger approaches!)
+    const aisleActive = (state.phase === 'ENTRANCE' || state.phase === 'TUNNEL_INTRO');
+    pxShadedBox(ctx, W / 2 - 42, 48, 84, 128, aisleActive ? '#22304a' : '#1a2335', aisleActive ? '#ffe066' : '#7be8ff');
+    if (aisleActive) {
+      pxRect(ctx, W / 2 - 16, 50, 32, 122, 'rgba(123,232,255,0.12)');
+    }
     for (let i = 0; i < 6; i++) {
-      const lit = Math.floor(state.time * 10 - i) % 3 === 0;
-      pxRect(ctx, W / 2 - 36, 54 + i * 20, 6, 10, lit ? '#ffe066' : '#334155');
-      pxRect(ctx, W / 2 + 30, 54 + i * 20, 6, 10, lit ? '#ffe066' : '#334155');
+      const chase = aisleActive ? Math.floor(state.time * 22 - i) % 2 === 0 : Math.floor(state.time * 10 - i) % 3 === 0;
+      const bulbCol = chase ? '#ffe066' : (aisleActive ? '#7be8ff' : '#334155');
+      pxRect(ctx, W / 2 - 36, 54 + i * 20, 7, 11, bulbCol, aisleActive ? '#090d16' : null);
+      pxRect(ctx, W / 2 + 29, 54 + i * 20, 7, 11, bulbCol, aisleActive ? '#090d16' : null);
     }
 
     // Real Human Pixel Audience
@@ -3162,7 +3385,54 @@
       ctx.fillStyle = `rgba(255,244,180,${a * 0.6})`;
       ctx.fillRect(f.x - 6, f.y - 6, 12, 12);
     });
-    // Giant Steel Cage — Back Wall & Exterior Side Mesh Walls (drawn behind ring ropes & mascots)
+
+    // Mascot Draw Helpers (defined before cage/ropes so aisle & rope-breach depth sorting has zero clipping!)
+    const drawKing = () => {
+      if (!state.king || state.loserSide === 'king') return;
+      drawMascotSprite(ctx, state.king, state.kx, state.ky, 1.26, {
+        facing: state.kFacing, time: state.time, hurt: state.kHurt, attack: state.kAtk,
+        walking: state.phase === 'RUN_CROSS',
+        lean: state.kLean, spin: state.kSpin,
+        squashX: state.kSquashX, squashY: state.kSquashY,
+        grabPose: state.kGrab,
+        bounce: (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'TUNNEL_INTRO' || state.phase === 'ENTRANCE' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6) * 1.8 : 0
+      });
+    };
+    const chalHiddenInRing = !state.challenger ||
+      state.phase === 'PRE_BLITZ_1' ||
+      state.phase === 'PRE_BLITZ_2' ||
+      state.phase === 'TUNNEL_INTRO' ||
+      state.phase === 'NEW_KING' ||
+      state.phase === 'WIN_TRANSITION' ||
+      state.loserSide === 'chal';
+    const drawChal = () => {
+      if (chalHiddenInRing) return;
+      let sc = 1.26;
+      if (state.phase === 'ENTRANCE') {
+        if (state.rampProgress < 0.42) sc = 0.76 + (state.rampProgress / 0.42) * 0.34;
+        else if (state.rampProgress < 0.68) sc = 1.10 + ((state.rampProgress - 0.42) / 0.26) * 0.08;
+        else sc = 1.18 + ((state.rampProgress - 0.68) / 0.32) * 0.08;
+      }
+      const idleBounce = (state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC')
+        ? Math.sin(state.time * 6 + 1.5) * 1.8
+        : state.cBounce;
+      drawMascotSprite(ctx, state.challenger, state.cx, state.cy, sc, {
+        facing: state.cFacing, time: state.time,
+        walking: state.phase === 'ENTRANCE' || state.phase === 'RUN_CROSS',
+        hurt: state.cHurt, attack: state.cAtk,
+        lean: state.cLean, spin: state.cSpin,
+        squashX: state.cSquashX, squashY: state.cSquashY,
+        grabPose: state.cGrab,
+        bounce: idleBounce
+      });
+    };
+
+    // DEPTH LAYER A: Challenger sprinting down the flashing-light aisle BEHIND the back cage frame & back ropes!
+    if (state.phase === 'ENTRANCE' && state.entranceDepth === 'behind_ropes') {
+      drawChal();
+    }
+
+    // Giant Steel Cage — Back Wall & Exterior Side Mesh Walls (drawn behind ring ropes & in-ring mascots)
     drawSteelCageBack();
     drawSteelCageSideWalls();
 
@@ -3200,57 +3470,62 @@
     pxShadedBox(ctx, RING.TOP_R - 5, RING.TOP_Y - 40, 10, 44, '#0057b8', '#090d16');
 
     const backDip = state.backRopeFlex * 10;
+    const backOffsets = [
+      backDip + state.backRopeTopOff,
+      backDip + state.backRopeMidOff,
+      backDip + state.backRopeBotOff
+    ];
     const lBow = state.leftRopeFlex * 28;
     const rBow = state.rightRopeFlex * 28;
     const ropeCols = ['#c60c30', '#f8fafc', '#0057b8'];
+    const ropeOffsets = [0, 11, 22];
 
-    // Dynamic Ring Ropes
-    [0, 11, 22].forEach((off, i) => {
+    const drawBackRopeIdx = (i) => {
+      const off = ropeOffsets[i];
       ctx.strokeStyle = ropeCols[i]; ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(RING.TOP_L, RING.TOP_Y - 34 + off);
-      ctx.quadraticCurveTo(W / 2, RING.TOP_Y - 34 + off + backDip, RING.TOP_R, RING.TOP_Y - 34 + off);
+      ctx.quadraticCurveTo(W / 2, RING.TOP_Y - 34 + off + backOffsets[i], RING.TOP_R, RING.TOP_Y - 34 + off);
       ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(RING.TOP_L, RING.TOP_Y - 34 + off);
-      ctx.quadraticCurveTo((RING.TOP_L + RING.BOT_L) / 2 + lBow, (RING.TOP_Y + RING.BOT_Y) / 2 - 34 + off, RING.BOT_L, RING.BOT_Y - 34 + off);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(RING.TOP_R, RING.TOP_Y - 34 + off);
-      ctx.quadraticCurveTo((RING.TOP_R + RING.BOT_R) / 2 + rBow, (RING.TOP_Y + RING.BOT_Y) / 2 - 34 + off, RING.BOT_R, RING.BOT_Y - 34 + off);
-      ctx.stroke();
-    });
-
-    // Mascot Sprites
-    const drawKing = () => {
-      if (!state.king || state.loserSide === 'king') return;
-      drawMascotSprite(ctx, state.king, state.kx, state.ky, 1.26, {
-        facing: state.kFacing, time: state.time, hurt: state.kHurt, attack: state.kAtk,
-        walking: state.phase === 'RUN_CROSS',
-        lean: state.kLean, spin: state.kSpin,
-        squashX: state.kSquashX, squashY: state.kSquashY,
-        grabPose: state.kGrab,
-        bounce: (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6) * 1.8 : 0
-      });
     };
-    const drawChal = () => {
-      if (!state.challenger || state.phase === 'NEW_KING' || state.phase === 'WIN_TRANSITION' || state.loserSide === 'chal') return;
-      const sc = state.phase === 'ENTRANCE' ? 0.76 + Math.min(1, state.rampProgress / 0.56) * 0.50 : 1.26;
-      drawMascotSprite(ctx, state.challenger, state.cx, state.cy, sc, {
-        facing: state.cFacing, time: state.time,
-        walking: state.phase === 'ENTRANCE' || state.phase === 'RUN_CROSS',
-        hurt: state.cHurt, attack: state.cAtk,
-        lean: state.cLean, spin: state.cSpin,
-        squashX: state.cSquashX, squashY: state.cSquashY,
-        grabPose: state.cGrab,
-        bounce: (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2' || state.phase === 'READY' || state.phase === 'METER_PWR' || state.phase === 'METER_ACC') ? Math.sin(state.time * 6 + 1.5) * 1.8 : 0
+
+    const drawSideRopes = () => {
+      ropeOffsets.forEach((off, i) => {
+        ctx.strokeStyle = ropeCols[i]; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(RING.TOP_L, RING.TOP_Y - 34 + off);
+        ctx.quadraticCurveTo((RING.TOP_L + RING.BOT_L) / 2 + lBow, (RING.TOP_Y + RING.BOT_Y) / 2 - 34 + off, RING.BOT_L, RING.BOT_Y - 34 + off);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(RING.TOP_R, RING.TOP_Y - 34 + off);
+        ctx.quadraticCurveTo((RING.TOP_R + RING.BOT_R) / 2 + rBow, (RING.TOP_Y + RING.BOT_Y) / 2 - 34 + off, RING.BOT_R, RING.BOT_Y - 34 + off);
+        ctx.stroke();
       });
     };
 
-    if (state.ky <= state.cy) { drawKing(); drawChal(); }
-    else { drawChal(); drawKing(); }
+    if (state.phase === 'ENTRANCE' && state.entranceDepth === 'breach') {
+      // DEPTH LAYER B (Rope Breach!): Depressed middle & bottom cables under boots -> Challenger stepping through -> Lifted top cable over head!
+      drawBackRopeIdx(1);
+      drawBackRopeIdx(2);
+      drawChal();
+      drawBackRopeIdx(0);
+      drawSideRopes();
+      drawKing();
+    } else {
+      // Standard Back & Side Ropes
+      drawBackRopeIdx(0);
+      drawBackRopeIdx(1);
+      drawBackRopeIdx(2);
+      drawSideRopes();
+
+      if (state.phase === 'ENTRANCE' && state.entranceDepth === 'behind_ropes') {
+        drawKing();
+      } else {
+        if (state.ky <= state.cy) { drawKing(); drawChal(); }
+        else { drawChal(); drawKing(); }
+      }
+    }
 
     // Custom Written-to-Spec Signature Toss Animations (All 36 Mascots!)
     renderCustomFinisher36();
@@ -3303,8 +3578,290 @@
   }
 
   // =========================================================================
-  // 13. 1997 GDBC BROADCAST HUD (ANCHORED STRICTLY IN TOP/BOTTOM SAFE ZONES)
+  // 13. MID-90s WWF ROYAL RUMBLE POP-UP TUNNEL CAM & 1997 GDBC BROADCAST HUD
   // =========================================================================
+  function renderTunnelPopup() {
+    if (state.phase !== 'TUNNEL_INTRO' || !state.challenger) return;
+    const m = state.challenger;
+    const el = state.tunnelElapsed;
+    const dur = state.tunnelDuration;
+    const O = '#090d16';
+
+    // Crisp 90s Broadcast DVE Pop-Open (0..0.15s) & Pop-Clear (dur-0.16s..dur)
+    let openFrac = 1.0;
+    if (el < 0.15) openFrac = Math.max(0.06, el / 0.15);
+    else if (el > dur - 0.16) openFrac = Math.max(0.04, (dur - el) / 0.16);
+    const easeOpen = 1 - Math.pow(1 - openFrac, 3);
+
+    // Centered Pop-Up Port Box leaving live cheering crowd, flashes & King visible all around!
+    const fullW = 484, fullH = 266;
+    const pw = Math.round(fullW * (0.86 + 0.14 * easeOpen));
+    const ph = Math.max(12, Math.round(fullH * easeOpen));
+    const px = Math.round((W - pw) / 2);
+    const py = Math.round(196 - ph / 2);
+
+    ctx.save();
+
+    // Heavy Drop Shadow over Live Arena Background
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    ctx.fillRect(px + 8, py + 8, pw, ph);
+
+    // Chunky 1997 GDBC / WWF Beveled Broadcast Frame
+    pxShadedBox(ctx, px, py, pw, ph, '#c60c30', '#ffe066', 28, -34);
+    pxRect(ctx, px + 4, py + 4, pw - 8, ph - 8, '#070b14', '#ffffff');
+
+    // Clip strictly to the interior Animation Port Box
+    const ix = px + 6, iy = py + 6, iw = pw - 12, ih = ph - 12;
+    ctx.beginPath();
+    ctx.rect(ix, iy, iw, ih);
+    ctx.clip();
+
+    const cx = W / 2;
+    const basePy = 63; // Reference top Y when fully open so interior art doesn't squash during DVE wipe
+
+    // 1. Dark Arena Tunnel Rafters & Sweeping Team-Color Spotlights
+    ctx.fillStyle = '#070b15';
+    ctx.fillRect(ix, iy, iw, ih);
+
+    const sweep1 = Math.sin(state.tunnelAnimTime * 3.8) * 95;
+    const sweep2 = Math.cos(state.tunnelAnimTime * 3.1) * 95;
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = m.c1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 140, basePy);
+    ctx.lineTo(cx + 30 + sweep1, basePy + 220);
+    ctx.lineTo(cx + 115 + sweep1, basePy + 220);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = m.c2;
+    ctx.beginPath();
+    ctx.moveTo(cx + 140, basePy);
+    ctx.lineTo(cx - 115 + sweep2, basePy + 220);
+    ctx.lineTo(cx - 30 + sweep2, basePy + 220);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Flanking Tunnel-Side Arena Bleachers & Fans Inside the Cut-In
+    for (let r = 0; r < 3; r++) {
+      const by = basePy + 48 + r * 26;
+      pxRect(ctx, cx - 236, by, 134, 24, r % 2 === 0 ? '#111827' : '#172136');
+      pxRect(ctx, cx + 102, by, 134, 24, r % 2 === 0 ? '#111827' : '#172136');
+      for (let f = 0; f < 6; f++) {
+        const hop = Math.abs(Math.sin(state.time * 9 + f * 1.3 + r)) * 3.5;
+        const fxL = cx - 224 + f * 20;
+        const fxR = cx + 114 + f * 20;
+        const shirtCol = (f + r) % 2 === 0 ? m.c1 : m.c2;
+        pxRect(ctx, fxL, by + 8 - hop, 10, 11, shirtCol);
+        pxRect(ctx, fxL + 2, by + 2 - hop, 6, 6, '#eab68c');
+        pxRect(ctx, fxR, by + 8 - hop, 10, 11, shirtCol);
+        pxRect(ctx, fxR + 2, by + 2 - hop, 6, 6, '#d99b72');
+      }
+    }
+
+    // 3. Mid-90s WWF Steel Rigging Trusses & Chasing Bulb Entrance Archway
+    const archX = cx - 94, archY = basePy + 22, archW = 188, archH = 144;
+    pxShadedBox(ctx, archX - 14, archY + 8, 16, archH - 4, '#475569', O, 28, -30);
+    pxShadedBox(ctx, archX + archW - 2, archY + 8, 16, archH - 4, '#475569', O, 28, -30);
+    pxShadedBox(ctx, archX - 18, archY - 2, archW + 36, 26, '#1e293b', '#ffe066', 24, -28);
+
+    ctx.fillStyle = '#ffe066';
+    ctx.font = '7.5px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GDBC MASCOT BLITZ', cx, archY + 14);
+
+    // Chasing Marquee Bulbs around Tunnel Header
+    for (let b = 0; b < 11; b++) {
+      const lit = Math.floor(state.time * 16 + b) % 2 === 0;
+      pxRect(ctx, archX - 10 + b * 20, archY + 20, 4, 3, lit ? '#ffffff' : '#92400e');
+    }
+
+    // Dark Tunnel Interior Depth + Backstage Smoke Glow
+    pxRect(ctx, archX + 4, archY + 24, archW - 8, archH - 24, '#04070e', O);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+    for (let s = 0; s < 5; s++) {
+      const sx = cx + Math.sin(state.tunnelAnimTime * 2.5 + s * 1.4) * 44;
+      const sy = archY + 62 + (s % 3) * 22;
+      ctx.fillRect(Math.round(sx - 26), Math.round(sy), 52, 16);
+    }
+
+    // Split Crimson Velvet Entrance Curtains (whipping open as the mascot bursts out!)
+    const partProg = Math.min(1, el / 0.52);
+    const curtainOpen = 14 + partProg * 46;
+    const leftCurtW = Math.max(16, (archW / 2 - 4) - curtainOpen);
+    pxShadedBox(ctx, archX + 4, archY + 24, leftCurtW, archH - 24, '#991b1b', O, 26, -34);
+    pxShadedBox(ctx, archX + archW - 4 - leftCurtW, archY + 24, leftCurtW, archH - 24, '#991b1b', O, 26, -34);
+    // Gold Curtain Trim
+    pxRect(ctx, archX + 2 + leftCurtW, archY + 24, 3, archH - 24, '#ffe066');
+    pxRect(ctx, archX + archW - 5 - leftCurtW, archY + 24, 3, archH - 24, '#ffe066');
+
+    // 4. Perspective Flashing-Light Stage Floor Leading to Camera
+    const stageTopY = archY + archH;
+    const stageBotY = basePy + fullH;
+    ctx.fillStyle = '#172236';
+    ctx.strokeStyle = '#7be8ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 88, stageTopY);
+    ctx.lineTo(cx + 88, stageTopY);
+    ctx.lineTo(cx + 210, stageBotY);
+    ctx.lineTo(cx - 210, stageBotY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    for (let l = 0; l < 5; l++) {
+      const u = (l + 0.4) / 5;
+      const ly = stageTopY + u * (stageBotY - stageTopY);
+      const halfSpan = 82 + u * 116;
+      const lit = Math.floor(state.time * 20 - l) % 2 === 0;
+      pxRect(ctx, cx - halfSpan, ly - 3, 10, 6, lit ? '#ffe066' : '#38bdf8', O);
+      pxRect(ctx, cx + halfSpan - 10, ly - 3, 10, 6, lit ? '#ffe066' : '#38bdf8', O);
+    }
+
+    // 5. Stage Pyro Spark Fountains (slowing to crawl speed with the mascot!)
+    state.tunnelPyro.forEach(sp => {
+      ctx.fillStyle = sp.col;
+      ctx.fillRect(Math.round(cx + sp.x), Math.round(stageTopY - 12 + sp.y), Math.round(sp.size), Math.round(sp.size));
+    });
+
+    // 6. Challenger Mascot Mid-90s WWF Run-In -> Slow-Motion Crawl Hero Pose!
+    // Fast charge out of tunnel (0..0.88s -> 0..0.84), then dramatic crawl (0.88s..dur -> 0.84..1.0)
+    let runProg;
+    if (el < 0.88) {
+      const a = Math.max(0, (el - 0.08) / 0.80);
+      runProg = (1 - Math.pow(1 - Math.min(1, a), 2.1)) * 0.84;
+    } else {
+      const b = Math.min(1, (el - 0.88) / Math.max(0.2, dur - 0.88));
+      runProg = 0.84 + b * 0.16;
+    }
+    const inCrawl = el >= 0.88;
+    const mScale = 1.04 + runProg * 0.96; // Grows cleanly up to 2.00x right above the lower-third nameplate!
+    const my = (stageTopY + 10) + runProg * 22; // Feet land at y ≈ 258, right above nameplate at y = 260
+    const mx = cx + Math.sin(state.tunnelAnimTime * 11) * (inCrawl ? 2 : 5);
+    const heroGrab = inCrawl
+      ? ((m.prop && m.prop !== 'none') ? 'strike' : 'hoist')
+      : null;
+
+    drawMascotSprite(ctx, m, mx, my, mScale, {
+      facing: 1,
+      time: state.tunnelAnimTime * 1.35,
+      walking: true,
+      attack: inCrawl,
+      grabPose: heroGrab,
+      lean: inCrawl ? -0.06 : 0.15,
+      bounce: -Math.abs(Math.sin(state.tunnelAnimTime * 16)) * (inCrawl ? 5 : 7)
+    });
+
+    // Top Corner Broadcast Badges Inside Port Box
+    pxShadedBox(ctx, ix + 6, iy + 6, 114, 17, '#0f172a', '#ffe066', 16, -20);
+    if (Math.floor(state.time * 4) % 2 === 0) {
+      pxRect(ctx, ix + 11, iy + 11, 7, 7, '#ef4444');
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('TUNNEL CAM', ix + 22, iy + 18);
+
+    const entrantNum = state.kos + state.crowns + 1;
+    pxShadedBox(ctx, ix + iw - 114, iy + 6, 108, 17, '#0f172a', '#7be8ff', 16, -20);
+    ctx.fillStyle = '#ffe066';
+    ctx.textAlign = 'right';
+    ctx.fillText(`ENTRANT #${entrantNum}`, ix + iw - 12, iy + 18);
+
+    if (inCrawl) {
+      // Subtle "SLOW-MO" indicator pill under Tunnel Cam badge
+      pxRect(ctx, ix + 6, iy + 26, 72, 12, 'rgba(15,23,42,0.88)', '#2bff65');
+      ctx.fillStyle = '#2bff65';
+      ctx.font = '5.5px "Press Start 2P", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('▶ SLOW-MO', ix + 11, iy + 35);
+    }
+
+    // 7. FLASHY SLIDE-IN LOWER-THIRD (Mascot Name, Team/League, Signature) at Bottom of Port Box!
+    if (el >= 0.88) {
+      const cT = el - 0.88;
+      const easeOut = u => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
+      const s1 = easeOut(cT / 0.19);
+      const s2 = easeOut((cT - 0.07) / 0.19);
+      const s3 = easeOut((cT - 0.14) / 0.19);
+
+      const bx = px + 10;
+      const bw = pw - 20;
+      const b1Y = basePy + fullH - 72; // y = 257 (Name Plate)
+      const b2Y = b1Y + 24;           // y = 281 (Team & League Plate)
+      const b3Y = b2Y + 20;           // y = 301 (Signature Move Plate)
+
+      // Ribbon 1 (Slides in from Left): MASCOT NAME
+      const r1X = bx - (1 - s1) * (bw + 40);
+      pxShadedBox(ctx, r1X, b1Y, bw, 23, m.c1, '#ffe066', 32, -32);
+      pxRect(ctx, r1X + 4, b1Y + 3, 10, 17, m.c2);
+      pxRect(ctx, r1X + bw - 14, b1Y + 3, 10, 17, m.c2);
+      const nameStr = m.name.toUpperCase();
+      ctx.font = (nameStr.length > 23 ? '8.5px' : '10px') + ' "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#090d16';
+      ctx.fillText(nameStr, r1X + bw / 2 + 2, b1Y + 17);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(nameStr, r1X + bw / 2, b1Y + 15);
+
+      // Ribbon 2 (Slides in from Right): TEAM • LEAGUE
+      const r2X = bx + (1 - s2) * (bw + 40);
+      pxShadedBox(ctx, r2X, b2Y, bw, 19, '#0f172a', '#7be8ff', 18, -22);
+      const lgColors = { NABFL: '#c60c30', UBA: '#ea580c', GDHL: '#0284c7', UMLBA: '#15803d' };
+      pxShadedBox(ctx, r2X + 5, b2Y + 3, 52, 13, lgColors[m.league] || '#334155', '#ffffff', 20, -20);
+      ctx.font = '6px "Press Start 2P", monospace';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.league, r2X + 31, b2Y + 12);
+
+      const teamStr = `${m.team.toUpperCase()}  •  ${m.league}`;
+      ctx.font = (teamStr.length > 32 ? '6.5px' : '7.5px') + ' "Press Start 2P", monospace';
+      ctx.fillStyle = '#ffe066';
+      ctx.fillText(teamStr, r2X + 28 + (bw - 56) / 2, b2Y + 13);
+
+      // Ribbon 3 (Slides in from Left): SIGNATURE FINISHER
+      const r3X = bx - (1 - s3) * (bw + 40);
+      pxShadedBox(ctx, r3X, b3Y, bw, 19, '#450a0a', '#ffe066', 22, -24);
+      const sigStr = `★ SIG: ${m.finisher.toUpperCase()}`;
+      ctx.font = (sigStr.length > 38 ? '5.8px' : '6.5px') + ' "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#090d16';
+      ctx.fillText(sigStr, r3X + bw / 2 + 1, b3Y + 14);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(sigStr, r3X + bw / 2, b3Y + 13);
+
+      // Sweeping Diagonal Chrome Gleam Flash Across Nameplate
+      if (cT > 0.24 && cT < 0.88) {
+        const gProg = (cT - 0.24) / 0.64;
+        const gx = bx - 40 + gProg * (bw + 80);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, b1Y, bw, 63);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(gx, b1Y);
+        ctx.lineTo(gx + 26, b1Y);
+        ctx.lineTo(gx + 6, b1Y + 63);
+        ctx.lineTo(gx - 20, b1Y + 63);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Brief White TV Camera-Switch Flash on Cut-In
+    if (el < 0.09) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - el / 0.09) * 0.65})`;
+      ctx.fillRect(ix, iy, iw, ih);
+    }
+
+    ctx.restore();
+  }
+
   function wrapPixelLines(c, text, maxW, maxLines = 3) {
     const words = (text || '').split(' ');
     const lines = [];
@@ -3356,16 +3913,17 @@
     ctx.fillText(`BEST ${saveData.bestStreak} • KO ${state.kos}`, 446, 41);
 
     // Right Plate: Incoming Challenger — leaves top-right corner clear for SFX pill
+    const mysteryEntrant = (state.phase === 'PRE_BLITZ_1' || state.phase === 'PRE_BLITZ_2');
     pxShadedBox(ctx, 526, 5, 200, 40, '#112240', '#7be8ff', 18, -22);
-    pxRect(ctx, 718, 8, 5, 34, ch.c1);
-    pxRect(ctx, 715, 8, 3, 34, ch.c2);
+    pxRect(ctx, 718, 8, 5, 34, mysteryEntrant ? '#475569' : ch.c1);
+    pxRect(ctx, 715, 8, 3, 34, mysteryEntrant ? '#ffe066' : ch.c2);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#7be8ff'; ctx.font = '6.5px "Press Start 2P", monospace';
-    ctx.fillText(`CHAL • ${ch.league}`, 710, 17);
+    ctx.fillText(mysteryEntrant ? 'NEXT • RUMBLE' : `CHAL • ${ch.league}`, 710, 17);
     ctx.fillStyle = '#ffffff'; ctx.font = '7.5px "Press Start 2P", monospace';
-    ctx.fillText(ch.name.toUpperCase().slice(0, 16), 710, 30);
+    ctx.fillText(mysteryEntrant ? '??? ENTRANT' : ch.name.toUpperCase().slice(0, 16), 710, 30);
     ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
-    ctx.fillText(`PWR ${ch.pwr} SPD ${ch.spd} ACC ${ch.acc}`, 710, 41);
+    ctx.fillText(mysteryEntrant ? '36-MASCOT ROSTER' : `PWR ${ch.pwr} SPD ${ch.spd} ACC ${ch.acc}`, 710, 41);
 
     // ---------------------------------------------------------------------
     // BOTTOM SAFE ZONE (y = 346..450) — JBB Studio Cut-In + Triple-Tap Bar
@@ -3401,6 +3959,12 @@
     } else if (state.phase === 'PRE_BLITZ_2') {
       ctx.fillStyle = '#2bff65'; ctx.font = '7.5px "Press Start 2P", monospace';
       ctx.fillText('GDBC MASCOT BLITZ • STEEL CAGE', barCenterX, 372);
+    } else if (state.phase === 'TUNNEL_INTRO') {
+      ctx.fillStyle = '#ffe066'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText('★ TUNNEL CAM: NEW CHALLENGER RUN-IN! ★', barCenterX, 372);
+    } else if (state.phase === 'ENTRANCE') {
+      ctx.fillStyle = '#7be8ff'; ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillText('★ AISLE SPRINT & RING ROPE BREACH! ★', barCenterX, 372);
     } else if (state.phase === 'READY') {
       ctx.fillStyle = '#ffe066'; ctx.font = '7.5px "Press Start 2P", monospace';
       ctx.fillText('TRIPLE-TAP: TAP ANYWHERE TO START', barCenterX, 372);
@@ -3433,11 +3997,11 @@
       if (state.phase === 'PRE_BLITZ_1') {
         ctx.fillText('HOST: JEAN-BAPTISTE BERNARD', barCenterX, barY + 9);
       } else {
-        ctx.fillText(`${k.name.slice(0, 14)} vs ${ch.name.slice(0, 14)}`.toUpperCase(), barCenterX, barY + 9);
+        ctx.fillText(`KING: ${k.name.slice(0, 20).toUpperCase()}`, barCenterX, barY + 9);
       }
       if (Math.floor(state.time * 3.2) % 2 === 0) {
         ctx.fillStyle = '#ffe066'; ctx.font = '6.5px "Press Start 2P", monospace';
-        ctx.fillText(state.phase === 'PRE_BLITZ_1' ? 'TAP ANYWHERE FOR NEXT ▶' : 'TAP ANYWHERE TO ENTER CAGE ▶', barCenterX, barY + 24);
+        ctx.fillText(state.phase === 'PRE_BLITZ_1' ? 'TAP ANYWHERE FOR NEXT ▶' : 'TAP FOR ENTRANT #1 RUN-IN ▶', barCenterX, barY + 24);
       }
       ctx.fillStyle = '#94a3b8'; ctx.font = '5.5px "Press Start 2P", monospace';
       ctx.fillText('♪ 16-BIT ROYAL RUMBLE THEME LIVE', barCenterX, 435);
@@ -3514,6 +4078,11 @@
     ctx.translate(-state.camX, -state.camY);
     renderArenaWorld();
     ctx.restore();
+
+    // Mid-90s WWF Royal Rumble Pop-Up Tunnel Camera Cut (Live Arena Crowd Continues Behind!)
+    if (state.phase === 'TUNNEL_INTRO') {
+      renderTunnelPopup();
+    }
 
     // Impact Flash Overlay
     if (state.flash > 0) {
