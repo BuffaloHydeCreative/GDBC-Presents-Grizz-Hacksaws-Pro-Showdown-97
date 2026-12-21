@@ -712,58 +712,57 @@
      */
 
     // =========================================================================
-    // 1. CANVAS & DOM REFERENCES
+    // 1. DOM REFERENCES & 8-CRT STUDIO WALL COORDINATE MAP (480x270 logical)
     // =========================================================================
     const canvas = document.getElementById('studio-canvas');
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
+    const ditherCanvas = document.getElementById('dither-canvas');
+    const ditherCtx = ditherCanvas.getContext('2d');
+    ditherCtx.imageSmoothingEnabled = false;
+
     const stageWrap = document.getElementById('stage-wrap');
-    const broadcastStage = document.getElementById('broadcast-stage');
     const splashOverlay = document.getElementById('splash-overlay');
     const monitorGrid = document.getElementById('monitor-grid');
     const monitorBtns = Array.from(document.querySelectorAll('.crt-monitor-btn'));
+    const coffeeHotspot = document.getElementById('coffee-hotspot');
+    const cameraOpYell = document.getElementById('camera-op-yell');
+    const liveBadgeText = document.querySelector('.live-badge span');
+
     const lowerThird = document.getElementById('lower-third');
     const chyronSpeakerEl = document.getElementById('chyron-speaker');
     const chyronRoleEl = document.getElementById('chyron-role');
     const grizzQuoteEl = document.getElementById('grizz-quote');
     const leagueMetaEl = document.getElementById('league-meta');
-    const btnTune = document.getElementById('btn-tune');
-    const btnScript = document.getElementById('btn-script');
+
     const btnMute = document.getElementById('btn-mute');
     const btnRant = document.getElementById('btn-rant');
+    const btnScript = document.getElementById('btn-script');
+    const btnTune = document.getElementById('btn-tune');
+
     const tuneCurtain = document.getElementById('tune-curtain');
     const tuneTitleEl = document.getElementById('tune-title');
     const tuneSubEl = document.getElementById('tune-sub');
-    const coffeeHotspot = document.getElementById('coffee-hotspot');
-    const cameraOpYell = document.getElementById('camera-op-yell');
-    const liveBadgeText = document.querySelector('.live-badge span');
-    const ditherCanvas = document.getElementById('dither-canvas');
-    const ditherCtx = ditherCanvas.getContext('2d');
-    ditherCtx.imageSmoothingEnabled = false;
 
-    // Built-in Studio Wall CRT Coordinates on the 480x270 16-Bit Canvas
-    // Early-90s SportsCenter Flanking Set: Left 2x2 Wing (CRTs 1,2,5,6) & Right 2x2 Wing (CRTs 3,4,7,8)
+    // Recessed Early-90s SportsCenter Studio Wall CRT Monitor Positions (matches .crt-monitor-btn % hitboxes)
     const STUDIO_CRT_RECTS = [
-      { x: 20,  y: 34, w: 68, h: 43, shortLabel: 'NABFL',   ch: '1' },
-      { x: 94,  y: 34, w: 68, h: 43, shortLabel: 'APEX GP', ch: '2' },
-      { x: 318, y: 34, w: 68, h: 43, shortLabel: 'UBA',     ch: '3' },
-      { x: 392, y: 34, w: 68, h: 43, shortLabel: 'V-BALL',  ch: '4' },
-      { x: 20,  y: 84, w: 68, h: 43, shortLabel: 'GDHL',    ch: '5' },
-      { x: 94,  y: 84, w: 68, h: 43, shortLabel: 'SKI JMP', ch: '6' },
-      { x: 318, y: 84, w: 68, h: 43, shortLabel: 'UMLBA',   ch: '7' },
-      { x: 392, y: 84, w: 68, h: 43, shortLabel: 'LNG DRV', ch: '8' }
+      // Left Wing Top Row: CRT 1 & CRT 2
+      { x: 20,  y: 34, w: 68, h: 43, ch: '1', shortLabel: 'NABFL' },
+      { x: 94,  y: 34, w: 68, h: 43, ch: '2', shortLabel: 'APEX' },
+      // Right Wing Top Row: CRT 3 & CRT 4
+      { x: 318, y: 34, w: 68, h: 43, ch: '3', shortLabel: 'UBA' },
+      { x: 392, y: 34, w: 68, h: 43, ch: '4', shortLabel: 'VBALL' },
+      // Left Wing Bottom Row: CRT 5 & CRT 6
+      { x: 20,  y: 84, w: 68, h: 43, ch: '5', shortLabel: 'GDHL' },
+      { x: 94,  y: 84, w: 68, h: 43, ch: '6', shortLabel: 'SKI' },
+      // Right Wing Bottom Row: CRT 7 & CRT 8
+      { x: 318, y: 84, w: 68, h: 43, ch: '7', shortLabel: 'UMLBA' },
+      { x: 392, y: 84, w: 68, h: 43, ch: '8', shortLabel: 'DRIVE' }
     ];
 
-    // Offscreen 60x28 scratch buffer for crisp 1:1 square-pixel CRT phosphor tube feeds
-    const crtTubeCanvas = document.createElement('canvas');
-    crtTubeCanvas.width = 60;
-    crtTubeCanvas.height = 28;
-    const crtTubeCtx = crtTubeCanvas.getContext('2d');
-    crtTubeCtx.imageSmoothingEnabled = false;
-
     // =========================================================================
-    // 2. PART 1 (8-CRT PRODUCTION WALL) & PART 2 (1997 EVENING BROADCAST SCRIPT)
+    // 2. PART 1 (8-CRT PRODUCTION WALL), PART 2 (OPENING SCRIPT) & PART 3 (IDLE BANTER)
     // =========================================================================
     const LEAGUES = [
       {
@@ -775,7 +774,7 @@
         file: 'football.html',
         accent: '#fbbf24',
         speaker: 'GRIZZ',
-        intro: '"Ten bare-knuckle gridiron franchises across aluminum bowls and 1932 grass fields—from GrizDen Thunder to Capitol City’s baseball-infield fifty-yard line!"'
+        intro: '"Ten bare-knuckle gridiron franchises, muddy baseball-infield fifty-yard lines, and sixty minutes of smashmouth prairie football—keep your chinstrap buckled!"'
       },
       {
         id: 'apex',
@@ -786,7 +785,7 @@
         file: 'racing.html',
         accent: '#38bdf8',
         speaker: 'JBB',
-        intro: '"Four late-90s constructors—Orso Rosso, MacArthurs, Bernhardt Motorclub, and Autosport Meade—battling five laps with mandatory pit stops past Kodiak’s Department Store!"'
+        intro: '"Four screaming V10 open-wheel rockets, five flat-out laps, and razor-thin braking zones from the Capitol Bay boardwalk to the Speed Sanctuary at Autodromo Tana-Orso!"'
       },
       {
         id: 'uba',
@@ -797,7 +796,7 @@
         file: 'basketball.html',
         accent: '#fb923c',
         speaker: 'GRIZZ',
-        intro: '"Pure 1v1 dunker vs. rim protector—Coach Papabear’s GrizDen Griz against 7\'3\" backboard-shatterer Atlas Canyon and the Sun Valley Spirit Bears!"'
+        intro: '"One high-flying dunker against one fearless rim protector—no excuses, no teammates, just pure mid-air collision at the iron!"'
       },
       {
         id: 'vball',
@@ -808,7 +807,7 @@
         file: 'volley.html',
         accent: '#f472b6',
         speaker: 'JBB',
-        intro: '"Six regional flag coalitions on sand and hardwood—serve, bump, set, and slow-motion apex spike until somebody ragdolls across the court!"'
+        intro: '"Six regional flags flying on sand and hardwood—serve, bump, set, and sky over the tape for a ragdoll roof-block at the net!"'
       },
       {
         id: 'gdhl',
@@ -819,7 +818,7 @@
         file: 'hockey.html',
         accent: '#60a5fa',
         speaker: 'GRIZZ',
-        intro: '"Eight bare-knuckle hockey clubs—from Saint Lawrence L’Ours and Capitol City Pelts to the Maritime Claws—firing 100-mph slapshots at custom-airbrushed goalie masks!"'
+        intro: '"Eight bare-knuckle hockey clubs from L\'Ours de Saint Lawrence to Cascadia Bay—a hundred-mile-an-hour slapshot against a lightning-quick catching glove!"'
       },
       {
         id: 'skijump',
@@ -830,7 +829,7 @@
         file: 'skijump.html',
         accent: '#2dd4bf',
         speaker: 'JBB',
-        intro: '"Heavy Cowichan wool knit sweaters flying off Cascadia Bay’s 1987 ABICS Legacy Tower, Rocky Mountain’s X-Pipe, and Central Park’s indoor snow-tunnel!"'
+        intro: '"Heavy Cowichan wool sweaters, ninety miles an hour down the 1987 ABICS ice tracks, and one shot to stick a Telemark landing!"'
       },
       {
         id: 'umlba',
@@ -841,7 +840,7 @@
         file: 'baseball.html',
         accent: '#f43f5e',
         speaker: 'GRIZZ',
-        intro: '"Classic 1970s pillbox caps and rainbow pullovers against 1990s pinstripes and expansion vests—eight clubs in pure 1v1 diamond warfare!"'
+        intro: '"Classic 1970s pillbox caps, rainbow pullovers, and real brick ivy—one pitcher against one slugger in pure diamond warfare!"'
       },
       {
         id: 'longdrive',
@@ -852,94 +851,145 @@
         file: 'longdrive.html',
         accent: '#a3e635',
         speaker: 'GRIZZ',
-        intro: '"Seven sports’ stars plus me on a hot mic—oversized titanium drivers in 3-ball heats culminating at my Nickel-Ridge Cabin on the Great Lakes shore!"'
+        intro: '"Eight cross-sport titans, one titanium driver, and four hundred yards of wind—culminating right on the rocky nickel shores outside my own huntsman cabin!"'
       }
     ];
 
-    // Part 2: Lore-Rich 1997 GDBC Evening Broadcast Script (GDBC Universe Bible Edition)
+    // Part 2: 1997 GDBC Sports Desk — Opening Evening Broadcast Script
     const EVENING_SCRIPT = [
       {
         speaker: 'GRIZZ',
         name: 'GRIZZ HACKSAW',
-        role: '1997 GDBC EVENING BROADCAST (1/9)',
+        role: '1997 GDBC OPENING BROADCAST (1/9)',
         focusCrt: 0,
         grizzPose: 'papers',
         jbbMood: 'adjust_tie',
-        text: '"Good evening, sports fans, and welcome to the 1997 GDBC Sports Desk! Live from our blue-collar headquarters in GrizDen—where everything wears Blaze Orange and Pitch Black—I’m Grizz Hacksaw alongside Jean-Baptiste Bernard, with eight satellite feeds glowing behind us!"'
+        text: '"Good evening, sports fans, and welcome to the 1997 GDBC Sports Desk! Live from our GrizDen broadcast headquarters, I’m Grizz Hacksaw—and across the satellite feed tonight, we’ve got wall-to-wall action blazing across all eight monitors behind us!"'
       },
       {
         speaker: 'JBB',
         name: 'JEAN-BAPTISTE BERNARD',
-        role: 'GDBC NATIONAL CO-ANCHOR (2/9)',
+        role: '1997 GDBC OPENING BROADCAST (2/9)',
         focusCrt: 4,
         grizzPose: 'normal',
         jbbMood: 'gesture_wall',
-        text: '"Bonsoir, mes amis! Regarde ça—every chunky camera, VHS tape, and box score across Bear Country is humming tonight! Always an honor sharing this oak desk with Grizz, from the Tri-City Corridor to my beloved Saint Lawrence Valley, eh!"'
+        text: '"Bonsoir, mes amis! Jean-Baptiste Bernard here beside my good friend Grizz—though he look like he chew on a frozen hockey puck before we go on the air, eh! Look behind us at the eight television sets, Grizz! Pure horsepower, heavy wool sweaters, and big bear grit from coast to coast!"'
       },
       {
         speaker: 'GRIZZ',
         name: 'GRIZZ HACKSAW',
-        role: 'NABFL TRENCHES & ROAD COVERAGE (3/9)',
+        role: '1997 GDBC OPENING BROADCAST (3/9)',
         focusCrt: 0,
         grizzPose: 'tap_papers',
         jbbMood: 'grin',
-        text: '"Ten NABFL clubs are smashing heads tonight—GrizDen Thunder on 1932 grass, Capitol City Comartiorix kicking up dirt on a baseball infield, and those bloated Metropolitan Neanderthals rolling into town. Appreciate you taking the flights down to Sun Valley’s neon desert casinos so I don’t have to sit near celebrity row, partner."'
+        text: '"Keep your tie straight and stick to the rundown, Jean-Baptiste. We’ve got the Big Four pro leagues rolling at full throttle—starting with the NABFL, where ten gridiron bruisers are kicking up literal baseball dirt at the fifty-yard line in Capitol City and bracing for lake-effect blizzards out in Great Lakes."'
       },
       {
         speaker: 'JBB',
         name: 'JEAN-BAPTISTE BERNARD',
-        role: 'APEX GRAND PRIX & 5-LAP STRATEGY (4/9)',
+        role: '1997 GDBC OPENING BROADCAST (4/9)',
         focusCrt: 1,
         grizzPose: 'normal',
         jbbMood: 'gesture_wall',
-        text: '"Ha! Anytime, mon ami! On Monitor 2 at the Apex Grand Prix, Orso Rosso, MacArthurs, Autosport Meade, and Bernhardt Motorclub battle five laps with mandatory pit stops! When Jacques Boreal brakes into the Wall of Champions past Kodiak’s Department Store, mon dieu, my heart stop!"'
+        text: '"Oui, oui, hard hits on the gridiron—mais look right next to it on monitor two at the Apex Grand Prix! Four screaming V10 rockets, five laps flat-out, and mandatory pit stops! When our French-Canadian hero Jacques Boreal dive into the braking zone at Autodromo Tana-Orso or thread the needle beneath the Arc of Bear Triumphs in Capitol City, even the Kodiak’s Department Store signs start sweating, tabarnak!"'
       },
       {
         speaker: 'GRIZZ',
         name: 'GRIZZ HACKSAW',
-        role: 'GDHL ICE & 1987 ABICS LEGACY (5/9)',
-        focusCrt: 5,
+        role: '1997 GDBC OPENING BROADCAST (5/9)',
+        focusCrt: 2,
         grizzPose: 'papers',
         jbbMood: 'grin',
-        text: '"You earned every frequent-flyer mile covering Rocky Mountain’s X-Pipe quarter-pipe, Jean-Baptiste. Give me Cascadia Bay’s 1987 ABICS Legacy Tower and GDHL 100-mph slapshots—Saint Lawrence L’Ours, Capitol City Pelts in coonskin caps, and Maritime’s yellow-slicker lobster-bears shooting on custom-airbrushed goalie masks!"'
+        text: '"At least those three tracks are proper motorsport circuits—unlike Harbor Bay’s sand traps or Sun Valley’s casino strip. Meanwhile, over on the UBA hardwood and the GDHL ice, we strip team sports down to their purest, most unforgiving truth: one dunker against one rim protector, and one hundred-mile-an-hour slapshot against a lightning-quick catching glove. Small-market grit from Coach Papabear’s Griz to L\'Ours de Saint Lawrence—now that sells on national television."'
       },
       {
         speaker: 'JBB',
         name: 'JEAN-BAPTISTE BERNARD',
-        role: 'UBA IRON & GDBC V-BALL NATIONALS (6/9)',
+        role: '1997 GDBC OPENING BROADCAST (6/9)',
         focusCrt: 3,
         grizzPose: 'normal',
         jbbMood: 'gesture_wall',
-        text: '"C’est magnifique! Over in the UBA, Coach Papabear’s GrizDen Griz bring pure Block-First defense against 7\'3\" backboard-shatterer Atlas Canyon! And floor-side behind The Commish at the V-Ball Nationals, our six regional coalitions spike so hard the losing blocker ragdolls straight across the court, tabarnak!"'
+        text: '"Ah, L\'Ours de Saint Lawrence—the finest French script heritage sweater in hockey, c\'est sacré! And right between them on our wall, we got 2v2 GDBC V-Ball—six regional flags waving on the sand and the hardwood! One serve, one bump, one set, and boom—the blocker go flying backward like a ragdoll, eh! Plus the Alpine Ski Jump in heavy Cowichan wool sweaters—ninety miles an hour out of a Manhattan freezer tunnel into Central Park!"'
       },
       {
         speaker: 'GRIZZ',
         name: 'GRIZZ HACKSAW',
-        role: 'UMLBA IVY & NICKEL-RIDGE LONG DRIVE (7/9)',
+        role: '1997 GDBC OPENING BROADCAST (7/9)',
         focusCrt: 6,
         grizzPose: 'tap_papers',
         jbbMood: 'grin',
-        text: '"Nothing beats 1970s UMLBA pillbox caps and rainbow pullovers on Monitor 7—from the Sunbelt Pirates and Great Lakes Bearcubs to the Metropolitan Empires. And right below it is my baby: Grizz Hacksaw’s Long Drive Challenge! One star from each sport plus me hot-mic’d in 3-ball heats up at my Nickel-Ridge Cabin on the Great Lakes shore."'
+        text: '"Only you would get excited about fake snow in a Manhattan tunnel, Jean-Baptiste. Over on the UMLBA diamond, we’ve got real brick ivy, 1970s pillbox caps, and rainbow pullovers—and right below it on monitor eight is my personal pride and joy: Grizz Hacksaw’s Long Drive Challenge. Seven of the biggest hitters across our leagues stepping onto the tee box to challenge me directly—no mascots, no air horns, just titanium drivers and four hundred yards of wind leading straight to my cabin porch on the Great Lakes!"'
       },
       {
         speaker: 'JBB',
         name: 'JEAN-BAPTISTE BERNARD',
-        role: 'JBB FORGETS GRIZZ’S MASCOT RULE (8/9)',
+        role: '1997 GDBC OPENING BROADCAST (8/9)',
         focusCrt: 7,
         grizzPose: 'deadpan',
         jbbMood: 'nudge_grizz',
-        text: '"I cannot wait to watch you rip a titanium driver past the pines, Grizz! And after the broadcast, maybe we sneak down to the arena tunnel to bang drums with the mascots and watch that crazy after-hours brawl—...oh, mon dieu, wait. You despise every foam-headed mascot in North America! Pardon, mon ami!"'
+        text: '"Ha-ha! Wait till they clip that wireless lapel mic onto your collar, Grizz—if you hook one into your own firewood stack at Nickel-Ridge, the whole country gonna hear you curse on live television, mon ami!"'
       },
       {
         speaker: 'GRIZZ',
         name: 'GRIZZ HACKSAW',
-        role: 'SATELLITE FEEDS LOCKED • PICK A MONITOR (9/9)',
+        role: '1997 GDBC OPENING BROADCAST (9/9)',
         focusCrt: 0,
         grizzPose: 'normal',
         jbbMood: 'grin',
-        text: '"That’s why GDBC gives you the sideline pass and leaves me behind the oak desk, Jean-Baptiste. Step up to the 8-CRT studio wall behind us and pick your matchup, sports fans—the VHS tape is rolling, the satellite feed is hot, and it’s time to keep your chinstrap buckled!"'
+        text: '"My clubface stays square, Jean-Baptiste. The satellite feed is hot, the tape is rolling, and it’s time to keep your chinstrap buckled!"'
       }
     ];
+
+    // Part 3: Ambient & Idle Desk Lore Banter Loops (Continuous Background Rotation)
+    const IDLE_BANTER_LOOPS = [
+      // Banter 1 — Mascots & Foam Claws
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • MASCOTS & FOAM CLAWS', focusCrt: 4, grizzPose: 'scowl', jbbMood: 'grin',
+        text: '"Did you see the wire photo from Maritime last night? That rubber-booted lobster-bear Pinchy Claw-Bear snapped a foam claw clean off on the penalty box glass. Bush-league circus act!"' },
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • MASCOTS & FOAM CLAWS', focusCrt: 4, grizzPose: 'deadpan', jbbMood: 'nudge_grizz',
+        text: '"Ha! Pinchy is a national treasure on the Atlantic coast, Grizz! Better than that big-city bully Brutus Trapper-Jaw flexing his muscles in Capitol City—someone ought to put a leash on him, eh!"' },
+      // Banter 2 — Metropolitan Payrolls vs. Northern Winter
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • METRO VS. WINTER', focusCrt: 0, grizzPose: 'tap_papers', jbbMood: 'grin',
+        text: '"Metropolitan’s front office is out there buying up every free agent in three leagues—Empires, Trappers, Neanderthals—and they still choke when they hit a freezing Prairie storm in GrizDen or Athabasca!"' },
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • METRO VS. WINTER', focusCrt: 4, grizzPose: 'normal', jbbMood: 'gesture_wall',
+        text: '"C\'est vrai! All that New York money cannot buy you warm blood in January, mon ami—one cold wind off the St. Lawrence and those big-city boys shiver like chihuahuas!"' },
+      // Banter 3 — The 1987 ABICS Legacy & Kodiak's Department Store
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • 1987 ABICS LEGACY', focusCrt: 5, grizzPose: 'normal', jbbMood: 'adjust_tie',
+        text: '"You know, Grizz, I still got my commemorative wool tuque from the 1987 ABICS Games in Cascadia Bay! Bought it right at Kodiak’s Department Store for four dollars and ninety-nine cents!"' },
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • 1987 ABICS LEGACY', focusCrt: 5, grizzPose: 'scowl', jbbMood: 'grin',
+        text: '"Those 1987 ABICS ski-jump tracks are still the fastest refrigerated ice in North America—though if you wear that loud plaid tuque on my broadcast set again, Jean-Baptiste, I’m tossing it in the trash."' },
+      // Banter 4 — Capitol City's Dirt Infield & San Petrol's Relics
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • STADIUM RELICS', focusCrt: 0, grizzPose: 'papers', jbbMood: 'grin',
+        text: '"Look at the newspaper clippings from Capitol City—Comartiorix is still running sweep plays right across a rock-hard dirt baseball infield! That’s real football, not like these carpeted indoor domes."' },
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • STADIUM RELICS', focusCrt: 0, grizzPose: 'normal', jbbMood: 'nudge_grizz',
+        text: '"Oof, my knees hurt just thinking about sliding on second base in shoulder pads, eh! At least inside San Petrol’s old 1965 Derrick-Dome, the air conditioning keep your hair looking sharp!"' },
+      // Banter 5 — JBB's Hometown Bias & Jacques Boreal
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • JACQUES BOREAL', focusCrt: 1, grizzPose: 'normal', jbbMood: 'gesture_wall',
+        text: '"Mark my words, Grizz—this is the year Jacques Boreal and Bernhardt Motorclub sweep the whole Apex Grand Prix calendar! Nobody in Europe can touch a French-Canadian wheelman in the rain!"' },
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • JACQUES BOREAL', focusCrt: 1, grizzPose: 'deadpan', jbbMood: 'grin',
+        text: '"Tell him to keep all four tires off the Wall of Champions first, Jean-Baptiste—concrete doesn\'t care what province you\'re from."' },
+      // Banter 6 — Coach Papabear & GrizDen Defense
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • COACH PAPABEAR', focusCrt: 2, grizzPose: 'tap_papers', jbbMood: 'grin',
+        text: '"Stopped by the Griz practice facility this morning—Coach Papabear had his guys drilling rim-protection footwork for three straight hours without a single water break. Defense wins championships."' },
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • COACH PAPABEAR', focusCrt: 2, grizzPose: 'normal', jbbMood: 'nudge_grizz',
+        text: '"That man never smile, Grizz! Even when Brutus the Blockhead tried to give him a high-five with his giant foam brick shoulder pads, Papabear looked right through him like a ghost!"' },
+      // Banter 7 — Rocky Mountain's X-Games Quarter-Pipe Madness
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • X-PIPE MADNESS', focusCrt: 5, grizzPose: 'scowl', jbbMood: 'grin',
+        text: '"Still can’t believe the winter circuit sanctioned that quarter-pipe ramp in Rocky Mountain. Loud skate-punk music and fifty-foot vertical launches in Cowichan wool sweaters—it’s a travesty to traditional ski jumping!"' },
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • X-PIPE MADNESS', focusCrt: 5, grizzPose: 'deadpan', jbbMood: 'gesture_wall',
+        text: '"Oh, loosen up your collar, Grizz! Watching Blaze Yeti-Grizz crank that avalanche siren while jumpers fly into the clouds—now that is what I call good Saturday television, tabarnak!"' },
+      // Banter 8 — Sun Valley's Casino Strip vs. Grizz's Cabin
+      { speaker: 'JBB', name: 'JEAN-BAPTISTE BERNARD', role: 'GDBC DESK BANTER • CASINO VS. CABIN', focusCrt: 7, grizzPose: 'normal', jbbMood: 'gesture_wall',
+        text: '"Every time our satellite feed goes down to Sun Valley, the neon casino lights practically burn through the CRT screen! You can smell the desert money from here, oui!"' },
+      { speaker: 'GRIZZ', name: 'GRIZZ HACKSAW', role: 'GDBC DESK BANTER • CASINO VS. CABIN', focusCrt: 7, grizzPose: 'papers', jbbMood: 'grin',
+        text: '"Give me the rocky nickel shores outside my cabin on the Great Lakes any day of the week—real pine trees, real woodsmoke, and zero slot machines outside the tunnel."' }
+    ];
+
+    // Offscreen 60x28 scratch buffer for crisp 1:1 square-pixel CRT phosphor tube feeds
+    const crtTubeCanvas = document.createElement('canvas');
+    crtTubeCanvas.width = 60;
+    crtTubeCanvas.height = 28;
+    const crtTubeCtx = crtTubeCanvas.getContext('2d');
+    crtTubeCtx.imageSmoothingEnabled = false;
 
     // =========================================================================
     // 3. APPLICATION STATE
@@ -948,6 +998,9 @@
       started: false,
       leagueIndex: 0,
       scriptIndex: 0,
+      idleBanterIndex: 0,
+      idleBanterTimer: 9.0,
+      inIdleBanter: false,
       inWallPreview: false,
       activeSpeaker: 'GRIZZ', // 'GRIZZ' | 'JBB'
       grizzPose: 'papers',
@@ -1172,6 +1225,7 @@
       state.typingTarget = text;
       state.typingCursor = 0;
       state.talkingTimer = Math.min(4.2, Math.max(1.5, text.length * 0.022));
+      state.idleBanterTimer = 9.0; // reset idle rotation timer whenever dialogue changes
       grizzQuoteEl.textContent = '';
     }
 
@@ -1191,6 +1245,7 @@
       const normalized = ((index % LEAGUES.length) + LEAGUES.length) % LEAGUES.length;
       const changed = state.leagueIndex !== normalized || !state.inWallPreview;
       state.inWallPreview = true;
+      state.inIdleBanter = false;
       highlightMonitorOnly(normalized);
 
       const league = getCurrentLeague();
@@ -1213,6 +1268,7 @@
       const normalized = ((idx % EVENING_SCRIPT.length) + EVENING_SCRIPT.length) % EVENING_SCRIPT.length;
       state.scriptIndex = normalized;
       state.inWallPreview = false;
+      state.inIdleBanter = false;
 
       const beat = EVENING_SCRIPT[normalized];
       highlightMonitorOnly(beat.focusCrt);
@@ -1232,8 +1288,23 @@
 
     function advanceEveningScript() {
       if (!state.started || state.tuning || state.secretPhase !== 'idle') return;
-      const nextIdx = state.inWallPreview ? state.scriptIndex : (state.scriptIndex + 1) % EVENING_SCRIPT.length;
+      const nextIdx = (state.inWallPreview || state.inIdleBanter) ? state.scriptIndex : (state.scriptIndex + 1) % EVENING_SCRIPT.length;
       showEveningScriptLine(nextIdx, true);
+    }
+
+    function playNextIdleBanter() {
+      if (!state.started || state.tuning || state.secretPhase !== 'idle') return;
+      state.inIdleBanter = true;
+      state.inWallPreview = false;
+      const beat = IDLE_BANTER_LOOPS[state.idleBanterIndex % IDLE_BANTER_LOOPS.length];
+      state.idleBanterIndex = (state.idleBanterIndex + 1) % IDLE_BANTER_LOOPS.length;
+      highlightMonitorOnly(beat.focusCrt);
+      chyronSpeakerEl.textContent = beat.name;
+      chyronSpeakerEl.className = 'chyron-tag' + (beat.speaker === 'JBB' ? ' jbb' : '');
+      chyronRoleEl.textContent = beat.role;
+      state.grizzPose = beat.grizzPose;
+      state.jbbMood = beat.jbbMood;
+      setDeskDialogue(beat.text, beat.speaker);
     }
 
     function startBroadcast() {
@@ -2617,140 +2688,126 @@
         state.talkingTimer = Math.max(0, state.talkingTimer - dt);
       }
 
-      // Periodic eye blinks for Grizz & JBB
+      // Natural blinking timers for Grizz Hacksaw & Jean-Baptiste Bernard (JBB)
       state.blinkTimer -= dt;
       if (state.blinkTimer <= -0.14) {
-        state.blinkTimer = 2.4 + Math.random() * 2.2;
+        state.blinkTimer = 2.4 + Math.random() * 2.8;
       }
-      const isBlinking = state.blinkTimer <= 0;
+      const isBlinking = state.blinkTimer < 0;
 
       state.jbbBlinkTimer -= dt;
-      if (state.jbbBlinkTimer <= -0.13) {
-        state.jbbBlinkTimer = 2.1 + Math.random() * 2.4;
+      if (state.jbbBlinkTimer <= -0.14) {
+        state.jbbBlinkTimer = 2.0 + Math.random() * 2.6;
       }
-      const jbbBlinking = state.jbbBlinkTimer <= 0;
+      const jbbBlinking = state.jbbBlinkTimer < 0;
 
-      // Advance Secret Mascot Blitz 7-Beat Cutscene (JBB stays in his seat reacting the whole time!)
-      if (state.secretPhase !== 'idle') {
+      // 7-Beat Secret Coffee Cup Mascot Blitz Cutscene State Machine
+      if (state.secretPhase === 'beat1_bell') {
         state.secretTimer += dt;
-
-        // Beat 1: Short Bell Ring + Floating Camera Operator "CUT! ROLL COMMERCIAL!" (2.1s)
-        if (state.secretPhase === 'beat1_bell' && state.secretTimer >= 2.1) {
+        if (state.secretTimer >= 1.85) {
           cameraOpYell.classList.remove('active');
           state.secretPhase = 'beat2_sip';
           state.secretTimer = 0;
           state.mugOnDesk = false;
+          playSipSfx();
         }
-        // Beat 2: Grizz slowly raises coffee (0..1.35s) & takes a deep sip (1.35..2.8s)
-        else if (state.secretPhase === 'beat2_sip') {
-          if (state.secretTimer >= 1.35 && state.secretTimer - dt < 1.35) {
-            playSipSfx();
-          }
-          if (state.secretTimer >= 2.8) {
-            state.secretPhase = 'beat3_spill';
-            state.secretTimer = 0;
-          }
+      } else if (state.secretPhase === 'beat2_sip') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 2.8) {
+          state.secretPhase = 'beat3_spill';
+          state.secretTimer = 0;
+          playSpillSfx();
         }
-        // Beat 3: Stumbles cup (0..0.55s) -> falls on lap behind desk (0.55..2.1s)
-        else if (state.secretPhase === 'beat3_spill') {
-          if (state.secretTimer >= 0.55 && state.secretTimer - dt < 0.55) {
-            playSpillSfx();
-          }
-          if (state.secretTimer >= 2.1) {
-            state.secretPhase = 'beat4_exit';
-            state.secretTimer = 0;
-            state.grizzX = state.grizzHomeX;
-            state.grizzY = state.seatY;
-            lowerThird.classList.add('active');
-            chyronSpeakerEl.textContent = 'GRIZZ HACKSAW';
-            chyronSpeakerEl.className = 'chyron-tag';
-            chyronRoleEl.textContent = 'GRIZZ • HOT MIC OFF-AIR';
-            leagueMetaEl.textContent = 'COMMERCIAL BREAK — STAND BY';
-            setDeskDialogue('"*grumble* ...scalding hot! Hold down the desk for two minutes, Jean-Baptiste—I swear a mascot hexed that coffee pot!"', 'GRIZZ');
-          }
+      } else if (state.secretPhase === 'beat3_spill') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 1.65) {
+          state.secretPhase = 'beat4_exit';
+          state.secretTimer = 0;
+          state.grizzX = state.grizzHomeX;
+          state.grizzY = state.seatY - 12;
+          lowerThird.classList.add('active');
+          chyronSpeakerEl.textContent = 'GRIZZ HACKSAW';
+          chyronSpeakerEl.className = 'chyron-tag';
+          chyronRoleEl.textContent = 'OFF-AIR • HOT MIC';
+          setDeskDialogue('"Gah!! Scalding hot—I guarantee you one of those foam-headed mascots greased my mug handle! Where are my trousers?!"', 'GRIZZ');
         }
-        // Beat 4: Grizz stands up in his Fruit-of-the-Loom briefs & walks off-screen right behind JBB & the desk!
-        else if (state.secretPhase === 'beat4_exit') {
-          if (state.secretTimer < 0.6) {
-            const upT = state.secretTimer / 0.6;
-            state.grizzY = state.seatY - upT * 18;
-          } else {
-            state.grizzY = state.seatY - 18;
-            state.grizzX += dt * 96;
-            if (state.grizzX > 515) {
-              // Beat 5a: 3.0-second silent pause (Grizz's chair empty, JBB glancing left!)
-              state.secretPhase = 'beat5_pause';
-              state.secretTimer = 0;
-              lowerThird.classList.remove('active');
-            }
-          }
+      } else if (state.secretPhase === 'beat4_exit') {
+        state.secretTimer += dt;
+        state.grizzX += dt * 96;
+        if (state.grizzX > 528) {
+          state.secretPhase = 'beat5_pause';
+          state.secretTimer = 0;
+          lowerThird.classList.remove('active');
         }
-        // Beat 5a: 3-second silent pause
-        else if (state.secretPhase === 'beat5_pause' && state.secretTimer >= 3.0) {
+      } else if (state.secretPhase === 'beat5_pause') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 3.0) {
           state.secretPhase = 'beat5_mascot_enter';
           state.secretTimer = 0;
-          state.mascotX = -48;
-          state.mascotY = state.seatY - 18;
+          state.mascotX = -44;
+          state.mascotY = state.seatY - 6;
         }
-        // Beat 5b: GrizDen Bear Mascot walks in from left behind desk, sits in Grizz's chair, kicks feet up & points up
-        else if (state.secretPhase === 'beat5_mascot_enter') {
-          if (state.mascotX < state.grizzHomeX) {
-            state.mascotX = Math.min(state.grizzHomeX, state.mascotX + dt * 92);
-            state.mascotY = state.seatY - 18;
-          } else if (state.mascotY < state.seatY) {
-            state.mascotY = Math.min(state.seatY, state.mascotY + dt * 48);
-          } else {
-            state.mascotFeetUp = true;
-            state.secretPhase = 'beat5_point_up';
-            state.secretTimer = 0;
-          }
+      } else if (state.secretPhase === 'beat5_mascot_enter') {
+        state.secretTimer += dt;
+        if (state.mascotX < state.grizzHomeX) {
+          state.mascotX = Math.min(state.grizzHomeX, state.mascotX + dt * 92);
+        } else {
+          state.mascotY = state.seatY;
+          state.mascotFeetUp = true;
+          state.secretPhase = 'beat5_point_up';
+          state.secretTimer = 0;
+          playMascotStingSfx();
         }
-        // Beat 5c: Feet kicked up on desk, points upward toward the 8-CRT Studio Wall (1.1s)
-        else if (state.secretPhase === 'beat5_point_up' && state.secretTimer >= 1.1) {
-          // Beat 6: All 8 built-in studio CRT TVs statically flicker to GrizDen Mascot Blitz!
+      } else if (state.secretPhase === 'beat5_point_up') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 1.15) {
           state.secretPhase = 'beat6_flicker';
           state.secretTimer = 0;
           state.staticFlicker = true;
           playStaticBurstSfx();
         }
-        // Beat 6: Static flicker -> all 8 CRTs lock into GrizDen Mascot Blitz logo (1.7s)
-        else if (state.secretPhase === 'beat6_flicker') {
-          if (state.secretTimer >= 0.45 && !state.mascotMode) {
-            applyMascotBlitzMonitors(true);
-            playMascotStingSfx();
-            if (liveBadgeText) liveBadgeText.textContent = 'GDBC • MASCOT BLITZ (ALL 8 CRTS)';
-          }
-          if (state.secretTimer >= 1.15) {
-            state.staticFlicker = false;
-          }
-          if (state.secretTimer >= 1.7) {
-            // Beat 7: Mascot points with BOTH hands directly at the camera alongside ecstatic JBB!
-            state.secretPhase = 'beat7_double_point';
-            state.secretTimer = 0;
-            playMascotStingSfx();
-          }
+      } else if (state.secretPhase === 'beat6_flicker') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 0.45 && !state.mascotMode) {
+          applyMascotBlitzMonitors(true);
+          if (liveBadgeText) liveBadgeText.textContent = 'GDBC • MASCOT BLITZ!';
         }
-        // Beat 7: Double-hand camera point hold (1.55s) -> cut to mascot.html
-        else if (state.secretPhase === 'beat7_double_point' && state.secretTimer >= 1.55) {
+        if (state.secretTimer >= 1.25) {
+          state.staticFlicker = false;
+          state.secretPhase = 'beat7_double_point';
+          state.secretTimer = 0;
+          playMascotStingSfx();
+        }
+      } else if (state.secretPhase === 'beat7_double_point') {
+        state.secretTimer += dt;
+        if (state.secretTimer >= 1.5) {
           launchMascotBlitz();
         }
-        else if (state.secretPhase === 'dither_out') {
-          state.ditherProgress = Math.min(1.15, state.ditherProgress + dt * 1.45);
-          renderDitherFade(state.ditherProgress);
-          if (state.ditherProgress >= 1.15) {
-            try {
-              window.location.href = 'mascot.html';
-            } catch (e) {
-              // Ignore sandbox redirect issues
-            }
+      } else if (state.secretPhase === 'dither_out') {
+        state.ditherProgress = Math.min(1.08, state.ditherProgress + dt * 0.95);
+        renderDitherFade(state.ditherProgress);
+        if (state.ditherProgress >= 1.05) {
+          state.secretPhase = 'navigated';
+          try {
+            window.location.href = 'mascot.html';
+          } catch (err) {
+            state.tuning = false;
           }
-        } else if (state.secretPhase === 'return_recover') {
-          state.staticRecoverTimer -= dt;
-          if (state.staticRecoverTimer <= 0) {
-            state.secretPhase = 'idle';
-            state.staticFlicker = false;
-            showEveningScriptLine(0, false);
-          }
+        }
+      } else if (state.secretPhase === 'return_recover') {
+        state.staticRecoverTimer -= dt;
+        if (state.staticRecoverTimer <= 0) {
+          state.staticFlicker = false;
+          state.secretPhase = 'idle';
+          showEveningScriptLine(0, false);
+        }
+      }
+
+      // Automatic Ambient & Idle Desk Lore Banter Rotation (when idle on main menu)
+      if (state.started && !state.tuning && state.secretPhase === 'idle' && state.typingCursor >= state.typingTarget.length) {
+        state.idleBanterTimer -= dt;
+        if (state.idleBanterTimer <= 0) {
+          playNextIdleBanter();
         }
       }
 
