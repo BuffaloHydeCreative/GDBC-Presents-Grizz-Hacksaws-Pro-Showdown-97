@@ -765,6 +765,7 @@
   }
 
   .ss-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .ss-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 
   .ss-grid-tile {
     position: relative;
@@ -914,6 +915,7 @@
     .pixel-icon-btn { padding: 0 5px; min-height: 24px; font-size: 8px; }
     .team-card-preview { height: 74px; }
     .ss-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .ss-grid-6 { grid-template-columns: repeat(3, 1fr); }
     .ss-grid-tile { min-height: 36px; font-size: 5.5px; }
     .snes-text-menu { grid-template-columns: repeat(3, 1fr); }
     .snes-menu-row { min-height: 24px; padding: 2px 4px; font-size: 5.2px; }
@@ -1092,9 +1094,9 @@
         <div class="ss-bay-wrap">
           <div class="ss-grid-header">
             <span>SELECT CIRCUIT</span>
-            <span>UNIQUE ATMOSPHERE &amp; PIT ROAD</span>
+            <span>6 OFFICIAL '97 CIRCUITS</span>
           </div>
-          <div id="trackGrid" class="ss-grid-4"></div>
+          <div id="trackGrid" class="ss-grid-6"></div>
         </div>
 
         <!-- Controls Row (Difficulty, Pit Lap Strategy, SFX) -->
@@ -1259,6 +1261,35 @@ const CIRCUITS = [
     mapPts: [[0.22,0.74],[0.78,0.74],[0.90,0.62],[0.90,0.34],[0.78,0.22],[0.22,0.22],[0.10,0.34],[0.10,0.62]],
     pitPts: [[0.28,0.66],[0.72,0.66]],
     jbbNotes: "Hold onto your tuque, eh\u2014two hundred and thirty miles an hour around four giant corners at Appalachian Motor Speedway! There is nowhere to hide on this big oval; it is pure speed, pure draft, and big guts! If your pit crew fumble the air-gun during the Lap One pit stop adjustment, c'est fini\u2014you might as well park the car and go eat corn dogs with Barnaby Buzz-Bear in the infield!"
+  },
+  {
+    id: 5, key: "capitolcity", name: "Capitol City GP", shortName: "CAPITOL CITY",
+    typeBadge: "CAPITOL ST.", hazardName: "ARC & BOARDWALK CHICANE",
+    mascotText: "Assembly \u2022 Arc \u2022 Atlantic Bay",
+    skyTop: "#275d97", skyBot: "#b4d2e7", grassA: "#5a6069", grassB: "#4c525b",
+    rumbleA: "#c81e1e", rumbleB: "#f1f5f9", wallCol: "#cbd5e1", asphaltA: "#313640", asphaltB: "#292d36",
+    isNight: false, apexLp: 0.48, topMph: 178, precisionReq: 0.93,
+    mapPts: [[0.14,0.68],[0.30,0.74],[0.42,0.52],[0.34,0.32],[0.48,0.18],[0.68,0.22],[0.78,0.38],[0.88,0.56],[0.74,0.70],[0.54,0.68],[0.36,0.76]],
+    pitPts: [[0.18,0.78],[0.40,0.78]],
+    jbbNotes: "Ooh la la, put on your best silk ascot, mon ami, because we are live in midday sunshine at the Capitol City Grand Prix! Look at the cars screaming right under the Arc of Bear Triumphs and brushing the railings along the Capitol Bay boardwalk\u2014there is zero room for mistake here, eh! You miss your racing line precision by half a tire on tap three, and you are parking your front wing inside the stone barrier!"
+  },
+  {
+    id: 6, key: "tanaorso", name: "Autodromo Tana-Orso", shortName: "TANA-ORSO",
+    typeBadge: "SPEED TEMPLE", hazardName: "90\u00b0 L-R CHICANE & CURVA",
+    mascotText: "Pit-Wall Banking \u2022 Long Straight",
+    skyTop: "#1c5da6", skyBot: "#a2d4f5", grassA: "#2f7438", grassB: "#255e2d",
+    rumbleA: "#008c45", rumbleB: "#f8fafc", wallCol: "#cbd5e1", asphaltA: "#30353e", asphaltB: "#282c34",
+    isNight: false, apexLp: 0.71, topMph: 235, precisionReq: 0.93,
+    // 16 evenly spaced waypoints matching extended main straight -> L-shaped 90L -> 90R chicane -> short straight -> hairpin -> short straight -> left turn -> medium straight -> big parabolic curve
+    mapPts: [
+      [0.46,0.82],[0.58,0.82],[0.70,0.82],
+      [0.70,0.69],[0.82,0.69],[0.92,0.69],
+      [0.94,0.50],[0.80,0.38],[0.62,0.38],
+      [0.42,0.38],[0.28,0.48],[0.16,0.59],
+      [0.08,0.72],[0.16,0.82],[0.26,0.82],[0.36,0.82]
+    ],
+    pitPts: [[0.22,0.89],[0.58,0.89]],
+    jbbNotes: "Mon dieu, welcome to the Speed Sanctuary\u2014Autodromo Tana-Orso, where the fashion models wear sunglasses indoors and the V10 engines scream louder than a jet plane! Look at that old steep banking towering over the trees, eh! When you exit the Grande Curva onto that endless main straight, you hit top speed\u2014and then, TABARNAK, you slam the brakes for that sudden hairpin! Even Orso Rosso's Marco Grizzelli sweats through his fire-suit on that braking zone!"
   }
 ];
 
@@ -1379,6 +1410,11 @@ function getTrackSample(circuitKey, progress) {
   let isWallOfChamps = false;
   let isBridge = false;
   let isCasino = false;
+  let isArc = false;
+  let isBoardwalk = false;
+  let isAssembly = false;
+  let isHeavyBraking = false;
+  let hasOldBanking = false;
   let hazardName = "";
 
   if (circuitKey === "saintlawrence") {
@@ -1435,6 +1471,54 @@ function getTrackSample(circuitKey, progress) {
     if (wT3 > 0.4 || wT4 > 0.4) hazardName = "CASINO 90\u00b0 WALL";
 
     idealLane = clamp(curve * 0.50, -0.58, 0.58);
+  } else if (circuitKey === "capitolcity") {
+    // 5. Capitol City GP (Monaco): Tight midday street circuit through OldTown Square, Assembly & Capitol Bay boardwalk
+    const wDevote = smoothWindow(lp, 0.09, 0.15, 0.016);
+    const wAssembly = smoothWindow(lp, 0.21, 0.28, 0.018);
+    const wHairpinL = smoothWindow(lp, 0.33, 0.39, 0.016);
+    const wChicL = smoothWindow(lp, 0.58, 0.62, 0.014);
+    const wChicR = smoothWindow(lp, 0.63, 0.675, 0.014);
+    const wBayR = smoothWindow(lp, 0.72, 0.77, 0.018);
+    const wRascasse = smoothWindow(lp, 0.81, 0.87, 0.016);
+
+    curve = wDevote * 1.06 + wAssembly * -0.88 + wHairpinL * -1.16 + wChicL * -1.08 + wChicR * 1.12 + wBayR * 0.84 + wRascasse * -0.94;
+    elev = wAssembly * 42 + smoothWindow(lp, 0.34, 0.42, 0.025) * 32 - smoothWindow(lp, 0.46, 0.55, 0.03) * 18;
+    isAssembly = lp >= 0.18 && lp <= 0.32;
+    isArc = lp >= 0.41 && lp <= 0.45;
+    isChicane = wChicL > 0.2 || wChicR > 0.2 || wRascasse > 0.2;
+    isHairpin = wHairpinL > 0.35;
+    isBoardwalk = lp >= 0.69 && lp <= 0.87;
+    if (isArc) hazardName = "ARC OF BEAR TRIUMPHS";
+    else if (isBoardwalk) hazardName = "CAPITOL BAY BOARDWALK";
+    else if (isHairpin) hazardName = "OLDTOWN STONE HAIRPIN";
+    else if (isChicane) hazardName = "OLDTOWN CHICANE";
+
+    idealLane = clamp(curve * 0.52, -0.60, 0.60);
+  } else if (circuitKey === "tanaorso") {
+    // 6. Autodromo Tana-Orso: ~2x extended main straight (0.816->0.250), L-shaped 90° left + immediate 90° right chicane, short straight, hairpin, short straight, left turn, medium straight, big parabolic curve
+    const wChiL = smoothWindow(lp, 0.250, 0.277, 0.0028);
+    const wChiR = smoothWindow(lp, 0.279, 0.306, 0.0028);
+    const wHairpin = smoothWindow(lp, 0.388, 0.454, 0.012);
+    const wLeft = smoothWindow(lp, 0.534, 0.584, 0.010);
+    const wPara = smoothWindow(lp, 0.692, 0.816, 0.028);
+
+    curve = wChiL * -2.35 + wChiR * 2.35 + wHairpin * -1.75 + wLeft * -1.10 + wPara * -0.70;
+    bank = wPara * 0.062;
+    elev = Math.sin(lp * Math.PI * 2) * 6;
+    isChicane = wChiL > 0.15 || wChiR > 0.15;
+    isHairpin = wHairpin > 0.35;
+    // Flag used purely to render gravel traps flanking the sharp 90-90 chicane (NOT to force speed!)
+    isHeavyBraking = lp >= 0.242 && lp <= 0.312;
+    hasOldBanking = hasPitWall(lp);
+    if (isHeavyBraking) hazardName = "90\u00b0 L-R CHICANE";
+    else if (isHairpin) hazardName = "HAIRPIN";
+    else if (wPara > 0.35) hazardName = "PARABOLIC CURVE";
+
+    if (lp >= 0.82 || lp < 0.225) idealLane = 0.0;
+    else if (lp >= 0.225 && lp < 0.248) idealLane = 0.38 * ((lp - 0.225) / 0.023);
+    else if (wChiL > 0.15) idealLane = -0.58;
+    else if (wChiR > 0.15) idealLane = 0.58;
+    else idealLane = clamp(curve * 0.36, -0.58, 0.58);
   } else {
     // 4. Appalachian Motor Speedway: High-banked 4-corner Indy Brickyard super-oval with long backstretch (0.37-0.59)
     const wC1 = smoothWindow(lp, 0.09, 0.19, 0.028);
@@ -1464,6 +1548,11 @@ function getTrackSample(circuitKey, progress) {
     isWallOfChamps,
     isBridge,
     isCasino,
+    isArc,
+    isBoardwalk,
+    isAssembly,
+    isHeavyBraking,
+    hasOldBanking,
     hazardName
   };
 }
@@ -1796,6 +1885,17 @@ const RaceAudio = (() => {
     checkeredFlag: () => {
       ensureStarted();
       [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((f, i) => tone("square", f, f, 0.16, 0.14, i * 0.09));
+    },
+    ditherWipe: () => {
+      ensureStarted();
+      noise(1800, 0.9, 0.18, 0.10);
+      tone("triangle", 320, 140, 0.18, 0.09);
+    },
+    trophyFanfare: () => {
+      ensureStarted();
+      [523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50, 1318.51].forEach((f, i) => {
+        tone("square", f, f, i === 6 ? 0.42 : 0.15, 0.13, i * 0.10);
+      });
     },
     typeTick: () => { tone("square", 740, 620, 0.022, 0.04); },
     victoryFanfare: () => {
@@ -2137,7 +2237,7 @@ function drawF1CarSideProfile(g, team, cx, cy, sc) {
 }
 
 // 16-bit F1 Behind-the-Car Sprite (Player & AI rivals)
-function drawF1CarRear(g, team, x, y, sc, steer, brake, smoke, exhaust, tagText, isPlayer, isNight) {
+function drawF1CarRear(g, team, x, y, sc, steer, brake, smoke, exhaust, tagText, isPlayer, isNight, hideDriver) {
   const ol = "#090d16";
   g.save();
   g.translate(Math.round(x), Math.round(y));
@@ -2193,8 +2293,10 @@ function drawF1CarRear(g, team, x, y, sc, steer, brake, smoke, exhaust, tagText,
 
   // Engine cover, airbox & driver helmet
   drawPoly(g, [[-9 + rollShift * 0.4, -17], [-5 + rollShift * 0.7, -33], [5 + rollShift * 0.7, -33], [9 + rollShift * 0.4, -17]], team.primary, ol, 1.5);
-  SNESPixel.pxEllipse(g, rollShift * 0.65, -28, 6.5, 6, team.helmetMain, ol, 1.2);
-  px(g, -4 + rollShift * 0.65, -31, 8, 2.5, team.helmetStripe);
+  if (!hideDriver) {
+    SNESPixel.pxEllipse(g, rollShift * 0.65, -28, 6.5, 6, team.helmetMain, ol, 1.2);
+    px(g, -4 + rollShift * 0.65, -31, 8, 2.5, team.helmetStripe);
+  }
 
   // Rear Wing assembly
   SNESPixel.bevelBox(g, -24 + rollShift * 0.5, -28, 48, 8, team.wingCol, team.secondary, "#090d16", ol, 1.5);
@@ -2293,6 +2395,28 @@ function renderTrackPreviewCard() {
       px(g, bx, 18 + (bx % 12), 24, 34, "#1e1b4b");
       px(g, bx + 4, 24 + (bx % 12), 16, 4, "#f472b6");
     }
+  } else if (cir.key === "capitolcity") {
+    // Atlantic Seaboard urban capitol preview: dense brick/slate sprawl, navy harbor bay, squared Assembly & Arc of Bear Triumphs
+    px(g, 0, 52, c.width, 18, "#124264");
+    for (let hx = 6; hx < c.width; hx += 24) {
+      const hh = 16 + ((hx * 7) % 24);
+      px(g, hx, 52 - hh, 18, hh, hx % 48 === 6 ? "#64748b" : "#7c2d23");
+      px(g, hx + 3, 52 - hh + 4, 4, 4, "#cbd5e1");
+      px(g, hx + 11, 52 - hh + 4, 4, 4, "#cbd5e1");
+    }
+    // Squared Assembly building (squared colonnade only — no cornice, lantern roof, or spire)
+    SNESPixel.bevelBox(g, 92, 28, 88, 24, "#f1f5f9", "#ffffff", "#94a3b8", "#334155", 1);
+    for (let cx = 98; cx < 176; cx += 10) px(g, cx, 32, 4, 18, "#94a3b8");
+    SNESPixel.bevelBox(g, 206, 26, 26, 26, "#e7e5e4", "#ffffff", "#a8a29e", "#334155", 1);
+    px(g, 214, 36, 10, 16, "#275d97");
+    px(g, 214, 29, 10, 4, "#ffd166");
+  } else if (cir.key === "tanaorso") {
+    // Old steep-banked concrete pillars lining the right/pit-lane edge of the extended straight
+    for (let tx = 14; tx < 150; tx += 22) {
+      drawPoly(g, [[tx, 52], [tx + 6, 18 + (tx % 10)], [tx + 12, 52]], "#14532d", null, 0);
+    }
+    drawPoly(g, [[162, 52], [190, 18], [c.width, 12], [c.width, 52]], "#94a3b8", "#475569", 1.5);
+    for (let rx = 178; rx < c.width - 10; rx += 22) px(g, rx, 26, 6, 26, "#334155");
   }
   drawCircuitMap(g, cir, 24, 8, c.width - 48, c.height - 16, null, false);
 }
@@ -2361,6 +2485,11 @@ const game = {
   introPageCount: 1,
   introElapsed: 0,
   introLastChars: 0,
+  introDriverOrder: [],
+  postRaceWait: 0,
+  postRaceElapsed: 0,
+  postRaceCamPull: 0,
+  dither: { active: false, phase: "OUT", t: 0, dur: 0.36, onMid: null },
   endStage: 0,
   endElapsed: 0,
   endLastChars: 0,
@@ -2500,7 +2629,9 @@ function syncSetupUI() {
   document.getElementById("trackTypeBadge").textContent = cir.typeBadge;
   document.getElementById("trackHazardLine").textContent = cir.hazardName;
   document.getElementById("trackMascotLine").textContent = cir.mascotText;
-  document.getElementById("trackMetaLine").textContent = `5 Laps \u2022 ${cir.topMph} MPH Top \u2022 Back-Straight Surge`;
+  document.getElementById("trackMetaLine").textContent = cir.precisionReq >= 0.93
+    ? `5 Laps \u2022 ${cir.topMph} MPH Top \u2022 >93% Precision`
+    : `5 Laps \u2022 ${cir.topMph} MPH Top \u2022 Back-Straight Surge`;
 
   document.getElementById("txtToggleDiff").textContent = DIFFICULTIES[game.diffIdx].label;
   document.getElementById("txtTogglePitLap").textContent = `LAP ${game.pitLap}`;
@@ -2559,6 +2690,12 @@ function buildRaceGrid() {
       aiApexDone: { 1: false, 2: false, 3: false, 4: false, 5: false },
       finished: false,
       finishTime: 0,
+      finishState: "RACING",
+      finishRank: -1,
+      parkProg: WORLD.TOTAL_LAPS + 0.012,
+      parkLane: slotInfo.lane,
+      parked: false,
+      celebrating: false,
       smoke: 0,
       exhaust: 0,
       brake: false,
@@ -2588,6 +2725,11 @@ function buildRaceGrid() {
   game.hazardTimer = 0;
   game.slowMoCrashTimer = 0;
   game.crashCamPullback = 0;
+  game.postRaceWait = 0;
+  game.postRaceElapsed = 0;
+  game.postRaceCamPull = 0;
+  game.dither.active = false;
+  game.dither.onMid = null;
   game.lastPhaseResultText = "";
   game.lastPhaseBannerTimer = 0;
   game.simScale = 1.0;
@@ -2625,6 +2767,12 @@ function startGrandPrixFromMenu() {
   RaceAudio.tap(2);
   UrsusAudioEngine.stop();
   buildRaceGrid();
+  // Introduce all 3 AI drivers first, always pointing out the user's driver last
+  game.introDriverOrder = [];
+  for (let i = 0; i < RACING_TEAMS.length; i++) {
+    if (i !== game.teamIdx) game.introDriverOrder.push(i);
+  }
+  game.introDriverOrder.push(game.teamIdx);
   document.getElementById("setupModal").classList.remove("open");
   document.getElementById("soundDeckModal").classList.remove("open");
   document.getElementById("bottomMeterDock").classList.add("hidden");
@@ -2637,21 +2785,26 @@ function startGrandPrixFromMenu() {
 }
 
 function advanceIntroCutscene() {
-  if (game.phase !== "INTRO_CUTSCENE") return;
+  if (game.phase !== "INTRO_CUTSCENE" || game.dither.active) return;
   RaceAudio.ensureStarted();
   RaceAudio.tap(1);
-  if (game.introStage === 1 || game.introStage === 2) {
+  // Stage 1 = Track Map Intro; Stages 2..5 = All 4 Drivers (User's driver is always Stage 5)
+  if (game.introStage >= 1 && game.introStage <= 5) {
     if (game.introPage < game.introPageCount - 1) {
       game.introPage += 1; game.introElapsed = 0; game.introLastChars = 0; return;
     }
-    game.introStage += 1; game.introPage = 0; game.introPageCount = 1;
-    game.introElapsed = 0; game.introLastChars = 0;
-    return;
+    if (game.introStage < 5) {
+      game.introStage += 1; game.introPage = 0; game.introPageCount = 1;
+      game.introElapsed = 0; game.introLastChars = 0;
+      return;
+    }
   }
   finishIntroToGrid();
 }
 
 function finishIntroToGrid() {
+  game.dither.active = false;
+  game.dither.onMid = null;
   document.getElementById("setupModal").classList.remove("open");
   document.getElementById("soundDeckModal").classList.remove("open");
   document.getElementById("fadeCurtain").classList.remove("fade-solid");
@@ -2669,6 +2822,7 @@ function finishIntroToGrid() {
 function updateMeterUI() {
   const pc = game.playerCar;
   if (!pc) return;
+  const cir = CIRCUITS[game.trackIdx];
   const rating = game.phase === "PIT_INPUT"
     ? pc.team.stats.pit
     : (game.phase === "APEX_INPUT" ? pc.team.stats.grp : pc.team.stats.spd);
@@ -2676,9 +2830,14 @@ function updateMeterUI() {
 
   const pLock = document.getElementById("powerLockMarker");
   const aCur = document.getElementById("accSweepMarker");
+  const isStrict = game.phase === "APEX_INPUT" && cir.precisionReq >= 0.93;
   const label = game.phase === "LAUNCH_INPUT"
     ? "GRID LAUNCH"
-    : (game.phase === "PIT_INPUT" ? "PIT BOX SERVICE" : `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} BACK STRAIGHT`);
+    : (game.phase === "PIT_INPUT"
+      ? "PIT BOX SERVICE"
+      : (cir.key === "tanaorso"
+        ? `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} GRANDE CURVA`
+        : `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} BACK STRAIGHT`));
 
   if (game.meterStep === 0) {
     setHudText("turnBanner", "banner", `${label}: TAP 1 TO START (${spdMult.toFixed(2)}x BAR)`);
@@ -2693,9 +2852,13 @@ function updateMeterUI() {
     pLock.style.left = `calc(${(game.meterPos * 100).toFixed(1)}% - 4px)`;
     aCur.classList.remove("active");
   } else {
-    const noun = game.phase === "PIT_INPUT" ? "FRESH GRIP & WING" : "RACING LINE";
-    setHudText("turnBanner", "banner", `${label}: TAP 3 IN GREEN FOR ${noun}!`);
-    setHudText("btnTapAction", "tapBtn", "TAP 3: LOCK!");
+    const noun = game.phase === "PIT_INPUT"
+      ? "FRESH GRIP & WING"
+      : (isStrict
+        ? (cir.key === "tanaorso" ? ">93% FOR BRAKING ZONE!" : ">93% FOR OLDTOWN CHICANE!")
+        : "RACING LINE");
+    setHudText("turnBanner", "banner", `${label}: TAP 3 IN GREEN FOR ${noun}`);
+    setHudText("btnTapAction", "tapBtn", isStrict ? "TAP 3: >93%!" : "TAP 3: LOCK!");
     pLock.classList.add("active");
     pLock.style.left = `calc(${(game.lastLockedPwr * 100).toFixed(1)}% - 4px)`;
     aCur.classList.add("active");
@@ -2705,7 +2868,9 @@ function updateMeterUI() {
 
 function handlePlayerTap() {
   RaceAudio.ensureStarted();
+  if (game.dither.active) return;
   if (game.phase === "INTRO_CUTSCENE") { advanceIntroCutscene(); return; }
+  if (game.phase === "POST_RACE_COOLDOWN") { advancePostRaceCooldown(); return; }
   if (game.phase === "END_GAME_CUTSCENE") { advanceEndGameCutscene(); return; }
   if (game.phase !== "LAUNCH_INPUT" && game.phase !== "APEX_INPUT" && game.phase !== "PIT_INPUT") return;
 
@@ -2739,19 +2904,6 @@ function spawnSparksOrDust(x, y, count, col) {
     const s = 45 + Math.random() * 145;
     game.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 28, sz: 2 + (i % 4), col, life: 0.42 + Math.random() * 0.30 });
   }
-}
-
-function spawnCrewRagdoll(x, y, suitCol, helmetCol) {
-  game.ragdolls.push({
-    x, y,
-    vx: 150 + Math.random() * 100,
-    vy: -240 - Math.random() * 90,
-    ang: 0,
-    vang: 9 + Math.random() * 6,
-    suitCol,
-    helmetCol,
-    life: 2.2
-  });
 }
 
 // Simulated Triple-Tap input rolls for NPC drivers (scales with Difficulty + Constructor stats)
@@ -2811,30 +2963,78 @@ function applyPhaseTapResult(pwr, acc) {
     pc.speedBoost = 0.92 + pwr * 0.16 + acc * 0.08;
     pc.linePrecision = acc;
     pc.exhaust = 1.0;
-    if (acc < 0.36) {
+    if (cir.key === "capitolcity" && acc < 0.93) {
+      pc.overdriveTimer = 0;
+      pc.overdriveBonus = 0;
+      game.hazardHit = true;
+      game.hazardTimer = 1.45;
+      RaceAudio.wallScrape();
+      spawnSparksOrDust(WORLD.W * 0.5 + 48, WORLD.PLAYER_Y - 18, acc < 0.78 ? 24 : 14, "#ffd166");
+      if (acc < 0.78) {
+        game.shake = 11;
+        game.debris.push({ x: WORLD.W * 0.5 + 88, y: WORLD.PLAYER_Y - 58, vx: -155, vy: -195, rot: 0.25, vRot: -10, life: 1.5, col: pc.team.primary });
+        pc.speed *= 0.66;
+        game.lastPhaseResultText = "GRAZED THE STONE WALL! FRONT WING LOST! (<93%)";
+      } else {
+        game.shake = 6;
+        pc.speed *= 0.84;
+        game.lastPhaseResultText = `GRAZED BOARDWALK WALL! (${Math.round(acc * 100)}% / >93%)`;
+      }
+    } else if (cir.key === "tanaorso" && acc < 0.93) {
+      pc.overdriveTimer = 0;
+      pc.overdriveBonus = 0;
+      pc.smoke = 1.0;
+      game.hazardHit = true;
+      game.hazardTimer = 1.4;
+      RaceAudio.sandCrunch();
+      spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 10, acc < 0.78 ? 24 : 14, "#c9b78f");
+      if (acc < 0.78) {
+        game.shake = 9;
+        pc.speed *= 0.68;
+        game.lastPhaseResultText = "LOCKED UP! WIDE INTO THE GRAVEL TRAP!";
+      } else {
+        game.shake = 5;
+        pc.speed *= 0.85;
+        game.lastPhaseResultText = `FRONT LOCKUP! (${Math.round(acc * 100)}% / >93%)`;
+      }
+    } else if (acc < 0.36) {
       pc.overdriveTimer = 0;
       pc.overdriveBonus = 0;
       game.hazardHit = true;
       game.hazardTimer = 1.4;
       game.shake = 9;
       if (cir.key === "harbourbay") {
+        pc.smoke = 0.85;
         RaceAudio.sandCrunch();
         spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 12, 20, "#d4a373");
-        game.lastPhaseResultText = "WIDE INTO SAND TRAP! MARSHAL DOWN!";
+        game.lastPhaseResultText = "LOCKED UP! RAN WIDE INTO SAND TRAP!";
+      } else if (cir.key === "saintlawrence") {
+        RaceAudio.wallScrape();
+        spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
+        game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: pc.team.primary });
+        game.lastPhaseResultText = "GRAZED THE WALL OF CHAMPIONS!";
+      } else if (cir.key === "sunvalley") {
+        RaceAudio.wallScrape();
+        spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
+        game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
+        game.lastPhaseResultText = "GRAZED THE NEON STREET WALL!";
       } else {
         RaceAudio.wallScrape();
         spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
-        game.lastPhaseResultText = cir.key === "saintlawrence" ? "CLIPPED WALL OF CHAMPIONS!" : "SCRAPED THE BARRIER!";
+        game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
+        game.lastPhaseResultText = "RAN OFF THE CURB! GRAZED THE WALL!";
       }
-      spawnCrewRagdoll(WORLD.W * 0.5 + 110, WORLD.PLAYER_Y - 80, "#f97316", "#ffd166");
-      game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
       pc.speed *= 0.74;
     } else {
-      // Sustained V10 Back-Straight Overtake Surge to reel in & pass cars down the long straight!
-      const burstQ = pwr * 0.55 + acc * 0.45;
-      pc.overdriveTimer = 2.6 + burstQ * 2.4;
-      pc.overdriveBonus = Math.max(0, (burstQ - 0.42) * 0.24);
-      if (acc >= 0.85 && pwr >= 0.82) {
+      // Sustained V10 Back-Straight Overtake Surge (Tana-Orso rewards maxed Tap 2 Power through Grande Curva!)
+      const burstQ = cir.key === "tanaorso" ? (pwr * 0.68 + acc * 0.32) : (pwr * 0.55 + acc * 0.45);
+      pc.overdriveTimer = cir.key === "tanaorso" ? (3.2 + burstQ * 2.4) : (2.6 + burstQ * 2.4);
+      pc.overdriveBonus = Math.max(0, (burstQ - 0.42) * (cir.key === "tanaorso" ? 0.27 : 0.24));
+      if (cir.key === "capitolcity") {
+        game.lastPhaseResultText = "RAZOR CLEAN! THREADED OLDTOWN CHICANE!";
+      } else if (cir.key === "tanaorso") {
+        game.lastPhaseResultText = "GRANDE CURVA ROCKET! HIT 235 MPH!";
+      } else if (acc >= 0.85 && pwr >= 0.82) {
         game.lastPhaseResultText = "V10 OVERDRIVE SURGE! GO FOR THE PASS!";
       } else if (acc >= 0.85) {
         game.lastPhaseResultText = "PERFECT LINE! CHARGING DOWN THE STRAIGHT!";
@@ -2856,8 +3056,8 @@ function applyPhaseTapResult(pwr, acc) {
     if (acc < 0.35) {
       stopDur += 0.85;
       game.shake = 7;
-      spawnCrewRagdoll(WORLD.W * 0.5 + 16, WORLD.PLAYER_Y - 60, pc.team.crewSuit, "#ffffff");
-      game.lastPhaseResultText = `FUMBLE! FRONT JACK MAN HIT! (${stopDur.toFixed(2)}s)`;
+      spawnSparksOrDust(WORLD.W * 0.5 + 24, WORLD.PLAYER_Y - 10, 12, "#ffd166");
+      game.lastPhaseResultText = `PIT FUMBLE! STUCK WHEEL NUT! (${stopDur.toFixed(2)}s)`;
     } else if (pitFactor >= 0.84) {
       game.lastPhaseResultText = `LIGHTNING PIT STOP! ${stopDur.toFixed(2)}s`;
     } else {
@@ -3127,6 +3327,21 @@ function updateTopTimingTower(force) {
 }
 
 function updateSimulation(dt) {
+  // Drive 16-bit Bayer ordered-dither screen wipes smoothly across cutscene transitions
+  if (game.dither.active) {
+    game.dither.t += dt / Math.max(0.1, game.dither.dur);
+    if (game.dither.phase === "OUT" && game.dither.t >= 1) {
+      game.dither.t = 1;
+      const cb = game.dither.onMid;
+      game.dither.onMid = null;
+      if (cb) cb();
+      game.dither.phase = "IN";
+    } else if (game.dither.phase === "IN" && game.dither.t >= 2) {
+      game.dither.active = false;
+      game.dither.t = 0;
+    }
+  }
+
   game.shake = Math.max(0, game.shake - 18 * dt);
   game.lastPhaseBannerTimer = Math.max(0, game.lastPhaseBannerTimer - dt);
   game.lightsOutFlash = Math.max(0, game.lightsOutFlash - dt);
@@ -3196,14 +3411,14 @@ function updateSimulation(dt) {
 
   if (game.phase === "END_GAME_CUTSCENE") {
     game.endElapsed += dt;
-    if (game.endStage === 1 && Math.random() < 0.45) {
+    if ((game.endStage === 1 || game.endStage === 2) && Math.random() < 0.45) {
       const winner = game.finishOrder[0] || game.playerCar;
       game.particles.push({
-        x: 340 + Math.random() * 600, y: 120 + Math.random() * 140,
-        vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 50,
+        x: 160 + Math.random() * 960, y: 60 + Math.random() * 140,
+        vx: (Math.random() - 0.5) * 120, vy: -35 - Math.random() * 55,
         sz: 4 + (Math.random() < 0.5 ? 2 : 0),
-        col: Math.random() < 0.45 ? "#ffd166" : winner.team.primary,
-        life: 1.9
+        col: Math.random() < 0.45 ? "#ffd166" : (Math.random() < 0.65 ? winner.team.primary : "#ffffff"),
+        life: 2.0
       });
     }
     RaceAudio.setEngineRpm(0, false);
@@ -3215,12 +3430,21 @@ function updateSimulation(dt) {
     return;
   }
 
-  if (game.phase === "LAUNCH_INPUT") {
-    game.gantryTimer -= dt;
-    if (game.gantryTimer <= 0 && game.gantryStep < 5) {
-      game.gantryStep += 1;
-      game.gantryTimer = 0.58;
-      RaceAudio.gantryBeep();
+  if (game.phase === "POST_RACE_COOLDOWN") {
+    game.postRaceWait += dt;
+    game.postRaceElapsed += dt;
+    game.simScale = 1.0;
+    const winCar = game.finishOrder[0];
+    if (winCar && winCar.celebrating && Math.random() < 0.28) {
+      game.particles.push({
+        x: WORLD.W * 0.5 + (Math.random() - 0.5) * 440,
+        y: 190 + Math.random() * 140,
+        vx: (Math.random() - 0.5) * 90,
+        vy: -55 - Math.random() * 55,
+        sz: 3 + (Math.random() < 0.5 ? 2 : 0),
+        col: Math.random() < 0.45 ? "#ffd166" : winCar.team.primary,
+        life: 1.4
+      });
     }
   }
 
@@ -3242,7 +3466,13 @@ function updateSimulation(dt) {
     }
 
     if (game.phase === "LAUNCH_INPUT") {
-      // Stationary starting grid before Lights Out
+      // Stationary starting grid before Lights Out — step 5 red gantry lights
+      game.gantryTimer -= dt;
+      if (game.gantryTimer <= 0 && game.gantryStep < 5) {
+        game.gantryStep += 1;
+        game.gantryTimer = 0.58;
+        RaceAudio.gantryBeep();
+      }
       RaceAudio.setEngineRpm(22 + game.meterPos * 45, true);
       return;
     } else if (game.phase === "APEX_INPUT") {
@@ -3283,16 +3513,49 @@ function updateSimulation(dt) {
   const targetPullback = pc.crashState === "CRASHED" ? 0.0052 : 0;
   game.crashCamPullback += (targetPullback - game.crashCamPullback) * Math.min(1, dt * 6.5);
 
+  // During post-race parking, ease camera slightly back once player stops so the parked car & celebrating winner stay framed
+  const targetPostPull = (game.phase === "POST_RACE_COOLDOWN" && pc.parked) ? 0.0036 : 0;
+  game.postRaceCamPull += (targetPostPull - game.postRaceCamPull) * Math.min(1, dt * 3.0);
+
   const targetZoom = game.phase === "APEX_INPUT"
     ? 1.24
     : (game.phase === "PIT_INPUT" || game.phase === "PIT_SERVICE_HOLD"
       ? 1.12
-      : (pc.crashState === "CRASHED" ? 1.10 : 1.0));
+      : (game.phase === "POST_RACE_COOLDOWN"
+        ? (pc.parked ? 1.08 : 1.0)
+        : (pc.crashState === "CRASHED" ? 1.10 : 1.0)));
   game.camZoom += (targetZoom - game.camZoom) * Math.min(1, dt * 5.8);
 
   for (let i = 0; i < game.cars.length; i++) {
     const car = game.cars[i];
-    if (car.finished) continue;
+    if (car.finished) {
+      car.smoke = Math.max(0, car.smoke - dt * 0.9);
+      car.exhaust = Math.max(0, car.exhaust - dt * 1.8);
+      if (car.finishState === "COOLDOWN") {
+        // Cross finish line at full speed, then smoothly decelerate into staggered park spot ahead of line
+        const remDist = car.parkProg - car.progress;
+        const parkDecelSpd = remDist > 0.0012
+          ? clamp((remDist / 0.015) * car.maxSpd * 0.92, car.maxSpd * 0.14, car.maxSpd)
+          : 0;
+        car.brake = parkDecelSpd < car.speed * 0.96 && car.speed > car.maxSpd * 0.05;
+        car.speed += (parkDecelSpd - car.speed) * Math.min(1, effDt * 3.6);
+        car.lane += (car.parkLane - car.lane) * Math.min(1, effDt * 4.2);
+        car.currentLat += (car.lane - car.currentLat) * Math.min(1, effDt * 6.0);
+        car.progress = Math.min(car.parkProg, car.progress + car.speed * effDt);
+        if (car.progress >= car.parkProg - 0.00025 || (remDist <= 0.0014 && car.speed < car.maxSpd * 0.06)) {
+          car.progress = car.parkProg;
+          car.speed = 0;
+          car.brake = false;
+          car.parked = true;
+          car.finishState = "PARKED";
+          if (car.finishRank === 0) car.celebrating = true;
+        }
+      } else {
+        car.speed = 0;
+        car.brake = false;
+      }
+      continue;
+    }
     car.smoke = Math.max(0, car.smoke - dt * 0.85);
     car.exhaust = Math.max(0, car.exhaust - dt * 1.35);
     car.ghostTimer = Math.max(0, car.ghostTimer - dt);
@@ -3459,13 +3722,32 @@ function updateSimulation(dt) {
     // Corner braking, ideal racing line & AI spacing
     const activeOverdrive = car.overdriveTimer > 0 ? car.overdriveBonus * Math.min(1, car.overdriveTimer / 0.8) : 0;
     if (activeOverdrive > 0.05) car.exhaust = Math.max(car.exhaust, 0.55);
-    const cornerLoad = Math.abs(smp.curve);
+    if (car.isPlayer && cir.key === "tanaorso" && smp.lp >= 0.200 && smp.lp < 0.248 && game.lastPhaseBannerTimer <= 0) {
+      game.lastPhaseResultText = "90\u00b0 L-R CHICANE AHEAD \u2014 HARD BRAKING!";
+      game.lastPhaseBannerTimer = 1.4;
+    }
+    // Pure geometry-driven corner braking (lookahead curvature + sharp direction-reversal snap load — NO hardcoded stop!)
+    const curAbsC = Math.abs(smp.curve);
+    const cornerLoad = clamp(curAbsC, 0, 1);
+    const aheadC1 = Math.abs(getTrackSample(cir.key, car.progress + 0.008).curve);
+    const aheadC2 = Math.abs(getTrackSample(cir.key, car.progress + 0.017).curve);
+    const aheadC3 = Math.abs(getTrackSample(cir.key, car.progress + 0.028).curve);
+    const behindC = getTrackSample(cir.key, car.progress - 0.006).curve;
+    const fwdSnapC = getTrackSample(cir.key, car.progress + 0.014).curve;
+    const snapLoad = Math.abs(fwdSnapC - behindC);
+    const peakCurv = Math.max(curAbsC, aheadC1 * 0.94, aheadC2 * 0.78, aheadC3 * 0.50);
+    const bankRelief = 1.0 - clamp(smp.bank * 4.2, 0, 0.72);
+    const effCurv = peakCurv * bankRelief;
+    const effSnap = snapLoad * bankRelief;
+    const lineBonus = 1.0 + (car.linePrecision - 0.75) * 0.18;
     const targetCornerMult = cir.key === "appalachian"
-      ? (1.0 - cornerLoad * 0.06)
-      : clamp(1.0 - cornerLoad * (0.42 - (car.linePrecision - 0.5) * 0.14), 0.52, 1.0);
+      ? clamp(1.0 - effCurv * 0.12, 0.90, 1.0)
+      : clamp(lineBonus / (1.0 + Math.pow(effCurv * 0.58, 1.55) + effSnap * 0.48), 0.16, 1.0);
     const desiredSpd = car.maxSpd * (car.speedBoost + car.draftBonus + activeOverdrive) * car.tireGripMult * targetCornerMult * (car.isPlayer ? 1.0 : car.aiSurge * aiPackMult);
     car.brake = desiredSpd < car.speed * 0.91;
-    const accelRate = car.brake ? 3.8 : 2.2;
+    const decelNeed = clamp((car.speed - desiredSpd) / Math.max(0.01, car.maxSpd), 0, 1);
+    const accelRate = car.brake ? (3.2 + decelNeed * 5.2) : (cir.key === "tanaorso" ? 2.55 : 2.2);
+    if (car.brake && decelNeed > 0.58 && car.isPlayer) car.smoke = Math.max(car.smoke, 0.38);
     car.speed += (desiredSpd - car.speed) * Math.min(1, effDt * accelRate);
 
     let desiredLane = smp.idealLane + car.laneBias * (1 - cornerLoad * 0.55);
@@ -3539,9 +3821,13 @@ function updateSimulation(dt) {
     }
 
     if (car.progress >= WORLD.TOTAL_LAPS) {
-      car.progress = WORLD.TOTAL_LAPS;
       car.finished = true;
       car.finishTime = game.raceClock;
+      car.finishRank = game.finishOrder.length;
+      const slot = FINISH_PARK_SLOTS[Math.min(FINISH_PARK_SLOTS.length - 1, car.finishRank)];
+      car.parkProg = WORLD.TOTAL_LAPS + slot.progOffset;
+      car.parkLane = slot.lane;
+      car.finishState = "COOLDOWN";
       game.finishOrder.push(car);
     }
   }
@@ -3584,87 +3870,273 @@ function updateSimulation(dt) {
   game.camBank += (pSmp.bank - game.camBank) * Math.min(1, dt * 4.0);
 
   const curMph = Math.round((pc.speed / Math.max(0.01, pc.maxSpd)) * cir.topMph);
-  RaceAudio.setEngineRpm(curMph, !pc.finished && pc.crashState === "NONE" && game.phase !== "PIT_INPUT" && game.phase !== "PIT_SERVICE_HOLD");
+  RaceAudio.setEngineRpm(curMph, !pc.parked && pc.crashState === "NONE" && game.phase !== "PIT_INPUT" && game.phase !== "PIT_SERVICE_HOLD");
 
   setHudText("hudLap", "lap", `${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} / ${WORLD.TOTAL_LAPS}`);
   setHudText("hudClock", "clock", fmtRaceTime(game.raceClock));
   updateTopTimingTower(false);
 
-  if (pc.finished) finalizeRaceFinish();
+  if (game.phase === "RACING" && pc.finished) enterPostRaceCooldown();
 }
 
-function finalizeRaceFinish() {
+function enterPostRaceCooldown() {
   const cir = CIRCUITS[game.trackIdx];
+  RaceAudio.checkeredFlag();
+  document.getElementById("bottomMeterDock").classList.add("hidden");
+  document.getElementById("topHudWrapper").classList.add("hud-hidden");
+  game.simScale = 1.0;
+  game.phase = "POST_RACE_COOLDOWN";
+  game.postRaceWait = 0;
+  game.postRaceElapsed = 0;
+  game.introLastChars = 0;
+  game.lastPhaseBannerTimer = 0;
+  game.lastPhaseResultText = `CHECKERED FLAG AT ${cir.shortName}!`;
+  setHudText("hudPhase", "phase", "FINISH");
+}
+
+function finalizeFinishOrderForListing() {
   game.cars.forEach((c) => {
     if (!c.finished) {
-      const rem = Math.max(0.01, WORLD.TOTAL_LAPS - c.progress);
+      const rem = Math.max(0.008, WORLD.TOTAL_LAPS - c.progress);
       c.finished = true;
       c.finishTime = game.raceClock + rem / Math.max(0.03, c.maxSpd * 0.9);
+      c.finishRank = game.finishOrder.length;
       game.finishOrder.push(c);
     }
   });
   game.finishOrder.sort((a, b) => a.finishTime - b.finishTime);
-  RaceAudio.checkeredFlag();
-  RaceAudio.setEngineRpm(0, false);
-  document.getElementById("bottomMeterDock").classList.add("hidden");
-  document.getElementById("topHudWrapper").classList.add("hud-hidden");
-  game.phase = "END_GAME_CUTSCENE";
-  game.endStage = 1; game.endElapsed = 0; game.endLastChars = 0;
-  game.lastPhaseResultText = `CHECKERED FLAG AT ${cir.shortName}!`;
+}
+
+function advancePostRaceCooldown() {
+  if (game.phase !== "POST_RACE_COOLDOWN" || game.postRaceWait < 0.35 || game.dither.active) return;
+  triggerDitherTransition(() => {
+    finalizeFinishOrderForListing();
+    RaceAudio.setEngineRpm(0, false);
+    game.phase = "END_GAME_CUTSCENE";
+    game.endStage = 1;
+    game.endElapsed = 0;
+    game.endLastChars = 0;
+    game.particles = [];
+    game.postRaceCamPull = 0;
+  });
 }
 
 function advanceEndGameCutscene() {
+  if (game.phase !== "END_GAME_CUTSCENE" || game.dither.active) return;
   RaceAudio.ensureStarted();
-  RaceAudio.tap(1);
   if (game.endStage === 1) {
-    game.endStage = 2; game.endElapsed = 0; game.endLastChars = 0;
+    triggerDitherTransition(() => {
+      game.endStage = 2;
+      game.endElapsed = 0;
+      game.endLastChars = 0;
+      game.particles = [];
+      RaceAudio.trophyFanfare();
+    });
   } else {
-    document.getElementById("setupModal").classList.add("open");
-    game.phase = "SETUP";
-    syncSetupUI();
-    UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() });
+    triggerDitherTransition(() => {
+      document.getElementById("setupModal").classList.add("open");
+      game.phase = "SETUP";
+      game.postRaceCamPull = 0;
+      syncSetupUI();
+      UrsusAudioEngine.playTrack("eurobeatGP", { volMode: "FULL", sharedCtx: RaceAudio.getContext() });
+    });
   }
 }
 
 // ============================================================================
 // 10. TRUE OUTRUN PSEUDO-3D TRACK RENDERER, PIT LANE, SCENERY & RAGDOLLS
 // ============================================================================
+// Staggered parc-ferme parking spots just ahead of the start-finish line (P1 farthest front-left hero spot)
+const FINISH_PARK_SLOTS = [
+  { progOffset: 0.0190, lane: -0.32 }, // P1 Winner
+  { progOffset: 0.0145, lane:  0.34 }, // P2
+  { progOffset: 0.0100, lane: -0.32 }, // P3
+  { progOffset: 0.0055, lane:  0.34 }  // P4
+];
+
+// Official 1997 Podium Trophies & Track-Specific Local GDBC Mascots
+const PODIUM_DATA = {
+  harbourbay: {
+    title: "HARBOR BAY GRAND PRIX",
+    trophy: "The Golden Redwood Cup",
+    hasCrown: false,
+    mascots: [
+      { key: "sequoia_sam", name: "Sequoia Sam", league: "Harbor Bay Redwoods \u2014 NABFL" },
+      { key: "chomper_fin", name: "Chomper Fin-Bear", league: "Harbor Bay Bearsharks \u2014 UMLBA" }
+    ],
+    creditLine: "Commish \u2022 Sequoia Sam (NABFL) \u2022 Chomper Fin-Bear (UMLBA) on tuba!"
+  },
+  saintlawrence: {
+    title: "SAINT LAWRENCE GRAND PRIX",
+    trophy: "Le Troph\u00e9e du Fleuve",
+    hasCrown: false,
+    mascots: [
+      { key: "ti_ours", name: "Ti-Ours Boum-Boum", league: "Saint Lawrence L'Ours \u2014 GDHL" },
+      { key: "boule_de_neige", name: "Boule-de-Neige", league: "Saint Lawrence Le Bois \u2014 UMLBA" }
+    ],
+    creditLine: "Commish \u2022 Ti-Ours Boum-Boum (GDHL) on bass drum \u2022 Boule-de-Neige (UMLBA)!"
+  },
+  appalachian: {
+    title: "APPALACHIAN MOTOR SPEEDWAY",
+    trophy: "The Blue Ridge Silver Piston",
+    hasCrown: false,
+    mascots: [
+      { key: "rivet_rocky", name: "Rivet-Head Rocky", league: "Blue Ridge Paw \u2014 NABFL" },
+      { key: "barnaby_buzz", name: "Barnaby Buzz-Bear", league: "Appalachian Growlers \u2014 UBA" }
+    ],
+    creditLine: "Commish \u2022 Rivet-Head Rocky (NABFL) w/ gold towel \u2022 Barnaby Buzz-Bear (UBA)!"
+  },
+  tanaorso: {
+    title: "AUTODROMO TANA-ORSO",
+    trophy: "The GrizDen-Tana Golden Wing",
+    hasCrown: false,
+    mascots: [
+      { key: "brutus_blockhead", name: "Brutus the Blockhead", league: "GrizDen Griz \u2014 UBA" },
+      { key: "thor_sparky", name: "Thor-Bear Sparky", league: "GrizDen Thunder \u2014 NABFL" }
+    ],
+    creditLine: "Commish \u2022 Brutus the Blockhead (UBA) \u2022 Thor-Bear Sparky (NABFL)!"
+  },
+  sunvalley: {
+    title: "SUN VALLEY GRAND PRIX",
+    trophy: "The High-Roller Solar Trophy",
+    hasCrown: false,
+    mascots: [
+      { key: "kermode_jack", name: "Kermode \"High-Roller\" Jack", league: "Sun Valley Spirit Bears \u2014 UBA" },
+      { key: "sunny_sol", name: "Sunny-Side-Up Sol", league: "Sun Valley Helarctos \u2014 NABFL" },
+      { key: "buster_silver", name: "Buster Silver-Fur", league: "Sun Valley Silverbacks \u2014 UMLBA" }
+    ],
+    creditLine: "Commish \u2022 Kermode Jack (UBA) \u2022 Sunny-Side-Up Sol (NABFL) \u2022 Buster Silver-Fur (UMLBA)!"
+  },
+  capitolcity: {
+    title: "CAPITOL CITY GRAND PRIX",
+    trophy: "Imperial Triumph Cup & '97 World Drivers' Crown",
+    hasCrown: true,
+    mascots: [
+      { key: "maximus_furball", name: "Maximus Fur-Ball", league: "Capitol City Comartiorix \u2014 NABFL" },
+      { key: "brutus_trapper", name: "Brutus Trapper-Jaw", league: "Capitol City Pelts \u2014 GDHL" }
+    ],
+    creditLine: "Commish \u2022 Maximus Fur-Ball (NABFL) \u2022 Brutus Trapper-Jaw (GDHL)!"
+  }
+};
+
+// Pre-baked 16-bit 4x4 Bayer ordered-dither screen-wipe pattern bank (levels 0..16)
+const DITHER_PATTERNS = (() => {
+  const arr = new Array(17);
+  const cell = 8;
+  for (let lvl = 0; lvl <= 16; lvl++) {
+    const tc = document.createElement("canvas");
+    tc.width = cell * 4;
+    tc.height = cell * 4;
+    const tg = tc.getContext("2d");
+    tg.fillStyle = "#050914";
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        if (SNESPixel.BAYER_4X4[y][x] < lvl) {
+          tg.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+    }
+    arr[lvl] = tc;
+  }
+  return arr;
+})();
+
+function triggerDitherTransition(onMid) {
+  if (game.dither.active) return;
+  RaceAudio.ditherWipe();
+  game.dither.active = true;
+  game.dither.phase = "OUT";
+  game.dither.t = 0;
+  game.dither.dur = 0.36;
+  game.dither.onMid = onMid || null;
+}
+
+function drawDitherOverlay(g) {
+  if (!game.dither.active) return;
+  const rawLvl = game.dither.phase === "OUT"
+    ? Math.round(clamp(game.dither.t, 0, 1) * 16)
+    : Math.round(clamp(2 - game.dither.t, 0, 1) * 16);
+  if (rawLvl <= 0) return;
+  if (rawLvl >= 16) {
+    px(g, 0, 0, WORLD.W, WORLD.H, "#050914");
+    return;
+  }
+  const pat = g.createPattern(DITHER_PATTERNS[rawLvl], "repeat");
+  if (pat) {
+    g.save();
+    g.fillStyle = pat;
+    g.fillRect(0, 0, WORLD.W, WORLD.H);
+    g.restore();
+  }
+}
+
+// Winning driver celebrating right beside his parked car on the track
+function drawCelebratingDriver(g, team, x, y, sc, nowSec) {
+  const ol = "#090d16";
+  const hop = Math.abs(Math.sin(nowSec * 9.5)) * 7;
+  const pumpL = Math.sin(nowSec * 12) * 10;
+  const pumpR = Math.cos(nowSec * 12) * 10;
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 2, 13, 3.5, "rgba(0,0,0,0.34)", null, 1.5);
+  g.translate(0, Math.round(-hop));
+  // Boots & racing suit legs
+  SNESPixel.bevelBox(g, -8, -17, 6, 17, team.crewSuit, "#fff", ol, ol, 1.2);
+  SNESPixel.bevelBox(g, 2, -17, 6, 17, team.crewSuit, "#fff", ol, ol, 1.2);
+  // Racing suit torso & chest stripe
+  SNESPixel.bevelBox(g, -10, -39, 20, 23, team.crewSuit, "rgba(255,255,255,0.28)", "#090d16", ol, 1.5);
+  px(g, -10, -31, 20, 4, team.secondary);
+  // Raised celebrating gloved fists pumping in the air!
+  SNESPixel.pxLine(g, -10, -35, -20, -56 - pumpL * 0.5, ol, 7);
+  SNESPixel.pxLine(g, -10, -35, -20, -56 - pumpL * 0.5, team.crewSuit, 4);
+  SNESPixel.pxEllipse(g, -20, -58 - pumpL * 0.5, 4, 4, "#ffffff", ol, 1);
+  SNESPixel.pxLine(g, 10, -35, 20, -56 + pumpR * 0.5, ol, 7);
+  SNESPixel.pxLine(g, 10, -35, 20, -56 + pumpR * 0.5, team.crewSuit, 4);
+  SNESPixel.pxEllipse(g, 20, -58 + pumpR * 0.5, 4, 4, "#ffffff", ol, 1);
+  // Helmeted head with visor sheen
+  SNESPixel.pxEllipse(g, 0, -47, 8.5, 8.5, team.helmetMain, ol, 1.4);
+  px(g, -6, -50, 12, 3, team.helmetStripe);
+  px(g, -5, -47, 10, 4, "#090d16");
+  // "P1!" floating triumph pixel badge
+  SNESPixel.bevelBox(g, -15, -82, 30, 14, "#ffd166", "#fff", "#b45309", ol, 1.2);
+  g.fillStyle = "#090d16"; g.font = 'bold 6.5px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText("P1!", 0, -72.5);
+  g.restore();
+}
+
 function drawGantryLights(g, cx, groundY, halfRoadW, scale, step) {
-  const legX = Math.max(24, halfRoadW * 1.12);
-  const legH = 165 * scale;
-  const barH = Math.max(8, 22 * scale);
+  const legX = Math.max(24, halfRoadW * 1.16);
+  const legW = Math.max(4, 14 * scale);
+  const legH = 158 * scale;
   const topY = groundY - legH;
-  const legW = Math.max(5, 18 * scale);
+  const barH = Math.max(8, 22 * scale);
+  const boxW = Math.max(40, 176 * scale);
+  const boxH = Math.max(10, 34 * scale);
 
   g.save();
-  // Vertical steel support towers strictly outside both kerbs
-  SNESPixel.bevelBox(g, cx - legX - legW * 0.5, topY + barH * 0.6, legW, legH, "#1f293b", "#64748b", "#090d16", "#090d16", 1.5);
-  SNESPixel.bevelBox(g, cx + legX - legW * 0.5, topY + barH * 0.6, legW, legH, "#1f293b", "#64748b", "#090d16", "#090d16", 1.5);
-
-  // Overhead truss beam
-  SNESPixel.bevelBox(g, cx - legX - legW * 0.6, topY, (legX + legW * 0.6) * 2, barH, "#334155", "#94a3b8", "#0f172a", "#090d16", 2);
-  if (scale > 0.35) {
+  // Truss legs positioned strictly outside both rumble kerbs
+  px(g, cx - legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#1f293b");
+  px(g, cx + legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#1f293b");
+  // Main overhead gantry beam
+  SNESPixel.bevelBox(g, cx - legX - legW, topY, (legX + legW) * 2, barH, "#334155", "#94a3b8", "#0f172a", "#090d16", Math.max(1, 1.8 * scale));
+  if (scale > 0.25) {
     g.fillStyle = "#ffd166";
-    g.font = `bold ${Math.max(5, Math.round(10 * scale))}px "Press Start 2P", monospace`;
+    g.font = `bold ${Math.max(4, Math.round(8.5 * scale))}px "Press Start 2P", monospace`;
     g.textAlign = "center";
-    g.fillText("APEX '97 \u2022 GDBC SPORTS", cx, topY + barH * 0.72);
+    g.fillText("APEX '97 \u2022 GDBC SPORTS", cx, topY + barH * 0.68);
   }
-
-  // 5-Red-Light Start Signal Pod (turns brief bright green flash on Lights Out!)
-  const podW = 192 * scale;
-  const podH = 38 * scale;
-  const podY = topY + barH + 2 * scale;
-  SNESPixel.bevelBox(g, cx - podW * 0.5, podY, podW, podH, "#090d16", "#334155", "#090d16", "#cbd5e1", Math.max(1, 1.5 * scale));
+  // 5-Red-Light starting gantry pod centered beneath the beam
+  SNESPixel.bevelBox(g, cx - boxW * 0.5, topY + barH + 3 * scale, boxW, boxH, "#090d16", "#334155", "#090d16", "#cbd5e1", Math.max(1, 1.6 * scale));
+  const spacing = boxW / 5;
+  const r = Math.max(2, 9.5 * scale);
   for (let i = 0; i < 5; i++) {
-    const lx = cx + (-72 + i * 36) * scale;
-    const ly = podY + podH * 0.5;
-    const lr = Math.max(2, 11 * scale);
-    const isRed = step >= 1 && step <= 5 && i < step;
-    const isGreenGo = step === 6;
-    const col = isGreenGo ? "#22c55e" : (isRed ? "#ff1e1e" : "#2b1215");
-    SNESPixel.pxEllipse(g, lx, ly, lr, lr, col, "#090d16", Math.max(1, scale));
-    if (isRed || isGreenGo) {
-      SNESPixel.pxEllipse(g, lx - lr * 0.25, ly - lr * 0.25, lr * 0.32, lr * 0.32, isGreenGo ? "#bbf7d0" : "#ffc9c9", null, 1);
+    const lx = cx - boxW * 0.5 + spacing * (i + 0.5);
+    const ly = topY + barH + 3 * scale + boxH * 0.5;
+    const isLit = step >= 1 && step <= 5 && i < step;
+    SNESPixel.pxEllipse(g, lx, ly, r, r, isLit ? "#ff1e1e" : "#2b1215", "#090d16", Math.max(1, scale));
+    if (isLit && scale > 0.25) {
+      SNESPixel.pxEllipse(g, lx - r * 0.22, ly - r * 0.22, r * 0.34, r * 0.34, "#ffc9c9", null, Math.max(1, scale));
     }
   }
   g.restore();
@@ -3713,11 +4185,301 @@ function drawRoadsideProp(g, cir, smp, side, x, y, sc, segIdx) {
     px(g, -2, -72, 4, 72, "#94a3b8");
     const fCol = segIdx % 2 === 0 ? "#e11d48" : "#ffd166";
     SNESPixel.bevelBox(g, side > 0 ? -24 : 2, -70, 22, 13, fCol, "#fff", ol, ol, 1);
+  } else if (cir.key === "capitolcity") {
+    if (smp.isBoardwalk && side > 0) {
+      // Atlantic Seaboard working harbor pier, steel pilings, bollards & cruiser / trawler
+      px(g, 4, -8, 102, 10, "#475569");
+      px(g, 8, -2, 8, 16, "#334155");
+      px(g, 86, -2, 8, 16, "#334155");
+      if (Math.abs(segIdx) % 2 === 0) {
+        // Sleek Atlantic harbor yacht / patrol cruiser
+        drawPoly(g, [[14, -22], [108, -22], [96, -8], [18, -8]], "#f1f5f9", ol, 1.5);
+        px(g, 20, -16, 74, 4, "#0f4c75");
+        SNESPixel.bevelBox(g, 28, -38, 46, 16, "#e2e8f0", "#ffffff", "#94a3b8", ol, 1.2);
+        px(g, 34, -33, 34, 6, "#0f172a");
+        px(g, 52, -56, 3, 18, "#64748b");
+        px(g, 55, -54, 10, 5, "#c81e1e");
+      } else {
+        // Cast-iron Atlantic harbor lamp & mooring bollard
+        px(g, 22, -54, 4, 46, "#1e293b");
+        px(g, 14, -56, 20, 4, "#334155");
+        SNESPixel.pxEllipse(g, 24, -60, 5, 5, "#fef08a", ol, 1);
+        SNESPixel.bevelBox(g, 10, -16, 8, 8, "#334155", "#64748b", "#090d16", ol, 1);
+      }
+    } else if (Math.abs(segIdx) % 2 === 1) {
+      // Packed steel-mesh spectator grandstand rising behind tight city catch-fencing
+      SNESPixel.bevelBox(g, -42, -74, 84, 74, "#334155", "#64748b", "#0f172a", ol, 1.5);
+      for (let ry = -66; ry < -12; ry += 12) {
+        px(g, -38, ry, 76, 8, "#1e293b");
+        for (let fx = -34; fx < 34; fx += 9) {
+          const spCol = ((fx + ry + segIdx) & 1) === 0 ? "#dc2626" : (((fx + segIdx) % 3 === 0) ? "#ffd166" : "#38bdf8");
+          px(g, fx, ry + 1, 6, 6, spCol);
+        }
+      }
+      // Roof canopy banner
+      px(g, -44, -84, 88, 12, "#0f172a");
+      px(g, -42, -82, 84, 4, "#c81e1e");
+      px(g, -42, -78, 84, 4, "#ffd166");
+    } else {
+      // Dense Mid-Atlantic red-brick Federal townhouse & limestone Beaux-Arts office facade
+      const isBrick = Math.abs(segIdx) % 4 === 0;
+      const bw = 68, bh = 104 + ((Math.abs(segIdx) * 19) % 38);
+      const wallC = isBrick ? "#7c2d23" : "#cbd5e1";
+      const hiC = isBrick ? "#9a3b2e" : "#f1f5f9";
+      const shC = isBrick ? "#541c15" : "#94a3b8";
+      SNESPixel.bevelBox(g, -bw * 0.5, -bh, bw, bh, wallC, hiC, shC, ol, 1.5);
+      // Green copper mansard or limestone cornice cap
+      px(g, -bw * 0.5 - 3, -bh - 8, bw + 6, 10, isBrick ? "#1e293b" : "#3f6a58");
+      px(g, -bw * 0.5 - 2, -bh, bw + 4, 4, "#f8fafc");
+      // Shuttered multi-story arched windows + wrought-iron balcony rails
+      for (let wy = -bh + 14; wy < -24; wy += 19) {
+        for (let wx = -24; wx <= 14; wx += 19) {
+          px(g, wx - 2, wy - 2, 14, 14, "#1e293b");
+          px(g, wx, wy, 10, 10, (wy + wx + segIdx) % 3 === 0 ? "#fde68a" : "#64748b");
+          px(g, wx + 4, wy, 2, 10, "#1e293b");
+        }
+        px(g, -28, wy + 11, 56, 2, "#0f172a");
+      }
+      // Street-level granite storefront awning & vertical civic pennant
+      px(g, -34, -22, 68, 22, "#334155");
+      for (let ax = -32; ax < 32; ax += 8) {
+        px(g, ax, -22, 8, 8, ((ax + 32) / 8) % 2 === 0 ? (isBrick ? "#00205B" : "#b91c1c") : "#f8fafc");
+      }
+      // Hanging vertical Capitol GP streetlamp banner
+      const bX = -side * 38;
+      px(g, bX, -62, 3, 62, "#1e293b");
+      SNESPixel.bevelBox(g, bX + (side > 0 ? -12 : 3), -54, 10, 22, "#00205B", "#ffd166", "#090d16", ol, 1);
+    }
+  } else if (cir.key === "tanaorso") {
+    // Tall slender Italian cypress tree framing the Speed Sanctuary
+    px(g, -4, -20, 8, 20, "#5c3d2e");
+    drawPoly(g, [[-14, -18], [0, -108], [14, -18]], segIdx % 2 === 0 ? "#14532d" : "#166534", ol, 1.5);
+    drawPoly(g, [[-8, -28], [0, -100], [4, -28]], "#15803d", null, 0);
   } else {
     // Saint Lawrence leafy park tree + red/white race boards
-    px(g, -5, -28, 10, 28, "#5a3a22");
-    SNESPixel.pxEllipse(g, 0, -48, 24, 22, "#2f7d3a", ol, 2);
-    SNESPixel.pxEllipse(g, -8, -56, 12, 10, "#43a047", null, 2);
+    px(g, -5, -24, 10, 24, "#5c3d2e");
+    SNESPixel.pxEllipse(g, 0, -44, 24, 22, segIdx % 2 === 0 ? "#1f6f3d" : "#2b8249", ol, 2);
+    SNESPixel.pxEllipse(g, -8, -48, 12, 10, "#3d9b5c", null, 2);
+    if (segIdx % 2 === 0) {
+      const bx = side > 0 ? -36 : 16;
+      SNESPixel.bevelBox(g, bx, -20, 20, 12, "#f8fafc", "#ffffff", "#cbd5e1", ol, 1);
+      px(g, bx, -20, 20, 5, "#dc2626");
+    }
+  }
+  g.restore();
+}
+
+function drawBrakingBoard(g, x, y, sc, label) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  px(g, -2, -20, 4, 20, "#475569");
+  SNESPixel.bevelBox(g, -24, -48, 48, 28, "#f8fafc", "#ffffff", "#94a3b8", ol, 1.5);
+  px(g, -24, -48, 48, 7, "#dc2626");
+  g.fillStyle = "#090d16"; g.font = 'bold 11px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText(label, 0, -26);
+  g.restore();
+}
+
+function drawOldBankingPier(g, x, y, sc, segIdx) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  // Steep-banked abandoned concrete oval soaring UP and RIGHT from the inside edge of the pit lane!
+  // Base planted strictly at the pit wall line (x = 0) so neither track cars nor pit cars clip.
+  drawPoly(g, [[-6, 0], [10, 0], [14, -74], [-2, -74]], "#94a3b8", ol, 1.5);
+  drawPoly(g, [[8, -74], [38, -118], [92, -168], [116, -158], [58, -104], [14, -62]], "#cbd5e1", ol, 1.8);
+  // Dark recessed under-arch structural ribs & mossy weathering streaks
+  drawPoly(g, [[12, -52], [46, -96], [84, -138], [88, -124], [52, -84], [14, -36]], "#475569", null, 0);
+  drawPoly(g, [[66, -122], [82, -122], [86, 0], [72, 0]], segIdx % 2 === 0 ? "#64748b" : "#475569", ol, 1.4);
+  px(g, 88, -172, 30, 8, "#334155");
+  if (segIdx % 2 === 0) {
+    px(g, 28, -96, 12, 4, "#3f6212");
+    px(g, 62, -142, 16, 4, "#475569");
+  }
+  g.restore();
+}
+
+function drawArcOfBearTriumphs(g, cx, groundY, halfRoadW, scale) {
+  const legX = Math.max(26, halfRoadW * 1.12);
+  const pierW = Math.max(22, 108 * scale);
+  const vaultH = 148 * scale;
+  const topY = groundY - vaultH - 92 * scale;
+  const ol = "#090d16";
+  g.save();
+  // Massive limestone piers flanking the tight city street
+  const drawPier = (px0) => {
+    SNESPixel.bevelBox(g, px0, topY + 34 * scale, pierW, vaultH + 58 * scale, "#e7e5e4", "#fafaf9", "#a8a29e", ol, 2);
+    // Horizontal ashlar stone courses & recessed carved frieze panel
+    if (scale > 0.22) {
+      for (let sy = topY + 46 * scale; sy < groundY - 6 * scale; sy += 16 * scale) {
+        px(g, px0 + 3 * scale, sy, pierW - 6 * scale, Math.max(1, 2 * scale), "#b8b2a7");
+      }
+      // Sculpted relief battle/grand-prix panel + dark niche trim
+      SNESPixel.bevelBox(g, px0 + 16 * scale, topY + 78 * scale, pierW - 32 * scale, 54 * scale, "#d6d3d1", "#ffffff", "#78716c", "#57534e", Math.max(1, 1.4 * scale));
+      px(g, px0 + 24 * scale, topY + 90 * scale, pierW - 48 * scale, 10 * scale, "#a8a29e");
+      px(g, px0 + 28 * scale, topY + 108 * scale, pierW - 56 * scale, 14 * scale, "#78716c");
+      // Base granite plinth & Doric capital molding
+      px(g, px0 - 3 * scale, groundY - 24 * scale, pierW + 6 * scale, 24 * scale, "#78716c");
+      px(g, px0 - 4 * scale, topY + 62 * scale, pierW + 8 * scale, 10 * scale, "#f5f5f4");
+    }
+  };
+  drawPier(cx - legX - pierW);
+  drawPier(cx + legX);
+
+  // Upper monumental attic cornice spanning cleanly over the open street
+  const spanX = cx - legX - pierW - 8 * scale;
+  const spanW = (legX + pierW + 8 * scale) * 2;
+  SNESPixel.bevelBox(g, spanX, topY, spanW, 64 * scale, "#f5f5f4", "#ffffff", "#a8a29e", ol, 2);
+  // Dentil stone frieze molding & carved arch soffit shadow
+  if (scale > 0.22) {
+    for (let dx = spanX + 8 * scale; dx < spanX + spanW - 10 * scale; dx += 14 * scale) {
+      px(g, dx, topY + 52 * scale, 6 * scale, 6 * scale, "#a8a29e");
+    }
+    // Top viewing-terrace wrought-iron balustrade
+    px(g, spanX + 6 * scale, topY - 12 * scale, spanW - 12 * scale, 4 * scale, "#334155");
+    for (let bx = spanX + 10 * scale; bx < spanX + spanW - 10 * scale; bx += 18 * scale) {
+      px(g, bx, topY - 12 * scale, Math.max(1, 3 * scale), 12 * scale, "#334155");
+    }
+    // Flanking fluttering Capitol pennants mounted atop left & right piers
+    [cx - legX - pierW * 0.5, cx + legX + pierW * 0.5].forEach((fx) => {
+      px(g, fx - 1.5 * scale, topY - 46 * scale, Math.max(2, 3 * scale), 46 * scale, "#334155");
+      SNESPixel.bevelBox(g, fx + 2 * scale, topY - 44 * scale, 22 * scale, 12 * scale, "#00205B", "#ffd166", "#090d16", ol, Math.max(1, scale));
+      px(g, fx + 13 * scale, topY - 44 * scale, 11 * scale, 12 * scale, "#c81e1e");
+    });
+  }
+  // Recessed coffered vault keystone collar above open roadway
+  px(g, cx - legX, topY + 64 * scale, legX * 2, Math.max(6, 18 * scale), "#57534e");
+  for (let kx = cx - legX + 8 * scale; kx < cx + legX - 8 * scale; kx += 22 * scale) {
+    px(g, kx, topY + 66 * scale, 12 * scale, Math.max(3, 10 * scale), "#292524");
+  }
+  // Golden Bear Crest medallion centered atop the arch keystone
+  SNESPixel.pxEllipse(g, cx, topY + 34 * scale, Math.max(6, 22 * scale), Math.max(6, 20 * scale), "#ffd166", ol, Math.max(1, scale));
+  SNESPixel.pxEllipse(g, cx, topY + 34 * scale, Math.max(3, 13 * scale), Math.max(3, 12 * scale), "#b45309", null, Math.max(1, scale));
+  if (scale > 0.25) {
+    g.fillStyle = "#1c1917";
+    g.font = `bold ${Math.max(4, Math.round(9 * scale))}px "Press Start 2P", monospace`;
+    g.textAlign = "center";
+    g.fillText("ARC OF BEAR TRIUMPHS", cx, topY + 13 * scale);
+  }
+  g.restore();
+}
+
+// Hyper-detailed 16-bit SNES Atlantic Seaboard parallax skyline & keystone monuments for Capitol City GP
+function drawCapitolAssemblyParallax(g, x, horizonY, nowSec) {
+  const ol = "#1e293b";
+  // Monumental stepped granite plinth extending to the seawall edge
+  px(g, x - 14, horizonY - 14, 288, 18, "#64748b");
+  px(g, x - 6, horizonY - 22, 272, 10, "#94a3b8");
+  px(g, x + 64, horizonY - 22, 132, 18, "#cbd5e1");
+  for (let sy = horizonY - 18; sy < horizonY - 4; sy += 4) px(g, x + 68, sy, 124, 2, "#475569");
+
+  // Flanking Senate & House neoclassical limestone wings with deep shadow window bays
+  [[x, 76], [x + 184, 76]].forEach(([wx, ww]) => {
+    SNESPixel.bevelBox(g, wx, horizonY - 72, ww, 50, "#e2e8f0", "#ffffff", "#94a3b8", ol, 1.5);
+    px(g, wx - 2, horizonY - 76, ww + 4, 6, "#cbd5e1");
+    for (let cx = wx + 8; cx < wx + ww - 8; cx += 14) {
+      px(g, cx, horizonY - 64, 6, 36, "#f8fafc");
+      px(g, cx + 6, horizonY - 64, 4, 14, "#1e293b");
+      px(g, cx + 6, horizonY - 44, 4, 14, "#1e293b");
+    }
+    // Small roof balustrade + wing flagpole
+    px(g, wx + ww * 0.5, horizonY - 94, 2, 18, "#334155");
+    const wave = Math.sin(nowSec * 5 + wx) > 0 ? 1 : 0;
+    px(g, wx + ww * 0.5 + 2, horizonY - 93 + wave, 12, 7, "#00205B");
+    px(g, wx + ww * 0.5 + 8, horizonY - 93 + wave, 6, 7, "#c81e1e");
+  });
+
+  // Central projecting portico with 8 fluted columns & deep shadow recesses
+  SNESPixel.bevelBox(g, x + 76, horizonY - 82, 108, 60, "#1e293b", "#475569", "#0f172a", ol, 1.5);
+  for (let i = 0; i < 8; i++) {
+    const colX = x + 80 + i * 13;
+    px(g, colX, horizonY - 78, 6, 56, "#f8fafc");
+    px(g, colX + 4, horizonY - 78, 2, 56, "#cbd5e1");
+  }
+  // Ornate triangular pediment with dentil frieze & gold seal
+  drawPoly(g, [[x + 68, horizonY - 82], [x + 130, horizonY - 114], [x + 192, horizonY - 82]], "#f8fafc", ol, 2);
+  drawPoly(g, [[x + 82, horizonY - 86], [x + 130, horizonY - 108], [x + 178, horizonY - 86]], "#cbd5e1", "#64748b", 1);
+  SNESPixel.pxEllipse(g, x + 130, horizonY - 94, 7, 6, "#ffd166", ol, 1);
+
+  // Monumental squared upper colonnade block (no cornice, lantern roof, or spire)
+  SNESPixel.bevelBox(g, x + 84, horizonY - 134, 92, 24, "#f1f5f9", "#ffffff", "#94a3b8", ol, 1.5);
+  for (let rx = x + 89; rx < x + 172; rx += 9) {
+    px(g, rx, horizonY - 130, 4, 16, "#1e293b");
+    px(g, rx + 4, horizonY - 132, 3, 20, "#ffffff");
+  }
+}
+
+function drawCapitolArcParallax(g, x, horizonY, nowSec) {
+  const ol = "#1e293b";
+  // Granite mall terrace & flanking avenue trees framing the Arc across Capitol Bay
+  px(g, x - 34, horizonY - 10, 172, 14, "#64748b");
+  SNESPixel.pxEllipse(g, x - 18, horizonY - 22, 18, 16, "#2c5f34", ol, 2);
+  SNESPixel.pxEllipse(g, x + 122, horizonY - 22, 18, 16, "#2c5f34", ol, 2);
+
+  // Monumental distant Arc of Bear Triumphs silhouette with sky visible straight through its vault!
+  SNESPixel.bevelBox(g, x, horizonY - 110, 32, 100, "#e7e5e4", "#fafaf9", "#94a3b8", ol, 1.5);
+  SNESPixel.bevelBox(g, x + 72, horizonY - 110, 32, 100, "#e7e5e4", "#fafaf9", "#94a3b8", ol, 1.5);
+  // Carved frieze reliefs on both piers
+  px(g, x + 8, horizonY - 82, 16, 22, "#a8a29e");
+  px(g, x + 80, horizonY - 82, 16, 22, "#a8a29e");
+  px(g, x + 6, horizonY - 46, 20, 18, "#cbd5e1");
+  px(g, x + 78, horizonY - 46, 20, 18, "#cbd5e1");
+  // Attic entablature cornice & open sky vault header
+  SNESPixel.bevelBox(g, x - 6, horizonY - 134, 116, 30, "#f5f5f4", "#ffffff", "#a8a29e", ol, 1.8);
+  px(g, x + 32, horizonY - 104, 40, 8, "#57534e");
+  for (let dx = x - 2; dx < x + 106; dx += 10) px(g, dx, horizonY - 110, 4, 4, "#a8a29e");
+  // Golden Bear Triumph medallion + sculpted chariot/crest silhouette perched on roof
+  SNESPixel.pxEllipse(g, x + 52, horizonY - 119, 10, 8, "#ffd166", ol, 1);
+  px(g, x + 34, horizonY - 144, 36, 10, "#475569");
+  px(g, x + 46, horizonY - 154, 12, 12, "#334155");
+  // Flanking harbor flagpole banner
+  const wave = Math.sin(nowSec * 5.2 + x) > 0 ? 1 : 0;
+  px(g, x - 28, horizonY - 62, 2, 52, "#334155");
+  px(g, x - 26, horizonY - 61 + wave, 14, 8, "#00205B");
+  px(g, x - 19, horizonY - 61 + wave, 7, 8, "#ffd166");
+}
+
+function drawCapitolStreetBanner(g, cx, groundY, halfRoadW, scale) {
+  const legX = Math.max(24, halfRoadW * 1.12);
+  const legH = 128 * scale;
+  const barY = groundY - legH;
+  g.save();
+  px(g, cx - legX - 3 * scale, barY, Math.max(3, 6 * scale), legH, "#1e293b");
+  px(g, cx + legX - 3 * scale, barY, Math.max(3, 6 * scale), legH, "#1e293b");
+  px(g, cx - legX, barY + 6 * scale, legX * 2, Math.max(2, 4 * scale), "#0f172a");
+  SNESPixel.bevelBox(g, cx - legX * 0.62, barY, legX * 1.24, Math.max(8, 22 * scale), "#00205B", "#ffd166", "#090d16", "#090d16", Math.max(1, 1.4 * scale));
+  if (scale > 0.25) {
+    g.fillStyle = "#ffd166";
+    g.font = `bold ${Math.max(4, Math.round(8.5 * scale))}px "Press Start 2P", monospace`;
+    g.textAlign = "center";
+    g.fillText("CAPITOL CITY GP '97", cx, barY + 14 * scale);
+  }
+  g.restore();
+}
+
+function drawOverheadBridge(g, cir, cx, groundY, halfRoadW, scale) {
+  const legX = Math.max(24, halfRoadW * 1.15);
+  const legH = 148 * scale;
+  const barH = Math.max(10, 32 * scale);
+  const topY = groundY - legH;
+  const legW = Math.max(5, 16 * scale);
+  const isMonza = cir.key === "tanaorso";
+  g.save();
+  px(g, cx - legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
+  px(g, cx + legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
+  SNESPixel.bevelBox(g, cx - legX - legW, topY, (legX + legW) * 2, barH, isMonza ? "#008c45" : "#991b1b", "#ffd166", isMonza ? "#064e3b" : "#450a0a", "#090d16", 2);
+  if (isMonza) {
+    px(g, cx - legX, topY + barH - Math.max(3, 6 * scale), legX * 2, Math.max(3, 6 * scale), "#dc2626");
+    px(g, cx - legX * 0.33, topY + barH - Math.max(3, 6 * scale), legX * 0.66, Math.max(3, 6 * scale), "#ffffff");
+  }
+  if (scale > 0.25) {
+    g.fillStyle = "#ffffff";
+    g.font = `bold ${Math.max(5, Math.round(11 * scale))}px "Press Start 2P", monospace`;
+    g.textAlign = "center";
+    g.fillText(isMonza ? "AUTODROMO TANA-ORSO" : "KODIAK'S EST. 1954", cx, topY + barH * 0.62);
   }
   g.restore();
 }
@@ -3731,25 +4493,6 @@ function drawChevronBoard(g, x, y, sc, dirRight) {
   SNESPixel.bevelBox(g, -18, -42, 36, 26, "#111827", "#334155", "#090d16", ol, 1.5);
   const s = dirRight ? 1 : -1;
   drawPoly(g, [[-8 * s, -38], [6 * s, -29], [-8 * s, -20], [-2 * s, -29]], "#ffd166", null, 0);
-  g.restore();
-}
-
-function drawOverheadBridge(g, cir, cx, groundY, halfRoadW, scale) {
-  const legX = Math.max(24, halfRoadW * 1.15);
-  const legH = 148 * scale;
-  const barH = Math.max(10, 32 * scale);
-  const topY = groundY - legH;
-  const legW = Math.max(5, 16 * scale);
-  g.save();
-  px(g, cx - legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
-  px(g, cx + legX - legW * 0.5, topY + barH * 0.5, legW, legH, "#334155");
-  SNESPixel.bevelBox(g, cx - legX - legW, topY, (legX + legW) * 2, barH, "#991b1b", "#ffd166", "#450a0a", "#090d16", 2);
-  if (scale > 0.25) {
-    g.fillStyle = "#ffffff";
-    g.font = `bold ${Math.max(5, Math.round(11 * scale))}px "Press Start 2P", monospace`;
-    g.textAlign = "center";
-    g.fillText("KODIAK'S EST. 1954", cx, topY + barH * 0.68);
-  }
   g.restore();
 }
 
@@ -3897,6 +4640,19 @@ function drawRoadsideMascotFlag(g, cir, x, y, sc, nowSec) {
     SNESPixel.bevelBox(g, -10, -28, 20, 24, "#1d4ed8", "#ffd166", ol, ol, 1.5);
     SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#7C4D25", ol, 1.2);
     px(g, 12, -36, 4, 14, "#d97706");
+  } else if (cir.key === "capitolcity") {
+    // Atlantic Seaboard Capitol street marshal box & iron clockpost
+    px(g, -2, -62, 4, 62, "#1e293b");
+    SNESPixel.pxEllipse(g, 0, -68, 11, 11, "#f8fafc", ol, 1.5);
+    px(g, -1, -74, 2, 7, "#0f172a");
+    px(g, 0, -68, 6, 2, "#0f172a");
+    SNESPixel.bevelBox(g, 14, -46, 24, 46, "#0f172a", "#475569", "#090d16", ol, 1.5);
+    px(g, 16, -44, 20, 8, "#c81e1e");
+  } else if (cir.key === "tanaorso") {
+    // Checkered Speed Sanctuary marshal post
+    px(g, 14, -56, 3, 44, "#e2e8f0");
+    SNESPixel.bevelBox(g, 17, -56 + wave * 0.4, 22, 14, "#008c45", "#ffffff", ol, ol, 1);
+    px(g, 28, -56 + wave * 0.4, 11, 14, "#dc2626");
   } else {
     SNESPixel.bevelBox(g, -10, -28, 20, 24, "#7e22ce", "#facc15", ol, ol, 1.5);
     SNESPixel.pxEllipse(g, 0, -36, 9, 8, "#fde047", ol, 1.2);
@@ -3959,6 +4715,81 @@ function drawPseudo3DRaceView(g, nowSec) {
     const pagX = 960 - (parallax * 0.12) % 280;
     SNESPixel.bevelBox(g, pagX, HORIZON_Y - 122, 46, 122, "#f8fafc", "#fff", "#94a3b8", "#090d16", 2);
     for (let py = HORIZON_Y - 114; py < HORIZON_Y - 18; py += 14) px(g, pagX + 8, py, 30, 6, "#0f172a");
+  } else if (cir.key === "capitolcity") {
+    // Pushed 16-bit Atlantic Seaboard urban capitol: cumulus clouds, gulls, dense urban skyline, steel bay bridge, monument island & navy Atlantic bay
+    for (let cl = 0; cl < 5; cl++) {
+      const cxCloud = ((cl * 310 - parallax * 0.06) % (WORLD.W + 320) + WORLD.W + 320) % (WORLD.W + 320) - 160;
+      const cyCloud = 44 + (cl % 3) * 28;
+      SNESPixel.pxEllipse(g, cxCloud, cyCloud, 58, 18, "#d7e6f2", null, 2);
+      SNESPixel.pxEllipse(g, cxCloud + 26, cyCloud - 10, 42, 20, "#f8fafc", null, 2);
+      SNESPixel.pxEllipse(g, cxCloud - 22, cyCloud - 6, 36, 16, "#f8fafc", null, 2);
+    }
+    // Distant Atlantic harbor gulls wheeling lazily overhead
+    for (let bi = 0; bi < 4; bi++) {
+      const bx = ((bi * 340 + nowSec * 18) % (WORLD.W + 200)) - 100;
+      const by = 52 + Math.sin(nowSec * 1.8 + bi * 2.1) * 14 + (bi % 2) * 26;
+      const flap = Math.sin(nowSec * 7 + bi) * 3;
+      SNESPixel.pxLine(g, bx - 7, by + flap, bx, by, "#f8fafc", 2);
+      SNESPixel.pxLine(g, bx, by, bx + 7, by + flap, "#f8fafc", 2);
+    }
+
+    // Far urban Atlantic capitol skyline (slate office high-rises, red-brick federal blocks, rooftop tanks, crane)
+    for (let i = -2; i < 18; i++) {
+      const bx = i * 98 - (parallax * 0.16) % 98;
+      const idxA = Math.abs(i * 17 + 3);
+      const bh = 44 + (idxA % 66);
+      const colB = idxA % 3 === 0 ? "#475569" : (idxA % 3 === 1 ? "#6b322b" : "#334155");
+      px(g, bx, HORIZON_Y - bh - 12, 74, bh + 18, colB);
+      px(g, bx, HORIZON_Y - bh - 12, 74, 4, "#94a3b8");
+      for (let wy = HORIZON_Y - bh - 4; wy < HORIZON_Y - 18; wy += 12) {
+        for (let wx = bx + 8; wx < bx + 66; wx += 14) {
+          px(g, wx, wy, 7, 5, (wx + wy) % 3 === 0 ? "#cbd5e1" : "#1e293b");
+        }
+      }
+      if (idxA % 5 === 0) {
+        // Urban construction crane silhouette
+        px(g, bx + 36, HORIZON_Y - bh - 48, 4, 38, "#d97706");
+        px(g, bx + 8, HORIZON_Y - bh - 48, 66, 3, "#f59e0b");
+      }
+    }
+
+    // Keystone monuments across Capitol Bay (pushed 16-bit Assembly & Arc of Bear Triumphs)
+    const asmX = 240 - (parallax * 0.10) % 240;
+    const arcX = asmX + 490;
+    drawCapitolAssemblyParallax(g, asmX, HORIZON_Y - 12, nowSec);
+    drawCapitolArcParallax(g, arcX, HORIZON_Y - 12, nowSec);
+
+    // Steel Truss Capitol Bay Bridge linking the OldTown street district across to the monument mall
+    const brOff = -(parallax * 0.22) % 180;
+    px(g, -260, HORIZON_Y - 26, WORLD.W + 520, 6, "#334155");
+    for (let tx = -240 + brOff; tx < WORLD.W + 260; tx += 90) {
+      px(g, tx, HORIZON_Y - 26, 8, 28, "#1e293b");
+      SNESPixel.pxLine(g, tx + 4, HORIZON_Y - 26, tx + 46, HORIZON_Y - 40, "#475569", 2);
+      SNESPixel.pxLine(g, tx + 46, HORIZON_Y - 40, tx + 88, HORIZON_Y - 26, "#475569", 2);
+    }
+
+    // Cooler steel-navy Atlantic Seaboard Bay water with horizontal shimmer & mirrored monument reflections!
+    px(g, -260, HORIZON_Y - 14, WORLD.W + 520, 22, "#124264");
+    SNESPixel.ditherBand(g, -260, HORIZON_Y - 6, WORLD.W + 520, 12, "#0b2d47", 4, 2);
+    // Shimmering white Assembly reflection on Atlantic bay water
+    for (let ry = HORIZON_Y - 12; ry < HORIZON_Y + 4; ry += 4) {
+      const sway = Math.round(Math.sin(nowSec * 4 + ry) * 6);
+      px(g, asmX + 86 + sway, ry, 88, 2, "rgba(226,232,240,0.38)");
+      px(g, arcX + 12 - sway, ry, 80, 2, "rgba(231,229,228,0.30)");
+    }
+    for (let yx = 120; yx < WORLD.W; yx += 270) {
+      const bob = Math.round(Math.sin(nowSec * 2.5 + yx) * 1.5);
+      drawPoly(g, [[yx, HORIZON_Y - 8 + bob], [yx + 34, HORIZON_Y - 8 + bob], [yx + 28, HORIZON_Y - 1 + bob], [yx + 5, HORIZON_Y - 1 + bob]], "#f1f5f9", "#1e293b", 1);
+      px(g, yx + 16, HORIZON_Y - 22 + bob, 2, 14, "#64748b");
+      px(g, yx + 18, HORIZON_Y - 20 + bob, 8, 5, "#c81e1e");
+    }
+  } else if (cir.key === "tanaorso") {
+    for (let i = -2; i < 16; i++) {
+      const tx = i * 96 - (parallax * 0.24) % 96;
+      const th = 50 + ((Math.abs(i) * 19) & 31);
+      drawPoly(g, [[tx, HORIZON_Y + 6], [tx + 14, HORIZON_Y - th], [tx + 28, HORIZON_Y + 6]], "#14532d", null, 0);
+      SNESPixel.pxEllipse(g, tx + 48, HORIZON_Y - 18, 28, 24, "#1e5631", null, 2);
+    }
   } else {
     for (let i = -2; i < 12; i++) {
       const bx = i * 160 - (parallax * 0.2) % 160;
@@ -3972,7 +4803,7 @@ function drawPseudo3DRaceView(g, nowSec) {
   px(g, -260, HORIZON_Y, WORLD.W + 520, WORLD.H - HORIZON_Y + 180, cir.grassB);
 
   // 2. TRUE OUTRUN NEAR-TO-FAR SEGMENT PROJECTION
-  const camProg = pc.progress - (CAM_BEHIND / WORLD.LAP_UNITS) - game.crashCamPullback;
+  const camProg = pc.progress - (CAM_BEHIND / WORLD.LAP_UNITS) - game.crashCamPullback - game.postRaceCamPull;
   const baseSegFloat = camProg * SEGS_PER_LAP;
   const baseSegIdx = Math.floor(baseSegFloat);
   const frac = baseSegFloat - baseSegIdx;
@@ -4081,9 +4912,18 @@ function drawPseudo3DRaceView(g, nowSec) {
     const cx1 = near.sxCenter, cx2 = far.sxCenter;
     const hw1 = near.halfW, hw2 = far.halfW;
     const kw1 = hw1 * 0.10, kw2 = hw2 * 0.10;
+    // Steel-navy Atlantic Seaboard bay water + timber boardwalk deck flanking right side of Capitol City!
+    if (cir.key === "capitolcity" && smp.isBoardwalk) {
+      const deckW1 = hw1 * 0.28, deckW2 = hw2 * 0.28;
+      drawQuad(g, cx1 + hw1 + kw1, y1, cx1 + hw1 + kw1 + deckW1, y1, cx2 + hw2 + kw2 + deckW2, y2, cx2 + hw2 + kw2, y2, segBand === 0 ? "#6b4423" : "#543419");
+      drawQuad(g, cx1 + hw1 + kw1 + deckW1, y1, WORLD.W + 260, y1, WORLD.W + 260, y2, cx2 + hw2 + kw2 + deckW2, y2, longBand === 0 ? "#124264" : "#0b2d47");
+      if (segBand === 0 && (far.segIdx % 3 === 0)) {
+        drawQuad(g, cx1 + hw1 * 1.68, y1, cx1 + hw1 * 2.02, y1, cx2 + hw2 * 2.02, y2, cx2 + hw2 * 1.68, y2, "rgba(186,230,253,0.28)");
+      }
+    }
 
-    // Outer concrete retaining wall / Wall of Champions / night street wall
-    if (cir.isNight || smp.isWallOfChamps || cir.key === "appalachian") {
+    // Outer concrete retaining wall / Wall of Champions / night street wall / zero-runoff Capitol stone barriers
+    if (cir.isNight || smp.isWallOfChamps || cir.key === "appalachian" || cir.key === "capitolcity") {
       const wCol = smp.isWallOfChamps ? (segBand === 0 ? "#ffffff" : "#f59e0b") : cir.wallCol;
       const wh1 = hw1 * 0.13, wh2 = hw2 * 0.13;
       const wallL1 = cx1 - hw1 - kw1 - hw1 * 0.08, wallL2 = cx2 - hw2 - kw2 - hw2 * 0.08;
@@ -4091,8 +4931,9 @@ function drawPseudo3DRaceView(g, nowSec) {
       drawQuad(g, wallL1, y1, wallL1 + hw1 * 0.07, y1, wallL2 + hw2 * 0.07, y2, wallL2, y2, "#64748b");
       if (!hasPitLane(smp.lp)) {
         const wallR1 = cx1 + hw1 + kw1 + hw1 * 0.01, wallR2 = cx2 + hw2 + kw2 + hw2 * 0.01;
-        drawQuad(g, wallR1, y1 - wh1, wallR1 + hw1 * 0.07, y1 - wh1, wallR2 + hw2 * 0.07, y2 - wh2, wallR2, y2 - wh2, wCol);
-        drawQuad(g, wallR1, y1, wallR1 + hw1 * 0.07, y1, wallR2 + hw2 * 0.07, y2, wallR2, y2, "#64748b");
+        const rCol = (cir.key === "capitolcity" && smp.isBoardwalk) ? (longBand === 0 ? "#b45309" : "#92400e") : wCol;
+        drawQuad(g, wallR1, y1 - wh1, wallR1 + hw1 * 0.07, y1 - wh1, wallR2 + hw2 * 0.07, y2 - wh2, wallR2, y2 - wh2, rCol);
+        drawQuad(g, wallR1, y1, wallR1 + hw1 * 0.07, y1, wallR2 + hw2 * 0.07, y2, wallR2, y2, (cir.key === "capitolcity" && smp.isBoardwalk) ? "#78350f" : "#64748b");
       }
     }
 
@@ -4155,6 +4996,14 @@ function drawPseudo3DRaceView(g, nowSec) {
         apexHighlight ? "rgba(92,230,184,0.52)" : "rgba(255,209,102,0.22)"
       );
     }
+    // Capitol City urban storm-drain grates along tight curbline + steel catch-fence posts
+    if (cir.key === "capitolcity" && (far.segIdx % 6 === 0)) {
+      px(g, cx2 - hw2 * 0.92, y2 - 2, Math.max(3, hw2 * 0.09), 2.5, "#1e293b");
+      if (!smp.isBoardwalk && far.z > 0.14) {
+        px(g, cx2 - hw2 * 1.15, y2 - 42 * far.z, Math.max(1.5, 3 * far.z), 42 * far.z, "#475569");
+        px(g, cx2 + hw2 * 1.15, y2 - 42 * far.z, Math.max(1.5, 3 * far.z), 42 * far.z, "#475569");
+      }
+    }
 
     // Crisp Checkered Start/Finish Line (or authentic Yard of Bricks on Appalachian Speedway!)
     const dStart = smp.lp > 0.5 ? smp.lp - 1 : smp.lp;
@@ -4176,7 +5025,12 @@ function drawPseudo3DRaceView(g, nowSec) {
     }
 
     // Trackside corner chevrons, trees, streetlights & pit garage backdrops
+    const modSeg = ((far.segIdx % SEGS_PER_LAP) + SEGS_PER_LAP) % SEGS_PER_LAP;
     if (far.z > 0.08 && far.z < 1.35) {
+      if (cir.key === "tanaorso" && (modSeg === 164 || modSeg === 176 || modSeg === 187 || modSeg === 195)) {
+        const bmLabel = modSeg === 164 ? "200" : (modSeg === 176 ? "150" : (modSeg === 187 ? "100" : "50"));
+        drawBrakingBoard(g, cx2 + hw2 * 1.30, y2, far.z * 1.55, bmLabel);
+      }
       if (Math.abs(smp.curve) > 0.45 && (far.segIdx % 5 === 0)) {
         const outSide = smp.curve > 0 ? -1 : 1;
         drawChevronBoard(g, cx2 + outSide * (hw2 * 1.24), y2, far.z * 1.45, smp.curve > 0);
@@ -4194,10 +5048,20 @@ function drawPseudo3DRaceView(g, nowSec) {
         SNESPixel.bevelBox(g, gpX, y2 - gh, gw, gh, "#1e293b", "#64748b", "#090d16", "#090d16", Math.max(1, far.z * 1.5));
         px(g, gpX, y2 - gh, gw, Math.max(2, 14 * far.z), pc.team.primary);
       }
+      // Autodromo Tana-Orso old steep-banked oval concrete pillars positioned strictly on the INSIDE of the pit lane!
+      if (cir.key === "tanaorso" && hasPitWall(smp.lp) && (far.segIdx % 6 === 0)) {
+        drawOldBankingPier(g, cx2 + hw2 * 1.04, y2, far.z * 1.50, far.segIdx);
+      }
     }
 
-    // Overhead sponsor bridge (Kodiak's Bridge on Saint Lawrence GP!)
-    if (cir.key === "saintlawrence" && (Math.abs(smp.lp - 0.44) < 0.0007 || Math.abs(smp.lp - 0.71) < 0.0007)) {
+    // Overhead landmarks: Kodiak's Bridge (St. Lawrence), Arc of Bear Triumphs & street banners (Capitol City), Autodromo Tana-Orso gantry
+    if (cir.key === "saintlawrence" && (modSeg === 352 || modSeg === 568)) {
+      drawOverheadBridge(g, cir, cx2, y2, hw2, far.z);
+    } else if (cir.key === "capitolcity" && modSeg === 344) {
+      drawArcOfBearTriumphs(g, cx2, y2, hw2, far.z);
+    } else if (cir.key === "capitolcity" && (modSeg === 120 || modSeg === 560)) {
+      drawCapitolStreetBanner(g, cx2, y2, hw2, far.z);
+    } else if (cir.key === "tanaorso" && modSeg === 512) {
       drawOverheadBridge(g, cir, cx2, y2, hw2, far.z);
     }
 
@@ -4210,8 +5074,11 @@ function drawPseudo3DRaceView(g, nowSec) {
         if (!pt || pt.scale < 0.12 || pt.scale > 2.3) continue;
         const isBlinking = car.ghostTimer > 0 && Math.floor(nowSec * 14) % 2 === 0;
         if (isBlinking) g.globalAlpha = 0.45;
-        drawF1CarRear(g, car.team, pt.sx, pt.sy, pt.scale * 2.02, game.camCurve * 0.5, car.brake, car.smoke, car.exhaust, car.team.code, false, cir.isNight);
+        drawF1CarRear(g, car.team, pt.sx, pt.sy, pt.scale * 2.02, game.camCurve * 0.5, car.brake, car.smoke, car.exhaust, car.team.code, false, cir.isNight, car.celebrating);
         if (isBlinking) g.globalAlpha = 1;
+        if (car.celebrating) {
+          drawCelebratingDriver(g, car.team, pt.sx + 48 * pt.scale, pt.sy, pt.scale * 1.48, nowSec);
+        }
       }
     }
   }
@@ -4280,8 +5147,11 @@ function drawPseudo3DRaceView(g, nowSec) {
       : 0;
     const isBlinking = pc.ghostTimer > 0 && Math.floor(nowSec * 14) % 2 === 0;
     if (isBlinking) g.globalAlpha = 0.45;
-    drawF1CarRear(g, pc.team, drawX, drawY - liftY + kerbBuzz, 2.05, steerVis, pc.brake, pc.smoke, pc.exhaust, null, true, cir.isNight);
+    drawF1CarRear(g, pc.team, drawX, drawY - liftY + kerbBuzz, 2.05, steerVis, pc.brake, pc.smoke, pc.exhaust, null, true, cir.isNight, pc.celebrating);
     if (isBlinking) g.globalAlpha = 1;
+    if (pc.celebrating) {
+      drawCelebratingDriver(g, pc.team, drawX + 92, drawY - liftY, 1.50, nowSec);
+    }
     // Live Pit Stop countdown / live clock above car while sitting in the pit box
     if (game.phase === "PIT_INPUT") {
       SNESPixel.bevelBox(g, drawX - 78, drawY - 122, 156, 26, "rgba(9,15,28,0.92)", "#ff6b6b", "#ffd166", "#090d16", 2);
@@ -4341,12 +5211,13 @@ function drawPseudo3DRaceView(g, nowSec) {
 function drawRaceTelemetry(g) {
   const pc = game.playerCar;
   const cir = CIRCUITS[game.trackIdx];
-  if (!pc || game.phase === "INTRO_CUTSCENE" || game.phase === "END_GAME_CUTSCENE" || game.phase === "SETUP" || game.phase === "SPLASH") return;
+  if (!pc || game.phase === "INTRO_CUTSCENE" || game.phase === "POST_RACE_COOLDOWN" || game.phase === "END_GAME_CUTSCENE" || game.phase === "SETUP" || game.phase === "SPLASH") return;
 
   const mph = Math.round((pc.speed / Math.max(0.01, pc.maxSpd)) * cir.topMph);
   const gear = mph < 40 ? 1 : (mph < 82 ? 2 : (mph < 120 ? 3 : (mph < 156 ? 4 : (mph < 188 ? 5 : 6))));
 
-  const sx = 18, sy = 548;
+  // Left Speedometer, Gear & Shift LEDs
+  const sx = 18, sy = 550;
   SNESPixel.bevelBox(g, sx, sy, 206, 62, "rgba(8,14,28,0.92)", "#7be8ff", "#090d16", "#090d16", 3);
   g.fillStyle = "#98b2cc"; g.font = 'bold 7.5px "Press Start 2P", monospace'; g.textAlign = "left";
   g.fillText(`GEAR ${gear}`, sx + 10, sy + 16);
@@ -4358,8 +5229,10 @@ function drawRaceTelemetry(g) {
     px(g, sx + 10 + i * 23, sy + 50, 18, 6, on ? (i >= 6 ? "#ff4d4f" : (i >= 4 ? "#ffd166" : "#5ce6b8")) : "#1e293b");
   }
 
-  drawCircuitMap(g, cir, WORLD.W - 156, 490, 138, 120, game.cars, true);
+  // Right Live Circuit Mini-Map
+  drawCircuitMap(g, cir, WORLD.W - 156, 492, 138, 120, game.cars, true);
 
+  // Floating status callout banner
   if (game.lastPhaseBannerTimer > 0 && game.lastPhaseResultText) {
     SNESPixel.bevelBox(g, 290, 96, 700, 36, "rgba(9,15,28,0.92)", "#ffd166", "#7be8ff", "#090d16", 3);
     g.fillStyle = "#ffd166"; g.font = 'bold 11.5px "Press Start 2P", monospace'; g.textAlign = "center";
@@ -4368,7 +5241,7 @@ function drawRaceTelemetry(g) {
 }
 
 function getPaginatedLines(g, fullText, maxW, maxLines) {
-  const words = fullText.split(" ");
+  const words = String(fullText || "").split(" ");
   const lines = [];
   let cur = "";
   for (let i = 0; i < words.length; i++) {
@@ -4383,9 +5256,14 @@ function getPaginatedLines(g, fullText, maxW, maxLines) {
   return pages.length ? pages : [[""]];
 }
 
-function drawJbbBroadcastBox(g, title, fullQuote, elapsed, nowSec, pageIdx, trackPages) {
-  const bx = 110, bw = 1060, portSz = 84, textW = bw - 144, lineH = 22, maxLines = 5;
-  g.font = 'bold 16px "Courier New", monospace';
+function drawJbbBroadcastBox(g, title, fullQuote, elapsed, nowSec, pageIdx, trackPages, isCompact) {
+  const bx = isCompact ? 96 : 110;
+  const bw = isCompact ? 1088 : 1060;
+  const portSz = isCompact ? 68 : 84;
+  const textW = bw - (isCompact ? 124 : 144);
+  const lineH = isCompact ? 19 : 22;
+  const maxLines = isCompact ? 3 : 5;
+  g.font = isCompact ? 'bold 14.5px "Courier New", monospace' : 'bold 16px "Courier New", monospace';
   const pages = getPaginatedLines(g, fullQuote, textW, maxLines);
   if (trackPages) game.introPageCount = pages.length;
   const safePage = Math.max(0, Math.min(pages.length - 1, pageIdx || 0));
@@ -4396,25 +5274,685 @@ function drawJbbBroadcastBox(g, title, fullQuote, elapsed, nowSec, pageIdx, trac
   if (chars > game.introLastChars && chars % 4 === 0) RaceAudio.typeTick();
   game.introLastChars = chars;
 
-  const bh = Math.max(126, 56 + pageLines.length * lineH + 20);
-  const by = WORLD.H - bh - 14;
+  const bh = isCompact ? Math.max(100, 48 + pageLines.length * lineH + 16) : Math.max(126, 56 + pageLines.length * lineH + 20);
+  const by = WORLD.H - bh - (isCompact ? 10 : 14);
   SNESPixel.bevelBox(g, bx, by, bw, bh, "rgba(10,17,30,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
-  drawJbbPortrait(g, bx + 12, by + 18, portSz, nowSec);
-  px(g, bx + 110, by + 14, bw - 126, 24, "#00205B");
-  g.fillStyle = "#ffd166"; g.font = 'bold 12px "Courier New", monospace'; g.textAlign = "left";
-  g.fillText(title, bx + 120, by + 30);
+  drawJbbPortrait(g, bx + 12, by + (isCompact ? 16 : 18), portSz, nowSec);
+  const titleX = bx + (isCompact ? 94 : 110);
+  px(g, titleX, by + 12, bw - (isCompact ? 110 : 126), isCompact ? 21 : 24, "#00205B");
+  g.fillStyle = "#ffd166"; g.font = isCompact ? 'bold 11px "Courier New", monospace' : 'bold 12px "Courier New", monospace'; g.textAlign = "left";
+  g.fillText(title, titleX + 10, by + (isCompact ? 26 : 30));
 
-  g.fillStyle = "#ffffff"; g.font = 'bold 16px "Courier New", monospace';
+  g.fillStyle = "#ffffff"; g.font = isCompact ? 'bold 14.5px "Courier New", monospace' : 'bold 16px "Courier New", monospace';
   let rem = chars;
   for (let i = 0; i < pageLines.length; i++) {
     if (rem <= 0) break;
-    g.fillText(pageLines[i].slice(0, rem), bx + 114, by + 58 + i * lineH);
+    g.fillText(pageLines[i].slice(0, rem), titleX + 4, by + (isCompact ? 50 : 58) + i * lineH);
     rem -= pageLines[i].length + 1;
   }
 
   if (Math.sin(nowSec * 6.5) > -0.3) {
     g.fillStyle = "#ffd166"; g.font = 'bold 11px "Courier New", monospace'; g.textAlign = "right";
-    g.fillText(safePage < pages.length - 1 ? `*TAP FOR MORE (${safePage + 1}/${pages.length}) \u25BA` : "*TAP FOR NEXT \u25BA", bx + bw - 16, by + bh - 12);
+    g.fillText(safePage < pages.length - 1 ? `*TAP FOR MORE (${safePage + 1}/${pages.length}) \u25BA` : "*TAP FOR NEXT \u25BA", bx + bw - 16, by + bh - 10);
+  }
+}
+
+// Track-only pre-race intro showcase (circuit map & title ONLY — no car cards)
+function drawTrackIntroShowcase(g, nowSec) {
+  const cir = CIRCUITS[game.trackIdx];
+  px(g, 0, 0, WORLD.W, WORLD.H, cir.isNight ? "#09061a" : "#0b1426");
+  SNESPixel.ditherBand(g, 0, 0, WORLD.W, 430, cir.skyBot, 4, 1);
+  px(g, 0, 430, WORLD.W, 290, "#141d2e");
+  for (let gx = 0; gx < WORLD.W; gx += 48) px(g, gx, 0, 1, WORLD.H, "rgba(123,232,255,0.06)");
+
+  SNESPixel.bevelBox(g, 290, 96, 700, 384, "rgba(8,14,28,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
+  px(g, 294, 100, 692, 34, cir.isNight ? "#4c1d95" : "#0f3460");
+  g.fillStyle = "#ffd166"; g.font = 'bold 10px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText(`${cir.typeBadge} \u2022 5 LAPS \u2022 ${cir.topMph} MPH`, 640, 122);
+  drawCircuitMap(g, cir, 350, 146, 580, 296, null, false);
+  g.fillStyle = "#7be8ff"; g.font = 'bold 9.5px "Press Start 2P", monospace';
+  g.fillText(cir.hazardName, 640, 464);
+
+  g.fillStyle = "#ffd166"; g.font = 'bold 18px "Press Start 2P", monospace';
+  g.fillText(cir.name.toUpperCase(), 640, 72);
+  if (Math.sin(nowSec * 5) > 0) {
+    SNESPixel.bevelBox(g, 1080, 34, 108, 26, "#dc2626", "#fca5a5", "#7f1d1d", "#090d16", 2);
+    g.fillStyle = "#fff"; g.font = 'bold 10px "Press Start 2P", monospace'; g.fillText("ON AIR", 1134, 51);
+  }
+}
+
+// Individual pre-race driver intro card (all 3 rivals first, user's driver ALWAYS last!)
+function drawDriverIntroShowcase(g, teamIdx, slotIdx, isUser, nowSec) {
+  const cir = CIRCUITS[game.trackIdx];
+  const t = RACING_TEAMS[teamIdx];
+  px(g, 0, 0, WORLD.W, WORLD.H, cir.isNight ? "#09061a" : "#0b1426");
+  SNESPixel.ditherBand(g, 0, 0, WORLD.W, 430, t.primary, 4, 1);
+  px(g, 0, 430, WORLD.W, 290, "#141d2e");
+
+  const borderHi = isUser ? "#ffd166" : "#7be8ff";
+  SNESPixel.bevelBox(g, 200, 114, 880, 352, "rgba(8,14,28,0.96)", borderHi, t.secondary, "#090d16", 5);
+  px(g, 204, 118, 872, 40, t.primary);
+  g.fillStyle = isUser ? "#ffd166" : "#ffffff"; g.font = 'bold 11px "Press Start 2P", monospace'; g.textAlign = "left";
+  g.fillText(isUser ? "\u2605 YOUR DRIVER (4 OF 4) \u2605" : `ENTRY ${slotIdx + 1} OF 4`, 228, 144);
+  g.textAlign = "right"; g.fillStyle = "#ffd166";
+  g.fillText(`#${t.carNum} ${t.code}`, 1052, 144);
+
+  // Asphalt spotlight strip + side profile F1 car
+  px(g, 224, 240, 832, 142, "#1c2330");
+  for (let ax = 240; ax < 1040; ax += 64) px(g, ax, 308, 32, 4, "rgba(255,255,255,0.14)");
+  const hover = Math.sin(nowSec * 3.5) * 3;
+  drawF1CarSideProfile(g, t, 640, 320 + hover, 2.45);
+
+  // Driver name & chassis details
+  g.textAlign = "center";
+  g.fillStyle = "#ffffff"; g.font = 'bold 19px "Press Start 2P", monospace';
+  g.fillText(t.driver.toUpperCase(), 640, 206);
+  g.fillStyle = "#ffd166"; g.font = 'bold 10px "Press Start 2P", monospace';
+  g.fillText(`${t.name} \u2022 ${t.style.name}`, 640, 228);
+
+  // Compact stats bar row
+  const stats = [
+    ["SPD", t.stats.spd, "#ff922b"],
+    ["GRP", t.stats.grp, "#00e5ff"],
+    ["PIT", t.stats.pit, "#5ce6b8"]
+  ];
+  stats.forEach(([lbl, val, col], si) => {
+    const sx = 286 + si * 256;
+    g.textAlign = "left"; g.fillStyle = "#cbd5e1"; g.font = 'bold 9.5px "Press Start 2P", monospace';
+    g.fillText(lbl, sx, 424);
+    for (let k = 1; k <= 10; k++) {
+      px(g, sx + 44 + (k - 1) * 14, 412, 11, 13, k <= val ? col : "#1e293b");
+    }
+  });
+
+  if (isUser && Math.sin(nowSec * 6) > 0) {
+    SNESPixel.bevelBox(g, 434, 44, 412, 44, "#9b1c1c", "#ffd166", "#450a0a", "#090d16", 3);
+    g.fillStyle = "#ffd166"; g.font = 'bold 13px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText("AND FINALLY... YOU!", 640, 72);
+  } else {
+    g.fillStyle = "#ffd166"; g.font = 'bold 16px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText("STARTING GRID INTRODUCTION", 640, 72);
+  }
+  if (Math.sin(nowSec * 5) > 0) {
+    SNESPixel.bevelBox(g, 1080, 34, 108, 26, "#dc2626", "#fca5a5", "#7f1d1d", "#090d16", 2);
+    g.fillStyle = "#fff"; g.font = 'bold 10px "Press Start 2P", monospace'; g.fillText("ON AIR", 1134, 51);
+  }
+}
+
+// Crisp Final Race Classification Listing screen (End Stage 1)
+function drawRaceListingScene(g, cir, winner, nowSec) {
+  px(g, 0, 0, WORLD.W, WORLD.H, cir.isNight ? "#09061a" : "#0b1426");
+  SNESPixel.ditherBand(g, 0, 0, WORLD.W, 420, cir.skyBot, 4, 1);
+  px(g, 0, 420, WORLD.W, 300, "#141d2e");
+
+  g.fillStyle = "#ffd166"; g.font = 'bold 18px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText("OFFICIAL RACE CLASSIFICATION", 640, 62);
+  g.fillStyle = "#7be8ff"; g.font = 'bold 10px "Press Start 2P", monospace';
+  g.fillText(`${cir.name.toUpperCase()} \u2022 5 LAPS`, 640, 88);
+
+  // Winner car showcase strip
+  SNESPixel.bevelBox(g, 200, 108, 880, 166, "rgba(8,14,28,0.92)", "#ffd166", winner.team.primary, "#090d16", 4);
+  px(g, 204, 112, 872, 26, winner.team.primary);
+  g.fillStyle = "#ffffff"; g.font = 'bold 10px "Press Start 2P", monospace';
+  g.fillText(`WINNER: ${winner.team.driver.toUpperCase()} (${winner.team.name})`, 640, 130);
+  drawF1CarSideProfile(g, winner.team, 640, 212 + Math.sin(nowSec * 3.5) * 2, 2.05);
+
+  // Confetti particles
+  for (let i = 0; i < game.particles.length; i++) {
+    const p = game.particles[i];
+    px(g, p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz, p.col);
+  }
+
+  // Ranked P1-P4 results table
+  SNESPixel.bevelBox(g, 130, 294, 1020, 336, "rgba(8,14,28,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
+  px(g, 134, 298, 1012, 34, "#1e293b");
+  g.textAlign = "left"; g.fillStyle = "#7be8ff"; g.font = 'bold 10px "Press Start 2P", monospace';
+  g.fillText("POS", 156, 320);
+  g.fillText("DRIVER / TEAM", 238, 320);
+  g.fillText("PIT STOP", 730, 320);
+  g.fillText("TIME / GAP", 928, 320);
+
+  const leadTime = game.finishOrder[0] ? game.finishOrder[0].finishTime : 0;
+  const medalCols = ["#ffd166", "#cbd5e1", "#d97706", "#64748b"];
+  game.finishOrder.forEach((c, idx) => {
+    const ry = 350 + idx * 60;
+    const isP = c.isPlayer;
+    SNESPixel.bevelBox(
+      g, 152, ry, 976, 48,
+      isP ? "#1b2e4d" : "#0e1729",
+      isP ? "#ffd166" : "#334155",
+      "#050911", "#090d16", 2
+    );
+    px(g, 162, ry + 8, 48, 32, medalCols[idx] || "#64748b");
+    g.textAlign = "center"; g.fillStyle = "#090d16"; g.font = 'bold 12px "Press Start 2P", monospace';
+    g.fillText(`P${idx + 1}`, 186, ry + 30);
+
+    px(g, 224, ry + 10, 10, 28, c.team.primary);
+    g.textAlign = "left";
+    g.fillStyle = isP ? "#ffd166" : "#ffffff"; g.font = 'bold 11.5px "Press Start 2P", monospace';
+    g.fillText(`${c.team.driver.toUpperCase()}${isP ? " (YOU)" : ""}`, 246, ry + 24);
+    g.fillStyle = "#98b2cc"; g.font = 'bold 8.5px "Press Start 2P", monospace';
+    g.fillText(`#${c.team.carNum} ${c.team.name}`, 246, ry + 40);
+
+    g.fillStyle = "#5ce6b8"; g.font = 'bold 9.5px "Press Start 2P", monospace';
+    g.fillText(`LAP ${c.pitLap} (${Number(c.pitTime || 2.0).toFixed(2)}s)`, 730, ry + 30);
+
+    g.fillStyle = idx === 0 ? "#ffd166" : "#f8fafc"; g.font = 'bold 10.5px "Press Start 2P", monospace';
+    const gapStr = idx === 0 ? fmtRaceTime(c.finishTime) : `+${Math.max(0.1, c.finishTime - leadTime).toFixed(1)}s`;
+    g.fillText(gapStr, 928, ry + 30);
+  });
+
+  if (Math.sin(nowSec * 6.5) > -0.3) {
+    g.fillStyle = "#5ce6b8"; g.font = 'bold 12px "Press Start 2P", monospace'; g.textAlign = "center";
+    g.fillText("*TAP TO CONTINUE TO PODIUM PRESENTATION \u25BA", 640, 672);
+  }
+}
+
+// Track-specific 16-bit podium trophies
+function drawPodiumTrophy(g, cirKey, x, y, sc, nowSec) {
+  const ol = "#090d16";
+  const glint = Math.sin(nowSec * 8) > 0.35;
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+
+  if (cirKey === "harbourbay") {
+    // The Golden Redwood Cup
+    SNESPixel.bevelBox(g, -11, 2, 22, 8, "#5c3a21", "#b3995d", "#2d1a0d", ol, 1.4);
+    drawPoly(g, [[-5, 2], [-3, -10], [3, -10], [5, 2]], "#d97706", ol, 1.2);
+    drawPoly(g, [[-14, -26], [14, -26], [8, -10], [-8, -10]], "#ffd166", ol, 1.5);
+    px(g, -10, -24, 5, 11, "#fff8d1");
+    px(g, -16, -24, 4, 10, "#f59e0b");
+    px(g, 12, -24, 4, 10, "#f59e0b");
+    px(g, -3, -22, 6, 8, "#006341");
+  } else if (cirKey === "saintlawrence") {
+    // Le Trophée du Fleuve
+    SNESPixel.bevelBox(g, -12, 2, 24, 8, "#00205B", "#7be8ff", "#090d16", ol, 1.4);
+    drawPoly(g, [[-6, 2], [-3, -12], [3, -12], [6, 2]], "#38bdf8", ol, 1.2);
+    drawPoly(g, [[-13, -27], [0, -32], [13, -27], [9, -11], [-9, -11]], "#e2e8f0", ol, 1.5);
+    px(g, -7, -23, 14, 5, "#0284c7");
+    px(g, -2, -37, 4, 7, "#ffd166");
+  } else if (cirKey === "appalachian") {
+    // The Blue Ridge Silver Piston
+    SNESPixel.bevelBox(g, -13, 2, 26, 8, "#1e293b", "#94a3b8", "#090d16", ol, 1.4);
+    px(g, -4, -14, 8, 16, "#94a3b8");
+    SNESPixel.bevelBox(g, -12, -28, 24, 16, "#e2e8f0", "#ffffff", "#64748b", ol, 1.5);
+    px(g, -12, -22, 24, 2, "#334155");
+    px(g, -12, -18, 24, 2, "#334155");
+    SNESPixel.pxEllipse(g, 0, -21, 3.5, 3.5, "#1d4ed8", ol, 1);
+  } else if (cirKey === "tanaorso") {
+    // The GrizDen-Tana Golden Wing
+    SNESPixel.bevelBox(g, -12, 2, 24, 8, "#14532d", "#facc15", "#090d16", ol, 1.4);
+    px(g, -4, -14, 8, 16, "#b45309");
+    drawPoly(g, [[-20, -24], [20, -24], [15, -14], [-15, -14]], "#ffd166", ol, 1.5);
+    px(g, -21, -28, 4, 16, "#f59e0b");
+    px(g, 17, -28, 4, 16, "#f59e0b");
+    px(g, -12, -20, 24, 3, "#fef08a");
+  } else if (cirKey === "sunvalley") {
+    // The High-Roller Solar Trophy
+    SNESPixel.bevelBox(g, -12, 2, 24, 8, "#4c1d95", "#00A896", "#090d16", ol, 1.4);
+    px(g, -4, -14, 8, 16, "#f59e0b");
+    SNESPixel.pxEllipse(g, 0, -21, 13, 13, "#ffd166", ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -21, 7, 7, "#ff5964", ol, 1.2);
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI * 0.25;
+      px(g, Math.cos(ang) * 15 - 2, -21 + Math.sin(ang) * 15 - 2, 4, 4, a % 2 === 0 ? "#00A896" : "#fff");
+    }
+  } else {
+    // Capitol City: The Imperial Triumph Cup
+    SNESPixel.bevelBox(g, -12, 2, 24, 8, "#1c1917", "#ffd166", "#090d16", ol, 1.4);
+    drawPoly(g, [[-6, 2], [-3, -10], [3, -10], [6, 2]], "#d97706", ol, 1.2);
+    drawPoly(g, [[-15, -28], [15, -28], [10, -10], [-10, -10]], "#ffd166", ol, 1.5);
+    px(g, -11, -24, 22, 4, "#dc2626");
+    px(g, -18, -26, 4, 12, "#f59e0b");
+    px(g, 14, -26, 4, 12, "#f59e0b");
+  }
+
+  if (glint) {
+    px(g, -18, -29, 5, 1.5, "#ffffff");
+    px(g, -16.5, -30.5, 1.5, 5, "#ffffff");
+    px(g, 11, -15, 4, 1.5, "#ffffff");
+  }
+  g.restore();
+}
+
+// 1997 World Drivers' Championship Crown (Capitol City GP)
+function drawWorldChampCrown(g, x, y, sc, nowSec) {
+  const ol = "#090d16";
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  drawPoly(g, [[-14, 0], [-16, -15], [-7, -7], [0, -19], [7, -7], [16, -15], [14, 0]], "#ffd166", ol, 1.5);
+  px(g, -11, -5, 22, 4, "#991b1b");
+  px(g, -2, -13, 4, 4, "#38bdf8");
+  px(g, -10, -10, 3, 3, "#22c55e");
+  px(g, 7, -10, 3, 3, "#dc2626");
+  if (Math.sin(nowSec * 9) > 0.3) px(g, -2, -23, 4, 4, "#ffffff");
+  g.restore();
+}
+
+// GDBC Commissioner standing on podium presenting trophy & crown
+function drawCommissioner(g, x, y, sc, armOut, nowSec) {
+  const ol = "#090d16";
+  const nod = Math.round(Math.sin(nowSec * 3.5) * 1.2);
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 2, 13, 3.5, "rgba(0,0,0,0.34)", null, 1.5);
+  // Crisp navy commissioner suit trousers & shoes
+  SNESPixel.bevelBox(g, -9, -24, 8, 24, "#1e293b", "#475569", "#090d16", ol, 1.4);
+  SNESPixel.bevelBox(g, 1, -24, 8, 24, "#1e293b", "#475569", "#090d16", ol, 1.4);
+  // Tailored navy blazer, white shirt & gold tie
+  SNESPixel.bevelBox(g, -12, -52, 24, 30, "#0f172a", "#334155", "#090d16", ol, 1.5);
+  drawPoly(g, [[-5, -52], [5, -52], [0, -34]], "#f8fafc", null, 0);
+  px(g, -1.5, -50, 3, 18, "#ffd166");
+  px(g, -9, -46, 5, 4, "#ffd166"); // Official GDBC lapel crest
+  // Presenting left arm reaching toward P1 champion
+  const reachX = armOut ? -30 : -18;
+  const reachY = armOut ? -46 : -36;
+  SNESPixel.pxLine(g, -11, -46, reachX, reachY, ol, 8);
+  SNESPixel.pxLine(g, -11, -46, reachX, reachY, "#0f172a", 5);
+  SNESPixel.pxEllipse(g, reachX, reachY, 4, 4, "#f0c8a0", ol, 1);
+  // Resting right arm
+  SNESPixel.pxLine(g, 12, -46, 16, -28, "#0f172a", 5);
+  // Head, silver hair, glasses & mustache
+  SNESPixel.pxEllipse(g, 0, -61 + nod, 9.5, 9.5, "#f0c8a0", ol, 1.4);
+  px(g, -9, -71 + nod, 18, 6, "#cbd5e1");
+  px(g, -5, -62 + nod, 3, 2, "#090d16");
+  px(g, 2, -62 + nod, 3, 2, "#090d16");
+  px(g, -4, -57 + nod, 8, 2, "#94a3b8");
+  // Subtle "COMMISH" tag under feet
+  SNESPixel.bevelBox(g, -22, 6, 44, 12, "#090d16", "#ffd166", "#090d16", ol, 1);
+  g.fillStyle = "#ffd166"; g.font = 'bold 5px "Press Start 2P", monospace'; g.textAlign = "center";
+  g.fillText("COMMISH", 0, 14.5);
+  g.restore();
+}
+
+// Standing podium drivers (P1 hoisting trophy, P2 & P3 clapping with helmets)
+function drawPodiumDriver(g, team, x, y, sc, isWinner, hoistT, nowSec) {
+  const ol = "#090d16";
+  const bounce = isWinner ? Math.round(Math.abs(Math.sin(nowSec * 5.2)) * 2.5) : 0;
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 2, 14, 3.5, "rgba(0,0,0,0.34)", null, 1.5);
+  g.translate(0, -bounce);
+  // Boots & racing suit legs
+  SNESPixel.bevelBox(g, -9, -24, 8, 24, team.crewSuit, "#fff", ol, ol, 1.4);
+  SNESPixel.bevelBox(g, 1, -24, 8, 24, team.crewSuit, "#fff", ol, ol, 1.4);
+  // Fire-suit torso & sponsor stripe
+  SNESPixel.bevelBox(g, -12, -52, 24, 30, team.crewSuit, "rgba(255,255,255,0.28)", "#090d16", ol, 1.5);
+  px(g, -12, -41, 24, 5, team.secondary);
+  if (isWinner) {
+    // Hoist arms straight up once trophy is received!
+    const armLiftY = -44 - hoistT * 34;
+    SNESPixel.pxLine(g, -12, -46, -18, armLiftY, ol, 7.5);
+    SNESPixel.pxLine(g, -12, -46, -18, armLiftY, team.crewSuit, 4.5);
+    SNESPixel.pxLine(g, 12, -46, 18, armLiftY, ol, 7.5);
+    SNESPixel.pxLine(g, 12, -46, 18, armLiftY, team.crewSuit, 4.5);
+    SNESPixel.pxEllipse(g, -18, armLiftY, 4, 4, "#ffffff", ol, 1);
+    SNESPixel.pxEllipse(g, 18, armLiftY, 4, 4, "#ffffff", ol, 1);
+  } else {
+    // P2 & P3 clap/wave with helmet tucked under left arm
+    const clap = Math.sin(nowSec * 9) * 3;
+    SNESPixel.pxLine(g, -12, -46, -14, -30, team.crewSuit, 5);
+    SNESPixel.pxEllipse(g, -13, -34, 7.5, 7, team.helmetMain, ol, 1.2);
+    px(g, -18, -36, 10, 2.5, team.helmetStripe);
+    SNESPixel.pxLine(g, 12, -46, 20, -60 + clap, team.crewSuit, 5);
+    SNESPixel.pxEllipse(g, 20, -62 + clap, 3.8, 3.8, "#ffffff", ol, 1);
+  }
+  // Happy unhelmeted head
+  SNESPixel.pxEllipse(g, 0, -61, 9.5, 9.5, "#f0c8a0", ol, 1.4);
+  px(g, -9, -70, 18, 6, "#451a03");
+  px(g, -4, -62, 2.5, 2.5, "#090d16");
+  px(g, 2, -62, 2.5, 2.5, "#090d16");
+  px(g, -4, -57, 8, 2, "#7f1d1d");
+  g.restore();
+}
+
+// All 13 track-specific local GDBC mascots with bespoke costumes, props & looping animations
+function drawPodiumMascot(g, mascotKey, x, y, sc, nowSec) {
+  const ol = "#090d16";
+  const hop = Math.abs(Math.sin(nowSec * 5.2 + x * 0.03)) * 5;
+  const wave = Math.sin(nowSec * 8.5 + x * 0.02);
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(sc, sc);
+  SNESPixel.pxEllipse(g, 0, 2, 18, 4.5, "rgba(0,0,0,0.34)", null, 1.5);
+  g.translate(0, Math.round(-hop));
+
+  const drawBearHead = (furCol, snoutCol, eyeBrowCol) => {
+    SNESPixel.pxEllipse(g, -11, -60, 5.5, 5.5, furCol, ol, 1.2);
+    SNESPixel.pxEllipse(g, 11, -60, 5.5, 5.5, furCol, ol, 1.2);
+    SNESPixel.pxEllipse(g, 0, -50, 13.5, 11.5, furCol, ol, 1.5);
+    SNESPixel.pxEllipse(g, 0, -45, 7, 5, snoutCol, ol, 1);
+    px(g, -3, -48, 6, 3, "#090d16");
+    px(g, -6, -54, 3, 3, "#090d16");
+    px(g, 3, -54, 3, 3, "#090d16");
+    if (eyeBrowCol) {
+      px(g, -8, -57, 6, 2.5, eyeBrowCol);
+      px(g, 2, -57, 6, 2.5, eyeBrowCol);
+    }
+  };
+
+  if (mascotKey === "sequoia_sam") {
+    // Towering lumberjack flannel vest, red-star headband, redwood shin guards
+    SNESPixel.bevelBox(g, -11, -22, 9, 22, "#4a2e1f", "#b3995d", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -22, 9, 22, "#4a2e1f", "#b3995d", "#090d16", ol, 1.4);
+    px(g, -11, -12, 9, 10, "#7c4a2d"); px(g, 2, -12, 9, 10, "#7c4a2d"); // bark shin guards
+    SNESPixel.bevelBox(g, -14, -44, 28, 26, "#aa0000", "#ff3b3b", "#5c0000", ol, 1.5);
+    px(g, -14, -34, 28, 4, "#111111"); px(g, -4, -44, 4, 26, "#111111"); px(g, 6, -44, 4, 26, "#111111");
+    SNESPixel.pxLine(g, -14, -40, -24, -56 + wave * 6, "#6b4423", 6);
+    SNESPixel.pxLine(g, 14, -40, 24, -56 - wave * 6, "#6b4423", 6);
+    drawBearHead("#6b4423", "#d4a373", "#dc2626");
+    px(g, -14, -58, 28, 5, "#ffffff");
+    px(g, -3, -58, 6, 5, "#dc2626"); // red star headband
+  } else if (mascotKey === "chomper_fin") {
+    // Coastal teal/green jersey, shark fin behind back, blowing plastic gold tuba!
+    drawPoly(g, [[-12, -30], [-28, -44], [-12, -14]], "#94a3b8", ol, 1.4); // dorsal fin
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#006341", "#EFB21E", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#006341", "#EFB21E", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 25, "#006341", "#EFB21E", "#003d28", ol, 1.5);
+    px(g, -13, -30, 26, 4, "#EFB21E");
+    drawBearHead("#6b4423", "#e2d4be", "#EFB21E");
+    // Giant gold plastic tuba & animated musical notes
+    SNESPixel.bevelBox(g, 6, -42, 16, 22, "#EFB21E", "#fff8d1", "#b45309", ol, 1.4);
+    SNESPixel.pxEllipse(g, 18, -50 + wave * 1.5, 9, 6, "#ffd166", ol, 1.2);
+    if (wave > 0) {
+      g.fillStyle = "#ffd166"; g.font = 'bold 10px "Press Start 2P", monospace';
+      g.fillText("\u266B", 24, -64 - Math.round(wave * 6));
+    }
+  } else if (mascotKey === "ti_ours") {
+    // Saint Lawrence L'Ours banging giant bass drum!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#0F1E36", "#F3E9D2", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#0F1E36", "#F3E9D2", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#9E1B32", "#F3E9D2", "#590b19", ol, 1.5);
+    drawBearHead("#9E1B32", "#F3E9D2", "#0F1E36");
+    px(g, -13, -61, 26, 6, "#0F1E36"); // knit cap
+    // Bass drum strapped in front + animated mallet boom
+    SNESPixel.pxEllipse(g, 0, -26, 15, 13, "#F3E9D2", ol, 1.5);
+    px(g, -10, -28, 20, 4, "#9E1B32");
+    SNESPixel.pxLine(g, 14, -38, 8, -26 + wave * 7, "#ffd166", 3.5);
+    if (Math.abs(wave) > 0.72) {
+      SNESPixel.pxEllipse(g, 0, -26, 21, 18, "rgba(255,209,102,0.34)", null, 2);
+    }
+  } else if (mascotKey === "boule_de_neige") {
+    // Snowy winter bear in his spinning tricolor pinwheel cap!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#0f5132", "#fff", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#0f5132", "#fff", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#1d4ed8", "#ffffff", "#1e3a8a", ol, 1.5);
+    px(g, -13, -31, 26, 5, "#dc2626");
+    SNESPixel.pxLine(g, -13, -38, -22, -52 + wave * 5, "#f8fafc", 5.5);
+    SNESPixel.pxLine(g, 13, -38, 22, -52 - wave * 5, "#f8fafc", 5.5);
+    drawBearHead("#f8fafc", "#e2e8f0", "#00205B");
+    // Tricolor cap + rotating pinwheel on top
+    px(g, -12, -62, 24, 6, "#00205B");
+    px(g, -4, -62, 8, 6, "#ffffff");
+    px(g, 4, -62, 8, 6, "#dc2626");
+    px(g, -1, -72, 2, 11, "#334155");
+    g.save();
+    g.translate(0, -72);
+    g.rotate(nowSec * 9);
+    drawPoly(g, [[0, 0], [-9, -4], [-4, -9]], "#dc2626", null, 0);
+    drawPoly(g, [[0, 0], [9, -4], [4, -9]], "#ffffff", null, 0);
+    drawPoly(g, [[0, 0], [9, 4], [4, 9]], "#1d4ed8", null, 0);
+    drawPoly(g, [[0, 0], [-9, 4], [-4, 9]], "#ffd166", null, 0);
+    g.restore();
+  } else if (mascotKey === "rivet_rocky") {
+    // Blue Ridge Paw industrial bear waving his gold shop towel!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#1e293b", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#1e293b", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -14, -42, 28, 24, "#0f172a", "#ffd166", "#090d16", ol, 1.5);
+    px(g, -14, -39, 28, 4, "#94a3b8"); // riveted steel collar
+    drawBearHead("#475569", "#cbd5e1", "#ffd166");
+    px(g, -13, -62, 26, 6, "#ffd166"); // steel-worker hard hat
+    // Animated waving gold shop towel!
+    SNESPixel.pxLine(g, 13, -38, 20, -60, "#475569", 5.5);
+    drawPoly(g, [[20, -60], [34 + wave * 4, -76], [28 + wave * 6, -54], [18, -50]], "#ffd166", ol, 1.2);
+  } else if (mascotKey === "barnaby_buzz") {
+    // Appalachian Growlers black-and-gold striped bear with bouncing hinged jaw
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#111111", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#111111", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -14, -42, 28, 25, "#111111", "#ffd166", "#090d16", ol, 1.5);
+    for (let sy = -38; sy < -20; sy += 7) px(g, -14, sy, 28, 3, "#ffd166");
+    SNESPixel.pxLine(g, -14, -38, -22, -56 + wave * 5, "#111111", 5.5);
+    SNESPixel.pxLine(g, 14, -38, 22, -56 - wave * 5, "#111111", 5.5);
+    drawBearHead("#7C4D25", "#f3d5a5", "#ffd166");
+    px(g, -11, -63, 22, 7, "#111111"); px(g, -2, -65, 4, 4, "#ffd166"); // crooked beanie
+    px(g, -5, -42 + Math.round(Math.abs(wave) * 3), 10, 4, "#7f1d1d"); // hinged jaw
+  } else if (mascotKey === "brutus_blockhead") {
+    // GrizDen Griz: blaze-orange Muppet grizzly, brick shoulder pads & foam "REJECTED!" stamp
+    SNESPixel.bevelBox(g, -11, -20, 9, 20, "#22252b", "#ff6219", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 9, 20, "#22252b", "#ff6219", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -15, -44, 30, 26, "#ff6219", "#ffa94d", "#a63603", ol, 1.5);
+    // Oversized foam brick-wall shoulder pads
+    SNESPixel.bevelBox(g, -23, -46, 10, 12, "#9a3412", "#fdba74", "#090d16", ol, 1.2);
+    SNESPixel.bevelBox(g, 13, -46, 10, 12, "#9a3412", "#fdba74", "#090d16", ol, 1.2);
+    drawBearHead("#ff6219", "#ffd8a8", "#111111");
+    px(g, -12, -61, 24, 5, "#111111"); // flat-top haircut
+    // Pumping foam REJECTED stamp!
+    SNESPixel.pxLine(g, 14, -40, 22, -56 + wave * 5, "#ff6219", 5.5);
+    SNESPixel.bevelBox(g, 14, -68 + wave * 5, 22, 12, "#dc2626", "#fff", "#090d16", ol, 1.2);
+  } else if (mascotKey === "thor_sparky") {
+    // GrizDen Thunder: Viking horned helmet & crackling lightning sparks!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#22252b", "#ff6219", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#22252b", "#ff6219", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#22252b", "#ff6219", "#090d16", ol, 1.5);
+    drawPoly(g, [[-2, -39], [6, -39], [0, -29], [5, -29], [-4, -19], [-1, -28], [-6, -28]], "#ffd166", null, 0);
+    drawBearHead("#4a2e1b", "#e8c5a0", "#ff6219");
+    // Viking horned helmet
+    px(g, -13, -61, 26, 6, "#94a3b8");
+    drawPoly(g, [[-12, -59], [-22, -68], [-15, -55]], "#f8fafc", ol, 1.2);
+    drawPoly(g, [[12, -59], [22, -68], [15, -55]], "#f8fafc", ol, 1.2);
+    if (wave > 0.25) {
+      px(g, -24, -76, 4, 8, "#fde047");
+      px(g, 20, -74, 4, 8, "#fde047");
+    }
+  } else if (mascotKey === "kermode_jack") {
+    // Sun Valley Spirit Bears: cream-white bear, Elvis shades & tossing fake Spirit Bucks!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#4c1d95", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#4c1d95", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#7e22ce", "#ffd166", "#3b0764", ol, 1.5);
+    px(g, -3, -40, 6, 22, "#ffd166");
+    SNESPixel.pxLine(g, -13, -38, -22, -54 + wave * 5, "#f8fafc", 5);
+    SNESPixel.pxLine(g, 13, -38, 22, -54 - wave * 5, "#f8fafc", 5);
+    drawBearHead("#f8fafc", "#e2e8f0", "#ffd166");
+    px(g, -11, -56, 22, 6, "#111827"); // Elvis shades
+    // Fluttering tossed Spirit Bucks!
+    for (let bi = 0; bi < 4; bi++) {
+      const bt = (nowSec * 1.4 + bi * 0.25) % 1;
+      const bx = -22 + bi * 15 + Math.sin(nowSec * 7 + bi) * 5;
+      const by = -78 + bt * 56;
+      px(g, bx, by, 9, 5, "#22c55e");
+      px(g, bx + 2, by + 1, 5, 3, "#dcfce7");
+    }
+  } else if (mascotKey === "sunny_sol") {
+    // Sun Valley Helarctos: midnight-black sun bear w/ blazing Solar Gold crescent chest-mark
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#111111", "#00A896", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#111111", "#00A896", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#111111", "#FF5964", "#090d16", ol, 1.5);
+    // Crescent solar gold chest mark
+    SNESPixel.pxEllipse(g, 0, -32, 8.5, 6, "#FFCA3A", null, 1.2);
+    SNESPixel.pxEllipse(g, 0, -34.5, 6.5, 4.5, "#111111", null, 1.2);
+    SNESPixel.pxLine(g, -13, -38, -22, -52 - wave * 5, "#111111", 5);
+    SNESPixel.pxLine(g, 13, -38, 22, -52 + wave * 5, "#111111", 5);
+    drawBearHead("#111111", "#FFCA3A", "#00A896");
+  } else if (mascotKey === "buster_silver") {
+    // Sun Valley Silverbacks: sleek silver-furred bear in visor & teal/silver ball jersey
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#334155", "#cbd5e1", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#334155", "#cbd5e1", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -13, -42, 26, 24, "#0f766e", "#e2e8f0", "#115e59", ol, 1.5);
+    SNESPixel.pxLine(g, -13, -38, -22, -52 + wave * 5, "#94a3b8", 5);
+    SNESPixel.pxLine(g, 13, -38, 22, -56 - wave * 5, "#94a3b8", 5);
+    drawBearHead("#94a3b8", "#f1f5f9", "#0f766e");
+    px(g, -12, -59, 24, 5, "#0f766e"); px(g, 8, -57, 10, 3, "#e2e8f0"); // retro visor
+  } else if (mascotKey === "maximus_furball") {
+    // Capitol City Comartiorix: Roman centurion plumed helmet & burgundy/gold tunic!
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#7c2d12", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#7c2d12", "#ffd166", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -14, -43, 28, 25, "#7f1d1d", "#ffd166", "#450a0a", ol, 1.5);
+    px(g, -14, -26, 28, 4, "#ffd166");
+    SNESPixel.pxLine(g, -14, -38, -24, -52 + wave * 4, "#6b4423", 5.5);
+    SNESPixel.pxLine(g, 14, -38, 24, -56 - wave * 5, "#6b4423", 5.5);
+    drawBearHead("#6b4423", "#e2c39d", "#ffd166");
+    // Roman centurion bronze helmet + towering crimson crest plume
+    px(g, -13, -62, 26, 7, "#b45309");
+    drawPoly(g, [[-11, -62], [-8, -77], [8, -77], [11, -62]], "#dc2626", ol, 1.4);
+    px(g, -2, -62, 4, 9, "#b45309"); // nose guard
+  } else {
+    // Brutus Trapper-Jaw (Capitol City Pelts — GDHL): fur-trapper hat & bronze/navy pelts vest
+    SNESPixel.bevelBox(g, -10, -20, 8, 20, "#0f172a", "#d97706", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, 2, -20, 8, 20, "#0f172a", "#d97706", "#090d16", ol, 1.4);
+    SNESPixel.bevelBox(g, -14, -42, 28, 24, "#1e3a5f", "#d97706", "#0f172a", ol, 1.5);
+    px(g, -12, -40, 24, 20, "#78350f"); // rugged pelts vest
+    SNESPixel.pxLine(g, -14, -38, -23, -52 - wave * 5, "#4a2c18", 5.5);
+    SNESPixel.pxLine(g, 14, -38, 23, -52 + wave * 5, "#4a2c18", 5.5);
+    drawBearHead("#4a2c18", "#d4b48c", "#d97706");
+    // Classic trapper hat with ear flaps
+    px(g, -13, -62, 26, 7, "#92400e");
+    px(g, -15, -56, 5, 11, "#92400e");
+    px(g, 10, -56, 5, 11, "#92400e");
+  }
+  g.restore();
+}
+
+// Track-specific Podium Trophy & Local GDBC Mascots Ceremony Scene (End Stage 2)
+function drawPodiumCelebrationScene(g, cir, winner, nowSec) {
+  const pd = PODIUM_DATA[cir.key] || PODIUM_DATA.saintlawrence;
+  const p2 = game.finishOrder[1];
+  const p3 = game.finishOrder[2];
+  const ceremonyY = 548;
+
+  // 1. Venue-matched sky & landmark backdrop
+  px(g, 0, 0, WORLD.W, 430, cir.skyTop);
+  SNESPixel.ditherBand(g, 0, 120, WORLD.W, 210, cir.skyBot, 4, 1);
+  px(g, 0, 290, WORLD.W, 140, cir.skyBot);
+
+  if (cir.key === "capitolcity") {
+    drawCapitolAssemblyParallax(g, 170, 396, nowSec);
+    drawCapitolArcParallax(g, 880, 396, nowSec);
+    px(g, 0, 396, WORLD.W, 38, "#124264");
+  } else if (cir.key === "sunvalley") {
+    for (let sx = 0; sx < 4; sx++) {
+      const bx = 180 + sx * 300;
+      const sway = Math.sin(nowSec * 1.4 + sx * 1.7) * 85;
+      drawPoly(g, [[bx - 12, 412], [bx + 12, 412], [bx + sway + 56, 0], [bx + sway - 56, 0]], "rgba(255,232,160,0.09)", null, 0);
+    }
+    for (let bx = 20; bx < WORLD.W; bx += 126) {
+      const bh = 84 + ((bx * 3) & 63);
+      px(g, bx, 412 - bh, 90, bh + 18, "#150e2b");
+      px(g, bx + 10, 412 - bh + 14, 70, 6, (bx % 252 === 20) ? "#ec4899" : "#22d3ee");
+    }
+  } else if (cir.key === "tanaorso") {
+    for (let tx = 40; tx < WORLD.W; tx += 112) {
+      drawPoly(g, [[tx, 412], [tx + 16, 290 + (tx % 32)], [tx + 32, 412]], "#14532d", null, 0);
+    }
+    drawOldBankingPier(g, 1080, 418, 1.35, 0);
+  } else if (cir.key === "appalachian") {
+    px(g, 0, 326, WORLD.W, 92, "#cbd5e1");
+    for (let gx = 0; gx < WORLD.W; gx += 46) px(g, gx, 326, 4, 92, "#64748b");
+    SNESPixel.bevelBox(g, 1018, 224, 52, 188, "#f8fafc", "#fff", "#94a3b8", "#090d16", 2);
+  } else if (cir.key === "harbourbay") {
+    for (let hx = -40; hx < WORLD.W + 120; hx += 240) {
+      drawPoly(g, [[hx, 412], [hx + 120, 292], [hx + 240, 412]], "#857348", null, 0);
+    }
+  } else {
+    for (let bx = 20; bx < WORLD.W; bx += 160) px(g, bx, 344 - (bx % 40), 76, 80, "#475569");
+    px(g, 0, 396, WORLD.W, 24, "#38bdf8");
+  }
+
+  // Cheering crowd grandstand & ceremony stage floor
+  px(g, 0, 408, WORLD.W, 64, "#1f293b");
+  for (let cx = 12; cx < WORLD.W; cx += 18) {
+    const ch = Math.sin(nowSec * 9 + cx * 0.1) > 0 ? 4 : 0;
+    const sc = (cx % 54 === 12) ? winner.team.primary : ((cx % 36 === 12) ? "#ffd166" : "#94a3b8");
+    px(g, cx, 422 - ch, 10, 14, sc);
+    SNESPixel.pxEllipse(g, cx + 5, 417 - ch, 4, 4, "#e2c2a2", null, 1);
+  }
+  px(g, 0, 458, WORLD.W, 262, "#0f172a");
+  px(g, 0, 458, WORLD.W, 6, "#ffd166");
+
+  // Top championship marquee header
+  SNESPixel.bevelBox(g, 210, 28, 860, 62, "rgba(8,14,28,0.92)", "#ffd166", winner.team.primary, "#090d16", 4);
+  g.textAlign = "center";
+  g.fillStyle = "#7be8ff"; g.font = 'bold 9.5px "Press Start 2P", monospace';
+  g.fillText(`${pd.title} \u2022 PODIUM CEREMONY`, 640, 52);
+  g.fillStyle = "#ffd166"; g.font = 'bold 14.5px "Press Start 2P", monospace';
+  g.fillText(pd.trophy.toUpperCase(), 640, 76);
+
+  // 2. Classic 3-step championship podium (P2 left, tall P1 wide center, P3 right)
+  // P2 Step
+  SNESPixel.bevelBox(g, 378, 472, 152, 76, "#1e293b", "#cbd5e1", "#090d16", "#090d16", 3);
+  if (p2) px(g, 381, 475, 146, 12, p2.team.primary);
+  g.fillStyle = "#cbd5e1"; g.font = 'bold 28px "Press Start 2P", monospace';
+  g.fillText("2", 454, 530);
+
+  // P3 Step
+  SNESPixel.bevelBox(g, 750, 492, 152, 56, "#1e293b", "#d97706", "#090d16", "#090d16", 3);
+  if (p3) px(g, 753, 495, 146, 10, p3.team.primary);
+  g.fillStyle = "#d97706"; g.font = 'bold 24px "Press Start 2P", monospace';
+  g.fillText("3", 826, 534);
+
+  // P1 Center Champion Step (wide enough for both Winner & GDBC Commissioner!)
+  SNESPixel.bevelBox(g, 530, 432, 220, 116, "#1e293b", "#ffd166", "#090d16", "#090d16", 3);
+  px(g, 533, 435, 214, 16, winner.team.primary);
+  g.fillStyle = "#ffd166"; g.font = 'bold 42px "Press Start 2P", monospace';
+  g.fillText("1", 640, 514);
+  g.fillStyle = "#ffffff"; g.font = 'bold 8px "Press Start 2P", monospace';
+  g.fillText("APEX '97 CHAMPION", 640, 536);
+
+  // 3. Draw P2, P3, Winner & GDBC Commissioner with smooth trophy hand-off animation
+  const passT = clamp((game.endElapsed - 0.30) / 0.85, 0, 1);
+  const hoistT = clamp((game.endElapsed - 1.15) / 0.65, 0, 1);
+
+  if (p2) drawPodiumDriver(g, p2.team, 454, 470, 1.56, false, 0, nowSec);
+  if (p3) drawPodiumDriver(g, p3.team, 826, 490, 1.48, false, 0, nowSec);
+  drawPodiumDriver(g, winner.team, 594, 430, 1.72, true, hoistT, nowSec);
+  drawCommissioner(g, 694, 430, 1.62, passT < 1.0, nowSec);
+
+  // Animate Trophy moving from Commish's hands -> Winner's hands -> hoisted high!
+  let trX = 648 - passT * 54;
+  let trY = 362 - passT * 10 - hoistT * 78;
+  if (hoistT > 0.25) trX = 594;
+  drawPodiumTrophy(g, cir.key, trX, trY, 1.38, nowSec);
+
+  // Capitol City special: lower the 1997 World Drivers' Championship Crown onto the champion's head!
+  if (pd.hasCrown) {
+    const crownT = clamp((game.endElapsed - 0.55) / 0.95, 0, 1);
+    const crX = 668 - crownT * 74;
+    const crY = 234 + crownT * 74;
+    drawWorldChampCrown(g, crX, crY, 1.16, nowSec);
+  }
+
+  // 4. Local Track-Specific GDBC Mascots flanking the podium
+  if (pd.mascots.length === 3) {
+    drawPodiumMascot(g, pd.mascots[0].key, 138, ceremonyY, 1.32, nowSec);
+    drawPodiumMascot(g, pd.mascots[1].key, 278, ceremonyY, 1.28, nowSec);
+    drawPodiumMascot(g, pd.mascots[2].key, 1054, ceremonyY, 1.38, nowSec);
+  } else {
+    drawPodiumMascot(g, pd.mascots[0].key, 224, ceremonyY, 1.46, nowSec);
+    drawPodiumMascot(g, pd.mascots[1].key, 1054, ceremonyY, 1.46, nowSec);
+  }
+
+  // 5. Celebratory confetti rain
+  for (let i = 0; i < game.particles.length; i++) {
+    const p = game.particles[i];
+    px(g, p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz, p.col);
+  }
+
+  // 6. Clean broadcast trophy & mascot credits caption bar
+  SNESPixel.bevelBox(g, 90, 578, 1100, 126, "rgba(8,14,28,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
+  px(g, 94, 582, 1092, 26, winner.team.primary);
+  g.textAlign = "center";
+  g.fillStyle = "#ffffff"; g.font = 'bold 11.5px "Press Start 2P", monospace';
+  g.fillText(`${winner.team.driver.toUpperCase()} \u2022 ${winner.team.name} \u2022 ${fmtRaceTime(winner.finishTime)}`, 640, 600);
+  g.fillStyle = "#ffd166"; g.font = 'bold 10.5px "Press Start 2P", monospace';
+  g.fillText(`PRESENTED: ${pd.trophy.toUpperCase()}`, 640, 632);
+  g.fillStyle = "#7be8ff"; g.font = 'bold 8.5px "Press Start 2P", monospace';
+  g.fillText(pd.creditLine, 640, 658);
+  if (Math.sin(nowSec * 6.5) > -0.3) {
+    g.fillStyle = "#5ce6b8"; g.font = 'bold 10.5px "Press Start 2P", monospace';
+    g.fillText("*TAP TO RETURN TO DRIVER SELECT \u25BA", 640, 688);
   }
 }
 
@@ -4450,18 +5988,28 @@ function renderWorld(nowMs) {
   wCtx.translate(shX, shY);
 
   if (game.phase === "INTRO_CUTSCENE") {
-    drawBroadcastBackdrop(wCtx, nowSec, false);
+    if (game.introStage === 1) {
+      drawTrackIntroShowcase(wCtx, nowSec);
+    } else if (game.introStage >= 2 && game.introStage <= 5) {
+      const slot = game.introStage - 2;
+      const tIdx = game.introDriverOrder[slot] !== undefined ? game.introDriverOrder[slot] : game.teamIdx;
+      drawDriverIntroShowcase(wCtx, tIdx, slot, slot === 3, nowSec);
+    } else {
+      drawTrackIntroShowcase(wCtx, nowSec);
+    }
   } else if (game.phase === "END_GAME_CUTSCENE") {
     const winner = game.finishOrder[0] || game.playerCar;
-    drawBroadcastBackdrop(wCtx, nowSec, game.endStage === 1);
+    const cir = CIRCUITS[game.trackIdx];
     if (game.endStage === 1) {
-      drawF1CarSideProfile(wCtx, winner.team, 640, 296, 2.35);
-      for (let i = 0; i < game.particles.length; i++) {
-        const p = game.particles[i];
-        px(wCtx, p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz, p.col);
-      }
+      drawRaceListingScene(wCtx, cir, winner, nowSec);
+    } else {
+      drawPodiumCelebrationScene(wCtx, cir, winner, nowSec);
     }
   } else if (game.playerCar) {
+    // Shift gently upward during Post-Race Cooldown so parked cars & celebrating winner clear the JBB Checkered Flag box
+    if (game.phase === "POST_RACE_COOLDOWN") {
+      wCtx.translate(0, -38);
+    }
     // Anchor camera zoom cleanly near the player car so the car never drops behind the bottom meter dock!
     if (game.camZoom > 1.002) {
       wCtx.translate(WORLD.W * 0.5, 536);
@@ -4487,35 +6035,31 @@ function renderWorld(nowMs) {
 
   drawRaceTelemetry(sCtx);
   if (game.phase === "INTRO_CUTSCENE") {
-    const t = RACING_TEAMS[game.teamIdx];
     const cir = CIRCUITS[game.trackIdx];
     if (game.introStage === 1) {
-      drawJbbBroadcastBox(sCtx, `JEAN-BAPTISTE BERNARD \u2022 ${t.name}`, t.jbbReport, game.introElapsed, nowSec, game.introPage, true);
-    } else if (game.introStage === 2) {
-      drawJbbBroadcastBox(sCtx, `JEAN-BAPTISTE BERNARD \u2022 ${cir.name.toUpperCase()}`, cir.jbbNotes, game.introElapsed, nowSec, game.introPage, true);
+      drawJbbBroadcastBox(sCtx, `JEAN-BAPTISTE BERNARD \u2022 ${cir.name.toUpperCase()}`, cir.jbbNotes, game.introElapsed, nowSec, game.introPage, true, false);
+    } else if (game.introStage >= 2 && game.introStage <= 5) {
+      const slot = game.introStage - 2;
+      const tIdx = game.introDriverOrder[slot] !== undefined ? game.introDriverOrder[slot] : game.teamIdx;
+      const t = RACING_TEAMS[tIdx];
+      const hdr = slot === 3
+        ? `JEAN-BAPTISTE BERNARD \u2022 YOUR DRIVER: ${t.driver.toUpperCase()} (${t.name})`
+        : `JEAN-BAPTISTE BERNARD \u2022 ${t.name} (${t.driver})`;
+      drawJbbBroadcastBox(sCtx, hdr, t.jbbReport, game.introElapsed, nowSec, game.introPage, true, false);
     }
-  } else if (game.phase === "END_GAME_CUTSCENE") {
-    const winner = game.finishOrder[0] || game.playerCar;
-    if (game.endStage === 1) {
-      SNESPixel.bevelBox(sCtx, 230, 412, 820, 240, "rgba(9,15,28,0.96)", "#ffd166", "#7be8ff", "#090d16", 4);
-      sCtx.fillStyle = "#ffd166"; sCtx.font = 'bold 16px "Press Start 2P", monospace'; sCtx.textAlign = "center";
-      sCtx.fillText(`CHECKERED FLAG \u2022 ${winner.team.shortName} WINS!`, 640, 454);
-      sCtx.font = 'bold 12px "Courier New", monospace'; sCtx.textAlign = "left";
-      game.finishOrder.forEach((c, idx) => {
-        sCtx.fillStyle = c.isPlayer ? "#ffd166" : "#ffffff";
-        const tag = c.isPlayer ? " (YOU)" : "";
-        sCtx.fillText(`P${idx + 1}   ${c.team.name.padEnd(22, " ")} ${c.team.driver.padEnd(18, " ")} ${fmtRaceTime(c.finishTime)}${tag}`, 280, 498 + idx * 30);
-      });
-      sCtx.fillStyle = "#5ce6b8"; sCtx.textAlign = "center";
-      sCtx.fillText("*TAP FOR JEAN-BAPTISTE BERNARD'S WRAP \u25BA", 640, 632);
-    } else {
-      const pPos = game.finishOrder.findIndex((c) => c.isPlayer) + 1;
-      const summary = pPos === 1
-        ? `Sacr\u00e9 bleu! What a drive, mon ami! ${winner.team.driver} takes P1 in ${fmtRaceTime(winner.finishTime)}! Champagne on the podium tonight, oui! Tap to return to setup!`
-        : `Great racing out there, eh! ${winner.team.driver} steals the checkered flag in ${fmtRaceTime(winner.finishTime)}, and you bring it home in P${pPos}! Tap to run it back!`;
-      drawJbbBroadcastBox(sCtx, "JEAN-BAPTISTE BERNARD \u2022 GDBC FINISH WRAP", summary, game.endElapsed, nowSec, 0, false);
-    }
+  } else if (game.phase === "POST_RACE_COOLDOWN") {
+    const cir = CIRCUITS[game.trackIdx];
+    const pc = game.playerCar;
+    const winner = game.finishOrder[0] || pc;
+    const pRank = Math.max(1, game.finishOrder.findIndex((c) => c.isPlayer) + 1);
+    const quote = pRank === 1
+      ? `DRAPEAU \u00c0 DAMIER! Checkered flag! ${pc.team.driver} takes P1 at ${cir.name} in ${fmtRaceTime(pc.finishTime)}! Look at him parking ahead of the line and celebrating beside that ${pc.team.name} rocket, eh!`
+      : `DRAPEAU \u00c0 DAMIER! Checkered flag at ${cir.name}! ${winner.team.driver} wins and celebrates beside his parked ${winner.team.name} car! You bring it home P${pRank} in ${fmtRaceTime(pc.finishTime)}, mon ami!`;
+    drawJbbBroadcastBox(sCtx, "JEAN-BAPTISTE BERNARD \u2022 CHECKERED FLAG!", quote, game.postRaceElapsed, nowSec, 0, false, true);
   }
+
+  // Render 16-bit Bayer ordered-dither screen wipe over the full composed scene
+  drawDitherOverlay(sCtx);
   sCtx.restore();
 
   ctx.imageSmoothingEnabled = false;
@@ -4591,6 +6135,7 @@ function bindControls() {
   canvas.addEventListener("pointerdown", (e) => {
     if (
       game.phase === "INTRO_CUTSCENE" ||
+      game.phase === "POST_RACE_COOLDOWN" ||
       game.phase === "END_GAME_CUTSCENE" ||
       game.phase === "LAUNCH_INPUT" ||
       game.phase === "APEX_INPUT" ||
@@ -4602,6 +6147,7 @@ function bindControls() {
   });
   document.getElementById("btnSkipIntro").addEventListener("click", () => { RaceAudio.tap(1); finishIntroToGrid(); });
   document.getElementById("btnMatchup").addEventListener("click", () => {
+    game.dither.active = false; game.dither.onMid = null;
     RaceAudio.tap(0); RaceAudio.setEngineRpm(0, false);
     document.getElementById("bottomMeterDock").classList.add("hidden");
     document.getElementById("setupModal").classList.add("open");
