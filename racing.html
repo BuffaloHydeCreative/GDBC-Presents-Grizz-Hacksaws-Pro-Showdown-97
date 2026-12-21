@@ -212,6 +212,15 @@
     color: #ffffff;
   }
 
+  .pos-chip.pit-done {
+    border-bottom: 2px solid var(--mint);
+  }
+
+  .pos-chip.in-pits {
+    border-color: var(--gold);
+    box-shadow: 0 0 6px rgba(255, 209, 102, 0.55);
+  }
+
   .pos-num { color: var(--gold); font-size: 8.5px; }
   .pos-swatch { width: 6px; height: 10px; display: inline-block; border: 1px solid #090d16; }
 
@@ -317,12 +326,32 @@
   .accuracy-zone {
     position: absolute;
     top: 0; bottom: 0;
-    left: 10%; width: 10%;
+    left: 9.8%; width: 10.4%;
     background: rgba(92, 230, 184, 0.28);
     border-left: 2px solid #5ce6b8;
     border-right: 2px solid #5ce6b8;
     pointer-events: none;
     z-index: 3;
+    transition: left 0.14s ease, width 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .accuracy-zone.zone-worn {
+    background: rgba(255, 209, 102, 0.28);
+    border-left-color: #ffd166;
+    border-right-color: #ffd166;
+  }
+
+  .accuracy-zone.zone-critical {
+    background: rgba(255, 107, 107, 0.30);
+    border-left-color: #ff6b6b;
+    border-right-color: #ff6b6b;
+  }
+
+  .accuracy-zone.zone-fresh {
+    background: rgba(92, 230, 184, 0.36);
+    border-left-color: #7be8ff;
+    border-right-color: #7be8ff;
+    box-shadow: inset 0 0 8px rgba(92, 230, 184, 0.45);
   }
 
   .accuracy-bullseye {
@@ -1026,7 +1055,7 @@
           </div>
           <div class="marquee-right-cluster">
             <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">&#9834; TRACKS</button>
-            <div class="snes-qtr-pill">5 LAPS &bull; 4 CARS<br />MAPPED PIT LANE</div>
+            <div class="snes-qtr-pill">5 LAPS &bull; 1-STOP<br />6 TRIPLE-TAPS</div>
           </div>
         </div>
 
@@ -1107,7 +1136,7 @@
           </button>
           <button id="rowTogglePitLap" class="snes-menu-row" type="button">
             <span class="snes-row-label">PIT LAP</span>
-            <span id="txtTogglePitLap" class="snes-toggle-val">LAP 2</span>
+            <span id="txtTogglePitLap" class="snes-toggle-val">L2 UNDERCUT</span>
           </button>
           <button id="rowToggleSfx" class="snes-menu-row" type="button">
             <span class="snes-row-label">SFX</span>
@@ -1260,7 +1289,7 @@ const CIRCUITS = [
     isNight: false, apexLp: 0.43, topMph: 234,
     mapPts: [[0.22,0.74],[0.78,0.74],[0.90,0.62],[0.90,0.34],[0.78,0.22],[0.22,0.22],[0.10,0.34],[0.10,0.62]],
     pitPts: [[0.28,0.66],[0.72,0.66]],
-    jbbNotes: "Hold onto your tuque, eh\u2014two hundred and thirty miles an hour around four giant corners at Appalachian Motor Speedway! There is nowhere to hide on this big oval; it is pure speed, pure draft, and big guts! If your pit crew fumble the air-gun during the Lap One pit stop adjustment, c'est fini\u2014you might as well park the car and go eat corn dogs with Barnaby Buzz-Bear in the infield!"
+    jbbNotes: "Hold onto your tuque, eh\u2014two hundred and thirty miles an hour around four giant corners at Appalachian Motor Speedway! There is nowhere to hide on this big oval; it is pure speed, pure draft, and big guts! If your pit crew fumble the air-gun during your mandatory pit stop adjustment, c'est fini\u2014you might as well park the car and go eat corn dogs with Barnaby Buzz-Bear in the infield!"
   },
   {
     id: 5, key: "capitolcity", name: "Capitol City GP", shortName: "CAPITOL CITY",
@@ -1359,6 +1388,7 @@ const PIT_ZONE = {
 
 // Staggered team pit stalls along pit lane (P1 closest to pit exit, P4 furthest back)
 const PIT_STALL_LPS = [0.978, 0.969, 0.960, 0.951];
+const PIT_STRATEGIES = { 2: "UNDERCUT", 3: "BALANCED", 4: "OVERCUT" };
 
 function hasPitLane(lp) { return lp >= PIT_ZONE.ENTRY_LP || lp <= PIT_ZONE.EXIT_LP; }
 function hasPitWall(lp) { return lp >= PIT_ZONE.WALL_START_LP || lp <= PIT_ZONE.WALL_END_LP; }
@@ -1376,11 +1406,49 @@ function getBarSpeedMultiplier(rating) {
   return +(1.14 - ((r - 6) / 4) * 0.44).toFixed(2);
 }
 
-function computeAccuracyScore(cursorPos) {
+// Tire Wear & Fuel Load Physics (shared across all 6 tracks for both player & AI)
+function getCarTireState(car) {
+  if (!car) return { age: 0, health: 1.0, freshBonus: 0, onFresh: false };
+  const onFresh = !!(car.pitDone || car.tiresFresh);
+  const age = Math.max(0, Math.max(0, car.progress) - (car.stintStartProg || 0));
+  // Stretched pre-pit rubber degrades faster; fresh post-pit rubber wears steadier
+  const wearRate = onFresh ? 0.145 : 0.185;
+  const health = clamp(1.0 - age * wearRate, 0.22, 1.0);
+  const freshBonus = onFresh ? (0.045 + (car.pitWingQuality || 0.80) * 0.035) : 0;
+  return { age, health, freshBonus, onFresh };
+}
+
+function getCarFuelLoad(car) {
+  if (!car) return 1.0;
+  return clamp(1.0 - (Math.max(0, car.progress) / WORLD.TOTAL_LAPS) * 0.96, 0.04, 1.0);
+}
+
+// Dynamic Tap 3 Accuracy sweet spot: narrows on stretched L3-L4 tires, widens with fresh post-pit rubber
+function getEffectiveSweetSpot(phase, car) {
+  if (phase !== "APEX_INPUT" || !car) return WORLD.SWEET_HALF;
+  const ts = getCarTireState(car);
+  if (!ts.onFresh) {
+    const wornRatio = clamp((ts.health - 0.28) / 0.62, 0, 1);
+    return +(0.030 + wornRatio * 0.022).toFixed(4);
+  }
+  const freshRatio = clamp(ts.health, 0.45, 1.0);
+  return +clamp(0.046 + freshRatio * 0.011 + ts.freshBonus * 0.12, 0.048, 0.066).toFixed(4);
+}
+
+function getCurrentInputNumber(phase, car) {
+  if (phase === "LAUNCH_INPUT") return 1;
+  if (!car) return 1;
+  const curLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, car.progress)) + 1);
+  if (phase === "PIT_INPUT") return clamp(car.pitLap + 1, 3, 5);
+  return clamp(curLap + 1, 2, 6);
+}
+
+function computeAccuracyScore(cursorPos, halfWidth) {
+  const hw = halfWidth || WORLD.SWEET_HALF;
   const dist = Math.abs(cursorPos - WORLD.SWEET_CENTER);
-  if (dist <= 0.015) return 1.0;
-  if (dist <= WORLD.SWEET_HALF) return 0.82 + 0.18 * (1 - dist / WORLD.SWEET_HALF);
-  return Math.max(0.05, 0.78 - (dist - WORLD.SWEET_HALF) * 1.48);
+  if (dist <= Math.min(0.015, hw * 0.30)) return 1.0;
+  if (dist <= hw) return 0.82 + 0.18 * (1 - dist / hw);
+  return Math.max(0.05, 0.78 - (dist - hw) * 1.48);
 }
 
 function fmtRaceTime(sec) {
@@ -2461,6 +2529,8 @@ const game = {
   meterDir: 1,
   meterReturnSpeed: 0.9,
   lastLockedPwr: 0,
+  activeSweetHalf: WORLD.SWEET_HALF,
+  inputsCompleted: 0,
   gantryStep: 0,
   gantryTimer: 0,
   lightsOutFlash: 0,
@@ -2515,7 +2585,8 @@ const hudCache = {
   clock: "",
   pitPlan: "",
   banner: "",
-  tapBtn: ""
+  tapBtn: "",
+  zoneKey: ""
 };
 
 const canvas = document.getElementById("gameCanvas");
@@ -2634,7 +2705,7 @@ function syncSetupUI() {
     : `5 Laps \u2022 ${cir.topMph} MPH Top \u2022 Back-Straight Surge`;
 
   document.getElementById("txtToggleDiff").textContent = DIFFICULTIES[game.diffIdx].label;
-  document.getElementById("txtTogglePitLap").textContent = `LAP ${game.pitLap}`;
+  document.getElementById("txtTogglePitLap").textContent = `L${game.pitLap} ${PIT_STRATEGIES[game.pitLap] || "STOP"}`;
   document.getElementById("txtToggleSfx").textContent = RaceAudio.isMuted() ? "OFF" : "ON";
 
   document.querySelectorAll("#teamGrid .ss-grid-tile").forEach((b) => {
@@ -2659,8 +2730,8 @@ function buildRaceGrid() {
     const isPlayer = idx === game.teamIdx;
     const gridSlot = isPlayer ? 2 : (idx < game.teamIdx ? idx : idx - 1);
     const slotInfo = START_GRID[gridSlot] || START_GRID[2];
-    // Each NPC independently rolls a purely random pit strategy (Laps 1-4) for unpredictable undercuts & overcuts
-    const aiPitLap = 1 + Math.floor(Math.random() * (WORLD.TOTAL_LAPS - 1));
+    // Each NPC is randomly assigned a mandatory 1-stop window on Lap 2, Lap 3, or Lap 4
+    const aiPitLap = 2 + Math.floor(Math.random() * 3);
     return {
       team,
       style: team.style || { name: "AGGRESSIVE", aggression: 0.8, avoidProg: 0.0072, avoidLat: 0.36, brakeYield: 0.22, riskRate: 0.40 },
@@ -2680,6 +2751,11 @@ function buildRaceGrid() {
       overdriveTimer: 0,
       overdriveBonus: 0,
       tireGripMult: 1.0,
+      tiresFresh: false,
+      stintStartProg: 0,
+      pitWingQuality: 0.80,
+      tireHealth: 1.0,
+      fuelLoad: 1.0,
       draftBonus: 0,
       pitLap: isPlayer ? game.pitLap : aiPitLap,
       pitState: "ON_TRACK",
@@ -2716,6 +2792,8 @@ function buildRaceGrid() {
   game.meterPos = 0;
   game.meterDir = 1;
   game.lastLockedPwr = 0;
+  game.activeSweetHalf = WORLD.SWEET_HALF;
+  game.inputsCompleted = 0;
   game.pitHoldTimer = 0;
   game.pitHoldMax = 1;
   game.pitInputWaitTime = 0;
@@ -2756,6 +2834,7 @@ function buildRaceGrid() {
   hudCache.pitPlan = "";
   hudCache.banner = "";
   hudCache.tapBtn = "";
+  hudCache.zoneKey = "";
   setHudText("hudPitPlan", "pitPlan", `L${game.pitLap}`);
   setHudText("hudLap", "lap", `1 / ${WORLD.TOTAL_LAPS}`);
   setHudText("hudClock", "clock", "0:00.0");
@@ -2813,8 +2892,9 @@ function finishIntroToGrid() {
   UrsusAudioEngine.playTrack("turboV10", { volMode: "BACKGROUND", sharedCtx: RaceAudio.getContext() });
   game.phase = "LAUNCH_INPUT";
   game.meterStep = 0; game.meterPos = 0; game.meterDir = 1; game.lastLockedPwr = 0;
+  game.activeSweetHalf = WORLD.SWEET_HALF;
   game.gantryStep = 0; game.gantryTimer = 0.55; game.lightsOutFlash = 0;
-  setHudText("hudPhase", "phase", "LAUNCH");
+  setHudText("hudPhase", "phase", "INP 1/6");
   document.getElementById("bottomMeterDock").classList.remove("hidden");
   updateMeterUI();
 }
@@ -2823,6 +2903,34 @@ function updateMeterUI() {
   const pc = game.playerCar;
   if (!pc) return;
   const cir = CIRCUITS[game.trackIdx];
+  const curLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+  const inputNum = getCurrentInputNumber(game.phase, pc);
+  const ts = getCarTireState(pc);
+  const sweetHalf = getEffectiveSweetSpot(game.phase, pc);
+  game.activeSweetHalf = sweetHalf;
+
+  // Dynamically resize & tint the Tap 3 Accuracy sweet spot to reflect tire wear vs. fresh rubber
+  const leftPct = (WORLD.SWEET_CENTER - sweetHalf) * 100;
+  const widthPct = sweetHalf * 200;
+  let zoneState = "base";
+  if (game.phase === "APEX_INPUT") {
+    if (ts.onFresh) zoneState = "fresh";
+    else if (ts.health < 0.44) zoneState = "critical";
+    else if (ts.health < 0.68) zoneState = "worn";
+  }
+  const zoneKey = `${leftPct.toFixed(1)}:${widthPct.toFixed(1)}:${zoneState}`;
+  if (hudCache.zoneKey !== zoneKey) {
+    hudCache.zoneKey = zoneKey;
+    const zEl = document.querySelector(".accuracy-zone");
+    if (zEl) {
+      zEl.style.left = `${leftPct.toFixed(1)}%`;
+      zEl.style.width = `${widthPct.toFixed(1)}%`;
+      zEl.classList.toggle("zone-worn", zoneState === "worn");
+      zEl.classList.toggle("zone-critical", zoneState === "critical");
+      zEl.classList.toggle("zone-fresh", zoneState === "fresh");
+    }
+  }
+
   const rating = game.phase === "PIT_INPUT"
     ? pc.team.stats.pit
     : (game.phase === "APEX_INPUT" ? pc.team.stats.grp : pc.team.stats.spd);
@@ -2830,35 +2938,45 @@ function updateMeterUI() {
 
   const pLock = document.getElementById("powerLockMarker");
   const aCur = document.getElementById("accSweepMarker");
+  const isFinalShowdown = game.phase === "APEX_INPUT" && curLap === WORLD.TOTAL_LAPS;
   const isStrict = game.phase === "APEX_INPUT" && cir.precisionReq >= 0.93;
+  const tireTag = game.phase === "APEX_INPUT"
+    ? (ts.onFresh ? `FRESH ${Math.round(ts.health * 100)}%` : `TIRE ${Math.round(ts.health * 100)}%`)
+    : "";
   const label = game.phase === "LAUNCH_INPUT"
-    ? "GRID LAUNCH"
+    ? `INPUT 1/6 \u2022 GRID LAUNCH`
     : (game.phase === "PIT_INPUT"
-      ? "PIT BOX SERVICE"
-      : (cir.key === "tanaorso"
-        ? `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} GRANDE CURVA`
-        : `LAP ${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} BACK STRAIGHT`));
+      ? `INPUT ${inputNum}/6 \u2022 L${pc.pitLap} PIT BOX`
+      : (isFinalShowdown
+        ? `INPUT 6/6 \u2022 FINAL SHOWDOWN`
+        : (cir.key === "tanaorso"
+          ? `INPUT ${inputNum}/6 \u2022 L${curLap} GRANDE CURVA`
+          : `INPUT ${inputNum}/6 \u2022 L${curLap} BACK STRAIGHT`)));
 
   if (game.meterStep === 0) {
-    setHudText("turnBanner", "banner", `${label}: TAP 1 TO START (${spdMult.toFixed(2)}x BAR)`);
+    const extra = tireTag ? ` \u2022 ${tireTag}` : "";
+    setHudText("turnBanner", "banner", `${label}${extra}: TAP 1 (${spdMult.toFixed(2)}x)`);
     setHudText("btnTapAction", "tapBtn", "TAP 1: START");
     pLock.classList.remove("active");
     aCur.classList.remove("active");
   } else if (game.meterStep === 1) {
-    const noun = game.phase === "PIT_INPUT" ? "AIR-GUN SPEED" : (game.phase === "APEX_INPUT" ? "V10 BOOST" : "LAUNCH TORQUE");
-    setHudText("turnBanner", "banner", `${label}: TAP 2 TO LOCK ${noun} (${Math.round(game.meterPos * 100)}%)`);
-    setHudText("btnTapAction", "tapBtn", game.phase === "PIT_INPUT" ? "TAP 2: CREW" : "TAP 2: SPEED");
+    const noun = game.phase === "PIT_INPUT"
+      ? "AIR-GUN SPEED"
+      : (isFinalShowdown ? "REDLINE SPEED" : (game.phase === "APEX_INPUT" ? "V10 SLIPSTREAM" : "LAUNCH TORQUE"));
+    setHudText("turnBanner", "banner", `${label}: TAP 2 ${noun} (${Math.round(game.meterPos * 100)}%)`);
+    setHudText("btnTapAction", "tapBtn", game.phase === "PIT_INPUT" ? "TAP 2: CREW" : (isFinalShowdown ? "TAP 2: REDLINE" : "TAP 2: SPEED"));
     pLock.classList.add("active");
     pLock.style.left = `calc(${(game.meterPos * 100).toFixed(1)}% - 4px)`;
     aCur.classList.remove("active");
   } else {
     const noun = game.phase === "PIT_INPUT"
-      ? "FRESH GRIP & WING"
+      ? "FRESH GRIP & EXIT LINE"
       : (isStrict
         ? (cir.key === "tanaorso" ? ">93% FOR BRAKING ZONE!" : ">93% FOR OLDTOWN CHICANE!")
-        : "RACING LINE");
-    setHudText("turnBanner", "banner", `${label}: TAP 3 IN GREEN FOR ${noun}`);
-    setHudText("btnTapAction", "tapBtn", isStrict ? "TAP 3: >93%!" : "TAP 3: LOCK!");
+        : (isFinalShowdown ? "FLAG SPRINT LINE!" : "APEX / OVERTAKE LINE"));
+    const zoneWarn = (zoneState === "critical" || zoneState === "worn") ? " [WORN!]" : (zoneState === "fresh" ? " [FRESH+]" : "");
+    setHudText("turnBanner", "banner", `${label}${zoneWarn}: TAP 3 ${noun}`);
+    setHudText("btnTapAction", "tapBtn", isStrict ? "TAP 3: >93%!" : (isFinalShowdown ? "TAP 3: FINISH!" : "TAP 3: LOCK!"));
     pLock.classList.add("active");
     pLock.style.left = `calc(${(game.lastLockedPwr * 100).toFixed(1)}% - 4px)`;
     aCur.classList.add("active");
@@ -2892,7 +3010,7 @@ function handlePlayerTap() {
     updateMeterUI();
   } else {
     const pwr = game.lastLockedPwr || 0.72;
-    const acc = computeAccuracyScore(game.meterPos);
+    const acc = computeAccuracyScore(game.meterPos, game.activeSweetHalf || getEffectiveSweetSpot(game.phase, pc));
     document.getElementById("bottomMeterDock").classList.add("hidden");
     applyPhaseTapResult(pwr, acc);
   }
@@ -2912,7 +3030,12 @@ function rollAiTripleTap(car, diff, phaseType) {
     ? car.team.stats.pit
     : (phaseType === "APEX" ? car.team.stats.grp : car.team.stats.spd);
   const statBonus = (statVal - 8.5) * 0.012;
-  const mean = clamp(diff.aiInputMean + statBonus, 0.62, 0.985);
+  let tireMod = 0;
+  if (phaseType === "APEX") {
+    const ts = getCarTireState(car);
+    tireMod = ts.onFresh ? ts.freshBonus * 0.45 : -Math.max(0, (0.78 - ts.health) * 0.065);
+  }
+  const mean = clamp(diff.aiInputMean + statBonus + tireMod, 0.62, 0.985);
   const j = diff.aiInputJitter;
   const pwr = clamp(mean + (Math.random() * 2 - 1) * j, 0.52, 0.99);
   const acc = clamp(mean + (Math.random() * 2 - 1) * j, 0.48, 0.99);
@@ -2923,6 +3046,7 @@ function applyPhaseTapResult(pwr, acc) {
   const pc = game.playerCar;
   const cir = CIRCUITS[game.trackIdx];
   const diff = DIFFICULTIES[game.diffIdx];
+  game.inputsCompleted = Math.min(6, game.inputsCompleted + 1);
 
   if (game.phase === "LAUNCH_INPUT") {
     game.gantryStep = 6;
@@ -3017,20 +3141,24 @@ function applyPhaseTapResult(pwr, acc) {
         RaceAudio.wallScrape();
         spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
         game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
-        game.lastPhaseResultText = "GRAZED THE NEON STREET WALL!";
+        game.lastPhaseResultText = "GRAZED THE NEON CASINO WALL!";
       } else {
         RaceAudio.wallScrape();
         spawnSparksOrDust(WORLD.W * 0.5, WORLD.PLAYER_Y - 18, 22, "#ffd166");
         game.debris.push({ x: WORLD.W * 0.5 + 90, y: WORLD.PLAYER_Y - 60, vx: -140, vy: -190, rot: 0.2, vRot: -9, life: 1.5, col: "#f8fafc" });
-        game.lastPhaseResultText = "RAN OFF THE CURB! GRAZED THE WALL!";
+        game.lastPhaseResultText = "RAN OFF THE CURB & GRAZED THE WALL!";
       }
-      pc.speed *= 0.74;
+      pc.speed *= 0.76;
     } else {
-      // Sustained V10 Back-Straight Overtake Surge (Tana-Orso rewards maxed Tap 2 Power through Grande Curva!)
+      // Sustained V10 Back-Straight Overtake Surge (Lap 5 grants extra Redline Overdrive velocity!)
+      const pLapNow = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+      const isFinal = pLapNow === WORLD.TOTAL_LAPS;
       const burstQ = cir.key === "tanaorso" ? (pwr * 0.68 + acc * 0.32) : (pwr * 0.55 + acc * 0.45);
       pc.overdriveTimer = cir.key === "tanaorso" ? (3.2 + burstQ * 2.4) : (2.6 + burstQ * 2.4);
-      pc.overdriveBonus = Math.max(0, (burstQ - 0.42) * (cir.key === "tanaorso" ? 0.27 : 0.24));
-      if (cir.key === "capitolcity") {
+      pc.overdriveBonus = Math.max(0, (burstQ - 0.42) * (cir.key === "tanaorso" ? 0.27 : 0.24)) + (isFinal ? 0.035 : 0);
+      if (isFinal) {
+        game.lastPhaseResultText = acc >= 0.85 ? "REDLINE OVERDRIVE! SPRINT TO THE FLAG!" : "FINAL PUSH \u2014 ALL THE WAY TO THE LINE!";
+      } else if (cir.key === "capitolcity") {
         game.lastPhaseResultText = "RAZOR CLEAN! THREADED OLDTOWN CHICANE!";
       } else if (cir.key === "tanaorso") {
         game.lastPhaseResultText = "GRANDE CURVA ROCKET! HIT 235 MPH!";
@@ -3039,7 +3167,7 @@ function applyPhaseTapResult(pwr, acc) {
       } else if (acc >= 0.85) {
         game.lastPhaseResultText = "PERFECT LINE! CHARGING DOWN THE STRAIGHT!";
       } else {
-        game.lastPhaseResultText = "HELD THE LINE — FULL THROTTLE!";
+        game.lastPhaseResultText = "HELD THE LINE \u2014 FULL THROTTLE!";
       }
     }
     game.lastPhaseBannerTimer = 1.9;
@@ -3048,8 +3176,13 @@ function applyPhaseTapResult(pwr, acc) {
   } else if (game.phase === "PIT_INPUT") {
     const pitFactor = (pwr * 0.52 + acc * 0.48);
     let stopDur = clamp(2.80 - pitFactor * 1.45 - (pc.team.stats.pit - 8) * 0.16, 1.05, 3.0);
-    pc.tireGripMult = 0.94 + acc * 0.16;
-    pc.speedBoost = 0.95 + acc * 0.12;
+    // Bolt on fresh rubber & adjust front wing downforce for the remaining laps
+    pc.tiresFresh = true;
+    pc.stintStartProg = pc.progress;
+    pc.pitWingQuality = acc;
+    pc.tireHealth = 1.0;
+    pc.tireGripMult = 0.98 + acc * 0.14;
+    pc.speedBoost = 0.96 + acc * 0.11;
     RaceAudio.airGun();
     spawnSparksOrDust(WORLD.W * 0.5 - 60, WORLD.PLAYER_Y - 10, 10, "#e2e8f0");
     spawnSparksOrDust(WORLD.W * 0.5 + 60, WORLD.PLAYER_Y - 10, 10, "#e2e8f0");
@@ -3059,7 +3192,7 @@ function applyPhaseTapResult(pwr, acc) {
       spawnSparksOrDust(WORLD.W * 0.5 + 24, WORLD.PLAYER_Y - 10, 12, "#ffd166");
       game.lastPhaseResultText = `PIT FUMBLE! STUCK WHEEL NUT! (${stopDur.toFixed(2)}s)`;
     } else if (pitFactor >= 0.84) {
-      game.lastPhaseResultText = `LIGHTNING PIT STOP! ${stopDur.toFixed(2)}s`;
+      game.lastPhaseResultText = `LIGHTNING PIT STOP! FRESH RUBBER (${stopDur.toFixed(2)}s)`;
     } else {
       game.lastPhaseResultText = `FRESH RUBBER & WING! ${stopDur.toFixed(2)}s`;
     }
@@ -3308,7 +3441,7 @@ function updateTopTimingTower(force) {
     if (b.finished) return 1;
     return b.progress - a.progress;
   });
-  const key = sorted.map((c) => c.team.code).join("-");
+  const key = sorted.map((c) => `${c.team.code}:${c.pitDone ? 1 : 0}:${c.pitState !== "ON_TRACK" ? 1 : 0}`).join("-");
   if (!force && hudCache.posKey === key) return;
   hudCache.posKey = key;
 
@@ -3317,7 +3450,11 @@ function updateTopTimingTower(force) {
   strip.innerHTML = "";
   sorted.forEach((c, idx) => {
     const chip = document.createElement("div");
-    chip.className = "pos-chip" + (c.isPlayer ? " is-player" : "");
+    let cls = "pos-chip";
+    if (c.isPlayer) cls += " is-player";
+    if (c.pitDone) cls += " pit-done";
+    else if (c.pitState !== "ON_TRACK") cls += " in-pits";
+    chip.className = cls;
     const num = document.createElement("span"); num.className = "pos-num"; num.textContent = `P${idx + 1}`;
     const sw = document.createElement("span"); sw.className = "pos-swatch"; sw.style.background = c.team.primary;
     const code = document.createElement("span"); code.textContent = c.team.code;
@@ -3587,7 +3724,8 @@ function updateSimulation(dt) {
         game.lastPhaseBannerTimer = 1.6;
         setHudText("hudPhase", "phase", "PIT ENTRY");
       } else if (game.lastPhaseBannerTimer <= 0) {
-        game.lastPhaseResultText = `${car.team.code} DIVES INTO PIT LANE (LAP ${curLap})!`;
+        const strat = PIT_STRATEGIES[curLap] || "STOP";
+        game.lastPhaseResultText = `${car.team.code} BOXES (L${curLap} ${strat})!`;
         game.lastPhaseBannerTimer = 1.5;
       }
     }
@@ -3633,8 +3771,12 @@ function updateSimulation(dt) {
         car.aiPitHold -= effDt;
         if (car.aiPitHold <= 0) {
           const pitRoll = car.aiPitRoll || rollAiTripleTap(car, diff, "PIT");
-          car.tireGripMult = 0.94 + pitRoll.acc * 0.16;
-          car.speedBoost = 0.95 + pitRoll.acc * 0.12;
+          car.tiresFresh = true;
+          car.stintStartProg = car.progress;
+          car.pitWingQuality = pitRoll.acc;
+          car.tireHealth = 1.0;
+          car.tireGripMult = 0.98 + pitRoll.acc * 0.14;
+          car.speedBoost = 0.96 + pitRoll.acc * 0.11;
           car.pitState = "PIT_EXIT";
         }
       }
@@ -3673,8 +3815,8 @@ function updateSimulation(dt) {
       continue;
     }
 
-    // NPC simulated Back-Straight Triple-Tap surge when crossing the circuit's back-straight zone each lap
-    if (!car.isPlayer && !car.aiApexDone[curLap] && smp.lp >= cir.apexLp && smp.lp < cir.apexLp + 0.06) {
+    // NPC simulated Back-Straight Triple-Tap surge (SKIPPED on the AI's pit lap to match 6-input parity!)
+    if (!car.isPlayer && !onPitLap && !car.aiApexDone[curLap] && smp.lp >= cir.apexLp && smp.lp < cir.apexLp + 0.06) {
       car.aiApexDone[curLap] = true;
       const apexRoll = rollAiTripleTap(car, diff, "APEX");
       car.speedBoost = 0.92 + apexRoll.pwr * 0.16 + apexRoll.acc * 0.08;
@@ -3687,7 +3829,7 @@ function updateSimulation(dt) {
       } else {
         const aiBurstQ = apexRoll.pwr * 0.55 + apexRoll.acc * 0.45;
         car.overdriveTimer = 2.6 + aiBurstQ * 2.4;
-        car.overdriveBonus = Math.max(0, (aiBurstQ - 0.42) * 0.24);
+        car.overdriveBonus = Math.max(0, (aiBurstQ - 0.42) * 0.24) + (curLap === WORLD.TOTAL_LAPS ? 0.035 : 0);
       }
     }
 
@@ -3729,21 +3871,32 @@ function updateSimulation(dt) {
     // Pure geometry-driven corner braking (lookahead curvature + sharp direction-reversal snap load — NO hardcoded stop!)
     const curAbsC = Math.abs(smp.curve);
     const cornerLoad = clamp(curAbsC, 0, 1);
-    const aheadC1 = Math.abs(getTrackSample(cir.key, car.progress + 0.008).curve);
-    const aheadC2 = Math.abs(getTrackSample(cir.key, car.progress + 0.017).curve);
-    const aheadC3 = Math.abs(getTrackSample(cir.key, car.progress + 0.028).curve);
-    const behindC = getTrackSample(cir.key, car.progress - 0.006).curve;
-    const fwdSnapC = getTrackSample(cir.key, car.progress + 0.014).curve;
-    const snapLoad = Math.abs(fwdSnapC - behindC);
-    const peakCurv = Math.max(curAbsC, aheadC1 * 0.94, aheadC2 * 0.78, aheadC3 * 0.50);
-    const bankRelief = 1.0 - clamp(smp.bank * 4.2, 0, 0.72);
-    const effCurv = peakCurv * bankRelief;
-    const effSnap = snapLoad * bankRelief;
+    const ahead1 = getTrackSample(cir.key, car.progress + 0.008);
+    const ahead2 = getTrackSample(cir.key, car.progress + 0.017);
+    const ahead3 = getTrackSample(cir.key, car.progress + 0.028);
+    const peakCurv = Math.max(curAbsC, Math.abs(ahead1.curve), Math.abs(ahead2.curve) * 0.92, Math.abs(ahead3.curve) * 0.78);
+    const snapLoad = Math.max(
+      Math.abs(ahead1.curve - smp.curve),
+      Math.abs(ahead2.curve - ahead1.curve) * 0.85
+    );
+    const effCurv = Math.max(curAbsC, peakCurv * 0.95);
+    const effSnap = clamp(snapLoad - 0.55, 0, 3.8);
+    const ts = getCarTireState(car);
+    const fuelLoad = getCarFuelLoad(car);
+    car.tireHealth = ts.health;
+    car.fuelLoad = fuelLoad;
+    // Progressive fuel burn lightens every car across all 5 laps; fresh rubber boosts cornering grip
+    const fuelSpdMult = 1.0 + (1.0 - fuelLoad) * 0.048;
+    const tireCornerMult = 0.89 + ts.health * 0.13 + ts.freshBonus * 0.45;
+
     const lineBonus = 1.0 + (car.linePrecision - 0.75) * 0.18;
-    const targetCornerMult = cir.key === "appalachian"
+    const baseCornerMult = cir.key === "appalachian"
       ? clamp(1.0 - effCurv * 0.12, 0.90, 1.0)
       : clamp(lineBonus / (1.0 + Math.pow(effCurv * 0.58, 1.55) + effSnap * 0.48), 0.16, 1.0);
-    const desiredSpd = car.maxSpd * (car.speedBoost + car.draftBonus + activeOverdrive) * car.tireGripMult * targetCornerMult * (car.isPlayer ? 1.0 : car.aiSurge * aiPackMult);
+    // Keep straightaways near full pace while worn/fresh rubber strongly impacts cornering speed
+    const cornerBlend = clamp(effCurv * 1.15, 0, 1);
+    const targetCornerMult = clamp(baseCornerMult * (1.0 + (tireCornerMult - 1.0) * (0.28 + cornerBlend * 0.72)), 0.16, 1.05);
+    const desiredSpd = car.maxSpd * (car.speedBoost + car.draftBonus + activeOverdrive) * fuelSpdMult * car.tireGripMult * targetCornerMult * (car.isPlayer ? 1.0 : car.aiSurge * aiPackMult);
     car.brake = desiredSpd < car.speed * 0.91;
     const decelNeed = clamp((car.speed - desiredSpd) / Math.max(0.01, car.maxSpd), 0, 1);
     const accelRate = car.brake ? (3.2 + decelNeed * 5.2) : (cir.key === "tanaorso" ? 2.55 : 2.2);
@@ -3809,43 +3962,54 @@ function updateSimulation(dt) {
 
     car.progress += car.speed * effDt;
 
-    // Live flyby audio & alert when an NPC roars past on the main straight while player is pitting!
+    // Live flyby whoosh if an NPC passes the player while sitting in the pit box
     if (!car.isPlayer && pc.pitState === "PIT_STOP" && prevProg < pc.progress && car.progress >= pc.progress) {
       RaceAudio.flyby();
-      game.lastPhaseResultText = `${car.team.code} FLIES PAST WHILE YOU PIT!`;
+      game.lastPhaseResultText = `${car.team.code} PASSES YOU WHILE IN PITS!`;
       game.lastPhaseBannerTimer = 1.6;
     }
 
-    if (!car.isPlayer && !game.passedFlags[car.team.id] && pc.progress > car.progress + 0.005) {
+    if (!car.isPlayer && !game.passedFlags[car.team.id] && pc.progress > car.progress + 0.008) {
       game.passedFlags[car.team.id] = true;
     }
 
     if (car.progress >= WORLD.TOTAL_LAPS) {
+      car.progress = WORLD.TOTAL_LAPS;
       car.finished = true;
       car.finishTime = game.raceClock;
-      car.finishRank = game.finishOrder.length;
-      const slot = FINISH_PARK_SLOTS[Math.min(FINISH_PARK_SLOTS.length - 1, car.finishRank)];
-      car.parkProg = WORLD.TOTAL_LAPS + slot.progOffset;
-      car.parkLane = slot.lane;
+      const rankIdx = game.finishOrder.length;
+      const parkSlot = FINISH_PARK_SLOTS[rankIdx] || FINISH_PARK_SLOTS[FINISH_PARK_SLOTS.length - 1];
+      car.finishRank = rankIdx;
       car.finishState = "COOLDOWN";
+      car.parkProg = WORLD.TOTAL_LAPS + parkSlot.progOffset;
+      car.parkLane = parkSlot.lane;
+      car.parked = false;
+      car.celebrating = false;
       game.finishOrder.push(car);
     }
   }
 
-  // Trigger Slow-Mo Back-Straight Surge Adjustment once per lap (Laps 1-5)
+  // Trigger Slow-Mo Back-Straight Adjustment on non-pit laps only (EXACTLY 6 sequential Triple-Tap inputs!)
   if (game.phase === "RACING" && pc.pitState === "ON_TRACK" && pc.crashState === "NONE" && !pc.finished) {
     const pLap = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
     const pLp = normLp(pc.progress);
-    if (!game.apexDone[pLap] && pLp >= cir.apexLp && pLp < cir.apexLp + 0.03) {
+    const isPlayerPitLap = !pc.pitDone && pLap === pc.pitLap;
+    if (!isPlayerPitLap && !game.apexDone[pLap] && pLp >= cir.apexLp && pLp < cir.apexLp + 0.03) {
       game.apexDone[pLap] = true;
       game.phase = "APEX_INPUT";
       game.meterStep = 0; game.meterPos = 0; game.meterDir = 1; game.lastLockedPwr = 0;
       game.apexInputTimer = 0;
       game.simScale = 0.22;
       RaceAudio.slowMoDrop();
-      setHudText("hudPhase", "phase", "BACK STR.");
+      const inpNum = getCurrentInputNumber("APEX_INPUT", pc);
+      setHudText("hudPhase", "phase", pLap === WORLD.TOTAL_LAPS ? "FINAL 6/6" : `INP ${inpNum}/6`);
       document.getElementById("bottomMeterDock").classList.remove("hidden");
       updateMeterUI();
+    } else if (isPlayerPitLap && !game.apexDone[pLap] && pLp >= cir.apexLp && pLp < cir.apexLp + 0.03) {
+      // Mark back straight crossed so only the Mandatory Pit Stop fires on this lap
+      game.apexDone[pLap] = true;
+      game.lastPhaseResultText = `BOX END OF LAP ${pLap} \u2014 ${PIT_STRATEGIES[pLap] || "PIT"} STOP!`;
+      game.lastPhaseBannerTimer = 2.1;
     }
   }
 
@@ -3874,6 +4038,8 @@ function updateSimulation(dt) {
 
   setHudText("hudLap", "lap", `${Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1)} / ${WORLD.TOTAL_LAPS}`);
   setHudText("hudClock", "clock", fmtRaceTime(game.raceClock));
+  const pLapHud = Math.min(WORLD.TOTAL_LAPS, Math.floor(Math.max(0, pc.progress)) + 1);
+  setHudText("hudPitPlan", "pitPlan", pc.pitDone ? "DONE" : (pLapHud === pc.pitLap ? `BOX L${pc.pitLap}` : `L${pc.pitLap}`));
   updateTopTimingTower(false);
 
   if (game.phase === "RACING" && pc.finished) enterPostRaceCooldown();
@@ -5228,6 +5394,27 @@ function drawRaceTelemetry(g) {
     const on = (mph / Math.max(1, cir.topMph)) * 8 >= i + 0.4;
     px(g, sx + 10 + i * 23, sy + 50, 18, 6, on ? (i >= 6 ? "#ff4d4f" : (i >= 4 ? "#ffd166" : "#5ce6b8")) : "#1e293b");
   }
+
+  // Compact Tire Wear, Fuel Load & 6-Input Progress Card beside speedometer
+  const tx = 234, ty = 550;
+  const ts = getCarTireState(pc);
+  const tPct = Math.round(ts.health * 100);
+  const fPct = Math.round(getCarFuelLoad(pc) * 100);
+  const tCol = ts.onFresh ? "#5ce6b8" : (ts.health < 0.44 ? "#ff6b6b" : (ts.health < 0.68 ? "#ffd166" : "#5ce6b8"));
+  SNESPixel.bevelBox(g, tx, ty, 174, 62, "rgba(8,14,28,0.92)", tCol, "#090d16", "#090d16", 3);
+  g.textAlign = "left";
+  g.fillStyle = "#cbd5e1"; g.font = 'bold 6.5px "Press Start 2P", monospace';
+  g.fillText(`TIRE ${tPct}%${ts.onFresh ? "+" : ""}`, tx + 8, ty + 14);
+  px(g, tx + 8, ty + 19, 158, 7, "#1e293b");
+  px(g, tx + 8, ty + 19, Math.round(158 * ts.health), 7, tCol);
+  g.fillStyle = "#cbd5e1";
+  g.fillText(`FUEL ${fPct}%`, tx + 8, ty + 38);
+  px(g, tx + 8, ty + 43, 158, 6, "#1e293b");
+  px(g, tx + 8, ty + 43, Math.round(158 * (fPct / 100)), 6, "#7be8ff");
+  g.textAlign = "right"; g.fillStyle = "#ffd166";
+  g.fillText(`INP ${Math.min(6, game.inputsCompleted)}/6`, tx + 166, ty + 14);
+  g.fillStyle = pc.pitDone ? "#5ce6b8" : "#98b2cc";
+  g.fillText(pc.pitDone ? "NEW" : `L${pc.pitLap}`, tx + 166, ty + 38);
 
   // Right Live Circuit Mini-Map
   drawCircuitMap(g, cir, WORLD.W - 156, 492, 138, 120, game.cars, true);
