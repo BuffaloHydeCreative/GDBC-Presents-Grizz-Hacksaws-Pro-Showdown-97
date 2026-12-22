@@ -753,7 +753,9 @@
     max-width: 880px;
     max-height: calc(100dvh - var(--desk-bar-h) - 12px - var(--safe-top) - var(--safe-bottom));
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     background: linear-gradient(180deg, #0b1c36 0%, #071022 60%, #040812 100%);
     border: 3px solid #bcc8d8;
     box-shadow: inset 0 0 0 2px #2d3b52, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
@@ -761,6 +763,14 @@
     color: #f4f8fc;
     font-family: 'Press Start 2P', "Courier New", monospace;
     border-radius: 4px;
+  }
+
+  .setup-modal-card * {
+    touch-action: pan-y;
+  }
+
+  .setup-modal-card button {
+    touch-action: manipulation;
   }
 
   .setup-inner { display: flex; flex-direction: column; gap: 6px; }
@@ -944,24 +954,50 @@
   .menu-toggle-btn:hover { border-color: #ffd166; color: #fff; }
   .menu-toggle-btn .val { color: #ffd166; }
 
+  .setup-launch-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 6px;
+    padding-top: 4px;
+    background: linear-gradient(180deg, rgba(4, 8, 18, 0) 0%, #040812 24%);
+  }
+
   .launch-heat-btn {
-    grid-column: 1 / -1;
-    margin-top: 2px;
     min-height: 38px;
-    padding: 8px;
+    padding: 8px 6px;
     background: linear-gradient(180deg, #9b2226 0%, #5c1012 100%);
     border: 2px solid #ffd166;
     color: #ffffff;
     font-family: inherit;
-    font-size: clamp(9px, 2.2vw, 11px);
+    font-size: clamp(8.5px, 2vw, 10.5px);
     text-shadow: 2px 2px 0 #000;
     cursor: pointer;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
     border-radius: 3px;
     touch-action: manipulation;
   }
 
   .launch-heat-btn:hover { background: linear-gradient(180deg, #d9651c 0%, #993808 100%); border-color: #ffffff; }
+
+  .launch-practice-btn {
+    min-height: 38px;
+    padding: 8px 6px;
+    background: linear-gradient(180deg, #0d6e63 0%, #073f39 100%);
+    border: 2px solid #5ce6b8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: clamp(8px, 1.9vw, 10px);
+    text-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    border-radius: 3px;
+    touch-action: manipulation;
+  }
+
+  .launch-practice-btn:hover { background: linear-gradient(180deg, #129485 0%, #0a5950 100%); border-color: #ffd166; }
 
   /* Sound Deck Modal */
   .sound-deck-modal {
@@ -1009,15 +1045,58 @@
     .hot-mic-text { font-size: 8.8px; white-space: normal; }
     .meter-track { height: 32px; }
     .tap-action-btn { min-width: 102px; font-size: 10px; padding: 0 8px; }
-    .showcase-grid, .grids-row { grid-template-columns: 1fr; gap: 4px; }
-    .preview-canvas { height: 92px; }
-    .golfer-grid { grid-template-columns: repeat(2, 1fr); }
-    .tile-btn { min-height: 38px; padding: 3px; }
-    .tile-flag { width: 28px; height: 16px; }
+
+    /* Zero-scroll compact mobile setup layout with sticky launch buttons */
+    #setupModal {
+      padding: calc(var(--desk-bar-h) + 3px + var(--safe-top)) calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
+    }
+    .setup-modal-card {
+      max-height: calc(100dvh - var(--desk-bar-h) - 8px - var(--safe-top) - var(--safe-bottom));
+      padding: 5px 5px 5px;
+    }
+    .setup-inner { gap: 4px; }
+    .snes-top-marquee { padding: 3px 6px; gap: 4px; }
+    .snes-ea-tag { display: none; }
+    .snes-screen-title { font-size: 8px; }
+    .snes-qtr-pill { display: none; }
+    .snes-jukebox-pill { font-size: 5.5px; padding: 3px 5px; }
+
+    .showcase-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .scout-wing { padding: 3px; gap: 2px; }
+    .wing-hdr { font-size: 4.8px; padding: 2px 3px; gap: 2px; }
+    .wing-hdr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58%; }
+    .preview-canvas { height: 64px; }
+    .stat-box { padding: 2px 4px; gap: 2px; }
+    .stat-row { grid-template-columns: 24px 1fr 18px; gap: 2px; font-size: 4.8px; }
+    .seg-track { height: 5px; gap: 1px; }
+    .kit-caption { display: none; }
+
+    .grids-row { grid-template-columns: 1fr; gap: 4px; }
+    .grid-bay { padding: 3px 4px; gap: 3px; }
+    .grid-bay-hdr { font-size: 5px; }
+    .golfer-grid { grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .venue-grid { grid-template-columns: repeat(2, 1fr); gap: 3px; }
+    .tile-btn { min-height: 34px; padding: 2px 2px; gap: 2px; }
+    .tile-flag { width: 24px; height: 14px; }
+    .tile-name { font-size: 4.6px; }
+    .golfer-grid .tile-sub { display: none; }
+    .venue-grid .tile-btn { min-height: 28px; padding: 3px 2px; }
+    .venue-grid .tile-sub { font-size: 7px; }
+
+    .controls-bar { padding: 3px 4px; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .menu-toggle-btn { min-height: 24px; padding: 3px 4px; font-size: 4.8px; }
+    .setup-launch-bar { gap: 4px; padding-top: 3px; }
+    .launch-heat-btn, .launch-practice-btn { min-height: 36px; padding: 6px 4px; font-size: 7.5px; letter-spacing: 0.2px; }
+
     .gdbc-portrait { width: 36px; height: 36px; }
     .comment-text { font-size: 9.2px; }
-    .controls-bar { grid-template-columns: repeat(2, 1fr); }
-    .controls-bar #rowToggleSfx { grid-column: 1 / -1; }
+  }
+
+  @media (max-height: 640px) and (max-width: 760px) {
+    .preview-canvas { height: 48px; }
+    .tile-btn { min-height: 28px; }
+    .venue-grid .tile-btn { min-height: 24px; }
+    .launch-heat-btn, .launch-practice-btn { min-height: 32px; }
   }
 </style>
 </head>
@@ -1133,6 +1212,7 @@
     </div>
     <div class="gdbc-card-footer">
       <button id="btnNextRun" class="primary-modal-btn" type="button" style="flex:1;">NEXT SWING [TAP]</button>
+      <button id="btnCardMenu" class="primary-modal-btn" type="button" style="display:none;background:#1e293b;color:#ffd166;border-color:#ffd166;">MENU</button>
     </div>
   </div>
 
@@ -1241,8 +1321,13 @@
           <button id="rowToggleSfx" class="menu-toggle-btn" type="button">
             <span>AUDIO</span><span id="txtSfx" class="val">ON</span>
           </button>
+        </div>
+        <div class="setup-launch-bar">
           <button id="btnStartHeat" class="launch-heat-btn" type="button">
-            ★ STEP TO THE TEE — START 1997 LONG DRIVE ★
+            ★ START TOURNAMENT
+          </button>
+          <button id="btnStartPractice" class="launch-practice-btn" type="button">
+            ◎ 15-BALL PRACTICE
           </button>
         </div>
       </div>
@@ -1512,6 +1597,7 @@ const VENUES = [
 const CONSTANTS = {
   SWEET_CENTER: 0.15,
   SHOT_CLOCK: 45,
+  PRACTICE_BALLS: 15,
   MAX_GRID_Z: 500,
   GRAVITY: 26.8
 };
@@ -2262,6 +2348,12 @@ function getVenue() { return VENUES[wrap(game.selectedVenueId, VENUES.length)]; 
 function getCompetitor(id) { return COMPETITORS[wrap(id, COMPETITORS.length)]; }
 function getActiveParticipant() { return game.heatParticipants[game.activeSlotIdx] || null; }
 
+function getMaxBallsForStage() {
+  if (game.bracketStage === 'PRACTICE') return CONSTANTS.PRACTICE_BALLS;
+  if (game.bracketStage === 'SUDDEN_DEATH') return 1;
+  return 3;
+}
+
 function makeParticipant(id) {
   return { id, comp: getCompetitor(id), balls: [], best: 0 };
 }
@@ -2537,6 +2629,44 @@ function renderHeatTableUI() {
   const rows = document.getElementById('heatTableRows'); if (!rows) return;
   const st = game.bracketStage;
   const tEl = document.getElementById('heatTableTitle');
+  rows.innerHTML = '';
+
+  if (st === 'PRACTICE') {
+    const p = getActiveParticipant();
+    if (!p) return;
+    if (tEl) tEl.textContent = `PRACTICE (${p.balls.length}/${CONSTANTS.PRACTICE_BALLS})`;
+    const inBounds = p.balls.filter(d => d > 0);
+    const avg = inBounds.length ? (inBounds.reduce((a, b) => a + b, 0) / inBounds.length) : 0;
+    const summaryRows = [
+      ['BST', p.best > 0 ? `${p.best.toFixed(1)} YD` : '---', '#ffd166'],
+      ['AVG', avg > 0 ? `${avg.toFixed(1)} YD` : '---', '#5ce6b8'],
+      ['GRD', `${inBounds.length}/${p.balls.length}`, '#7be8ff']
+    ];
+    summaryRows.forEach(([lbl, val, col]) => {
+      const r = document.createElement('div');
+      r.className = 'heat-row is-player';
+      r.style.gridTemplateColumns = '40px 1fr';
+      const k = document.createElement('span'); k.className = 'heat-rank'; k.textContent = lbl;
+      const vEl = document.createElement('span'); vEl.className = 'heat-dist'; vEl.style.color = col; vEl.textContent = val;
+      r.append(k, vEl);
+      rows.appendChild(r);
+    });
+    const recentStart = Math.max(0, p.balls.length - 4);
+    for (let i = p.balls.length - 1; i >= recentStart; i--) {
+      const yd = p.balls[i];
+      const r = document.createElement('div');
+      r.className = 'heat-row';
+      r.style.gridTemplateColumns = '40px 1fr';
+      const k = document.createElement('span'); k.className = 'heat-rank'; k.textContent = `#${i + 1}`;
+      const vEl = document.createElement('span'); vEl.className = 'heat-dist';
+      vEl.style.color = yd > 0 ? '#dbeafe' : '#ff6b6b';
+      vEl.textContent = yd > 0 ? `${yd.toFixed(1)} YD` : 'OB';
+      r.append(k, vEl);
+      rows.appendChild(r);
+    }
+    return;
+  }
+
   if (tEl) {
     tEl.textContent = st === 'SUDDEN_DEATH' ? 'SUDDEN DEATH (1-BALL)'
       : st === 'SEMI_A' ? 'SEMI HEAT A (TOP 2)'
@@ -2548,7 +2678,6 @@ function renderHeatTableUI() {
     ? Math.max(1, game._sdNeed || 1)
     : ((st === 'SEMI_A' || st === 'SEMI_B') ? 2 : 1);
 
-  rows.innerHTML = '';
   sorted.forEach((p, idx) => {
     const active = getActiveParticipant();
     const r = document.createElement('div');
@@ -2561,7 +2690,7 @@ function renderHeatTableUI() {
     drawSportBadge(fl.getContext('2d'), p.comp, 0, 0, 16, 11);
     const nm = document.createElement('span'); nm.className = 'heat-tname'; nm.textContent = p.comp.lastName + (p.id === game.selectedGolferId ? '★' : '');
     const ds = document.createElement('span'); ds.className = 'heat-dist'; ds.textContent = p.balls.length ? (p.best > 0 ? `${p.best.toFixed(1)}` : 'OB') : '---';
-    const bl = document.createElement('span'); bl.className = 'heat-balls'; bl.textContent = `${p.balls.length}/${st === 'SUDDEN_DEATH' ? 1 : 3}`;
+    const bl = document.createElement('span'); bl.className = 'heat-balls'; bl.textContent = `${p.balls.length}/${getMaxBallsForStage()}`;
     r.append(rk, fl, nm, ds, bl);
     rows.appendChild(r);
   });
@@ -2571,19 +2700,22 @@ function updateTopHUD() {
   const p = getActiveParticipant();
   if (!p) return;
   const v = getVenue();
+  const isPrac = game.bracketStage === 'PRACTICE';
   const sw = document.getElementById('hudSportSwatch').getContext('2d');
   sw.imageSmoothingEnabled = false;
   drawSportBadge(sw, p.comp, 0, 0, 22, 15);
   document.getElementById('hudGolferName').textContent = `${p.comp.name}`;
   const chip = document.getElementById('hudRoleChip');
   const isP1 = p.id === game.selectedGolferId;
-  chip.textContent = isP1 ? '1P' : 'CPU';
+  chip.textContent = isPrac ? 'PRAC' : (isP1 ? '1P' : 'CPU');
   chip.className = 'role-chip ' + (isP1 ? 'is-p1' : 'is-cpu');
   document.getElementById('hudVenueShort').textContent = v.shortName;
-  document.getElementById('hudStage').textContent = game.bracketStage === 'SUDDEN_DEATH' ? 'S-DEATH' : (game.bracketStage === 'SEMI_A' ? 'SEMI A' : (game.bracketStage === 'SEMI_B' ? 'SEMI B' : 'FINAL'));
-  document.getElementById('hudBall').textContent = `${game.activeBallIdx + 1}/${game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3}`;
-  document.getElementById('hudClock').textContent = `${Math.ceil(game.shotClock)}s`;
+  document.getElementById('hudStage').textContent = isPrac ? 'PRACTICE' : (game.bracketStage === 'SUDDEN_DEATH' ? 'S-DEATH' : (game.bracketStage === 'SEMI_A' ? 'SEMI A' : (game.bracketStage === 'SEMI_B' ? 'SEMI B' : 'FINAL')));
+  document.getElementById('hudBall').textContent = `${game.activeBallIdx + 1}/${getMaxBallsForStage()}`;
+  document.getElementById('hudClock').textContent = isPrac ? 'FREE' : `${Math.ceil(game.shotClock)}s`;
   document.getElementById('hudWind').textContent = v.id === 'metropolitan' ? '0.0' : `${game.windZ >= 0 ? '+' : ''}${game.windZ.toFixed(1)}`;
+  const rstBtn = document.getElementById('btnRestartHeat');
+  if (rstBtn) rstBtn.textContent = isPrac ? 'RESET' : 'HEAT';
 }
 
 // ============================================================================
@@ -2648,6 +2780,45 @@ function launchTournament() {
   game.introStage = 0;
   game.introElapsed = 0;
   game.introLastChars = 0;
+}
+
+// 15-Ball Free Practice Mode (Any Golfer × Any Course, No Shot Clock, Instant Tee-Off!)
+function launchPractice() {
+  GolfAudio.ensureStarted();
+  GolfAudio.tap(2);
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('fadeCurtain').classList.remove('fade-solid');
+  document.getElementById('btnSkipIntro').classList.remove('visible');
+  document.getElementById('topHudWrapper').classList.remove('hud-hidden');
+  document.getElementById('bottomMeterDock').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('flightBanner').classList.remove('visible');
+  document.getElementById('hotMicBar').classList.remove('visible');
+  game.hitstop = 0; game.shake = 0; game.fastFwd = false;
+  game.tracer = []; game.particles = []; game.flashes = [];
+  game.casinoStrobe = 0; game.loonPlayed = false;
+  game._sdReturnStage = null; game._sdLocked = null; game._sdNeed = 0;
+  game.championEntry = null;
+
+  const v = getVenue();
+  initVenueSigns(v);
+  initVenueProps(v);
+  UrsusAudioEngine.playTrack(v.id === 'metropolitan' || v.id === 'sunvalley' ? 'driveHouse' : 'teeFunk', {
+    volMode: 'BACKGROUND', sharedCtx: GolfAudio.getContext()
+  });
+
+  game.bracketStage = 'PRACTICE';
+  game.heatParticipants = [makeParticipant(game.selectedGolferId)];
+  game.activeSlotIdx = 0;
+  game.activeBallIdx = 0;
+
+  if (v.id === 'greatlakes') {
+    game.loonPlayed = true;
+    GolfAudio.loonCall();
+  } else {
+    GolfAudio.horn();
+  }
+  startActiveSwing();
 }
 
 function advanceIntro() {
@@ -2947,8 +3118,15 @@ function recordShotAndShowCard() {
   document.getElementById('resLbl3').textContent = 'TOTAL';
   document.getElementById('resVal3').textContent = b.ob ? '0 YDS' : `${totalYds.toFixed(1)} YD`;
   document.getElementById('resVal3').className = 'val ' + (b.ob ? 'coral' : 'gold');
-  document.getElementById('resLbl4').textContent = 'BEST / RNK';
-  document.getElementById('resVal4').textContent = `${p.best > 0 ? p.best.toFixed(1) : 'OB'} (#${rank})`;
+  if (game.bracketStage === 'PRACTICE') {
+    const inB = p.balls.filter(d => d > 0);
+    const avgY = inB.length ? (inB.reduce((a, x) => a + x, 0) / inB.length) : 0;
+    document.getElementById('resLbl4').textContent = 'BEST / AVG';
+    document.getElementById('resVal4').textContent = `${p.best > 0 ? p.best.toFixed(0) : 'OB'} / ${avgY > 0 ? avgY.toFixed(0) : '--'}`;
+  } else {
+    document.getElementById('resLbl4').textContent = 'BEST / RNK';
+    document.getElementById('resVal4').textContent = `${p.best > 0 ? p.best.toFixed(1) : 'OB'} (#${rank})`;
+  }
   document.getElementById('resVal4').className = 'val gold';
   document.getElementById('hudDist').textContent = b.ob ? 'OB' : `${totalYds.toFixed(1)}`;
 
@@ -2958,9 +3136,12 @@ function recordShotAndShowCard() {
   drawCommentatorPortrait(document.getElementById('resGrizzCanvas').getContext('2d'), 0, 0, 48, 'GRIZZ', performance.now() * 0.001);
 
   game.pendingNextAction = 'NEXT_SWING';
-  const maxBalls = game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3;
+  const maxBalls = getMaxBallsForStage();
   const isEndOfHeat = (game.activeBallIdx >= maxBalls - 1) && (game.activeSlotIdx >= game.heatParticipants.length - 1);
-  document.getElementById('btnNextRun').textContent = isEndOfHeat ? 'TALLY HEAT STANDINGS ►' : 'NEXT SWING [TAP]';
+  document.getElementById('btnNextRun').textContent = game.bracketStage === 'PRACTICE'
+    ? (isEndOfHeat ? 'PRACTICE SESSION SUMMARY ►' : `NEXT BALL (${game.activeBallIdx + 2}/${maxBalls}) [TAP]`)
+    : (isEndOfHeat ? 'TALLY HEAT STANDINGS ►' : 'NEXT SWING [TAP]');
+  document.getElementById('btnCardMenu').style.display = 'none';
   document.getElementById('flightBanner').classList.remove('visible');
   document.getElementById('resultOverlay').classList.add('show');
   game.phase = 'SHOT_RESULT';
@@ -2970,6 +3151,7 @@ function recordShotAndShowCard() {
 function advanceAfterResult() {
   document.getElementById('resultOverlay').classList.remove('show');
   if (game.pendingNextAction === 'RETURN_MENU') { startSetupScreen(); return; }
+  if (game.pendingNextAction === 'RESTART_PRACTICE') { launchPractice(); return; }
   if (game.pendingNextAction === 'START_SEMI_B') {
     game.bracketStage = 'SEMI_B';
     game.heatParticipants = game._semiBQueue.map(makeParticipant);
@@ -2986,7 +3168,7 @@ function advanceAfterResult() {
     return;
   }
 
-  const maxBalls = game.bracketStage === 'SUDDEN_DEATH' ? 1 : 3;
+  const maxBalls = getMaxBallsForStage();
   if (game.activeBallIdx < maxBalls - 1) {
     game.activeBallIdx += 1;
     startActiveSwing();
@@ -3000,6 +3182,10 @@ function advanceAfterResult() {
 }
 
 function evaluateHeatCompletion() {
+  if (game.bracketStage === 'PRACTICE') {
+    showPracticeSummaryCard(getActiveParticipant());
+    return;
+  }
   const sorted = game.heatParticipants.slice().sort((a, b) => b.best - a.best);
   const stage = game.bracketStage;
   const isSD = stage === 'SUDDEN_DEATH';
@@ -3073,7 +3259,46 @@ function showHeatSummaryCard(title, sorted, nextAct, btnLabel, eliminated) {
     ? `"Take your chinstrap off and hit the driving range—that's Long Drive elimination!"`
     : `"Keep your eye on the sweet spot when the lights get brighter in the next heat!"`;
   document.getElementById('btnNextRun').textContent = btnLabel;
+  document.getElementById('btnCardMenu').style.display = 'none';
   game.pendingNextAction = nextAct;
+  document.getElementById('resultOverlay').classList.add('show');
+  game.phase = 'SHOT_RESULT';
+}
+
+function showPracticeSummaryCard(p) {
+  if (!p) return;
+  const v = getVenue();
+  const inBounds = p.balls.filter(d => d > 0);
+  const avg = inBounds.length ? (inBounds.reduce((a, b) => a + b, 0) / inBounds.length) : 0;
+  const obCount = p.balls.length - inBounds.length;
+  const pct = Math.round((inBounds.length / Math.max(1, p.balls.length)) * 100);
+
+  GolfAudio.victoryFanfare();
+  document.getElementById('resultTag').textContent = '15-BALL PRACTICE COMPLETE';
+  document.getElementById('resultTag').style.color = '#5ce6b8';
+  document.getElementById('resLbl1').textContent = 'LONGEST';
+  document.getElementById('resVal1').textContent = p.best > 0 ? `${p.best.toFixed(1)} YD` : 'OB';
+  document.getElementById('resLbl2').textContent = 'AVG (IN)';
+  document.getElementById('resVal2').textContent = avg > 0 ? `${avg.toFixed(1)} YD` : '---';
+  document.getElementById('resLbl3').textContent = 'IN GRID';
+  document.getElementById('resVal3').textContent = `${inBounds.length}/15 (${pct}%)`;
+  document.getElementById('resVal3').className = 'val ' + (pct >= 60 ? 'mint' : 'gold');
+  document.getElementById('resLbl4').textContent = 'OB SCRATCH';
+  document.getElementById('resVal4').textContent = `${obCount}`;
+  document.getElementById('resVal4').className = 'val ' + (obCount > 6 ? 'coral' : 'gold');
+
+  document.getElementById('resJbbQuote').textContent = p.best >= 410
+    ? `"Incroyable session at ${v.shortName}! ${p.comp.shortName} bombed a ${p.best.toFixed(1)}-yard monster and kept ${inBounds.length} of 15 in the grid, eh!"`
+    : `"Fifteen balls in the books at ${v.shortName}, mon ami! ${inBounds.length} in bounds with a long of ${p.best > 0 ? p.best.toFixed(1) + ' yards' : 'zero'}—grab another bucket!"`;
+  document.getElementById('resGrizzQuote').textContent = pct >= 67
+    ? `"Now THAT is how you groove a repeatable swing—${pct}% in the grid! You're ready for the real bracket."`
+    : `"Good reps on the tee box, ${p.comp.lastName}. Tighten up tap three before the TV lights come on!"`;
+  drawCommentatorPortrait(document.getElementById('resJbbCanvas').getContext('2d'), 0, 0, 48, 'JBB', performance.now() * 0.001);
+  drawCommentatorPortrait(document.getElementById('resGrizzCanvas').getContext('2d'), 0, 0, 48, 'GRIZZ', performance.now() * 0.001);
+
+  document.getElementById('btnNextRun').textContent = 'NEW 15-BALL BUCKET [TAP]';
+  document.getElementById('btnCardMenu').style.display = 'inline-block';
+  game.pendingNextAction = 'RESTART_PRACTICE';
   document.getElementById('resultOverlay').classList.add('show');
   game.phase = 'SHOT_RESULT';
 }
@@ -3133,12 +3358,14 @@ function updateSimulation(rawDt) {
 
   if (game.phase === 'READY_SWING') {
     const p = getActiveParticipant();
-    const prevSec = Math.ceil(game.shotClock);
-    game.shotClock = Math.max(0, game.shotClock - rawDt);
-    const curSec = Math.ceil(game.shotClock);
-    document.getElementById('hudClock').textContent = `${curSec}s`;
-    if (curSec <= 10 && curSec < prevSec && curSec > 0) GolfAudio.shotClockWarn();
-    if (game.shotClock <= 0) { triggerClockObScratch(); return; }
+    if (game.bracketStage !== 'PRACTICE') {
+      const prevSec = Math.ceil(game.shotClock);
+      game.shotClock = Math.max(0, game.shotClock - rawDt);
+      const curSec = Math.ceil(game.shotClock);
+      document.getElementById('hudClock').textContent = `${curSec}s`;
+      if (curSec <= 10 && curSec < prevSec && curSec > 0) GolfAudio.shotClockWarn();
+      if (game.shotClock <= 0) { triggerClockObScratch(); return; }
+    }
 
     const spdMult = p.comp.meterMult || 1.0;
     if (game.meterStep === 1) {
@@ -4695,16 +4922,21 @@ function bindEvents() {
   document.getElementById('rowToggleAuto').addEventListener('click', () => { game.autoNpc = !game.autoNpc; GolfAudio.tap(0); syncSetupUI(); });
   document.getElementById('rowToggleSfx').addEventListener('click', () => { GolfAudio.toggleMute(); syncSetupUI(); });
   document.getElementById('btnStartHeat').addEventListener('click', launchTournament);
+  document.getElementById('btnStartPractice').addEventListener('click', launchPractice);
 
   document.getElementById('btnTapAction').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
   document.getElementById('meterShell').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
   document.getElementById('btnNextRun').addEventListener('click', () => { GolfAudio.tap(1); advanceAfterResult(); });
+  document.getElementById('btnCardMenu').addEventListener('click', () => { GolfAudio.tap(0); startSetupScreen(); });
   canvas.addEventListener('pointerdown', () => {
     if (game.phase === 'INTRO_CUTSCENE' || game.phase === 'CHAMPION' || game.phase === 'END_WRAP') handleTap();
   });
 
   document.getElementById('btnMatchup').addEventListener('click', () => { GolfAudio.tap(0); startSetupScreen(); });
-  document.getElementById('btnRestartHeat').addEventListener('click', () => { GolfAudio.tap(1); launchTournament(); });
+  document.getElementById('btnRestartHeat').addEventListener('click', () => {
+    GolfAudio.tap(1);
+    if (game.bracketStage === 'PRACTICE') launchPractice(); else launchTournament();
+  });
   document.getElementById('btnAutoNpc').addEventListener('click', () => { game.autoNpc = !game.autoNpc; GolfAudio.tap(0); syncSetupUI(); });
   document.getElementById('btnAudio').addEventListener('click', () => GolfAudio.toggleMute());
   document.getElementById('btnFastFwd').addEventListener('click', () => {
