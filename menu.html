@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The 1997 ABICS Games — GrizDen–Athabasca Joint Bid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --abics-royal: #0B2265;
+      --abics-royal-deep: #06133d;
+      --abics-gold: #FFB81C;
+      --abics-orange: #FF5500;
+      --abics-limestone: #e7e2d5;
+      --abics-ice: #38bdf8;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04091a;
+      color: #f8fafc;
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 25%, #12296e 0%, #050c26 65%, #020512 100%);
+      overflow: hidden;
+    }
+
+    /* Top Ceremonial Broadcast Header */
+    #top-bar {
+      flex-shrink: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, rgba(11, 34, 101, 0.96) 0%, rgba(6, 19, 61, 0.98) 100%);
+      border-bottom: 3px solid var(--abics-gold);
+      box-shadow: 0 3px 0 #000;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .abics-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(6px, 0.85vw, 8px);
+      background: linear-gradient(180deg, #173488 0%, #0B2265 100%);
+      color: #f8fafc;
+      border: 2px solid var(--abics-gold);
+      box-shadow: 0 2px 0 #000;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .abics-btn:hover {
+      background: linear-gradient(180deg, #254ab8 0%, #102d82 100%);
+      transform: translateY(-1px);
+    }
+
+    .abics-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    .abics-btn.back-btn {
+      background: linear-gradient(180deg, #FF5500 0%, #b83b00 100%);
+      border-color: #ffffff;
+    }
+
+    .hub-title {
+      font-size: clamp(7px, 1.15vw, 11px);
+      color: var(--abics-gold);
+      text-shadow: 2px 2px 0 #000;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .hub-title span {
+      color: #ffffff;
+    }
+
+    /* Main Content Grid: 16:9 Village Canvas + Event Room Selector Panel */
+    #main-layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 8px 10px calc(26px + var(--safe-bottom));
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    /* 16:9 Golden-Hour Athletes' Village & Opening Ceremony Stage */
+    #village-frame {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      border: 3px solid var(--abics-gold);
+      outline: 2px solid #000;
+      box-shadow: 0 6px 0 #000, 0 0 28px rgba(255, 184, 28, 0.22);
+      background: #081230;
+      overflow: hidden;
+    }
+
+    #village-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle CRT scanlines */
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0px,
+        rgba(0,0,0,0) 2px,
+        rgba(0,0,0,0.14) 3px,
+        rgba(0,0,0,0.14) 4px
+      );
+    }
+
+    /* Opening Ceremony Caption Overlay */
+    #ceremony-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 19, 61, 0.92);
+      border: 2px solid var(--abics-gold);
+      padding: 5px 10px;
+      font-size: clamp(6px, 0.95vw, 9px);
+      color: var(--abics-gold);
+      text-shadow: 1px 1px 0 #000;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #ceremony-banner.active {
+      opacity: 1;
+    }
+
+    /* Broadcast Booth Dialogue Strip inside bottom of canvas */
+    #booth-strip {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      background: rgba(6, 19, 61, 0.94);
+      border: 2px solid var(--abics-gold);
+      box-shadow: 0 3px 0 #000;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .booth-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .speaker-pill {
+      font-size: clamp(6px, 0.8vw, 8px);
+      padding: 2px 6px;
+      color: #fff;
+      background: #0B2265;
+      border: 1px solid var(--abics-gold);
+    }
+
+    .speaker-pill.grizz {
+      background: linear-gradient(180deg, #FF5500 0%, #a2360e 100%);
+    }
+
+    .speaker-pill.jbb {
+      background: linear-gradient(180deg, #1d4ed8 0%, #0B2265 100%);
+    }
+
+    .charter-badge {
+      font-size: clamp(5px, 0.7vw, 7px);
+      color: #fef08a;
+    }
+
+    #booth-quote {
+      font-family: 'VT323', monospace;
+      font-size: clamp(14px, 1.9vw, 19px);
+      line-height: 1.12;
+      color: #f8fafc;
+      text-shadow: 1px 1px 0 #000;
+      min-height: 2.2em;
+    }
+
+    .booth-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255, 184, 28, 0.35);
+      padding-top: 4px;
+    }
+
+    #booth-meta {
+      font-size: clamp(5.5px, 0.75vw, 7px);
+      color: #bae6fd;
+    }
+
+    .booth-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .booth-mini-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(5.5px, 0.75vw, 7px);
+      background: linear-gradient(180deg, #173488 0%, #0B2265 100%);
+      color: #fef08a;
+      border: 1.5px solid var(--abics-gold);
+      box-shadow: 0 2px 0 #000;
+      padding: 4px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .booth-mini-btn:hover {
+      background: linear-gradient(180deg, #254ab8 0%, #102d82 100%);
+    }
+
+    .booth-mini-btn.enter-btn {
+      background: linear-gradient(180deg, #FFB81C 0%, #d97706 100%);
+      color: #06133d;
+      border-color: #ffffff;
+    }
+
+    .booth-mini-btn.enter-btn:hover {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    }
+
+    /* 8-Discipline Venue Selector Grid */
+    #venues-wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hub-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: linear-gradient(90deg, rgba(11, 34, 101, 0.95) 0%, rgba(255, 85, 0, 0.25) 100%);
+      border-left: 4px solid var(--abics-gold);
+      font-size: clamp(6.5px, 0.9vw, 8.5px);
+      color: var(--abics-gold);
+    }
+
+    .hub-section-head.mountain {
+      background: linear-gradient(90deg, rgba(6, 78, 120, 0.95) 0%, rgba(56, 189, 248, 0.22) 100%);
+      border-left-color: #38bdf8;
+      color: #bae6fd;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 7px;
+    }
+
+    .event-card {
+      font-family: 'Press Start 2P', monospace;
+      text-align: left;
+      background: linear-gradient(180deg, #102460 0%, #07133a 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 3px 0 #000;
+      padding: 8px 9px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .event-card:hover,
+    .event-card.selected {
+      border-color: var(--abics-gold);
+      background: linear-gradient(180deg, #1b3b96 0%, #0b2265 100%);
+      transform: translateY(-2px);
+    }
+
+    .event-card.mountain:hover,
+    .event-card.mountain.selected {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #0e4a7a 0%, #082f4e 100%);
+    }
+
+    .ev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7px;
+      color: var(--abics-gold);
+    }
+
+    .event-card.mountain .ev-top {
+      color: #7dd3fc;
+    }
+
+    .ev-name {
+      font-size: 8.5px;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .ev-venue {
+      font-family: 'VT323', monospace;
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.05;
+    }
+
+    /* 6-Coalition Roster Modal */
+    #roster-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 20, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #roster-modal.open {
+      display: flex;
+    }
+
+    .roster-box {
+      width: 100%;
+      max-width: 860px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0d2260 0%, #061033 100%);
+      border: 3px solid var(--abics-gold);
+      box-shadow: 0 8px 0 #000;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--abics-gold);
+      padding-bottom: 8px;
+      font-size: 9px;
+      color: var(--abics-gold);
+    }
+
+    .coalition-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .coalition-tab {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6.5px;
+      padding: 5px 7px;
+      border: 2px solid #475569;
+      background: #0a173d;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .coalition-tab.active {
+      border-color: var(--abics-gold);
+      background: #1b3b96;
+      color: #fff;
+    }
+
+    #roster-body {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      line-height: 1.25;
+      color: #f8fafc;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    .roster-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid #334155;
+      border-left: 4px solid var(--abics-gold);
+      padding: 6px 8px;
+    }
+
+    .roster-item strong {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--abics-gold);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Bottom Scrolling Ticker */
+    #ticker-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: var(--safe-bottom);
+      height: 22px;
+      background: #050c26;
+      border-top: 2px solid var(--abics-gold);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .ticker-tag {
+      flex-shrink: 0;
+      height: 100%;
+      background: linear-gradient(180deg, #FF5500 0%, #a2360e 100%);
+      color: #fff;
+      font-size: 6.5px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      border-right: 2px solid var(--abics-gold);
+    }
+
+    .ticker-track {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-scroll {
+      display: inline-block;
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: var(--abics-gold);
+      padding-left: 100%;
+      animation: abics-scroll 40s linear infinite;
+    }
+
+    @keyframes abics-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Launch Curtain */
+    #launch-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #03081a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #launch-curtain.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Ceremonial Navigation -->
+    <header id="top-bar">
+      <div class="nav-group">
+        <button id="btn-back" class="abics-btn back-btn" type="button">◀ GDBC DESK</button>
+        <button id="btn-ceremony" class="abics-btn" type="button">★ OPENING CEREMONY</button>
+      </div>
+      <div class="hub-title">THE 1997 <span>ABICS</span> GAMES</div>
+      <div class="nav-group">
+        <button id="btn-rosters" class="abics-btn" type="button">6-REGION ROSTERS</button>
+        <button id="btn-mute" class="abics-btn" type="button">SFX: ON</button>
+      </div>
+    </header>
+
+    <main id="main-layout">
+      <!-- 16:9 Golden-Hour Athletes' Village & Opening Ceremony Stage -->
+      <section id="village-frame" aria-label="1997 ABICS Athletes' Village">
+        <canvas id="village-canvas" width="480" height="270"></canvas>
+        <div class="scanlines"></div>
+        <div id="ceremony-banner">THE 1997 ABICS OPENING CEREMONY</div>
+
+        <div id="booth-strip">
+          <div class="booth-head">
+            <span id="booth-speaker" class="speaker-pill grizz">GRIZZ HACKSAW</span>
+            <span id="booth-role" class="charter-badge">ABICS BROADCAST PAVILION • OPENING (1/4)</span>
+          </div>
+          <div id="booth-quote">"Good evening from the historic prairie river valley of GrizDen, and welcome to the 1997 ABICS Games..."</div>
+          <div class="booth-footer">
+            <span id="booth-meta">GRIZDEN COLOSSEUM • TRACK &amp; FIELD (TRACK.HTML)</span>
+            <div class="booth-actions">
+              <button id="btn-next-line" class="booth-mini-btn" type="button">NEXT LINE ►</button>
+              <button id="btn-enter-venue" class="booth-mini-btn enter-btn" type="button">► ENTER VENUE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 Official Disciplines Across the Twin Hubs -->
+      <section id="venues-wrap">
+        <div class="hub-section-head">
+          <span>PART 1 • GRIZDEN HUB — PRAIRIE RIVER VALLEY (5 DISCIPLINES)</span>
+          <span>COLOSSEUM • ICE-PLEX • RIVER</span>
+        </div>
+        <div class="event-grid" id="grid-grizden"></div>
+
+        <div class="hub-section-head mountain">
+          <span>PART 2 • ATHABASCA HUB — FROZEN SUB-TUNDRA MOUNTAINS (3 DISCIPLINES)</span>
+          <span>LILLEHAMMER '94 WINTER PARK</span>
+        </div>
+        <div class="event-grid" id="grid-athabasca"></div>
+      </section>
+    </main>
+
+    <!-- 6-Coalition Amateur Roster Modal -->
+    <div id="roster-modal" role="dialog" aria-modal="true" aria-label="1997 ABICS Amateur Regional Rosters">
+      <div class="roster-box">
+        <div class="roster-header">
+          <span>1997 ABICS AMATEUR REGIONAL ROSTERS</span>
+          <button id="btn-close-roster" class="abics-btn" type="button">✕ CLOSE</button>
+        </div>
+        <div class="coalition-tabs" id="coalition-tabs"></div>
+        <div id="roster-body"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Ticker -->
+    <div id="ticker-bar">
+      <div class="ticker-tag">ABICS '97</div>
+      <div class="ticker-track">
+        <div class="ticker-scroll">
+          *** THE 1997 ABICS GAMES — GRIZDEN–ATHABASCA JOINT BID • REVIVING ARCHAIC GRIZLAND *** STRICT AMATEUR-ONLY CHARTER: PRO CONTRACT ATHLETES FROM NABFL, UBA, GDHL, UMLBA, APEX GP, TENNIS &amp; LONG DRIVE ARE BARRED *** 6 SUPER-REGION COALITIONS: TEAM NORTHEASTER • TEAM WOODLANDS • TEAM PLATEAU • TEAM SOUTHERN • TEAM PACIFIC • TEAM GULF COAST *** ZERO MASCOTS • PURE REGIONAL HONOR ***
+        </div>
+      </div>
+    </div>
+
+    <!-- Launch Curtain -->
+    <div id="launch-curtain">
+      <div id="launch-title" style="font-size:12px;color:#FFB81C;text-align:center;padding:0 16px;">ENTERING VENUE...</div>
+      <div id="launch-sub" style="font-family:'VT323',monospace;font-size:20px;color:#e2e8f0;">1997 ABICS SATELLITE FEED</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * THE 1997 ABICS GAMES (menu.html)
+     * GrizDen–Athabasca Joint Bid • Athletes' Village Hub, Opening Ceremony
+     * Animation, Continuous Burning Cauldron & 8-Discipline Venue Selector.
+     */
+
+    const canvas = document.getElementById('village-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const btnBack = document.getElementById('btn-back');
+    const btnCeremony = document.getElementById('btn-ceremony');
+    const btnRosters = document.getElementById('btn-rosters');
+    const btnMute = document.getElementById('btn-mute');
+    const btnCloseRoster = document.getElementById('btn-close-roster');
+    const ceremonyBanner = document.getElementById('ceremony-banner');
+    const boothSpeaker = document.getElementById('booth-speaker');
+    const boothRole = document.getElementById('booth-role');
+    const boothQuote = document.getElementById('booth-quote');
+    const boothMeta = document.getElementById('booth-meta');
+    const btnNextLine = document.getElementById('btn-next-line');
+    const btnEnterVenue = document.getElementById('btn-enter-venue');
+    const rosterModal = document.getElementById('roster-modal');
+    const coalitionTabs = document.getElementById('coalition-tabs');
+    const rosterBody = document.getElementById('roster-body');
+    const launchCurtain = document.getElementById('launch-curtain');
+    const launchTitle = document.getElementById('launch-title');
+    const launchSub = document.getElementById('launch-sub');
+
+    // Part 1: Opening Broadcast Script (On Hub Load)
+    const OPENING_SCRIPT = [
+      {
+        speaker: 'GRIZZ',
+        role: 'ABICS BROADCAST PAVILION • OPENING (1/4)',
+        text: '"Good evening from the historic prairie river valley of GrizDen, and welcome to the 1997 ABICS Games. Ten years after the unforgettable competition in Cascadia Bay, the flame burns once more—returning to the very soil of Archaic Grizland, where the ancient All Bears Competition began centuries ago."'
+      },
+      {
+        speaker: 'JBB',
+        role: 'ABICS BROADCAST PAVILION • OPENING (2/4)',
+        text: '"C’est un grand honneur, Grizz. Look down at the Athletes\' Village below us—for ten long years the continent waited for this torch to return, and tonight you can feel the joy from every region. No pro contracts, no big-city headlines, and no mascots on the sidelines—just six regional flags marching together with dignity and honor."'
+      },
+      {
+        speaker: 'GRIZZ',
+        role: 'ABICS BROADCAST PAVILION • OPENING (3/4)',
+        text: '"Through a historic joint partnership between GrizDen and the frozen peaks of Athabasca, we’ve reunited the prairie river basin and the sub-tundra mountains into one seamless stage. From our limestone Colosseum and the converted hardwood at the GrizDen Ice-Plex, all the way up to the glacial lakes of Athabasca Winter Park—eight classic amateur disciplines await."'
+      },
+      {
+        speaker: 'JBB',
+        role: 'ABICS BROADCAST PAVILION • OPENING (4/4)',
+        text: '"Oui, mon ami. Whether it is heavy Cowichan wool on the ski jump, two-man bobsleds carving the ice chute, or the hundred-meter dash under the Colosseum lights, every medal won here carries the timeless spirit of ABICS. Step into the Village and choose your discipline!"'
+      }
+    ];
+
+    // Part 2: All 8 ABICS Disciplines with Verbatim 2-Turn Hover / Selection Intro Takes
+    const EVENTS = [
+      {
+        id: 'track', hub: 'grizden', icon: '🏃', badge: 'COLOSSEUM',
+        name: 'TRACK & FIELD',
+        venue: '100m, Long Jump, Pole Vault & Javelin • GrizDen Colosseum',
+        file: 'track.html',
+        takes: [
+          {
+            speaker: 'GRIZZ',
+            text: '"Inside our historic limestone and redbrick Colosseum, right beneath the burning ABICS Cauldron—four pure tests of human speed, spring, and power. One male and one female star from every region competing across the clay-red track and emerald infield."'
+          },
+          {
+            speaker: 'JBB',
+            text: '"Look at that eight-lane oval under the evening floodlights, Grizz! One hundred meters flat-out, soaring over the pole-vault bar, and watching that javelin fly across the stadium—c’est classique!"'
+          }
+        ]
+      },
+      {
+        id: 'volley', hub: 'grizden', icon: 'vb', badge: 'ICE-PLEX',
+        name: '2V2 VOLLEYBALL',
+        venue: 'GrizDen Ice-Plex Hardwood • Regional Home Court Qualifiers',
+        file: 'volley.html',
+        takes: [
+          {
+            speaker: 'JBB',
+            text: '"Right across the river at the GrizDen Ice-Plex, they pull back the hockey boards and lay high-gloss maple hardwood directly over the frozen ice sheet, eh! Prove yourself on your home regional sand or indoor court in qualifying, then step onto the big Ice-Plex floor for the medals!"'
+          },
+          {
+            speaker: 'GRIZZ',
+            text: '"Two athletes per side, crisp bump-set-spike fundamentals, and zero room to hide at the net. Whoever controls the apex above the tape takes home the gold."'
+          }
+        ]
+      },
+      {
+        id: 'soccer', hub: 'grizden', icon: '⚽', badge: 'COLOSSEUM',
+        name: 'SOCCER SHOOTOUT',
+        venue: 'GrizDen Colosseum Pitch • 1994–1998 World Cup Kits',
+        file: 'soccer.html',
+        takes: [
+          {
+            speaker: 'JBB',
+            text: '"Mon dieu, look at those classic World Cup-style regional kits under the Colosseum lights—striker against goalkeeper in a sudden-death penalty and free-kick shootout! Even the goalkeepers are wearing those loud, diamond-patterned 1990s sweaters, oui!"'
+          },
+          {
+            speaker: 'GRIZZ',
+            text: '"Ninety feet of grass, one shooter, one keeper, and pure nerve. Keep your head down over the ball and pick the upper ninety."'
+          }
+        ]
+      },
+      {
+        id: 'skating', hub: 'grizden', icon: '⛸️', badge: 'ICE-PLEX',
+        name: 'FIGURE SKATING',
+        venue: '1990s Singles Showcase • GrizDen Ice-Plex Ice Surface',
+        file: 'skating.html',
+        takes: [
+          {
+            speaker: 'JBB',
+            text: '"Spotlights down, orchestral music up on the crystal-clear ice of the GrizDen Ice-Plex! Six extraordinary women from across the continent—from Vanessa Cabot to Mei-Ling Chen and Soleil Baptiste—laying down triple axels, spirals, and pure artistry for the judges!"'
+          },
+          {
+            speaker: 'GRIZZ',
+            text: '"It takes nerves of steel to stand alone at center ice with an entire arena watching your skate edges. One clean landing separates gold from heartbreak."'
+          }
+        ]
+      },
+      {
+        id: 'rowing', hub: 'grizden', icon: '🚣', badge: 'RIVER',
+        name: 'ROWING 500M',
+        venue: 'Single Sculls Regatta • Grizland River & Fort Bruin',
+        file: 'rowing.html',
+        takes: [
+          {
+            speaker: 'GRIZZ',
+            text: '"Five hundred meters on the continent-splitting waters of the Grizland River—gliding past modern downtown GrizDen on one bank and the weathered 18th-century timber walls of Historic Fort Bruin on the other. Pure rhythmic endurance from catch to finish."'
+          },
+          {
+            speaker: 'JBB',
+            text: '"That river splits East from West across Archaic Grizland, Grizz—and when six single sculls sprint stroke-for-stroke past Fort Bruin, the water practically boils, eh!"'
+          }
+        ]
+      },
+      {
+        id: 'skijump', hub: 'athabasca', icon: '⛷️', badge: 'WINTER PARK',
+        name: 'SKI JUMP',
+        venue: 'Athabasca Winter Park • Regional Ramp Qualifiers',
+        file: 'skijump.html',
+        takes: [
+          {
+            speaker: 'JBB',
+            text: '"Up in the Athabasca Mountains beside the baby-blue glacial lakes—it feel just like Lillehammer in 1994, Grizz! Six flyers in heavy Nordic and Cowichan wool knit sweaters qualifying on their home ramps before launching off the Athabasca Nordic Tower!"'
+          },
+          {
+            speaker: 'GRIZZ',
+            text: '"Set your speed and balance right at the starting bar, launch clean off the lip, and stick that Telemark landing in the snow. Pure courage on two skis."'
+          }
+        ]
+      },
+      {
+        id: 'alpine', hub: 'athabasca', icon: '🎿', badge: 'WINTER PARK',
+        name: 'GIANT SLALOM',
+        venue: 'Athabasca Winter Park • Mixed 3-Male / 3-Female Field',
+        file: 'alpine.html',
+        takes: [
+          {
+            speaker: 'GRIZZ',
+            text: '"Steep, sun-glinted glacial snow plunging straight toward the Moraine Lake shoreline—three men and three women carving razor-sharp edges around alternating red and blue gates against the clock. Catch an edge and your medal run is over."'
+          },
+          {
+            speaker: 'JBB',
+            text: '"Look at the snow spray flying off those ski edges against the jagged Athabasca peaks, mon ami! Pure speed and fearless precision down the mountain!"'
+          }
+        ]
+      },
+      {
+        id: 'bobsled', hub: 'athabasca', icon: '🛷', badge: 'WINTER PARK',
+        name: '2-MAN BOBSLED',
+        venue: 'Athabasca Glacier-Chute • 2-Man Refrigerated Ice Track',
+        file: 'bobsled.html',
+        takes: [
+          {
+            speaker: 'JBB',
+            text: '"Hold onto your ceremonial blazer, Grizz—two-man bobsled crews sprinting at the push-start and hurtling down the refrigerated Glacier-Chute through snow-covered spruce trees! Hundredths of a second decide the podium!"'
+          },
+          {
+            speaker: 'GRIZZ',
+            text: '"Explosive push-start power at the top, ice-cold steering through high-G banked curves at the bottom. That’s how you earn ABICS gold in the mountains."'
+          }
+        ]
+      }
+    ];
+
+    // Part 3: Ambient Village & Ceremonial Idle Banter (Continuous menu.html Rotation)
+    const IDLE_BANTER = [
+      {
+        speaker: 'JBB',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (1/6)',
+        text: '"Look at the Athletes\' Village plaza below us, Grizz—sprinters from Team Gulf Coast trading regional pins with bobsledders from Team Woodlands. Ten years was a long wait, mais it was worth every day."'
+      },
+      {
+        speaker: 'GRIZZ',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (2/6)',
+        text: '"You look sharp in that navy ABICS blazer, Jean-Baptiste. It’s good to see the GrizDen Colosseum and Athabasca Winter Park united under one ancient banner again."'
+      },
+      {
+        speaker: 'JBB',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (3/6)',
+        text: '"Merci, Grizz—coming from you, that mean the world to me! And look at the great bronze Cauldron burning above the north colonnade; the flame has not flickered once since the Opening Ceremony."'
+      },
+      {
+        speaker: 'GRIZZ',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (4/6)',
+        text: '"No pro salaries, no commercial billboards on the jerseys, and not a single foam-headed mascot in sight. Just pure amateur pride across Archaic Grizland."'
+      },
+      {
+        speaker: 'JBB',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (5/6)',
+        text: '"I took a walk across the river to the GrizDen Ice-Plex this morning—watching the crew cover the hockey ice with maple hardwood for the volleyball tournament is a marvel of engineering, eh!"'
+      },
+      {
+        speaker: 'GRIZZ',
+        role: 'VILLAGE PAVILION • AMBIENT BANTER (6/6)',
+        text: '"And out on the Grizland River, the rowers were training at dawn right past the old fur-trade palisades of Fort Bruin. History and competition side by side."'
+      }
+    ];
+
+    const ROSTERS = [
+      {
+        name: 'NORTHEASTER',
+        color: '#0B2265',
+        accent: '#C60C30',
+        region: 'Metropolitan + Capitol City + Maritime',
+        entries: [
+          ['SOCCER', 'Marcus Callahan (Striker) & Darius Thorne (GK)'],
+          ['TRACK & FIELD', 'Devon Brooks (100m/LJ) & Claire Sterling (PV/Jav)'],
+          ['2V2 VOLLEYBALL', 'Garrett Cole (Hitter) & Evan Miller (Setter)'],
+          ['FIGURE SKATING', 'Vanessa Cabot (Royal-Blue & Silver)'],
+          ['SKI JUMP', 'Alistair Cabot (Royal/Red/Gold Nordic Wool)'],
+          ['GIANT SLALOM', 'Liam Prescott (Men)'],
+          ['2-MAN BOBSLED', 'Brendan Vance (Pilot) & Troy Maddox (Brakeman)']
+        ]
+      },
+      {
+        name: 'WOODLANDS',
+        color: '#00843D',
+        accent: '#FF5500',
+        region: 'GrizDen + Great Lakes + Boreal + Saint Lawrence',
+        entries: [
+          ['SOCCER', 'Etienne Bouchard (Striker) & Lukas Lindholm (GK)'],
+          ['TRACK & FIELD', 'Soren Kowalski (PV/Jav) & Maya Tremblay (100m/LJ)'],
+          ['2V2 VOLLEYBALL', 'Cole Halvorsen (Hitter) & Luc Gagnon (Setter)'],
+          ['FIGURE SKATING', 'Anastasia Voronova (White/Gold Swan)'],
+          ['SKI JUMP', 'Soren Tremblay (White/Orange/Green Cowichan)'],
+          ['GIANT SLALOM', 'Astrid Solberg (Women)'],
+          ['2-MAN BOBSLED', 'Jean-Marc Roy (Pilot) & Victor Novak (Brakeman)']
+        ]
+      },
+      {
+        name: 'PLATEAU',
+        color: '#00A896',
+        accent: '#FFCA3A',
+        region: 'Sun Valley + Rocky Mountain + Athabasca',
+        entries: [
+          ['SOCCER', 'Mateo Salazar (Striker) & Canyon Reid (GK)'],
+          ['TRACK & FIELD', 'Jaxon Vance (100m/Jav) & Elena Morales (LJ/PV)'],
+          ['2V2 VOLLEYBALL', 'Brock Sterling (Hitter) & Chase Montoya (Setter)'],
+          ['FIGURE SKATING', 'Tara Holloway (Turquoise/Gold Sequins)'],
+          ['SKI JUMP', 'Denali Vance (Navy/Turquoise/Gold Cowichan)'],
+          ['GIANT SLALOM', 'Bode McAllister (Men)'],
+          ['2-MAN BOBSLED', 'Wyatt Stone (Pilot) & Colton Berg (Brakeman)']
+        ]
+      },
+      {
+        name: 'SOUTHERN',
+        color: '#4B92DB',
+        accent: '#FFB612',
+        region: 'Appalachian + Sunbelt + San Petrol',
+        entries: [
+          ['SOCCER', 'Boone Ramirez (Striker) & Clay O\'Connor (GK)'],
+          ['TRACK & FIELD', 'Travis Boone (LJ/PV) & Savannah Calhoun (100m/Jav)'],
+          ['2V2 VOLLEYBALL', 'Wyatt Calhoun (Hitter) & Beau Mercer (Setter)'],
+          ['FIGURE SKATING', 'Tonya MacLeod (Crimson/Gold Power Jumper)'],
+          ['SKI JUMP', 'Boone Calhoun (Sky-Blue/Gold/Red Wool)'],
+          ['GIANT SLALOM', 'Dixie Dawson (Women)'],
+          ['2-MAN BOBSLED', 'Hank Maverick (Pilot) & Jesse Landry (Brakeman)']
+        ]
+      },
+      {
+        name: 'PACIFIC',
+        color: '#004B35',
+        accent: '#AA0000',
+        region: 'Cascadia Bay + Harbor Bay',
+        entries: [
+          ['SOCCER', 'Kenji Takahashi (Striker) & Gavin Brooks (GK)'],
+          ['TRACK & FIELD', 'Malik Henderson (100m/LJ) & Kira Lindqvist (PV/Jav)'],
+          ['2V2 VOLLEYBALL', 'Kieran Douglas (Hitter) & Logan Walsh (Setter)'],
+          ['FIGURE SKATING', 'Mei-Ling Chen (Deep Emerald/Gold Velvet)'],
+          ['SKI JUMP', 'Kieran Douglas (Cedar/Misty-Blue Cowichan)'],
+          ['GIANT SLALOM', 'Shane Callahan (Men)'],
+          ['2-MAN BOBSLED', 'Dylan Mercer (Pilot) & Tanner Ridge (Brakeman)']
+        ]
+      },
+      {
+        name: 'GULF COAST',
+        color: '#4B2E83',
+        accent: '#FF4D8D',
+        region: 'Key Island + Delta',
+        entries: [
+          ['SOCCER', 'Rafael Morales (Striker) & Andre Thibodeaux (GK)'],
+          ['TRACK & FIELD', 'Dante Boudreaux (PV/Jav) & Camille Delgado (100m/LJ)'],
+          ['2V2 VOLLEYBALL', 'Carlos Delgado (Hitter) & Remy Baptiste (Setter)'],
+          ['FIGURE SKATING', 'Soleil Baptiste (Purple/Gold Backflip Star)'],
+          ['SKI JUMP', 'Beau Thibodeaux (Purple/Teal/Pink Wool)'],
+          ['GIANT SLALOM', 'Bianca Cruz (Women)'],
+          ['2-MAN BOBSLED', 'Rico Morales (Pilot) & Xavier Fontaine (Brakeman)']
+        ]
+      }
+    ];
+
+    const state = {
+      t: 0,
+      selectedIdx: 0,
+      muted: false,
+      ceremonyActive: false,
+      ceremonyTimer: 0,
+      cauldronLit: true,
+      activeCoalition: 0,
+      // Broadcast Script & Dialogue State
+      dialogueMode: 'opening', // 'opening' | 'event' | 'idle'
+      openingIdx: 0,
+      eventTakeIdx: 0,
+      idleIdx: 0,
+      activeSpeaker: 'GRIZZ',
+      typingTarget: OPENING_SCRIPT[0].text,
+      typingCursor: 0,
+      talkingTimer: 0,
+      autoAdvanceTimer: 7.5,
+      grizzBlink: 2.3,
+      jbbBlink: 1.6,
+      strollers: Array.from({ length: 12 }, (_, i) => ({
+        x: 35 + i * 36,
+        dir: i % 2 === 0 ? 1 : -1,
+        speed: 7 + (i % 4) * 2.5,
+        color: ['#0B2265', '#00843D', '#00A896', '#4B92DB', '#004B35', '#4B2E83'][i % 6]
+      })),
+      fireworks: []
+    };
+
+    // Audio Synthesizer
+    let audioCtx = null;
+    function ensureAudio() {
+      if (state.muted) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, delay, dur, type = 'triangle', vol = 0.08) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const t0 = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playCeremonyFanfare() {
+      const notes = [
+        [261.63, 0.00, 0.25, 'sawtooth', 0.07],
+        [329.63, 0.22, 0.25, 'sawtooth', 0.07],
+        [392.00, 0.44, 0.30, 'sawtooth', 0.08],
+        [523.25, 0.72, 0.65, 'square',   0.08],
+        [130.81, 0.00, 1.20, 'triangle', 0.12]
+      ];
+      notes.forEach(([f, d, dur, ty, v]) => playTone(f, d, dur, ty, v));
+    }
+
+    function playSelectBeep() {
+      playTone(587.33, 0.00, 0.06, 'square', 0.05);
+      playTone(880.00, 0.05, 0.08, 'square', 0.05);
+    }
+
+    function setBoothLine(speaker, text, roleLabel = null, instant = false) {
+      state.activeSpeaker = speaker;
+      boothSpeaker.textContent = speaker === 'JBB' ? 'JEAN-BAPTISTE BERNARD' : 'GRIZZ HACKSAW';
+      boothSpeaker.className = 'speaker-pill ' + (speaker === 'JBB' ? 'jbb' : 'grizz');
+      if (roleLabel && boothRole) {
+        boothRole.textContent = roleLabel;
+      }
+      state.typingTarget = text;
+      state.typingCursor = instant ? text.length : 0;
+      state.talkingTimer = instant ? 1.8 : Math.min(4.6, Math.max(1.8, text.length * 0.022));
+      state.autoAdvanceTimer = 7.8;
+      boothQuote.textContent = instant ? text : '';
+    }
+
+    function showOpeningLine(idx) {
+      state.dialogueMode = 'opening';
+      state.openingIdx = ((idx % OPENING_SCRIPT.length) + OPENING_SCRIPT.length) % OPENING_SCRIPT.length;
+      const line = OPENING_SCRIPT[state.openingIdx];
+      btnNextLine.textContent = state.openingIdx < OPENING_SCRIPT.length - 1
+        ? `NEXT LINE (${state.openingIdx + 1}/4) ►`
+        : 'VILLAGE BANTER ►';
+      setBoothLine(line.speaker, line.text, line.role);
+    }
+
+    function showEventTake(evIdx, takeIdx) {
+      state.dialogueMode = 'event';
+      state.eventTakeIdx = takeIdx;
+      const ev = EVENTS[evIdx];
+      const take = ev.takes[takeIdx] || ev.takes[0];
+      const partLabel = `${ev.name} • PAVILION TAKE (${takeIdx + 1}/${ev.takes.length})`;
+      btnNextLine.textContent = takeIdx === 0 ? 'CO-HOST TAKE ►' : 'VILLAGE BANTER ►';
+      setBoothLine(take.speaker, take.text, partLabel);
+    }
+
+    function showNextIdleBanter() {
+      state.dialogueMode = 'idle';
+      const line = IDLE_BANTER[state.idleIdx % IDLE_BANTER.length];
+      state.idleIdx = (state.idleIdx + 1) % IDLE_BANTER.length;
+      btnNextLine.textContent = 'NEXT BANTER ►';
+      setBoothLine(line.speaker, line.text, line.role);
+    }
+
+    function advanceBroadcastDialogue(playSfx = true) {
+      if (state.ceremonyActive) return;
+      if (state.typingCursor < state.typingTarget.length) {
+        state.typingCursor = state.typingTarget.length;
+        boothQuote.textContent = state.typingTarget;
+        return;
+      }
+      if (playSfx) playSelectBeep();
+      if (state.dialogueMode === 'opening') {
+        if (state.openingIdx < OPENING_SCRIPT.length - 1) {
+          showOpeningLine(state.openingIdx + 1);
+        } else {
+          showNextIdleBanter();
+        }
+      } else if (state.dialogueMode === 'event') {
+        const ev = EVENTS[state.selectedIdx];
+        if (state.eventTakeIdx + 1 < ev.takes.length) {
+          showEventTake(state.selectedIdx, state.eventTakeIdx + 1);
+        } else {
+          showNextIdleBanter();
+        }
+      } else {
+        showNextIdleBanter();
+      }
+    }
+
+    function navigateSafely(url, title, sub) {
+      launchTitle.textContent = title || `OPENING ${url.toUpperCase()}...`;
+      launchSub.textContent = sub || '1997 ABICS SATELLITE FEED';
+      launchCurtain.classList.add('active');
+      playSelectBeep();
+      setTimeout(() => {
+        try {
+          window.location.href = url;
+        } catch (err) {
+          launchCurtain.classList.remove('active');
+        }
+      }, 450);
+    }
+
+    // Build 8 Event Cards
+    function buildEventGrids() {
+      const gGrid = document.getElementById('grid-grizden');
+      const aGrid = document.getElementById('grid-athabasca');
+      EVENTS.forEach((ev, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `event-card${ev.hub === 'athabasca' ? ' mountain' : ''}${idx === 0 ? ' selected' : ''}`;
+        card.dataset.idx = idx;
+        const iconText = ev.icon === 'vb' ? '🏐' : ev.icon;
+        card.innerHTML = `
+          <div class="ev-top"><span>${iconText} ${ev.badge}</span><span>${ev.file.replace('.html', '').toUpperCase()}</span></div>
+          <div class="ev-name">${ev.name}</div>
+          <div class="ev-venue">${ev.venue}</div>
+        `;
+        card.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && !state.ceremonyActive) {
+            selectEvent(idx, false);
+          }
+        });
+        card.addEventListener('click', () => {
+          if (state.selectedIdx === idx) {
+            navigateSafely(ev.file, `ENTERING ${ev.name}`, ev.venue);
+          } else {
+            selectEvent(idx, true);
+          }
+        });
+        (ev.hub === 'grizden' ? gGrid : aGrid).appendChild(card);
+      });
+    }
+
+    function selectEvent(idx, sfx = true) {
+      state.selectedIdx = idx;
+      const ev = EVENTS[idx];
+      document.querySelectorAll('.event-card').forEach((c, i) => c.classList.toggle('selected', i === idx));
+      boothMeta.textContent = `${ev.badge} • ${ev.name} (${ev.file.toUpperCase()})`;
+      showEventTake(idx, 0);
+      if (sfx) playSelectBeep();
+    }
+
+    // Build Roster Modal
+    function renderRoster(idx) {
+      state.activeCoalition = idx;
+      document.querySelectorAll('.coalition-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      const r = ROSTERS[idx];
+      rosterBody.innerHTML = r.entries.map(([sport, names]) => `
+        <div class="roster-item" style="border-left-color:${r.accent}">
+          <strong style="color:#FFB81C">${sport} • ${r.name}</strong>
+          <span>${names}</span>
+        </div>
+      `).join('');
+    }
+
+    function buildRosterTabs() {
+      ROSTERS.forEach((r, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `coalition-tab${idx === 0 ? ' active' : ''}`;
+        b.textContent = r.name;
+        b.style.borderBottom = `3px solid ${r.color}`;
+        b.addEventListener('click', () => {
+          playSelectBeep();
+          renderRoster(idx);
+        });
+        coalitionTabs.appendChild(b);
+      });
+      renderRoster(0);
+    }
+
+    // Controls
+    btnBack.addEventListener('click', () => navigateSafely('index.html', 'RETURNING TO GDBC SPORTS DESK', '1997 GDBC HEADQUARTERS — GRIZDEN'));
+    btnRosters.addEventListener('click', () => { playSelectBeep(); rosterModal.classList.add('open'); });
+    btnCloseRoster.addEventListener('click', () => { playSelectBeep(); rosterModal.classList.remove('open'); });
+    btnNextLine.addEventListener('click', () => advanceBroadcastDialogue(true));
+    btnEnterVenue.addEventListener('click', () => {
+      const ev = EVENTS[state.selectedIdx];
+      navigateSafely(ev.file, `ENTERING ${ev.name}`, ev.venue);
+    });
+    btnMute.addEventListener('click', () => {
+      state.muted = !state.muted;
+      btnMute.textContent = state.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (!state.muted) playSelectBeep();
+    });
+
+    function triggerOpeningCeremony() {
+      state.ceremonyActive = true;
+      state.ceremonyTimer = 0;
+      ceremonyBanner.classList.add('active');
+      playCeremonyFanfare();
+    }
+    btnCeremony.addEventListener('click', triggerOpeningCeremony);
+
+    // Drawing Helpers
+    function rect(x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawCauldron(x, y, t, scale = 1, lit = true) {
+      // Three-clawed carved limestone pedestal
+      rect(x - 10 * scale, y, 20 * scale, 22 * scale, '#d6cfc0');
+      rect(x - 6 * scale, y + 2 * scale, 4 * scale, 18 * scale, '#aba393');
+      rect(x + 2 * scale, y + 2 * scale, 4 * scale, 18 * scale, '#aba393');
+      // Hammered bronze basin
+      rect(x - 15 * scale, y - 6 * scale, 30 * scale, 7 * scale, '#92400e');
+      rect(x - 13 * scale, y - 5 * scale, 26 * scale, 3 * scale, '#d97706');
+      rect(x - 17 * scale, y - 7 * scale, 34 * scale, 2 * scale, '#FFB81C');
+      if (lit) {
+        const fl = Math.sin(t * 14) * 3 * scale;
+        const fl2 = Math.cos(t * 18) * 2 * scale;
+        rect(x - 9 * scale, y - 16 * scale - fl, 18 * scale, 10 * scale + fl, '#FF5500');
+        rect(x - 6 * scale, y - 22 * scale - fl2, 12 * scale, 14 * scale + fl2, '#FFB81C');
+        rect(x - 3 * scale, y - 19 * scale - fl * 0.5, 6 * scale, 10 * scale, '#fef08a');
+      }
+    }
+
+    function drawFlag(x, y, color, stripe, t, phase) {
+      rect(x, y - 28, 2, 28, '#cbd5e1');
+      const wave = Math.sin(t * 4 + phase) > 0 ? 1 : 0;
+      rect(x + 2, y - 27 + wave, 14, 9, color);
+      rect(x + 2, y - 23 + wave, 14, 2, stripe);
+    }
+
+    // Tailored Navy-Blue 1997 ABICS Ceremonial Blazer Broadcaster Portraits in Glass Pavilion
+    function drawPavilionBroadcasters(t, grizzBlink, jbbBlink) {
+      const grizzTalking = state.talkingTimer > 0 && state.activeSpeaker === 'GRIZZ';
+      const jbbTalking = state.talkingTimer > 0 && state.activeSpeaker === 'JBB';
+
+      // Sleek Glass-Walled ABICS Broadcast Pavilion Side Mullions & Overhead Beam
+      rect(0, 0, 4, 270, 'rgba(11, 34, 101, 0.72)');
+      rect(476, 0, 4, 270, 'rgba(11, 34, 101, 0.72)');
+      rect(4, 0, 1, 270, 'rgba(255, 184, 28, 0.45)');
+      rect(475, 0, 1, 270, 'rgba(255, 184, 28, 0.45)');
+      // Faint diagonal glass-wall reflection streaks in upper corners
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(10, 6, 36, 2);
+      ctx.fillRect(434, 6, 36, 2);
+
+      // --- GRIZZ HACKSAW (Left Seat, x = 208, y = 204) in Navy-Blue ABICS Ceremonial Blazer ---
+      const gx = 208;
+      const gy = 204 + (Math.sin(t * 2.2) > 0.35 ? -1 : 0);
+      // Navy-blue ceremonial blazer with gold ABICS crest patch on chest
+      rect(gx - 18, gy - 4, 36, 18, '#040a1f');
+      rect(gx - 16, gy - 3, 32, 16, '#0B2265');
+      rect(gx - 16, gy - 3, 8, 16, '#071747');
+      rect(gx - 5, gy - 3, 10, 13, '#f8fafc'); // crisp white shirt
+      rect(gx - 2, gy - 2, 4, 12, '#FFB81C');  // ceremonial gold tie
+      rect(gx + 7, gy + 2, 4, 5, '#FFB81C');   // gold ABICS crest patch
+      rect(gx + 8, gy + 3, 2, 3, '#FF5500');
+      // Head, salt-and-pepper hair, headset, tinted glasses & handlebar mustache
+      rect(gx - 9, gy - 23, 18, 19, '#040a1f');
+      rect(gx - 8, gy - 22, 16, 17, '#e5aa80');
+      rect(gx - 9, gy - 26, 18, 5, '#475569');
+      rect(gx - 6, gy - 26, 12, 2, '#94a3b8');
+      rect(gx - 11, gy - 19, 3, 8, '#1e293b'); // headset earcup
+      rect(gx + 8, gy - 19, 3, 8, '#1e293b');
+      rect(gx - 7, gy - 17, 6, 4, '#f5b82e');  // gold-rimmed tinted glasses
+      rect(gx + 1, gy - 17, 6, 4, '#f5b82e');
+      rect(gx - 6, gy - 16, 4, 2, grizzBlink ? '#334155' : '#0f172a');
+      rect(gx + 2, gy - 16, 4, 2, grizzBlink ? '#334155' : '#0f172a');
+      rect(gx - 6, gy - 11, 12, 3, '#475569'); // handlebar mustache
+      if (grizzTalking && Math.floor(t * 12) % 2 === 0) {
+        rect(gx - 3, gy - 8, 6, 2, '#7f1d1d');
+      }
+
+      // --- JEAN-BAPTISTE BERNARD (Right Seat, x = 272, y = 204) in Navy-Blue ABICS Ceremonial Blazer ---
+      const jx = 272;
+      const jy = 204 + (Math.sin(t * 2.5 + 1.0) > 0.35 ? -1 : 0);
+      rect(jx - 18, jy - 4, 36, 18, '#040a1f');
+      rect(jx - 16, jy - 3, 32, 16, '#0B2265');
+      rect(jx + 8, jy - 3, 8, 16, '#14338f');
+      rect(jx - 5, jy - 3, 10, 13, '#f8fafc');
+      rect(jx - 1, jy - 2, 4, 12, '#2563eb'); // royal-blue tie
+      rect(jx - 11, jy + 2, 4, 5, '#FFB81C'); // gold ABICS crest patch
+      rect(jx - 10, jy + 3, 2, 3, '#FF5500');
+      // Head, chestnut hair, headset, friendly eyes & goatee
+      rect(jx - 9, jy - 23, 18, 19, '#040a1f');
+      rect(jx - 8, jy - 22, 16, 17, '#e6ab82');
+      rect(jx - 9, jy - 26, 18, 5, '#3b2518');
+      rect(jx - 11, jy - 19, 3, 8, '#1e293b');
+      rect(jx + 8, jy - 19, 3, 8, '#1e293b');
+      if (jbbBlink) {
+        rect(jx - 5, jy - 15, 3, 1, '#27170e');
+        rect(jx + 2, jy - 15, 3, 1, '#27170e');
+      } else {
+        rect(jx - 5, jy - 16, 3, 3, '#ffffff');
+        rect(jx + 2, jy - 16, 3, 3, '#ffffff');
+        rect(jx - 4, jy - 15, 2, 2, '#090c12');
+        rect(jx + 3, jy - 15, 2, 2, '#090c12');
+      }
+      rect(jx - 4, jy - 11, 8, 2, '#2b1b11'); // mustache
+      rect(jx - 3, jy - 7, 6, 2, '#2b1b11');  // goatee
+      if (jbbTalking && Math.floor(t * 12) % 2 === 0) {
+        rect(jx - 3, jy - 9, 6, 2, '#b91c1c');
+      } else {
+        rect(jx - 3, jy - 9, 6, 1, '#ffffff');
+      }
+
+      // Glass-Topped Ceremonial ABICS Pavilion Desk (y = 212..226)
+      rect(176, 212, 128, 3, '#FFB81C');
+      rect(178, 215, 124, 12, '#06133d');
+      rect(180, 216, 120, 10, '#0B2265');
+      // Center Gold Crest on Pavilion Desk
+      rect(226, 216, 28, 9, '#040a1f');
+      rect(227, 217, 26, 7, '#FFB81C');
+      rect(229, 218, 22, 5, '#0B2265');
+      // Twin slender broadcast desk mics
+      rect(220, 206, 2, 6, '#cbd5e1');
+      rect(219, 204, 4, 3, '#111111');
+      rect(258, 206, 2, 6, '#cbd5e1');
+      rect(257, 204, 4, 3, '#111111');
+    }
+
+    function drawVillageScene(t) {
+      // Golden-hour sky gradient transitioning to crisp royal dusk during ceremony
+      const night = state.ceremonyActive;
+      rect(0, 0, 480, 170, night ? '#081238' : '#1e3a8a');
+      rect(0, 38, 480, 52, night ? '#11225e' : '#3b5998');
+      rect(0, 82, 480, 46, night ? '#1e2c5c' : '#c26d42');
+      rect(0, 118, 480, 36, night ? '#2c345a' : '#f59e0b');
+      if (!night) {
+        // Warm golden sun sinking behind GrizDen horizon
+        rect(384, 96, 26, 26, '#fde68a');
+        rect(388, 100, 18, 18, '#fef9c3');
+      }
+
+      // Distant Athabasca snow-capped mountain silhouette hint on right horizon
+      ctx.fillStyle = night ? '#1e293b' : '#334155';
+      ctx.beginPath();
+      ctx.moveTo(310, 132); ctx.lineTo(356, 78); ctx.lineTo(400, 115); ctx.lineTo(445, 70); ctx.lineTo(480, 132);
+      ctx.closePath(); ctx.fill();
+
+      // Ancient Redbrick & Neoclassical Limestone GrizDen Colosseum
+      rect(112, 74, 256, 62, '#7c2d12'); // brick facade
+      rect(108, 70, 264, 7, '#e7e2d5');  // limestone entablature
+      rect(116, 77, 248, 4, '#FFB81C');  // royal gold garland
+      for (let px = 122; px < 362; px += 20) {
+        rect(px, 81, 8, 52, '#e7e2d5');  // Doric marble pillars
+        rect(px + 2, 81, 2, 52, '#ffffff');
+      }
+      // Royal Blue ABICS Tapestries
+      rect(148, 86, 18, 32, '#0B2265'); rect(150, 88, 14, 28, '#1d4ed8'); rect(154, 96, 6, 6, '#FFB81C');
+      rect(314, 86, 18, 32, '#0B2265'); rect(316, 88, 14, 28, '#1d4ed8'); rect(320, 96, 6, 6, '#FFB81C');
+
+      // Continuous Burning Great Cauldron of Archaic Grizland atop north colonnade
+      drawCauldron(240, 52, t, 1.25, state.cauldronLit);
+
+      // Fireworks during Opening Ceremony
+      if (state.ceremonyActive) {
+        state.fireworks.forEach((fw) => {
+          for (let a = 0; a < 8; a++) {
+            const ang = (a / 8) * Math.PI * 2;
+            const r = fw.age * 24;
+            rect(fw.x + Math.cos(ang) * r, fw.y + Math.sin(ang) * r, 3, 3, fw.color);
+          }
+        });
+      }
+
+      // Grizland River shimmering in mid-ground
+      rect(0, 132, 480, 22, '#0f3d6e');
+      for (let rx = 0; rx < 480; rx += 22) {
+        const sh = Math.sin(t * 2.5 + rx * 0.1) > 0 ? 4 : 0;
+        rect(rx + sh, 138, 12, 2, '#38bdf8');
+        rect((rx + 10) % 480, 146, 10, 2, 'rgba(255, 184, 28, 0.35)');
+      }
+
+      // Athletes' Village Cobblestone Plaza & Limestone Dormitories
+      rect(0, 152, 480, 118, '#3f3a32');
+      rect(0, 152, 480, 4, '#e7e2d5');
+      // Left Limestone Dormitory
+      rect(10, 120, 74, 48, '#e7e2d5');
+      rect(6, 116, 82, 5, '#78350f');
+      for (let wx = 18; wx < 76; wx += 18) rect(wx, 132, 10, 12, '#fbbf24');
+      // Right Timber Lodge Hint
+      rect(396, 120, 74, 48, '#e7e2d5');
+      rect(392, 116, 82, 5, '#78350f');
+      for (let wx = 404; wx < 462; wx += 18) rect(wx, 132, 10, 12, '#fbbf24');
+
+      // 6 Super-Region Coalition Flags flying side-by-side
+      const flagCols = [
+        ['#0B2265', '#C60C30'],
+        ['#00843D', '#FF5500'],
+        ['#00A896', '#FFCA3A'],
+        ['#4B92DB', '#FFB612'],
+        ['#004B35', '#AA0000'],
+        ['#4B2E83', '#FF4D8D']
+      ];
+      flagCols.forEach(([c, s], i) => drawFlag(142 + i * 38, 162, c, s, t, i));
+
+      // Tiny Pixel-Art Amateur Athletes Strolling the Village Plaza
+      state.strollers.forEach((p) => {
+        const y = 178 + Math.sin(t * 6 + p.x) * 1;
+        rect(p.x - 2, y - 6, 4, 4, '#e5aa80');
+        rect(p.x - 3, y - 2, 6, 7, p.color);
+        rect(p.x - 2, y + 5, 2, 4, '#0f172a');
+        rect(p.x + 1, y + 5, 2, 4, '#0f172a');
+      });
+
+      // Outdoor Stone Firepit in Plaza Center
+      rect(228, 186, 24, 8, '#64748b');
+      rect(235, 179 - (Math.sin(t * 10) > 0 ? 2 : 0), 10, 7, '#FF5500');
+      rect(237, 181, 6, 5, '#FFB81C');
+
+      // Glass-Walled ABICS Broadcast Pavilion Foreground with Grizz & JBB in Navy Blazers
+      drawPavilionBroadcasters(t, state.grizzBlink < 0, state.jbbBlink < 0);
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      state.t += dt;
+
+      // Typewriter reveal for ceremonial broadcast dialogue
+      if (state.typingCursor < state.typingTarget.length) {
+        state.typingCursor = Math.min(state.typingTarget.length, state.typingCursor + dt * 58);
+        boothQuote.textContent = state.typingTarget.slice(0, Math.floor(state.typingCursor));
+      } else if (!state.ceremonyActive && !rosterModal.classList.contains('open')) {
+        state.autoAdvanceTimer -= dt;
+        if (state.autoAdvanceTimer <= 0) {
+          advanceBroadcastDialogue(false);
+        }
+      }
+
+      if (state.talkingTimer > 0) {
+        state.talkingTimer = Math.max(0, state.talkingTimer - dt);
+      }
+
+      // Natural blinking for Grizz & JBB
+      state.grizzBlink -= dt;
+      if (state.grizzBlink <= -0.14) state.grizzBlink = 2.4 + Math.random() * 2.5;
+      state.jbbBlink -= dt;
+      if (state.jbbBlink <= -0.14) state.jbbBlink = 2.0 + Math.random() * 2.4;
+
+      // Move strolling village athletes
+      state.strollers.forEach((p) => {
+        p.x += p.dir * p.speed * dt;
+        if (p.x > 460) p.dir = -1;
+        if (p.x < 20) p.dir = 1;
+      });
+
+      // Opening Ceremony Timeline
+      if (state.ceremonyActive) {
+        state.ceremonyTimer += dt;
+        if (Math.random() < dt * 2.5) {
+          state.fireworks.push({
+            x: 80 + Math.random() * 320,
+            y: 26 + Math.random() * 44,
+            age: 0,
+            color: ['#FFB81C', '#FF5500', '#38bdf8', '#f8fafc'][Math.floor(Math.random() * 4)]
+          });
+        }
+        state.fireworks = state.fireworks.filter((f) => { f.age += dt; return f.age < 1.1; });
+
+        if (state.ceremonyTimer < 2.6) {
+          ceremonyBanner.textContent = '1. THE GRIZDEN COLOSSEUM REVEAL';
+          setBoothLine('GRIZZ', '"Ten years we waited for that flame to return, and tonight the spirit of Archaic Grizland burns brighter than ever."', 'OPENING CEREMONY • LIVE', true);
+        } else if (state.ceremonyTimer < 5.4) {
+          ceremonyBanner.textContent = '2. PARADE OF THE SIX REGIONS';
+          setBoothLine('JBB', '"Regarde les six drapeaux, Grizz—six regions standing as one family. C’est magnifique, mon ami!"', 'OPENING CEREMONY • LIVE', true);
+        } else if (state.ceremonyTimer < 8.4) {
+          ceremonyBanner.textContent = '3. IGNITION & FIREWORKS — LET THE GAMES BEGIN!';
+          setBoothLine('GRIZZ', '"No payrolls, no mascots, no corporate headlines—just pure amateur honor across eight classic disciplines."', 'OPENING CEREMONY • LIVE', true);
+        } else {
+          state.ceremonyActive = false;
+          state.fireworks = [];
+          ceremonyBanner.classList.remove('active');
+          showOpeningLine(0);
+        }
+      }
+
+      drawVillageScene(state.t);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('load', () => {
+      buildEventGrids();
+      buildRosterTabs();
+      showOpeningLine(0);
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
