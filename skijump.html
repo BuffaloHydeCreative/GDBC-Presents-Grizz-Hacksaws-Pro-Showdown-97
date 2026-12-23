@@ -282,7 +282,7 @@
   .metric-val.mint { color: var(--mint); }
   .metric-val.coral { color: var(--coral); }
 
-  /* Live 6-Team Heat Standings / 5-Jump Practice Log Tower */
+  /* Live 6-Team Heat Standings / 5-Jump Practice Log / Qualifier Tower */
   .heat-table-panel {
     pointer-events: auto;
     width: 214px;
@@ -392,7 +392,7 @@
     animation: snesBlink 0.9s steps(2, start) infinite;
   }
 
-  /* Bottom Triple-Click Speed & Telemark Precision Meter (Series Match!) */
+  /* Bottom Triple-Click Speed & Telemark Precision Meter */
   .bottom-meter-dock {
     position: fixed;
     left: calc(8px + var(--safe-left));
@@ -811,7 +811,7 @@
   }
 
   /* =========================================================================
-     1997 SNES JUMPER & VENUE HEAT SELECT SCREEN (Pinned Mobile Action Footer)
+     1997 SNES JUMPER & VENUE HEAT SELECT SCREEN (ABICS '97 Royal Blue & Gold)
      ========================================================================= */
   .setup-modal-card {
     position: relative;
@@ -821,9 +821,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: linear-gradient(180deg, #0b1c3d 0%, #071024 60%, #040812 100%);
-    border: 3px solid #bcc8d8;
-    box-shadow: inset 0 0 0 2px #2d3b52, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
+    background: linear-gradient(180deg, #0b2265 0%, #07153c 55%, #040a1f 100%);
+    border: 3px solid #ffb81c;
+    box-shadow: inset 0 0 0 2px #1c3d8f, inset 0 0 0 5px #050b20, 0 14px 36px rgba(0, 0, 0, 0.92);
     padding: 7px 9px 8px;
     color: #f4f8fc;
     font-family: 'Press Start 2P', "Courier New", monospace;
@@ -858,14 +858,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: linear-gradient(180deg, #243b5e 0%, #121f38 55%, #09101f 100%);
-    border: 2px solid #7d92b0;
-    box-shadow: inset 0 2px 0 #d5e1f2, 0 3px 0 #04070e;
+    background: linear-gradient(180deg, #163b91 0%, #0b2265 55%, #07143b 100%);
+    border: 2px solid #ffb81c;
+    box-shadow: inset 0 2px 0 rgba(255, 224, 130, 0.45), 0 3px 0 #04070e;
     padding: 5px 9px;
   }
 
   .snes-marquee-titles { display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0; }
-  .snes-ea-tag { font-size: 6px; color: #7be8ff; letter-spacing: 0.7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .snes-ea-tag { font-size: 6px; color: #ffb81c; letter-spacing: 0.7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .snes-screen-title { font-size: clamp(9px, 2.2vw, 13px); color: #fff; text-shadow: 2px 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .marquee-right-cluster { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -883,15 +883,15 @@
 
   .snes-qtr-pill {
     background: #060a14;
-    border: 2px solid #ffd166;
-    color: #ffd166;
+    border: 2px solid #ffb81c;
+    color: #ffb81c;
     font-size: 6px;
     padding: 4px 5px;
     line-height: 1.3;
     text-align: center;
   }
 
-  /* Two-Column Scouting Showcase (Jumper + Cowichan Kit | Venue Preview) */
+  /* Two-Column Scouting Showcase (Jumper + Cowichan Kit | Athabasca Main Hero Preview) */
   .showcase-grid {
     display: grid;
     grid-template-columns: 1.05fr 1fr;
@@ -910,7 +910,7 @@
   }
 
   .scout-wing.player-wing { border-color: #00e5ff; }
-  .scout-wing.venue-wing { border-color: #ffd166; }
+  .scout-wing.venue-wing { border-color: #ffb81c; }
 
   .wing-hdr {
     display: flex;
@@ -926,7 +926,7 @@
   .wing-hdr > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .wing-hdr > span:last-child { flex-shrink: 0; }
 
-  .wing-hdr.gold { color: #ffd166; }
+  .wing-hdr.gold { color: #ffb81c; }
 
   .preview-canvas {
     width: 100%;
@@ -971,7 +971,7 @@
     line-height: 1.25;
   }
 
-  /* 3x2 Super-Coalition Flag Grid + 2x2 Venue Grid */
+  /* 3x2 Super-Coalition Flag Grid + Featured ABICS Tower & Text-Only Qualifiers */
   .grids-row {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
@@ -1010,6 +1010,89 @@
     gap: 4px;
   }
 
+  .main-venue-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #1a4199 0%, #0b2265 65%, #07153d 100%);
+    border: 2px solid #8ea8e0;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #fff;
+    border-radius: 2px;
+    touch-action: manipulation;
+    text-align: left;
+  }
+
+  .main-venue-btn:hover { border-color: #ffd166; background: linear-gradient(180deg, #2452bd 0%, #102e7f 100%); }
+  .main-venue-btn.selected-venue {
+    border-color: #ffb81c;
+    box-shadow: inset 0 0 0 1px #ff5500, 0 0 10px rgba(255, 184, 28, 0.50);
+    background: linear-gradient(180deg, #214db0 0%, #0b2265 72%, #19397c 100%);
+  }
+
+  .main-venue-title { font-size: 6px; color: #ffb81c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main-venue-sub { font-family: "Courier New", monospace; font-size: 8.5px; color: #dbeafe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main-venue-badge {
+    flex-shrink: 0;
+    background: #ffb81c;
+    color: #07143b;
+    font-size: 5px;
+    font-weight: bold;
+    padding: 2px 4px;
+    border: 1px solid #090d16;
+  }
+
+  .qual-sub-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 5px;
+    color: #93c5fd;
+    padding: 2px 2px 0;
+    border-top: 1px solid rgba(255, 184, 28, 0.30);
+    letter-spacing: 0.4px;
+  }
+
+  .qual-text-btn {
+    min-width: 0;
+    min-height: 28px;
+    background: #0a1842;
+    border: 1.5px solid #4968a8;
+    color: #dbeafe;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8.5px;
+    font-weight: bold;
+    padding: 4px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    touch-action: manipulation;
+  }
+
+  .qual-text-btn:hover { border-color: #ffb81c; color: #fff; background: #142c6e; }
+  .qual-text-btn.selected-venue {
+    border-color: #ff5500;
+    background: linear-gradient(180deg, #4a230b 0%, #241106 100%);
+    color: #ffd166;
+    box-shadow: inset 0 0 0 1px #ffb81c;
+  }
+
+  .qual-status-note {
+    font-family: "Courier New", monospace;
+    font-size: 8px;
+    color: #ffd166;
+    text-align: center;
+    min-height: 11px;
+    line-height: 1.2;
+  }
+
   .tile-btn {
     position: relative;
     min-width: 0;
@@ -1034,12 +1117,6 @@
     border-color: #00e5ff;
     box-shadow: inset 0 0 0 1px #ffd166, 0 0 10px rgba(0, 229, 255, 0.45);
     background: linear-gradient(180deg, #1c4166 0%, #0d2138 100%);
-  }
-
-  .tile-btn.selected-venue {
-    border-color: #ffd166;
-    box-shadow: inset 0 0 0 1px #ffffff, 0 0 10px rgba(255, 209, 102, 0.45);
-    background: linear-gradient(180deg, #4f3a12 0%, #241908 100%);
   }
 
   .tile-flag { width: 42px; height: 24px; border: 1px solid #090d16; image-rendering: pixelated; }
@@ -1311,6 +1388,11 @@
     .tile-flag { width: 28px; height: 16px; }
     .tile-name { font-size: 5px; }
     .tile-sub { font-size: 7px; }
+    .main-venue-btn { padding: 4px 6px; }
+    .main-venue-title { font-size: 5.2px; }
+    .main-venue-sub { font-size: 7.5px; }
+    .qual-text-btn { min-height: 24px; font-size: 7.5px; padding: 3px 4px; }
+    .qual-status-note { font-size: 7px; }
 
     .gdbc-portrait { width: 36px; height: 36px; }
     .comment-text { font-size: 9.5px; }
@@ -1380,6 +1462,8 @@
     .grids-row { grid-template-columns: 1fr; gap: 4px; }
     .tile-btn { min-height: 30px; padding: 2px; gap: 1px; }
     .tile-flag { width: 26px; height: 15px; }
+    .main-venue-btn { padding: 3px 5px; }
+    .qual-text-btn { min-height: 22px; font-size: 7px; padding: 2px 3px; }
     .controls-bar {
       grid-template-columns: repeat(3, auto) minmax(0, 1fr);
       align-items: stretch;
@@ -1437,7 +1521,7 @@
           <span id="hudJumperName" class="jumper-name">Soren Tremblay</span>
           <span id="hudRoleChip" class="role-chip is-p1">1P</span>
         </div>
-        <span id="hudVenueShort" style="font-size:8.5px;color:#ffd166;font-weight:bold;">X-PIPE</span>
+        <span id="hudVenueShort" style="font-size:8.5px;color:#ffd166;font-weight:bold;">ATHABASCA</span>
       </div>
 
       <div class="right-hud-group">
@@ -1470,7 +1554,7 @@
       </div>
     </div>
 
-    <!-- Live 6-Team Heat Table / 5-Jump Practice Log Scoring Panel -->
+    <!-- Live 6-Team Heat Table / 5-Jump Practice Log / Qualifier Scoring Panel -->
     <div id="heatTablePanel" class="heat-table-panel">
       <div id="heatTableToggle" class="heat-table-hdr">
         <span id="heatTableTitle">HEAT STANDINGS (6)</span>
@@ -1517,6 +1601,7 @@
     </div>
     <div class="gdbc-card-footer">
       <button id="btnNextRun" class="primary-modal-btn" type="button" style="flex:1;">NEXT JUMPER [TAP]</button>
+      <button id="btnQualHeatHere" class="primary-modal-btn" type="button" style="display:none;background:#1e3a8a;color:#ffd166;">6-TEAM HERE</button>
     </div>
   </div>
 
@@ -1553,18 +1638,18 @@
     </div>
   </div>
 
-  <!-- 1997 Heat Select Screen: 6 Super-Coalition Teams & 4 Official Venues -->
+  <!-- 1997 ABICS Hub & Qualifying Select Screen -->
   <div id="setupModal" class="modal-backdrop">
     <div class="setup-modal-card">
       <div class="setup-inner">
         <div class="snes-top-marquee">
           <div class="snes-marquee-titles">
-            <span class="snes-ea-tag">GDBC SPORTS • 1997 WINTER CIRCUIT</span>
-            <span class="snes-screen-title">ALPINE SKI JUMP '97</span>
+            <span class="snes-ea-tag">1997 ABICS GAMES • ATHABASCA HUB</span>
+            <span class="snes-screen-title">NORDIC SKI JUMP '97</span>
           </div>
           <div class="marquee-right-cluster">
             <button id="btnMenuSoundDeck" class="snes-jukebox-pill" type="button">♪ TRACKS</button>
-            <div class="snes-qtr-pill">6-TEAM HEAT<br />ALL RUNS LIVE</div>
+            <div class="snes-qtr-pill">ABICS '97<br />K-120m</div>
           </div>
         </div>
 
@@ -1586,19 +1671,19 @@
               <div id="scoutKitDesc" class="kit-caption">Ice White, Blaze Orange &amp; Kelly Green Cowichan pine sweater.</div>
             </div>
 
-            <!-- Selected Venue Hill Profile Showcase -->
+            <!-- Main ABICS Medal Venue Hero Preview (Pinned to Athabasca Winter Park) -->
             <div class="scout-wing venue-wing">
               <div class="wing-hdr gold">
-                <span id="scoutVenueName">MAMMOTH X-PIPE RIDGE</span>
-                <span id="scoutVenueK" style="color:#7be8ff;">K-95m</span>
+                <span id="scoutVenueName">ATHABASCA WINTER PARK</span>
+                <span id="scoutVenueK" style="color:#ffb81c;">K-120m</span>
               </div>
               <canvas id="previewVenueCanvas" class="preview-canvas" width="280" height="122"></canvas>
               <div class="stat-box">
-                <div class="stat-row"><span class="lbl">SLOPE</span><div id="statSlope" class="seg-track"></div><span id="numSlope" class="num">7</span></div>
-                <div class="stat-row"><span class="lbl">KICK</span><div id="statKick" class="seg-track"></div><span id="numKick" class="num">10</span></div>
-                <div class="stat-row"><span class="lbl">YEAR</span><div style="color:#5ce6b8;text-align:left;font-size:5.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="venueTagTxt">X-GAMES '97</div><span id="numWindBase" class="num">HIGH</span></div>
+                <div class="stat-row"><span class="lbl">SLOPE</span><div id="statSlope" class="seg-track"></div><span id="numSlope" class="num">9</span></div>
+                <div class="stat-row"><span class="lbl">KICK</span><div id="statKick" class="seg-track"></div><span id="numKick" class="num">8</span></div>
+                <div class="stat-row"><span class="lbl">EVENT</span><div style="color:#ffb81c;text-align:left;font-size:5.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="venueTagTxt">ABICS '97</div><span id="numWindBase" class="num">CRISP</span></div>
               </div>
-              <div id="scoutVenueDesc" class="kit-caption">Massive quarter-pipe kicker launches wool jumpers straight skyward!</div>
+              <div id="scoutVenueDesc" class="kit-caption">1994 Lillehammer timber tower overlooking glacial lakes &amp; ancient icefields!</div>
             </div>
           </div>
 
@@ -1610,12 +1695,24 @@
               </div>
               <div id="teamGrid" class="team-grid"></div>
             </div>
-            <div class="grid-bay" style="border-color:#ffd166;">
+            <div class="grid-bay" style="border-color:#ffb81c;">
               <div class="grid-bay-hdr">
-                <span>SELECT 1997 VENUE</span>
-                <span>4 HILLS</span>
+                <span>ABICS MEDAL TOWER</span>
+                <span>MAIN</span>
+              </div>
+              <button id="btnMainAbicsVenue" class="main-venue-btn selected-venue" type="button">
+                <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
+                  <span class="main-venue-title">★ ATHABASCA WINTER PARK</span>
+                  <span class="main-venue-sub">Nordic Jump Tower • Lillehammer '94</span>
+                </div>
+                <span class="main-venue-badge">K-120m</span>
+              </button>
+              <div class="qual-sub-hdr">
+                <span>QUALIFYING RAMPS</span>
+                <span>TEXT ONLY</span>
               </div>
               <div id="venueGrid" class="venue-grid"></div>
+              <div id="qualStatusNote" class="qual-status-note">MAIN MEDAL EVENT READY — OR PICK A QUALIFIER</div>
             </div>
           </div>
         </div>
@@ -1633,7 +1730,7 @@
           </button>
           <div class="launch-btn-row">
             <button id="btnStartHeat" class="launch-heat-btn" type="button">
-              ★ 6-TEAM HEAT
+              ★ ABICS MEDAL HEAT
             </button>
             <button id="btnStartPractice" class="launch-practice-btn" type="button">
               ◎ 5-JUMP PRACTICE
@@ -1649,7 +1746,7 @@
     <div class="prac-summary-card">
       <div class="prac-sum-hdr">
         <span>◎ 5-JUMP PRACTICE SUMMARY</span>
-        <span id="pracSumVenue" style="color:#7be8ff;font-size:7px;">X-PIPE • K-95m</span>
+        <span id="pracSumVenue" style="color:#7be8ff;font-size:7px;">ATHABASCA • K-120m</span>
       </div>
       <div class="prac-sum-skier">
         <canvas id="pracSumFlag" class="flag-swatch" width="24" height="15"></canvas>
@@ -1686,7 +1783,7 @@
       </div>
       <div class="prac-sum-actions">
         <button id="btnPracAgain" class="primary-modal-btn" type="button" style="background:#7be8ff;color:#061320;">◎ PRACTICE AGAIN</button>
-        <button id="btnPracToHeat" class="primary-modal-btn" type="button">★ 6-TEAM HEAT</button>
+        <button id="btnPracToHeat" class="primary-modal-btn" type="button">★ ABICS MEDAL HEAT</button>
         <button id="btnPracToMenu" class="primary-modal-btn" type="button" style="background:#1e293b;color:#f4f8fc;">MENU</button>
       </div>
     </div>
@@ -1821,9 +1918,30 @@ const SKI_TEAMS = [
 ];
 
 // ============================================================================
-// 2. THE 4 OFFICIAL 1997 GDBC WINTER CIRCUIT SKI JUMP VENUES
+// 2. THE 1997 ABICS MAIN MEDAL TOWER + 4 REGIONAL QUALIFYING RAMPS
 // ============================================================================
 const VENUES = [
+  {
+    id: 'athabasca',
+    isMain: true,
+    name: 'Athabasca Winter Park',
+    shortName: 'ATHABASCA',
+    city: 'Athabasca',
+    tag: "ABICS '97",
+    kPoint: 120,
+    slopeStat: 9, kickStat: 8, windLabel: 'CRISP',
+    inrunAccel: 1.16,
+    maxInrunSpd: 486,
+    kickerAngleDeg: 18.5,
+    popMult: 1.07,
+    liftFactor: 0.153,
+    pxPerMeter: 8.6,
+    landOffsetX: 1410,
+    balBonus: 0.01,
+    desc: '1994 Lillehammer timber-and-stone tower overlooking baby-blue glacial lakes, ancient icefields & the ABICS brazier!',
+    grizzIntro: `"Look at that backdrop in Athabasca Winter Park—ancient glacial icefields, baby-blue mountain water below, and hand-carved timber framing the jump tower. No loud skate-punk speakers, no X-Games gimmicks—just ninety miles an hour down the wooden trestle in heavy Cowichan wool and pure courage at the takeoff lip."`,
+    jbbIntro: `"C’est comme Lillehammer en 1994, Grizz! Look at the secondary ABICS flame burning right against the snow-capped peaks and the folks ringing cowbells by the bonfires—when a jumper sticks a clean Telemark landing down by the glacial lake, it take your breath away, mon ami!"`
+  },
   {
     id: 'rocky',
     name: 'Mammoth X-Pipe Ridge',
@@ -2198,7 +2316,7 @@ const UrsusAudioEngine = (() => {
 })();
 
 // ============================================================================
-// 5. WINTER SKI JUMP WEB AUDIO SFX & LIVE WIND/ICE ENGINE
+// 5. WINTER SKI JUMP WEB AUDIO SFX, ALPINE HORN & LIVE WIND/ICE ENGINE
 // ============================================================================
 const SkiAudio = (() => {
   let ctx = null, master = null, muted = false, noiseBuf = null;
@@ -2276,6 +2394,35 @@ const SkiAudio = (() => {
     thump: (s = 0.7) => { ensureStarted(); tone('sine', 95, 32, 0.16, 0.28 * s); noise(420, 1.2, 0.12, 0.18 * s); },
     hayHit: () => { ensureStarted(); tone('triangle', 85, 28, 0.26, 0.36); noise(650, 1.1, 0.24, 0.26); },
     cowbell: () => { ensureStarted(); tone('square', 540, 520, 0.09, 0.11); tone('square', 810, 780, 0.09, 0.07); },
+    alpineHorn: () => {
+      if (muted) return;
+      ensureStarted();
+      if (!ctx) return;
+      const notes = [196, 246.94, 293.66];
+      notes.forEach((f, idx) => {
+        const t0 = ctx.currentTime + idx * 0.18;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        o1.type = 'sawtooth'; o2.type = 'triangle';
+        o1.frequency.setValueAtTime(f, t0); o2.frequency.setValueAtTime(f * 1.004, t0);
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(520, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.09, t0 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.72);
+        o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(master);
+        o1.start(t0); o2.start(t0); o1.stop(t0 + 0.76); o2.stop(t0 + 0.76);
+        // Subtle frozen-valley echo
+        const te = t0 + 0.36;
+        const oe = ctx.createOscillator(), ge = ctx.createGain(), flte = ctx.createBiquadFilter();
+        oe.type = 'triangle'; oe.frequency.setValueAtTime(f, te);
+        flte.type = 'lowpass'; flte.frequency.value = 420;
+        ge.gain.setValueAtTime(0.001, te);
+        ge.gain.linearRampToValueAtTime(0.032, te + 0.06);
+        ge.gain.exponentialRampToValueAtTime(0.001, te + 0.55);
+        oe.connect(flte); flte.connect(ge); ge.connect(master);
+        oe.start(te); oe.stop(te + 0.58);
+      });
+    },
     typeTick: () => { tone('square', 740, 620, 0.02, 0.03); },
     whistle: () => { ensureStarted(); tone('sine', 2680, 2810, 0.24, 0.15); },
     victoryFanfare: () => {
@@ -2588,7 +2735,49 @@ function renderVenuePreview(venue) {
   const c = document.getElementById('previewVenueCanvas'); if (!c) return;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const w = c.width, h = c.height;
-  if (venue.id === 'rocky') {
+  g.save();
+  if (venue.id === 'athabasca') {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#071738'); bg.addColorStop(0.45, '#19498f'); bg.addColorStop(0.80, '#4f9ad4'); bg.addColorStop(1, '#268ec2');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    // Jagged snow-capped granite peaks & gleaming ancient glacial icefields
+    g.fillStyle = '#334e6f';
+    g.beginPath(); g.moveTo(0, h); g.lineTo(28, 34); g.lineTo(70, 56); g.lineTo(126, 18); g.lineTo(176, 52); g.lineTo(228, 22); g.lineTo(w, 56); g.lineTo(w, h); g.closePath(); g.fill();
+    g.fillStyle = '#ccefff';
+    g.beginPath(); g.moveTo(126, 18); g.lineTo(154, 48); g.lineTo(100, 48); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(228, 22); g.lineTo(256, 52); g.lineTo(202, 52); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(28, 34); g.lineTo(48, 52); g.lineTo(10, 54); g.closePath(); g.fill();
+    // Glacial icefield saddle glacier tongue
+    g.fillStyle = '#7dd3fc';
+    g.beginPath(); g.moveTo(64, 52); g.lineTo(116, 46); g.lineTo(108, 72); g.lineTo(74, 72); g.closePath(); g.fill();
+    // Baby-blue glacial lake (Lake Louise / Moraine Lake hue)
+    const lake = g.createLinearGradient(0, 68, 0, h);
+    lake.addColorStop(0, '#38bdf8'); lake.addColorStop(0.55, '#1d8ec4'); lake.addColorStop(1, '#0e5885');
+    g.fillStyle = lake; g.fillRect(0, 68, w, h - 68);
+    px(g, 88, 76, 48, 2, 'rgba(224,242,254,0.55)');
+    px(g, 168, 86, 62, 2, 'rgba(224,242,254,0.45)');
+    // Boreal spruce shoreline silhouettes
+    for (let tx = 4; tx < w; tx += 15) {
+      g.fillStyle = '#0f3828';
+      g.beginPath(); g.moveTo(tx, 76); g.lineTo(tx + 6, 52 - (tx % 9)); g.lineTo(tx + 12, 76); g.closePath(); g.fill();
+    }
+    // Warm Lillehammer A-frame warming hut & timber trestle tower
+    px(g, 20, 26, 22, 42, '#5c3a21');
+    g.fillStyle = '#7c4d2b';
+    g.beginPath(); g.moveTo(14, 30); g.lineTo(31, 14); g.lineTo(48, 30); g.closePath(); g.fill();
+    px(g, 27, 24, 8, 8, '#ffd166');
+    // Bronze ABICS Mountain Brazier beside lip
+    px(g, 92, 46, 8, 12, '#92400e');
+    px(g, 89, 42, 14, 5, '#d97706');
+    px(g, 92, 31, 8, 11, '#ff6b00'); px(g, 94, 33, 4, 7, '#fef08a');
+    // Crackling bonfire glow near outrun
+    px(g, 232, h - 18, 10, 8, '#ff6b00'); px(g, 234, h - 16, 6, 5, '#fde047');
+    // Royal-blue & gold ABICS '97 crest badge
+    px(g, 6, 6, 82, 14, '#0b2265');
+    g.strokeStyle = '#ffb81c'; g.lineWidth = 1.5; g.strokeRect(6.5, 6.5, 81, 13);
+    g.fillStyle = '#ffb81c'; g.font = 'bold 6.5px "Press Start 2P", monospace'; g.textAlign = 'left';
+    g.fillText("ABICS '97", 13, 15.5);
+  } else if (venue.id === 'rocky') {
     const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0b1433'); bg.addColorStop(1, '#2563eb');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.fillStyle = '#0f172a'; g.beginPath(); g.moveTo(0, h); g.lineTo(60, 26); g.lineTo(135, 62); g.lineTo(220, 18); g.lineTo(w, 60); g.lineTo(w, h); g.closePath(); g.fill();
@@ -2627,10 +2816,11 @@ function renderVenuePreview(venue) {
   }
   g.stroke();
   g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = 'rgba(220,242,255,0.24)'; g.fill();
+  g.restore();
 }
 
 // ============================================================================
-// 8. GAME STATE, HEAT / PRACTICE MANAGEMENT & 3D PROJECTION HELPERS
+// 8. GAME STATE, HEAT / QUALIFIER / PRACTICE MANAGEMENT & 3D HELPERS
 // ============================================================================
 const game = {
   phase: 'SPLASH',
@@ -2743,6 +2933,29 @@ function renderHeatStandingsUI() {
   const title = document.getElementById('heatTableTitle');
   rows.innerHTML = '';
 
+  if (game.mode === 'QUALIFIER') {
+    const v = getVenue();
+    if (title) title.textContent = `QUALIFIER (1/1)`;
+    const r = document.createElement('div');
+    r.className = 'heat-row is-player is-active';
+    const rankEl = document.createElement('span'); rankEl.className = 'heat-rank'; rankEl.textContent = 'Q';
+    const fl = document.createElement('canvas'); fl.className = 'heat-mini-flag'; fl.width = 16; fl.height = 10;
+    if (game.activeTeam) drawRegionalFlag(fl.getContext('2d'), game.activeTeam.flagType, 0, 0, 16, 10);
+    const nm = document.createElement('span'); nm.className = 'heat-tname'; nm.textContent = game.activeTeam ? game.activeTeam.code : '1P';
+    const ds = document.createElement('span'); ds.className = 'heat-dist';
+    const pt = document.createElement('span'); pt.className = 'heat-pts';
+    const st = game.activeTeam ? game.standings[game.activeTeam.id] : null;
+    ds.textContent = st && st.runs.length ? `${st.bestDist.toFixed(0)}m` : '--';
+    pt.textContent = st && st.runs.length ? st.totalPts.toFixed(1) : '--';
+    r.append(rankEl, fl, nm, ds, pt);
+    rows.appendChild(r);
+    const sumRow = document.createElement('div');
+    sumRow.className = 'heat-summary-row';
+    sumRow.textContent = `${v.shortName} → ATHABASCA K-120m`;
+    rows.appendChild(sumRow);
+    return;
+  }
+
   if (game.mode === 'PRACTICE') {
     if (title) title.textContent = `PRACTICE (${game.practiceRuns.length}/5)`;
     const bestSoFar = game.practiceRuns.reduce((m, r) => Math.max(m, r.distM), 0);
@@ -2824,7 +3037,7 @@ function updateTopScorebug() {
   drawRegionalFlag(fg, game.activeTeam.flagType, 0, 0, 24, 15);
   document.getElementById('hudJumperName').textContent = `${game.activeTeam.jumper} (${game.activeTeam.code})`;
   const chip = document.getElementById('hudRoleChip');
-  chip.textContent = game.mode === 'PRACTICE' ? 'PRC' : (game.isPlayerRun ? '1P' : 'CPU');
+  chip.textContent = game.mode === 'PRACTICE' ? 'PRC' : (game.mode === 'QUALIFIER' ? 'QLF' : (game.isPlayerRun ? '1P' : 'CPU'));
   chip.className = 'role-chip ' + (game.isPlayerRun ? 'is-p1' : 'is-cpu');
   document.getElementById('hudVenueShort').textContent = v.shortName;
   document.getElementById('hudRunNum').textContent = `${game.runIndex + 1} / ${game.startOrder.length}`;
@@ -3042,7 +3255,7 @@ function spawnCameraFlash() {
 }
 
 // ============================================================================
-// 10. HEAT & PRACTICE FLOW, INPUT LOCK-IN & CONTINUOUS PHYSICS SIMULATION
+// 10. HEAT, QUALIFIER & PRACTICE FLOW, INPUT LOCK-IN & PHYSICS SIMULATION
 // ============================================================================
 function startSetupScreen() {
   game.phase = 'SETUP';
@@ -3065,6 +3278,8 @@ function launchHeatFromSetup() {
   if (restartBtn) restartBtn.textContent = 'HEAT';
   const autoBtn = document.getElementById('btnAutoNpc');
   if (autoBtn) autoBtn.style.display = '';
+  const qBtn = document.getElementById('btnQualHeatHere');
+  if (qBtn) qBtn.style.display = 'none';
   buildHeatOrder();
   resetPigeons();
   document.getElementById('setupModal').classList.remove('open');
@@ -3085,6 +3300,43 @@ function launchHeatFromSetup() {
   computeSkierJoints(game.skier);
 }
 
+function launchQualifierFromSetup() {
+  SkiAudio.ensureStarted();
+  SkiAudio.tap(2);
+  game.mode = 'QUALIFIER';
+  game.practiceRuns = [];
+  game.standings = {};
+  const t = SKI_TEAMS[game.selectedTeamId];
+  game.standings[t.id] = { team: t, runs: [], bestDist: 0, totalPts: 0, lastDist: 0, lastPts: 0 };
+  game.startOrder = [game.selectedTeamId];
+  game.runIndex = 0;
+
+  const restartBtn = document.getElementById('btnRestartHeat');
+  if (restartBtn) restartBtn.textContent = 'QUAL';
+  const autoBtn = document.getElementById('btnAutoNpc');
+  if (autoBtn) autoBtn.style.display = 'none';
+  const qBtn = document.getElementById('btnQualHeatHere');
+  if (qBtn) qBtn.style.display = 'none';
+
+  resetPigeons();
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('practiceSummaryModal').classList.remove('open');
+  document.getElementById('topHudWrapper').classList.add('hud-hidden');
+  document.getElementById('fadeCurtain').classList.add('fade-solid');
+  document.getElementById('btnSkipIntro').classList.add('visible');
+
+  const v = getVenue();
+  UrsusAudioEngine.playTrack(v.id === 'rocky' || v.id === 'metropolitan' ? 'powderTechno' : 'alpineFunk', {
+    volMode: 'BACKGROUND', sharedCtx: SkiAudio.getContext()
+  });
+
+  game.phase = 'INTRO_CUTSCENE';
+  game.introStage = 0; game.introElapsed = 0; game.introLastChars = 0;
+  game.activeTeam = t;
+  game.skier = createSkier(t, WORLD.START_X, v);
+  computeSkierJoints(game.skier);
+}
+
 function launchPracticeFromSetup() {
   SkiAudio.ensureStarted();
   SkiAudio.tap(2);
@@ -3100,6 +3352,8 @@ function launchPracticeFromSetup() {
   if (restartBtn) restartBtn.textContent = 'PRAC';
   const autoBtn = document.getElementById('btnAutoNpc');
   if (autoBtn) autoBtn.style.display = 'none';
+  const qBtn = document.getElementById('btnQualHeatHere');
+  if (qBtn) qBtn.style.display = 'none';
 
   resetPigeons();
   document.getElementById('setupModal').classList.remove('open');
@@ -3133,6 +3387,7 @@ function finishIntro() {
   document.getElementById('fadeCurtain').classList.remove('fade-solid');
   document.getElementById('btnSkipIntro').classList.remove('visible');
   document.getElementById('topHudWrapper').classList.remove('hud-hidden');
+  if (getVenue().id === 'athabasca') SkiAudio.alpineHorn();
   SkiAudio.whistle();
   beginNextRun();
 }
@@ -3142,7 +3397,8 @@ function beginNextRun() {
   const venue = getVenue();
   game.activeTeam = SKI_TEAMS[teamId];
   game.isPlayerRun = teamId === game.selectedTeamId;
-  game.windMs = +((Math.random() - 0.35) * (venue.id === 'rocky' || venue.id === 'metropolitan' ? 3.2 : 1.8)).toFixed(1);
+  const windSpan = (venue.id === 'rocky' || venue.id === 'metropolitan') ? 3.2 : (venue.id === 'athabasca' ? 2.2 : 1.8);
+  game.windMs = +((Math.random() - 0.35) * windSpan).toFixed(1);
   game.debris = []; game.particles = []; game.confetti = []; game.flashes = [];
   game.finishConfettiDone = false;
   game.hayOffset = 0; game.hayShake = 0; game.tunnelBurstDone = false;
@@ -3303,6 +3559,7 @@ function scoreCurrentJump() {
   if (distM > st.bestDist) st.bestDist = distM;
 
   const isPrac = game.mode === 'PRACTICE';
+  const isQual = game.mode === 'QUALIFIER';
   let rank = 1;
   if (isPrac) {
     game.practiceRuns.push({
@@ -3312,7 +3569,7 @@ function scoreCurrentJump() {
       totalPts: total,
       tier
     });
-  } else {
+  } else if (!isQual) {
     const sorted = getSortedStandings();
     rank = sorted.findIndex(e => e.team.id === game.activeTeam.id) + 1;
   }
@@ -3320,7 +3577,21 @@ function scoreCurrentJump() {
 
   const nm = game.activeTeam.jumper, tm = game.activeTeam.shortName;
   let tag = 'TELEMARK!', grizzQ = '', jbbQ = '', styleCls = 'mint';
-  if (isPrac) {
+  if (isQual) {
+    if (tier === 'HIGH') {
+      tag = 'QUALIFIED • TELEMARK!';
+      grizzQ = `"Ticket punched to Athabasca Winter Park! ${nm} nailed ${distM.toFixed(1)}m at ${venue.shortName} and booked a spot on the big K-120m Nordic Tower!"`;
+      jbbQ = `"Bravo, mon ami! Clean Telemark on the qualifying ramp—pack your wool sweater, we are heading up to the glacial lakes of Athabasca!"`;
+    } else if (tier === 'AVG') {
+      tag = 'QUALIFIED!'; styleCls = 'gold';
+      grizzQ = `"Gritty ${distM.toFixed(1)}m qualifier on ${venue.shortName}. ${nm} moves on to Athabasca Winter Park for the 1997 ABICS Medal Heat!"`;
+      jbbQ = `"Onward to Lillehammer-style glory at Athabasca K-120m, eh! Dial in that Telemark on the main tower for gold!"`;
+    } else {
+      tag = 'QUALIFIED (ROUGH!)'; styleCls = 'coral';
+      grizzQ = `"Wild qualifying tumble into the hay bales, but every region gets a shot at Athabasca! Brush off the straw before climbing the Nordic Tower!"`;
+      jbbQ = `"Ouf! A qualifying yard sale on ${venue.shortName}, tabarnak—let's hope ${nm} keep both skis attached beside the glacial lake!"`;
+    }
+  } else if (isPrac) {
     if (tier === 'HIGH') {
       tag = distM >= venue.kPoint + 8 ? 'PRAC: HILL MONSTER!' : 'PRAC: TELEMARK!';
       grizzQ = `"Clean practice rep for ${nm}—${distM.toFixed(1)} meters and a rock-solid Telemark knee-bend! Keep that exact Tap 3 rhythm for the heat."`;
@@ -3358,9 +3629,9 @@ function scoreCurrentJump() {
   document.getElementById('resMeters').textContent = `${spdPct}% / ${accPct}%`;
   document.getElementById('resStyle').textContent = jSum.toFixed(1);
   document.getElementById('resStyle').className = 'val ' + styleCls;
-  document.getElementById('resTotal').textContent = isPrac
-    ? `${total.toFixed(1)} (J${game.runIndex + 1}/5)`
-    : `${total.toFixed(1)} (#${rank})`;
+  document.getElementById('resTotal').textContent = isQual
+    ? `${total.toFixed(1)} (QUAL)`
+    : (isPrac ? `${total.toFixed(1)} (J${game.runIndex + 1}/5)` : `${total.toFixed(1)} (#${rank})`);
   document.getElementById('resGrizzQuote').textContent = grizzQ;
   document.getElementById('resJbbQuote').textContent = jbbQ;
 
@@ -3370,9 +3641,13 @@ function scoreCurrentJump() {
   drawCommentatorPortrait(jc, 0, 0, 48, 'JBB', performance.now() * 0.001);
 
   const isLast = game.runIndex >= game.startOrder.length - 1;
-  document.getElementById('btnNextRun').textContent = isPrac
-    ? (isLast ? 'VIEW 5-JUMP SUMMARY ►' : `PRACTICE JUMP ${game.runIndex + 2}/5 [TAP]`)
-    : (isLast ? 'AWARD CEREMONY & PODIUM ►' : `NEXT JUMPER (${game.runIndex + 2}/${game.startOrder.length}) [TAP]`);
+  document.getElementById('btnNextRun').textContent = isQual
+    ? '★ ADVANCE TO ATHABASCA K-120m ►'
+    : (isPrac
+      ? (isLast ? 'VIEW 5-JUMP SUMMARY ►' : `PRACTICE JUMP ${game.runIndex + 2}/5 [TAP]`)
+      : (isLast ? 'AWARD CEREMONY & PODIUM ►' : `NEXT JUMPER (${game.runIndex + 2}/${game.startOrder.length}) [TAP]`));
+  const qHeatHereBtn = document.getElementById('btnQualHeatHere');
+  if (qHeatHereBtn) qHeatHereBtn.style.display = isQual ? '' : 'none';
   document.getElementById('flightBanner').classList.remove('visible');
   document.getElementById('resultOverlay').classList.add('show');
 
@@ -3424,7 +3699,7 @@ function openPracticeSummary() {
 
   let gQuote, jQuote;
   if (telemarks >= 4) {
-    gQuote = `"${telemarks} out of 5 clean Telemarks and a best of ${bestDist.toFixed(1)}m! ${team.jumper} is dialed in—drop into the 6-Team Heat right now!"`;
+    gQuote = `"${telemarks} out of 5 clean Telemarks and a best of ${bestDist.toFixed(1)}m! ${team.jumper} is dialed in—drop into the ABICS Medal Heat right now!"`;
     jQuote = `"Incroyable, mon ami! That session was smoother than maple syrup—gold medal form on ${venue.shortName}!"`;
   } else if (wipeouts >= 3) {
     gQuote = `"Rough session with ${wipeouts} yard sales into the hay bales, but ${bestDist.toFixed(1)}m shows the pop is there. Focus Tap 3 inside the mint/gold zone!"`;
@@ -3452,6 +3727,11 @@ function openPracticeSummary() {
 function advanceAfterResult() {
   document.getElementById('resultOverlay').classList.remove('show');
   if (game.runIndex >= game.startOrder.length - 1) {
+    if (game.mode === 'QUALIFIER') {
+      game.selectedVenueId = 0; // Advance straight into the main Athabasca Winter Park ABICS Medal Heat!
+      launchHeatFromSetup();
+      return;
+    }
     if (game.mode === 'PRACTICE') {
       openPracticeSummary();
       return;
@@ -3669,6 +3949,7 @@ function updateSimulation(rawDt) {
       game.approachSlowActive = false;
       game.runTimer = 0;
       SkiAudio.lipLaunch();
+      if (venue.id === 'athabasca') SkiAudio.alpineHorn();
       spawnSnowBurst(WORLD.LIP_X, sk.y, 18, '#ffffff', 0);
       spawnCameraFlash();
     }
@@ -3731,6 +4012,10 @@ function updateSimulation(rawDt) {
         game.landingSlowTimer = 1.45;
         game.simScale = 0.16;
         SkiAudio.telemark();
+        if (venue.id === 'athabasca') {
+          SkiAudio.cowbell();
+          setTimeout(() => SkiAudio.alpineHorn(), 220);
+        }
         spawnSnowBurst(sk.x, sk.y, 24, '#ffffff', sk.lat);
         spawnFinishConfetti(42, WORLD.FINISH_X);
         spawnCameraFlash(); spawnCameraFlash();
@@ -4071,13 +4356,18 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
   game.cam.focalMul += (tFocal - game.cam.focalMul) * blend;
 }
 
-// Deep Full-Height Parallax Sky, Clouds, GDBC Blimp & Extended Mountain / Skyline Backdrop
+// Deep Full-Height Parallax Sky, Clouds, GDBC Blimp & Extended Mountain / Glacial Lake / Skyline Backdrop
 function drawSky3D(g, venue, pw, ph, focal, cam, nowSec) {
   const horizY = ph * 0.5 + Math.tan(Math.max(-1.05, Math.min(0.55, cam.pitch))) * focal;
   const clampedH = Math.max(-60, Math.min(ph + 110, horizY));
 
   const sky = g.createLinearGradient(0, 0, 0, ph);
-  if (venue.id === 'rocky') {
+  if (venue.id === 'athabasca') {
+    sky.addColorStop(0, '#071738');
+    sky.addColorStop(0.38, '#143d7d');
+    sky.addColorStop(0.70, '#3272b0');
+    sky.addColorStop(1, '#1d5a8a');
+  } else if (venue.id === 'rocky') {
     sky.addColorStop(0, '#060b1b');
     sky.addColorStop(0.42, '#0f2b6d');
     sky.addColorStop(0.78, '#2563eb');
@@ -4140,7 +4430,83 @@ function drawSky3D(g, venue, pw, ph, focal, cam, nowSec) {
   px(g, blimpX + 12, blimpY + 4, 32, 4, '#090d16');
   px(g, blimpX + 15, blimpY + 5, 26, 2, '#ffd166');
 
-  if (venue.id === 'metropolitan') {
+  if (venue.id === 'athabasca') {
+    // 1) Far Jagged Snow-Capped Granite Peaks (Jasper / Lake Louise / Moraine Lake silhouettes)
+    g.fillStyle = '#334e6f';
+    g.beginPath();
+    g.moveTo(-220, bottomY);
+    g.lineTo(-140 + panFar, baseLine - 96);
+    g.lineTo(-65 + panFar, baseLine - 72);
+    g.lineTo(pw * 0.11 + panFar, baseLine - 152);
+    g.lineTo(pw * 0.24 + panFar, baseLine - 82);
+    g.lineTo(pw * 0.39 + panFar, baseLine - 170);
+    g.lineTo(pw * 0.54 + panFar, baseLine - 90);
+    g.lineTo(pw * 0.69 + panFar, baseLine - 164);
+    g.lineTo(pw * 0.84 + panFar, baseLine - 86);
+    g.lineTo(pw + 80 + panFar, baseLine - 134);
+    g.lineTo(pw + 260, bottomY);
+    g.closePath();
+    g.fill();
+
+    // Jagged snow-capped peak faces
+    [[pw * 0.11, 152, 34], [pw * 0.39, 170, 42], [pw * 0.69, 164, 38], [pw + 80, 134, 32]].forEach(([mx, mh, mw]) => {
+      g.fillStyle = '#e0f2fe';
+      g.beginPath(); g.moveTo(mx + panFar, baseLine - mh); g.lineTo(mx + panFar + mw, baseLine - mh + 48); g.lineTo(mx + panFar - mw * 0.8, baseLine - mh + 44); g.closePath(); g.fill();
+      g.fillStyle = '#93c5fd';
+      g.beginPath(); g.moveTo(mx + panFar, baseLine - mh); g.lineTo(mx + panFar - mw * 0.8, baseLine - mh + 44); g.lineTo(mx + panFar - mw * 0.1, baseLine - mh + 48); g.closePath(); g.fill();
+    });
+
+    // 2) Ancient Glacial Icefields nestled in high alpine saddles (remnants of Archaic Grizland ice sheets)
+    [[pw * 0.25, 86, 48], [pw * 0.54, 96, 56], [pw * 0.83, 88, 46]].forEach(([gx, gh, gw]) => {
+      g.fillStyle = '#7dd3fc';
+      g.beginPath();
+      g.moveTo(gx - gw * 0.5 + panFar, baseLine - gh + 10);
+      g.lineTo(gx - gw * 0.15 + panFar, baseLine - gh - 18);
+      g.lineTo(gx + gw * 0.35 + panFar, baseLine - gh - 8);
+      g.lineTo(gx + gw * 0.55 + panFar, baseLine - gh + 32);
+      g.lineTo(gx - gw * 0.45 + panFar, baseLine - gh + 34);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#e0f7ff';
+      g.fillRect(gx - gw * 0.22 + panFar, baseLine - gh - 2, gw * 0.38, 6);
+    });
+
+    // 3) Picturesque Baby-Blue Glacial Lake stretching down behind the jump & valley
+    const lakeTop = Math.max(40, baseLine - 28);
+    const lakeGrad = g.createLinearGradient(0, lakeTop, 0, Math.max(lakeTop + 80, ph));
+    lakeGrad.addColorStop(0, '#5ac8f0');
+    lakeGrad.addColorStop(0.28, '#2da6db');
+    lakeGrad.addColorStop(0.68, '#1b7db3');
+    lakeGrad.addColorStop(1, '#124e78');
+    g.fillStyle = lakeGrad;
+    g.fillRect(-10, lakeTop, pw + 20, bottomY - lakeTop);
+
+    // Subtle dark peak reflections & shimmering sunlit glacial ripples
+    g.fillStyle = 'rgba(15, 45, 76, 0.26)';
+    [[pw * 0.11, 56], [pw * 0.39, 72], [pw * 0.69, 64]].forEach(([rx, rw]) => {
+      g.beginPath(); g.moveTo(rx + panFar - rw * 0.5, lakeTop + 2); g.lineTo(rx + panFar + rw * 0.5, lakeTop + 2); g.lineTo(rx + panFar, lakeTop + 44); g.closePath(); g.fill();
+    });
+    for (let i = 0; i < 18; i++) {
+      const rx = (((i * 94 + panMid * 0.6) % (pw + 140)) + (pw + 140)) % (pw + 140) - 70;
+      const ry = lakeTop + 12 + (i % 6) * 24;
+      const gl = 18 + Math.sin(nowSec * 2.2 + i * 1.3) * 8;
+      px(g, rx, ry, gl, 2, i % 3 === 0 ? 'rgba(224,247,255,0.52)' : 'rgba(125,211,252,0.34)');
+    }
+
+    // 4) Dense Boreal Spruce Forest Peninsulas hugging both far shorelines
+    for (let tx = -80; tx < pw + 120; tx += 18) {
+      const x = tx + ((panMid % 36) + 36) % 36 - 18;
+      const hT = 26 + ((tx * 7) & 15);
+      g.fillStyle = '#0e3326';
+      g.beginPath(); g.moveTo(x, lakeTop + 6); g.lineTo(x + 8, lakeTop + 6 - hT); g.lineTo(x + 16, lakeTop + 6); g.closePath(); g.fill();
+      if (((tx / 18) & 1) === 0) {
+        g.fillStyle = '#cfefff';
+        g.beginPath(); g.moveTo(x + 4, lakeTop + 6 - hT * 0.68); g.lineTo(x + 8, lakeTop + 6 - hT); g.lineTo(x + 12, lakeTop + 6 - hT * 0.68); g.closePath(); g.fill();
+      }
+    }
+    // Snowy moraine gravel bar along water's edge
+    px(g, 0, lakeTop + 3, pw, 4, 'rgba(204,239,255,0.58)');
+  } else if (venue.id === 'metropolitan') {
     // Far Manhattan Midtown Towers extended all the way to bottomY behind the jump!
     const farB = [[-220,136,54],[-154,96,62],[-82,158,52],[-16,112,68],[66,144,58],[138,88,64],[214,168,56],[286,104,64],[364,142,58],[436,92,70],[518,162,58],[590,118,64],[668,148,54],[738,94,68],[820,152,60],[894,108,64],[972,138,68],[1052,102,64]];
     farB.forEach(([bx, bh, bw], i) => {
@@ -4346,14 +4712,12 @@ function drawFinishArchway3D(g, cam, pw, ph, focal, nowSec, excited) {
     drawPoly3D(g, [[fs - 4, fe, sl - 4], [fs - 4, fe + topH, sl - 4], [fs - 4, fe + topH, sl + 4], [fs - 4, fe, sl + 4]], '#1e293b', '#090d16', 1.2, cam, pw, ph, focal);
     drawPoly3D(g, [[fs - 5, fe + 18, sl - 5], [fs - 5, fe + 36, sl - 5], [fs - 5, fe + 36, sl + 5], [fs - 5, fe + 18, sl + 5]], '#dc2626', '#ffffff', 1.0, cam, pw, ph, focal);
     drawPoly3D(g, [[fs - 5, fe + 36, sl - 5], [fs - 5, fe + 50, sl - 5], [fs - 5, fe + 50, sl + 5], [fs - 5, fe + 36, sl + 5]], '#ffffff', '#090d16', 1.0, cam, pw, ph, focal);
-    // Pulsing corner beacon lamps
     const pulse = Math.sin(nowSec * (excited ? 14 : 5) + sl) > 0;
     drawPoly3D(g, [[fs - 6, fe + topH, sl - 6], [fs - 6, fe + topH + 10, sl - 6], [fs - 6, fe + topH + 10, sl + 6], [fs - 6, fe + topH, sl + 6]], pulse ? '#fde047' : '#ef4444', '#090d16', 1.0, cam, pw, ph, focal);
   });
 
-  // Checkered gantry beam + red/gold bunting apron
+  // Checkered gantry beam + festive bunting apron
   drawPoly3D(g, [[fs - 3, fe + beamBot, -hw], [fs - 3, fe + topH, -hw], [fs - 3, fe + topH, hw], [fs - 3, fe + beamBot, hw]], '#0f172a', '#ffd166', 1.8, cam, pw, ph, focal);
-  // Checkered end caps on left & right of banner
   for (let r = 0; r < 2; r++) {
     for (let c = 0; c < 3; c++) {
       const col = (r + c) % 2 === 0 ? '#ffffff' : '#090d16';
@@ -4365,7 +4729,6 @@ function drawFinishArchway3D(g, cam, pw, ph, focal, nowSec, excited) {
     }
   }
 
-  // Hanging festive bunting triangles below beam
   const buntCols = ['#ef4444', '#ffd166', '#5ce6b8', '#7be8ff'];
   for (let i = 0; i < 8; i++) {
     const l0 = -84 + i * 21;
@@ -4373,7 +4736,6 @@ function drawFinishArchway3D(g, cam, pw, ph, focal, nowSec, excited) {
     drawPoly3D(g, [[fs - 3.2, fe + beamBot, l0], [fs - 3.2, fe + beamBot, l0 + 19], [fs - 3.2, fe + beamBot - 10 + sway, l0 + 9.5]], buntCols[i % buntCols.length], '#090d16', 0.8, cam, pw, ph, focal);
   }
 
-  // Crisp projected "FINISH" banner typography
   const cMid = toCam3D(fs - 4.2, fe + beamBot + 12, 0, cam);
   const cLeft = toCam3D(fs - 4.2, fe + beamBot + 12, -52, cam);
   const cRight = toCam3D(fs - 4.2, fe + beamBot + 12, 52, cam);
@@ -4439,10 +4801,21 @@ function renderWorld3D(nowMs, rawDt) {
     // Dark grounded cliff/support abutment strictly beneath the kicker ramp (never a pale buffer layer)
     if (s1 <= WORLD.LIP_X) {
       const isQuarterPipe = venue.id === 'rocky' && s0 >= 585;
-      const sideLCol = isQuarterPipe ? '#7c9cb8' : (venue.id === 'cascadia' ? '#334155' : '#263244');
-      const sideRCol = isQuarterPipe ? '#5d7c99' : (venue.id === 'cascadia' ? '#1e293b' : '#182130');
+      const sideLCol = venue.id === 'athabasca'
+        ? (stripeIdx === 0 ? '#6e492b' : '#566475')
+        : (isQuarterPipe ? '#7c9cb8' : (venue.id === 'cascadia' ? '#334155' : '#263244'));
+      const sideRCol = venue.id === 'athabasca'
+        ? (stripeIdx === 0 ? '#573922' : '#414f61')
+        : (isQuarterPipe ? '#5d7c99' : (venue.id === 'cascadia' ? '#1e293b' : '#182130'));
       drawPoly3D(sCtx, [[s0, e0, -hw0], [s0, -220, -hw0 - 16], [s1, -220, -hw1 - 16], [s1, e1, -hw1]], sideLCol, '#090d16', 0.9, cam, pw, ph, focal);
       drawPoly3D(sCtx, [[s0, e0, hw0], [s0, -220, hw0 + 16], [s1, -220, hw1 + 16], [s1, e1, hw1]], sideRCol, '#090d16', 0.9, cam, pw, ph, focal);
+      // Lillehammer rustic timber X-bracing & stone courses along Athabasca trestle sides
+      if (venue.id === 'athabasca') {
+        drawLine3D(sCtx, [s0, e0 - 8, -hw0 - 1], [s1, e1 - 44, -hw1 - 3], '#3d2614', 2.0, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 - 44, -hw0 - 3], [s1, e1 - 8, -hw1 - 1], '#3d2614', 2.0, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 - 8, hw0 + 1], [s1, e1 - 44, hw1 + 3], '#3d2614', 2.0, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 - 44, hw0 + 3], [s1, e1 - 8, hw1 + 1], '#3d2614', 2.0, cam, pw, ph, focal);
+      }
     }
 
     // Main snow / refrigerated ice deck with seam-seal stroke
@@ -4453,43 +4826,85 @@ function renderWorld3D(nowMs, rawDt) {
     drawPoly3D(sCtx, [[s0, e0, -hw0], [s0, e0, hw0], [s1, e1, hw1], [s1, e1, -hw1]], snowFill, snowFill, 0.9, cam, pw, ph, focal);
 
     if (s1 === WORLD.LIP_X) {
-      const lipFaceCol = venue.id === 'rocky' ? '#ffd166' : (venue.id === 'cascadia' ? '#004B35' : '#475569');
+      const lipFaceCol = venue.id === 'athabasca' ? '#0b2265' : (venue.id === 'rocky' ? '#ffd166' : (venue.id === 'cascadia' ? '#004B35' : '#475569'));
       drawPoly3D(sCtx, [[WORLD.LIP_X, e1, -hw1], [WORLD.LIP_X, -220, -hw1 - 16], [WORLD.LIP_X, -220, hw1 + 16], [WORLD.LIP_X, e1, hw1]], lipFaceCol, '#090d16', 1.4, cam, pw, ph, focal);
+      if (venue.id === 'athabasca') {
+        drawLine3D(sCtx, [WORLD.LIP_X, e1 - 6, -hw1 + 2], [WORLD.LIP_X, e1 - 6, hw1 - 2], '#ffb81c', 3.4, cam, pw, ph, focal);
+      }
     }
 
     if (isIce) {
-      const railCol = (venue.id === 'cascadia' || venue.id === 'metropolitan') ? '#38bdf8' : (venue.id === 'rocky' ? '#f59e0b' : '#64748b');
+      const railCol = venue.id === 'athabasca' ? '#9a6334' : ((venue.id === 'cascadia' || venue.id === 'metropolitan') ? '#38bdf8' : (venue.id === 'rocky' ? '#f59e0b' : '#64748b'));
       drawLine3D(sCtx, [s0, e0 + 4.5, -hw0], [s1, e1 + 4.5, -hw1], railCol, 2.8, cam, pw, ph, focal);
       drawLine3D(sCtx, [s0, e0 + 4.5, hw0], [s1, e1 + 4.5, hw1], railCol, 2.8, cam, pw, ph, focal);
+      // Carved Nordic balusters & fluttering 1997 ABICS royal-blue & gold banners down Athabasca trestle
+      if (venue.id === 'athabasca' && (i % 2 === 0)) {
+        [-hw0, hw0].forEach(rl => {
+          drawLine3D(sCtx, [s0, e0, rl], [s0, e0 + 13, rl], '#5c3419', 2.4, cam, pw, ph, focal);
+          if (i % 4 === 0 && s0 > 205 && s0 < WORLD.LIP_X - 24) {
+            const bWave = Math.sin(nowSec * 7 + s0 * 0.05) * 2.2;
+            const outSide = rl < 0 ? -1 : 1;
+            drawPoly3D(sCtx,
+              [[s0, e0 + 12, rl + outSide * 1], [s0, e0 + 2, rl + outSide * 1], [s0 + 10, e0 + 3 + bWave, rl + outSide * 14], [s0 + 10, e0 + 12 + bWave, rl + outSide * 14]],
+              '#0b2265', '#ffb81c', 1.1, cam, pw, ph, focal
+            );
+            drawLine3D(sCtx, [s0 + 1, e0 + 7, rl + outSide * 2], [s0 + 9, e0 + 7 + bWave, rl + outSide * 13], '#ffb81c', 1.8, cam, pw, ph, focal);
+          }
+        });
+      }
       drawLine3D(sCtx, [s0, e0 + 0.6, -7], [s1, e1 + 0.6, -7], '#0284c7', 1.8, cam, pw, ph, focal);
       drawLine3D(sCtx, [s0, e0 + 0.6, 7], [s1, e1 + 0.6, 7], '#0284c7', 1.8, cam, pw, ph, focal);
     } else if (s0 >= WORLD.KNOLL_X) {
-      const fenceCol = venue.id === 'appalachian' ? '#92400e' : '#ef4444';
+      const fenceCol = (venue.id === 'appalachian' || venue.id === 'athabasca') ? '#854d0e' : '#ef4444';
       drawLine3D(sCtx, [s0, e0 + 1, -hw0], [s1, e1 + 1, -hw1], '#2563eb', 2.2, cam, pw, ph, focal);
       drawLine3D(sCtx, [s0, e0 + 1, hw0], [s1, e1 + 1, hw1], '#2563eb', 2.2, cam, pw, ph, focal);
-      if (i % 2 === 0 && s0 < 1940) {
-        drawLine3D(sCtx, [s0, e0 + 1, -hw0 + 2], [s0 + 8, e0 + 1, -hw0 + 18], '#14532d', 2.2, cam, pw, ph, focal);
-        drawLine3D(sCtx, [s0, e0 + 1, hw0 - 2], [s0 + 8, e0 + 1, hw0 - 18], '#14532d', 2.2, cam, pw, ph, focal);
+      // Horizontal evergreen spruce boughs laid into the snow for visual depth perception in flight!
+      const boughStep = venue.id === 'athabasca' ? 1 : 2;
+      if (i % boughStep === 0 && s0 < 1940) {
+        const bLen = venue.id === 'athabasca' ? 24 : 18;
+        drawLine3D(sCtx, [s0, e0 + 1.2, -hw0 + 2], [s0 + 6, e0 + 1.2, -hw0 + bLen], '#14532d', venue.id === 'athabasca' ? 3.2 : 2.2, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 + 1.2, hw0 - 2], [s0 + 6, e0 + 1.2, hw0 - bLen], '#14532d', venue.id === 'athabasca' ? 3.2 : 2.2, cam, pw, ph, focal);
       }
       if (s0 >= 1640 && s0 <= 2240) {
         drawLine3D(sCtx, [s0, e0 + 15, -hw0], [s1, e1 + 15, -hw1], fenceCol, 2.2, cam, pw, ph, focal);
         drawLine3D(sCtx, [s0, e0 + 15, hw0], [s1, e1 + 15, hw1], fenceCol, 2.2, cam, pw, ph, focal);
-        drawLine3D(sCtx, [s0, e0 + 8, -hw0], [s1, e1 + 8, -hw1], venue.id === 'appalachian' ? '#78350f' : '#ffffff', 1.4, cam, pw, ph, focal);
-        drawLine3D(sCtx, [s0, e0 + 8, hw0], [s1, e1 + 8, hw1], venue.id === 'appalachian' ? '#78350f' : '#ffffff', 1.4, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 + 8, -hw0], [s1, e1 + 8, -hw1], (venue.id === 'appalachian' || venue.id === 'athabasca') ? '#5c3419' : '#ffffff', 1.4, cam, pw, ph, focal);
+        drawLine3D(sCtx, [s0, e0 + 8, hw0], [s1, e1 + 8, hw1], (venue.id === 'appalachian' || venue.id === 'athabasca') ? '#5c3419' : '#ffffff', 1.4, cam, pw, ph, focal);
+        if (venue.id === 'athabasca' && (i % 2 === 0)) {
+          drawLine3D(sCtx, [s0, e0, -hw0], [s0, e0 + 18, -hw0], '#4a2e16', 2.4, cam, pw, ph, focal);
+          drawLine3D(sCtx, [s0, e0, hw0], [s0, e0 + 18, hw0], '#4a2e16', 2.4, cam, pw, ph, focal);
+        }
       }
     }
   }
 
-  // 3. Landing Pad Details: Golden K-Point Chevrons, Distance Lines & Checkered FINISH Strip!
-  for (let m = 60; m <= 130; m += 10) {
+  // 3. Landing Pad Details: Golden K-Point Chevrons, Red/Blue Distance Lines & Checkered FINISH Strip!
+  const markStart = venue.id === 'athabasca' ? 90 : 60;
+  for (let m = markStart; m <= 130; m += 10) {
     const ms = WORLD.LIP_X + m * venue.pxPerMeter;
     if (ms > 1950) continue;
     const me = elevOfY(getHillSurface(ms, venue).y);
     const isK = m === venue.kPoint;
-    drawLine3D(sCtx, [ms, me + 1, -110], [ms, me + 1, 110], isK ? '#ef4444' : 'rgba(59,130,246,0.58)', isK ? 4.5 : 2, cam, pw, ph, focal);
-    if (m % 20 === 0 || isK) {
+    const lineCol = venue.id === 'athabasca'
+      ? (isK ? '#dc2626' : (m === 100 ? '#ef4444' : '#1d4ed8'))
+      : (isK ? '#ef4444' : 'rgba(59,130,246,0.58)');
+    const lineW = isK ? 4.8 : (venue.id === 'athabasca' ? 3.2 : 2);
+    drawLine3D(sCtx, [ms, me + 1, -110], [ms, me + 1, 110], lineCol, lineW, cam, pw, ph, focal);
+    if (venue.id === 'athabasca' ? (m === 90 || m === 100 || m === 110 || m === 120) : (m % 20 === 0 || isK)) {
       drawLine3D(sCtx, [ms, me, 115], [ms, me + 28, 115], '#334155', 2, cam, pw, ph, focal);
-      drawPoly3D(sCtx, [[ms, me + 16, 115], [ms, me + 28, 115], [ms, me + 28, 136], [ms, me + 16, 136]], isK ? '#dc2626' : '#1e3a8a', '#ffffff', 1.2, cam, pw, ph, focal);
+      drawPoly3D(sCtx, [[ms, me + 16, 115], [ms, me + 28, 115], [ms, me + 28, 140], [ms, me + 16, 140]], isK ? '#dc2626' : (m === 100 ? '#b91c1c' : '#0b2265'), '#ffb81c', 1.2, cam, pw, ph, focal);
+      const bPt = toCam3D(ms - 0.5, me + 22, 127.5, cam);
+      if (bPt.z > Z_NEAR + 4) {
+        const bp = projCam(bPt, pw, ph, focal);
+        const fs = Math.max(5, Math.min(11, Math.round((focal / bPt.z) * 5.2)));
+        sCtx.save();
+        sCtx.fillStyle = '#ffffff';
+        sCtx.font = `bold ${fs}px "Courier New", monospace`;
+        sCtx.textAlign = 'center';
+        sCtx.textBaseline = 'middle';
+        sCtx.fillText(isK ? `K-${m}` : `${m}m`, bp.x, bp.y);
+        sCtx.restore();
+      }
     }
   }
 
@@ -4555,19 +4970,16 @@ function renderWorld3D(nowMs, rawDt) {
     }
   };
 
-  // Tier 0 (full curved horseshoe + forward wings), Tier 1 (stacked curve), Tier 2 (center crown)
   for (let row = 0; row < 3; row++) {
     const startL = row === 0 ? -114 : (row === 1 ? -96 : -56);
     const endL = row === 0 ? 114 : (row === 1 ? 96 : 56);
     for (let idx = 0, l0 = startL; l0 < endL; l0 += 38, idx++) {
       const centerDist = Math.abs(l0 + 19);
-      // Curve outer bales forward to form a catch-net horseshoe around the finish run-out
       const wingPull = centerDist > 68 ? -26 : (centerDist > 36 ? -10 : 0);
       const isCenter = (row === 0 || row === 1) && centerDist <= 22;
       drawHayBale3D(hs + row * 3 + wingPull, he + row * 17, l0, 36, 17, row + idx, isCenter);
     }
   }
-  // Extra forward side-wing catcher bales hugging left and right fences
   drawHayBale3D(hs - 48, he, -118, 22, 17, 1, false);
   drawHayBale3D(hs - 48, he, 96, 22, 17, 2, false);
 
@@ -4592,7 +5004,63 @@ function renderWorld3D(nowMs, rawDt) {
   drawLine3D(sCtx, [kX, ke + 78, -162], [kX, ke + 98, -162], '#cbd5e1', 1.8, cam, pw, ph, focal);
 
   // 6. Venue-Specific 3D Ambient Landmarks
-  if (venue.id === 'rocky') {
+  if (venue.id === 'athabasca') {
+    // A) Open-front 1994 Lillehammer A-Frame Warming Hut framing the starting bar (sightline stays 100% clear!)
+    const se0 = elevOfY(getHillSurface(WORLD.START_X, venue).y);
+    [-46, 46].forEach(hl => {
+      drawPoly3D(sCtx, [[132, se0 - 12, hl - 6], [132, se0 + 36, hl - 6], [178, se0 + 36, hl - 6], [178, se0 - 12, hl - 6]], '#5c3a21', '#2c180a', 1.3, cam, pw, ph, focal);
+      drawPoly3D(sCtx, [[138, se0 + 8, hl + (hl < 0 ? 7 : -7)], [138, se0 + 28, hl + (hl < 0 ? 7 : -7)], [168, se0 + 28, hl + (hl < 0 ? 7 : -7)], [168, se0 + 8, hl + (hl < 0 ? 7 : -7)]], '#ffd166', '#3d220e', 1.2, cam, pw, ph, focal);
+      drawLine3D(sCtx, [156, se0 + 34, hl], [156, se0 + 96, 0], '#4a2e16', 4.4, cam, pw, ph, focal);
+      drawLine3D(sCtx, [132, se0 + 34, hl], [132, se0 + 94, 0], '#6e492b', 3.4, cam, pw, ph, focal);
+    });
+    drawPoly3D(sCtx, [[156, se0 + 68, -32], [156, se0 + 82, -32], [156, se0 + 82, 32], [156, se0 + 68, 32]], '#0b2265', '#ffb81c', 1.6, cam, pw, ph, focal);
+    drawLine3D(sCtx, [155, se0 + 75, -24], [155, se0 + 75, 24], '#ffb81c', 2.4, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[144, se0 + 34, 52], [144, se0 + 72, 52], [156, se0 + 72, 60], [156, se0 + 34, 60]], '#64748b', '#1e293b', 1.2, cam, pw, ph, focal);
+    const smk = (nowSec * 14) % 24;
+    drawPoly3D(sCtx, [[148, se0 + 74 + smk, 56], [154, se0 + 74 + smk, 62], [154, se0 + 82 + smk, 62], [148, se0 + 82 + smk, 56]], 'rgba(226,232,240,0.42)', null, 0, cam, pw, ph, focal);
+
+    // B) Synchronized Bronze ABICS Mountain Brazier & 1997 GDBC Satellite Relay Dish on granite ledge beside takeoff lip!
+    const bS = WORLD.LIP_X - 8, bL = -76;
+    const lipBase = elevOfY(getHillSurface(bS, venue).y);
+    drawPoly3D(sCtx, [[bS - 20, lipBase - 140, -56], [bS - 20, lipBase + 16, -56], [bS + 20, lipBase + 16, -56], [bS + 20, lipBase - 140, -56]], '#475569', '#0f172a', 1.2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[bS - 20, lipBase - 140, -98], [bS - 20, lipBase + 16, -98], [bS - 20, lipBase + 16, -56], [bS - 20, lipBase - 140, -56]], '#334155', '#0f172a', 1.2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[bS - 20, lipBase + 16, -98], [bS - 20, lipBase + 16, -56], [bS + 20, lipBase + 16, -56], [bS + 20, lipBase + 16, -98]], '#dbeafe', '#475569', 1.0, cam, pw, ph, focal);
+    drawLine3D(sCtx, [bS, lipBase + 16, bL - 7], [bS, lipBase + 38, bL - 3], '#94a3b8', 3.0, cam, pw, ph, focal);
+    drawLine3D(sCtx, [bS, lipBase + 16, bL + 7], [bS, lipBase + 38, bL + 3], '#94a3b8', 3.0, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[bS - 10, lipBase + 36, bL - 12], [bS - 10, lipBase + 46, bL - 16], [bS - 10, lipBase + 46, bL + 16], [bS - 10, lipBase + 36, bL + 12]], '#b45309', '#ffb81c', 1.4, cam, pw, ph, focal);
+    const flm = Math.sin(nowSec * 19) * 8;
+    const flm2 = Math.cos(nowSec * 27) * 5;
+    drawPoly3D(sCtx, [[bS - 9, lipBase + 46, bL - 10], [bS - 9, lipBase + 82 + flm, bL + flm2 * 0.4], [bS - 9, lipBase + 46, bL + 10]], '#ff5500', '#ffb81c', 1.2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[bS - 8, lipBase + 46, bL - 6], [bS - 8, lipBase + 68 + flm * 0.5, bL], [bS - 8, lipBase + 46, bL + 6]], '#fef08a', null, 0, cam, pw, ph, focal);
+    drawLine3D(sCtx, [bS - 12, lipBase + 16, -92], [bS - 12, lipBase + 36, -92], '#cbd5e1', 2.0, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[bS - 14, lipBase + 32, -98], [bS - 14, lipBase + 42, -98], [bS - 14, lipBase + 42, -86], [bS - 14, lipBase + 32, -86]], '#e2e8f0', '#0b2265', 1.0, cam, pw, ph, focal);
+    if (Math.sin(nowSec * 7) > 0) {
+      drawPoly3D(sCtx, [[bS - 15, lipBase + 36, -93], [bS - 15, lipBase + 39, -93], [bS - 15, lipBase + 39, -91], [bS - 15, lipBase + 36, -91]], '#ef4444', null, 0, cam, pw, ph, focal);
+    }
+
+    // C) Crackling Stone-Ringed Outdoor Timber Bonfires flanking both ends of the finish bleachers
+    [1782, 2192].forEach((bs, bi) => {
+      const be = elevOfY(getHillSurface(bs, venue).y);
+      [-126, 126].forEach((bl, si) => {
+        drawPoly3D(sCtx, [[bs - 8, be, bl - 10], [bs - 8, be + 7, bl - 10], [bs + 8, be + 7, bl + 10], [bs + 8, be, bl + 10]], '#64748b', '#1e293b', 1.0, cam, pw, ph, focal);
+        drawLine3D(sCtx, [bs - 6, be + 5, bl - 6], [bs + 6, be + 12, bl + 6], '#5c3419', 2.4, cam, pw, ph, focal);
+        const fH = Math.sin(nowSec * 20 + bi * 3 + si) * 6;
+        drawPoly3D(sCtx, [[bs, be + 8, bl - 8], [bs, be + 34 + fH, bl], [bs, be + 8, bl + 8]], '#ff5500', '#ffb81c', 1.0, cam, pw, ph, focal);
+        drawPoly3D(sCtx, [[bs - 1, be + 8, bl - 4], [bs - 1, be + 24 + fH * 0.5, bl], [bs - 1, be + 8, bl + 4]], '#fef08a', null, 0, cam, pw, ph, focal);
+      });
+    });
+
+    // D) Dense Snow-Laden Boreal Spruce Forest framing the outer sides of the valley
+    for (let ts = 890; ts <= 2230; ts += 108) {
+      const te = elevOfY(getHillSurface(ts, venue).y);
+      [-228, 228, -274, 274].forEach((tl, ti) => {
+        const hT = 92 + (ti % 2) * 34;
+        drawLine3D(sCtx, [ts, te - 8, tl], [ts, te + 16, tl], '#4a2e16', 3, cam, pw, ph, focal);
+        drawPoly3D(sCtx, [[ts, te + 12, tl - 26], [ts, te + hT, tl], [ts, te + 12, tl + 26]], '#0e3326', null, 0, cam, pw, ph, focal);
+        drawPoly3D(sCtx, [[ts, te + hT * 0.62, tl - 15], [ts, te + hT, tl], [ts, te + hT * 0.62, tl + 15]], '#e0f2fe', null, 0, cam, pw, ph, focal);
+      });
+    }
+  } else if (venue.id === 'rocky') {
     [1940, 2070, 2190].forEach(bs => {
       const be = elevOfY(getHillSurface(bs, venue).y);
       [-126, 126].forEach(bl => {
@@ -4659,7 +5127,9 @@ function renderWorld3D(nowMs, rawDt) {
   }
 
   // 7. Raised 3-Tier Finish-Line Bleachers Packed with Jumping, Arm-Pumping, Flag-Waving Fans!
-  const jackets = venue.id === 'rocky' ? ['#ff5500', '#00e5ff', '#ffd166', '#9333ea'] : ['#b91c1c', '#15803d', '#0B2265', '#f59e0b'];
+  const jackets = venue.id === 'athabasca'
+    ? ['#0b2265', '#c92a2a', '#00843d', '#d97706', '#f1f5f9', '#007791']
+    : (venue.id === 'rocky' ? ['#ff5500', '#00e5ff', '#ffd166', '#9333ea'] : ['#b91c1c', '#15803d', '#0B2265', '#f59e0b']);
   const flagCols = ['#00843D', '#C60C30', '#00A896', '#007791', '#FFB612', '#FF4D8D'];
   const cheering = game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY';
   const fanExcited = game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY' || game.approachSlowActive || game.landingSlowTimer > 0;
@@ -4701,7 +5171,6 @@ function renderWorld3D(nowMs, rawDt) {
         drawLine3D(sCtx, [bS0, tTop - 2, lInner], [bS1, tTop - 2, lInner], '#ffd166', 2.2, cam, pw, ph, focal);
       }
 
-      // Packed excited fans along each tier!
       for (let fs = bS0 + 14; fs <= bS1 - 14; fs += 28) {
         const seed = (fs * 7 + tier * 19 + (side > 0 ? 5 : 13)) & 63;
         const jumpAmp = fanExcited ? 11 : (cheering ? 5 : 1.5);
@@ -4713,16 +5182,13 @@ function renderWorld3D(nowMs, rawDt) {
         const sz = Math.max(2.5, Math.min(18, (focal / cPt.z) * 7.6));
         const jCol = jackets[seed % jackets.length];
         px(sCtx, pp.x - sz * 0.5, pp.y - sz * 0.4, sz, sz * 1.35, jCol);
-        // Pumping raised arms when excited!
         const armWave = Math.sin(nowSec * (fanExcited ? 18 : 9) + seed) * sz * 0.35;
         if (fanExcited || (cheering && seed % 2 === 0)) {
           px(sCtx, pp.x - sz * 0.85, pp.y - sz * 1.25 + armWave, sz * 0.35, sz * 0.9, jCol);
           px(sCtx, pp.x + sz * 0.50, pp.y - sz * 1.25 - armWave, sz * 0.35, sz * 0.9, jCol);
         }
-        // Head + winter beanie
         px(sCtx, pp.x - sz * 0.35, pp.y - sz * 1.05, sz * 0.7, sz * 0.65, '#f1c27d');
         px(sCtx, pp.x - sz * 0.42, pp.y - sz * 1.32, sz * 0.84, sz * 0.34, jackets[(seed + 1) % jackets.length]);
-        // Waving team pennants/flags
         if (seed % 3 === 0) {
           const fw = Math.sin(nowSec * 12 + fs) * sz * 0.4;
           px(sCtx, pp.x + sz * 0.42, pp.y - sz * 2.55, Math.max(1.2, sz * 0.16), sz * 2.3, '#f8fafc');
@@ -5364,15 +5830,15 @@ function buildSetupGrids() {
     tg.appendChild(btn);
   });
 
+  // Qualifying slopes are compact text-only buttons (no full previews, keeping ABICS hero theme)
   const vg = document.getElementById('venueGrid');
   vg.innerHTML = '';
   VENUES.forEach((v, idx) => {
+    if (idx === 0) return; // Main Athabasca tower sits in the featured #btnMainAbicsVenue bar above
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'tile-btn';
+    btn.type = 'button'; btn.className = 'qual-text-btn';
     btn.dataset.vidx = String(idx);
-    const nm = document.createElement('span'); nm.className = 'tile-name'; nm.textContent = v.city.toUpperCase();
-    const sb = document.createElement('span'); sb.className = 'tile-sub'; sb.textContent = `${v.shortName} • K-${v.kPoint}m`;
-    btn.append(nm, sb);
+    btn.textContent = `${v.city} • ${v.shortName} (K-${v.kPoint})`;
     btn.addEventListener('click', () => { SkiAudio.ensureStarted(); SkiAudio.tap(1); game.selectedVenueId = idx; syncSetupUI(); });
     vg.appendChild(btn);
   });
@@ -5380,7 +5846,10 @@ function buildSetupGrids() {
 
 function syncSetupUI() {
   const t = SKI_TEAMS[game.selectedTeamId];
-  const v = getVenue();
+  const mainAbics = VENUES[0];
+  const activeV = getVenue();
+  const isQualSel = game.selectedVenueId !== 0;
+
   document.getElementById('scoutTeamName').textContent = t.name.toUpperCase();
   document.getElementById('scoutJumperName').textContent = `${t.jumper.toUpperCase()}`;
   document.getElementById('scoutKitDesc').textContent = t.kitDesc;
@@ -5389,17 +5858,29 @@ function syncSetupUI() {
   renderStatBar('statBal', t.stats.bal, 'bal'); document.getElementById('numBal').textContent = t.stats.bal;
   renderJumperPreview(t);
 
-  document.getElementById('scoutVenueName').textContent = v.name.toUpperCase();
-  document.getElementById('scoutVenueK').textContent = `K-${v.kPoint}m`;
-  document.getElementById('scoutVenueDesc').textContent = v.desc;
-  document.getElementById('venueTagTxt').textContent = v.tag;
-  document.getElementById('numWindBase').textContent = v.windLabel;
-  renderStatBar('statSlope', v.slopeStat, 'spd'); document.getElementById('numSlope').textContent = v.slopeStat;
-  renderStatBar('statKick', v.kickStat, 'air'); document.getElementById('numKick').textContent = v.kickStat;
-  renderVenuePreview(v);
+  // Main ABICS hero preview always spotlights Athabasca Winter Park!
+  document.getElementById('scoutVenueName').textContent = mainAbics.name.toUpperCase();
+  document.getElementById('scoutVenueK').textContent = `K-${mainAbics.kPoint}m`;
+  document.getElementById('scoutVenueDesc').textContent = mainAbics.desc;
+  document.getElementById('venueTagTxt').textContent = mainAbics.tag;
+  document.getElementById('numWindBase').textContent = mainAbics.windLabel;
+  renderStatBar('statSlope', mainAbics.slopeStat, 'spd'); document.getElementById('numSlope').textContent = mainAbics.slopeStat;
+  renderStatBar('statKick', mainAbics.kickStat, 'air'); document.getElementById('numKick').textContent = mainAbics.kickStat;
+  renderVenuePreview(mainAbics);
 
   document.querySelectorAll('#teamGrid .tile-btn').forEach(el => el.classList.toggle('selected', parseInt(el.dataset.idx, 10) === game.selectedTeamId));
-  document.querySelectorAll('#venueGrid .tile-btn').forEach(el => el.classList.toggle('selected-venue', parseInt(el.dataset.vidx, 10) === game.selectedVenueId));
+  const mainBtn = document.getElementById('btnMainAbicsVenue');
+  if (mainBtn) mainBtn.classList.toggle('selected-venue', !isQualSel);
+  document.querySelectorAll('#venueGrid .qual-text-btn').forEach(el => el.classList.toggle('selected-venue', parseInt(el.dataset.vidx, 10) === game.selectedVenueId));
+
+  const qualNote = document.getElementById('qualStatusNote');
+  if (qualNote) {
+    qualNote.textContent = isQualSel
+      ? `QUALIFIER: ${activeV.name.toUpperCase()} (K-${activeV.kPoint}m) → ATHABASCA`
+      : 'MAIN MEDAL EVENT READY — OR PICK A QUALIFIER';
+  }
+  const startBtn = document.getElementById('btnStartHeat');
+  if (startBtn) startBtn.textContent = isQualSel ? '★ QUALIFY → ABICS' : '★ ABICS MEDAL HEAT';
 
   document.getElementById('txtFormat').textContent = game.totalRounds === 2 ? '2-RND FINAL' : '1-JUMP HEAT';
   document.getElementById('txtAuto').textContent = game.autoNpc ? 'AUTO 2.4S' : 'TAP TO NEXT';
@@ -5446,10 +5927,15 @@ function bindEvents() {
   document.getElementById('rowToggleFormat').addEventListener('click', () => { game.totalRounds = game.totalRounds === 1 ? 2 : 1; SkiAudio.tap(0); syncSetupUI(); });
   document.getElementById('rowToggleAuto').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
   document.getElementById('rowToggleSfx').addEventListener('click', () => { SkiAudio.toggleMute(); syncSetupUI(); });
-  document.getElementById('btnStartHeat').addEventListener('click', launchHeatFromSetup);
+  document.getElementById('btnMainAbicsVenue').addEventListener('click', () => { SkiAudio.ensureStarted(); SkiAudio.tap(2); game.selectedVenueId = 0; syncSetupUI(); });
+  document.getElementById('btnStartHeat').addEventListener('click', () => {
+    if (game.selectedVenueId !== 0) launchQualifierFromSetup();
+    else launchHeatFromSetup();
+  });
+  document.getElementById('btnQualHeatHere').addEventListener('click', launchHeatFromSetup);
   document.getElementById('btnStartPractice').addEventListener('click', launchPracticeFromSetup);
   document.getElementById('btnPracAgain').addEventListener('click', launchPracticeFromSetup);
-  document.getElementById('btnPracToHeat').addEventListener('click', launchHeatFromSetup);
+  document.getElementById('btnPracToHeat').addEventListener('click', () => { game.selectedVenueId = 0; launchHeatFromSetup(); });
   document.getElementById('btnPracToMenu').addEventListener('click', () => { SkiAudio.tap(0); SkiAudio.setWindLevel(0, false); startSetupScreen(); });
 
   document.getElementById('btnTapAction').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
@@ -5463,6 +5949,7 @@ function bindEvents() {
   document.getElementById('btnRestartHeat').addEventListener('click', () => {
     SkiAudio.tap(1);
     if (game.mode === 'PRACTICE') launchPracticeFromSetup();
+    else if (game.mode === 'QUALIFIER') launchQualifierFromSetup();
     else launchHeatFromSetup();
   });
   document.getElementById('btnAutoNpc').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
