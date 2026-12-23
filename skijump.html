@@ -282,7 +282,7 @@
   .metric-val.mint { color: var(--mint); }
   .metric-val.coral { color: var(--coral); }
 
-  /* Live 6-Team Heat Standings Table (Right Side Broadcast Tower) */
+  /* Live 6-Team Heat Standings / 5-Jump Practice Log Tower */
   .heat-table-panel {
     pointer-events: auto;
     width: 214px;
@@ -305,6 +305,7 @@
     font-size: 6px;
     color: var(--gold);
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   .heat-table-rows {
@@ -336,6 +337,32 @@
   .heat-tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 8px; }
   .heat-dist { text-align: right; color: #7be8ff; font-size: 8px; }
   .heat-pts { text-align: right; color: #ffd166; font-weight: bold; font-size: 8.5px; }
+  .heat-tier-dot {
+    width: 16px;
+    height: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6px;
+    font-weight: bold;
+    border: 1px solid #090d16;
+    border-radius: 2px;
+    color: #061018;
+  }
+  .heat-tier-dot.is-high { background: #5ce6b8; }
+  .heat-tier-dot.is-avg { background: #ffd166; }
+  .heat-tier-dot.is-low { background: #ff6b6b; color: #fff; }
+  .heat-tier-dot.is-wait { background: #1e293b; color: #64748b; }
+  .heat-summary-row {
+    padding: 3px 5px;
+    background: #0a1426;
+    border-top: 1px solid var(--gold);
+    font-size: 7.5px;
+    color: #ffd166;
+    text-align: center;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+  }
 
   /* On-Air Live Flight Telemetry Badge (Shown during NPC runs / live flight) */
   .flight-banner {
@@ -520,6 +547,7 @@
     box-shadow: 0 3px 0 #000000;
     display: none;
     border-radius: 2px;
+    touch-action: manipulation;
   }
 
   .skip-intro-btn.visible { display: block; }
@@ -646,10 +674,13 @@
 
   .primary-modal-btn:active { transform: translateY(1px); }
 
-  /* Modals */
+  /* Modals — Viewport-locked with scrollable inner sections so footers stay pinned on mobile */
   .modal-backdrop {
     position: fixed;
     inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     background: rgba(5, 9, 18, 0.90);
     display: none;
     align-items: center;
@@ -661,7 +692,7 @@
 
   .modal-backdrop.open { display: flex; }
 
-  /* BuffaloHyde Creative Pre-Game Loading Splash (NO Football Logo!) */
+  /* BuffaloHyde Creative Pre-Game Loading Splash */
   .splash-backdrop {
     position: fixed;
     inset: 0;
@@ -763,6 +794,7 @@
     cursor: pointer;
     padding: 8px 16px;
     animation: snesBlink 1.05s steps(2, start) infinite;
+    touch-action: manipulation;
   }
 
   .splash-sub-credit {
@@ -779,19 +811,20 @@
   }
 
   /* =========================================================================
-     1997 SNES JUMPER & VENUE HEAT SELECT SCREEN
+     1997 SNES JUMPER & VENUE HEAT SELECT SCREEN (Pinned Mobile Action Footer)
      ========================================================================= */
   .setup-modal-card {
     position: relative;
     width: 100%;
     max-width: 850px;
-    max-height: calc(100dvh - var(--desk-bar-h) - 12px - var(--safe-top) - var(--safe-bottom));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: linear-gradient(180deg, #0b1c3d 0%, #071024 60%, #040812 100%);
     border: 3px solid #bcc8d8;
     box-shadow: inset 0 0 0 2px #2d3b52, inset 0 0 0 5px #060a14, 0 14px 36px rgba(0, 0, 0, 0.92);
-    padding: 7px 9px 9px;
+    padding: 7px 9px 8px;
     color: #f4f8fc;
     font-family: 'Press Start 2P', "Courier New", monospace;
     border-radius: 4px;
@@ -800,10 +833,27 @@
   .setup-inner {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
     gap: 6px;
   }
 
+  .setup-scroll-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 1px;
+  }
+
   .snes-top-marquee {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -814,9 +864,9 @@
     padding: 5px 9px;
   }
 
-  .snes-marquee-titles { display: flex; flex-direction: column; gap: 2px; text-align: left; }
-  .snes-ea-tag { font-size: 6px; color: #7be8ff; letter-spacing: 0.7px; }
-  .snes-screen-title { font-size: clamp(9px, 2.2vw, 13px); color: #fff; text-shadow: 2px 2px 0 #000; }
+  .snes-marquee-titles { display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0; }
+  .snes-ea-tag { font-size: 6px; color: #7be8ff; letter-spacing: 0.7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .snes-screen-title { font-size: clamp(9px, 2.2vw, 13px); color: #fff; text-shadow: 2px 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .marquee-right-cluster { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .snes-jukebox-pill {
@@ -828,6 +878,7 @@
     padding: 5px 6px;
     cursor: pointer;
     border-radius: 2px;
+    touch-action: manipulation;
   }
 
   .snes-qtr-pill {
@@ -848,6 +899,7 @@
   }
 
   .scout-wing {
+    min-width: 0;
     background: linear-gradient(180deg, #101f3b 0%, #091224 100%);
     border: 2px solid #51688a;
     padding: 5px;
@@ -864,18 +916,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 4px;
     font-size: 6px;
     color: #7be8ff;
     background: #060c18;
     padding: 3px 5px;
     border-bottom: 1px solid #304769;
   }
+  .wing-hdr > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .wing-hdr > span:last-child { flex-shrink: 0; }
 
   .wing-hdr.gold { color: #ffd166; }
 
   .preview-canvas {
     width: 100%;
-    height: 118px;
+    height: 112px;
     background: #0a1426;
     border: 2px solid #354c6e;
     image-rendering: pixelated;
@@ -924,6 +979,7 @@
   }
 
   .grid-bay {
+    min-width: 0;
     background: linear-gradient(180deg, #0b1940 0%, #060d24 100%);
     border: 2px solid #5c85d6;
     padding: 5px;
@@ -944,29 +1000,31 @@
 
   .team-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
 
   .venue-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
 
   .tile-btn {
     position: relative;
+    min-width: 0;
     background: linear-gradient(180deg, #162b5c 0%, #0a1430 100%);
     border: 2px solid #4c6ea8;
     padding: 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
     cursor: pointer;
     font-family: inherit;
     color: #e2e8f0;
-    min-height: 48px;
+    min-height: 46px;
     border-radius: 2px;
     touch-action: manipulation;
   }
@@ -985,8 +1043,8 @@
   }
 
   .tile-flag { width: 42px; height: 24px; border: 1px solid #090d16; image-rendering: pixelated; }
-  .tile-name { font-size: 5.5px; color: #fff; line-height: 1.2; text-align: center; }
-  .tile-sub { font-family: "Courier New", monospace; font-size: 8px; color: #98b2cc; }
+  .tile-name { font-size: 5.5px; color: #fff; line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile-sub { font-family: "Courier New", monospace; font-size: 8px; color: #98b2cc; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .p1-badge {
     position: absolute;
     top: 2px;
@@ -1001,11 +1059,12 @@
   .tile-btn.selected .p1-badge { display: block; }
 
   .controls-bar {
+    flex-shrink: 0;
     background: #060a14;
     border: 2px solid #4d658a;
-    padding: 4px 6px;
+    padding: 5px 6px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
 
@@ -1022,31 +1081,168 @@
     cursor: pointer;
     min-height: 28px;
     border-radius: 2px;
+    touch-action: manipulation;
   }
 
   .menu-toggle-btn:hover { border-color: #ffd166; color: #fff; }
   .menu-toggle-btn .val { color: #ffd166; }
 
-  .launch-heat-btn {
+  .launch-btn-row {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 5px;
     margin-top: 2px;
+  }
+
+  .launch-heat-btn,
+  .launch-practice-btn {
+    min-width: 0;
     min-height: 38px;
-    padding: 8px;
-    background: linear-gradient(180deg, #1b5c3e 0%, #0d3322 100%);
-    border: 2px solid #5ce6b8;
+    padding: 8px 6px;
     color: #ffffff;
     font-family: inherit;
-    font-size: clamp(9px, 2.3vw, 11px);
+    font-size: clamp(7.5px, 2vw, 10px);
     text-shadow: 2px 2px 0 #000;
     cursor: pointer;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
     border-radius: 3px;
     touch-action: manipulation;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .launch-heat-btn {
+    background: linear-gradient(180deg, #1b5c3e 0%, #0d3322 100%);
+    border: 2px solid #5ce6b8;
   }
 
   .launch-heat-btn:hover {
     background: linear-gradient(180deg, #d9651c 0%, #993808 100%);
     border-color: #ffd166;
+  }
+
+  .launch-practice-btn {
+    background: linear-gradient(180deg, #1d4e89 0%, #0f2a4a 100%);
+    border: 2px solid #7be8ff;
+  }
+
+  .launch-practice-btn:hover {
+    background: linear-gradient(180deg, #0e7490 0%, #155e75 100%);
+    border-color: #ffd166;
+  }
+
+  /* 5-Jump Practice Summary Modal */
+  .prac-summary-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    background: linear-gradient(180deg, #0c1f3d 0%, #071124 65%, #040914 100%);
+    border: 3px solid #7be8ff;
+    box-shadow: inset 0 0 0 2px #1d4e89, 0 12px 34px rgba(0, 0, 0, 0.94);
+    border-radius: 4px;
+    color: #f4f8fc;
+  }
+
+  .prac-sum-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: linear-gradient(90deg, #0f3a6b 0%, #10203a 65%, #091224 100%);
+    border-bottom: 2px solid #ffd166;
+    font-family: 'Press Start 2P', "Courier New", monospace;
+    font-size: clamp(7px, 2vw, 9.5px);
+    color: #ffd166;
+  }
+
+  .prac-sum-skier {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #060c18;
+    border-bottom: 1px solid #2e4568;
+  }
+
+  .prac-sum-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 6px 10px;
+    background: #081224;
+    border-bottom: 1px solid #2e4568;
+    text-align: center;
+  }
+
+  .prac-kpi-lbl { font-size: 7px; color: #98b2cc; text-transform: uppercase; }
+  .prac-kpi-val { font-size: 11px; font-weight: bold; color: #7be8ff; margin-top: 1px; }
+  .prac-kpi-val.gold { color: #ffd166; }
+  .prac-kpi-val.mint { color: #5ce6b8; }
+
+  .prac-sum-table {
+    margin: 6px 10px;
+    border: 1px solid #35527a;
+    background: #060c18;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prac-sum-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 56px 46px;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 10px;
+    border-bottom: 1px solid rgba(78, 128, 184, 0.2);
+  }
+
+  .prac-sum-row:last-child { border-bottom: none; }
+  .prac-sum-row.prac-sum-cols {
+    background: #10203a;
+    color: #98b2cc;
+    font-size: 8px;
+    font-weight: bold;
+    border-bottom: 1px solid #35527a;
+  }
+  .prac-sum-row.is-best {
+    background: rgba(255, 209, 102, 0.14);
+    box-shadow: inset 3px 0 0 #ffd166;
+  }
+  .prac-sum-row .p-num { color: #98b2cc; font-weight: bold; }
+  .prac-sum-row .p-dist { color: #ffd166; font-weight: bold; }
+  .prac-sum-row .p-mtr { color: #cbd5e1; font-size: 9px; text-align: center; }
+  .prac-sum-row .p-pts { color: #7be8ff; font-weight: bold; text-align: right; }
+  .prac-sum-row .p-tier {
+    text-align: center;
+    font-size: 7.5px;
+    font-weight: bold;
+    padding: 1px 3px;
+    border-radius: 2px;
+    color: #061018;
+  }
+  .prac-sum-row .p-tier.is-high { background: #5ce6b8; }
+  .prac-sum-row .p-tier.is-avg { background: #ffd166; }
+  .prac-sum-row .p-tier.is-low { background: #ff6b6b; color: #fff; }
+
+  .prac-sum-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 2px 10px 8px;
+  }
+
+  .prac-sum-actions {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr auto;
+    gap: 6px;
+    padding: 0 10px 10px;
   }
 
   /* Sound Deck Modal */
@@ -1066,21 +1262,21 @@
   .sound-deck-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7b2cbf; padding-bottom: 8px; margin-bottom: 10px; }
   .sound-deck-title { font-size: 9.5px; color: #00e5cc; }
   .sound-deck-sub { font-size: 6px; color: #d0bfff; margin-top: 3px; }
-  .sound-close-btn { background: #2b0f4c; border: 2px solid #ff6b6b; color: #fff; font-family: inherit; font-size: 8px; padding: 5px 8px; cursor: pointer; }
+  .sound-close-btn { background: #2b0f4c; border: 2px solid #ff6b6b; color: #fff; font-family: inherit; font-size: 8px; padding: 5px 8px; cursor: pointer; touch-action: manipulation; }
   .sound-lcd-panel { background: #050914; border: 2px solid #3c5c82; padding: 8px 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
   .sound-lcd-row { display: flex; align-items: center; justify-content: space-between; font-size: 7px; color: #ffd166; }
   .sound-step-strip { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
   .sound-step-led { height: 7px; background: #142238; border: 1px solid #243b5e; }
   .sound-step-led.active { background: #00e5cc; border-color: #fff; box-shadow: 0 0 6px #00e5cc; }
   .sound-track-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-  .sound-track-btn { width: 100%; background: linear-gradient(90deg, #161f38 0%, #241142 100%); border: 2px solid #51688a; color: #e2e8f0; font-family: inherit; font-size: 7.5px; padding: 9px 10px; cursor: pointer; display: flex; justify-content: space-between; }
+  .sound-track-btn { width: 100%; background: linear-gradient(90deg, #161f38 0%, #241142 100%); border: 2px solid #51688a; color: #e2e8f0; font-family: inherit; font-size: 7.5px; padding: 9px 10px; cursor: pointer; display: flex; justify-content: space-between; touch-action: manipulation; }
   .sound-track-btn.active-track { background: linear-gradient(90deg, #007f73 0%, #5b21b6 100%); border-color: #ffd166; color: #fff; }
   .sound-transport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .sound-ctrl-btn { background: #122038; border: 2px solid #00e5cc; color: #00e5cc; font-family: inherit; font-size: 7px; min-height: 34px; cursor: pointer; }
+  .sound-ctrl-btn { background: #122038; border: 2px solid #00e5cc; color: #00e5cc; font-family: inherit; font-size: 7px; min-height: 34px; cursor: pointer; touch-action: manipulation; }
   .sound-ctrl-btn.warn { border-color: #ffd166; color: #ffd166; }
   .sound-ctrl-btn.stop { border-color: #ff6b6b; color: #ff6b6b; }
 
-  /* Mobile Responsive Rules */
+  /* Mobile Portrait Compaction: Guarantees Start + Practice Buttons Always Visible */
   @media (max-width: 760px) {
     :root { --desk-bar-h: 28px; }
     #btnBackToDesk { font-size: 5.5px; padding: 3px 6px; max-width: 74%; }
@@ -1095,14 +1291,123 @@
     .heat-row { grid-template-columns: 14px 14px 1fr 32px 32px; font-size: 7.5px; padding: 2px 4px; }
     .meter-track { height: 32px; }
     .tap-action-btn { min-width: 102px; font-size: 10px; padding: 0 8px; }
-    .showcase-grid, .grids-row { grid-template-columns: 1fr; gap: 4px; }
-    .preview-canvas { height: 92px; }
-    .tile-btn { min-height: 40px; padding: 3px; }
-    .tile-flag { width: 32px; height: 18px; }
+
+    .setup-modal-card { padding: 5px 6px 6px; }
+    .setup-inner, .setup-scroll-body { gap: 4px; }
+    .snes-top-marquee { padding: 4px 6px; gap: 4px; }
+    .snes-ea-tag { font-size: 5px; }
+    .snes-qtr-pill { display: none; }
+    .showcase-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .scout-wing { padding: 4px; gap: 3px; }
+    .wing-hdr { font-size: 5px; padding: 2px 3px; }
+    .preview-canvas { height: 64px; }
+    .stat-box { padding: 3px 4px; gap: 2px; }
+    .stat-row { grid-template-columns: 26px 1fr 14px; font-size: 5px; }
+    .seg-track { height: 5px; gap: 1px; }
+    .kit-caption { font-size: 7.5px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .grids-row { grid-template-columns: 1fr; gap: 4px; }
+    .grid-bay { padding: 4px; gap: 3px; }
+    .tile-btn { min-height: 36px; padding: 2px 3px; gap: 2px; }
+    .tile-flag { width: 28px; height: 16px; }
+    .tile-name { font-size: 5px; }
+    .tile-sub { font-size: 7px; }
+
     .gdbc-portrait { width: 36px; height: 36px; }
     .comment-text { font-size: 9.5px; }
-    .controls-bar { grid-template-columns: repeat(2, 1fr); }
-    .controls-bar #rowToggleSfx { grid-column: 1 / -1; }
+    .controls-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px 5px; gap: 4px; }
+    .menu-toggle-btn {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 28px;
+      padding: 3px 2px;
+      font-size: 4.8px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .launch-btn-row {
+      margin-top: 0;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 4px;
+    }
+    .launch-heat-btn,
+    .launch-practice-btn {
+      min-height: 36px;
+      padding: 6px 4px;
+      font-size: clamp(5.8px, 1.85vw, 8px);
+      letter-spacing: 0.2px;
+    }
+    .prac-sum-row {
+      grid-template-columns: 26px 1fr 1fr 46px 40px;
+      font-size: 9px;
+      padding: 3px 6px;
+    }
+    .prac-sum-actions {
+      grid-template-columns: 1fr 1fr;
+    }
+    .prac-sum-actions #btnPracToMenu {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Extra-short mobile portrait screens */
+  @media (max-width: 760px) and (max-height: 640px) {
+    .kit-caption { display: none; }
+    .preview-canvas { height: 48px; }
+    .tile-btn { min-height: 32px; }
+    .launch-heat-btn,
+    .launch-practice-btn { min-height: 34px; padding: 5px 4px; }
+  }
+
+  /* Mobile Landscape Compaction */
+  @media (max-height: 500px) and (min-width: 520px) {
+    :root { --desk-bar-h: 26px; }
+    .setup-modal-card { padding: 4px 6px 5px; }
+    .setup-inner { gap: 4px; }
+    .snes-top-marquee { padding: 3px 6px; }
+    .snes-qtr-pill { display: none; }
+    .setup-scroll-body {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 5px;
+      align-items: start;
+    }
+    .showcase-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .preview-canvas { height: 54px; }
+    .kit-caption { display: none; }
+    .grids-row { grid-template-columns: 1fr; gap: 4px; }
+    .tile-btn { min-height: 30px; padding: 2px; gap: 1px; }
+    .tile-flag { width: 26px; height: 15px; }
+    .controls-bar {
+      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
+      align-items: stretch;
+      padding: 4px 5px;
+      gap: 4px;
+    }
+    .menu-toggle-btn {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 30px;
+      padding: 3px 7px;
+      font-size: 5px;
+    }
+    .launch-btn-row {
+      grid-column: auto;
+      margin-top: 0;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 4px;
+    }
+    .launch-heat-btn,
+    .launch-practice-btn {
+      min-height: 30px;
+      padding: 4px 6px;
+      font-size: clamp(5.8px, 1.15vw, 7.5px);
+      letter-spacing: 0.2px;
+    }
   }
 </style>
 </head>
@@ -1122,7 +1427,7 @@
   <!-- Skip Intro Button -->
   <button id="btnSkipIntro" class="skip-intro-btn" type="button">SKIP INTRO ►►</button>
 
-  <!-- Top Broadcast Scorebug, Telemetry & Collapsible Live Heat Standings Table -->
+  <!-- Top Broadcast Scorebug, Telemetry & Collapsible Live Heat Standings / Practice Log Table -->
   <div id="topHudWrapper" class="top-hud-wrapper hud-hidden">
     <div class="top-bar-row">
       <div class="scorebug">
@@ -1165,7 +1470,7 @@
       </div>
     </div>
 
-    <!-- Live 6-Team Heat Table Scoring Panel -->
+    <!-- Live 6-Team Heat Table / 5-Jump Practice Log Scoring Panel -->
     <div id="heatTablePanel" class="heat-table-panel">
       <div id="heatTableToggle" class="heat-table-hdr">
         <span id="heatTableTitle">HEAT STANDINGS (6)</span>
@@ -1232,7 +1537,7 @@
     </div>
   </div>
 
-  <!-- BuffaloHyde Creative Pre-Game Loading Splash (No Football Logo) -->
+  <!-- BuffaloHyde Creative Pre-Game Loading Splash -->
   <div id="splashModal" class="splash-backdrop open" role="dialog" aria-label="BuffaloHyde Creative Loading Screen">
     <div class="splash-prod-logo-wrap">
       <canvas id="bhProductionLogoCanvas" width="360" height="360" aria-label="BuffaloHyde Creative Production Logo"></canvas>
@@ -1263,55 +1568,59 @@
           </div>
         </div>
 
-        <div class="showcase-grid">
-          <!-- Selected Team Jumper & Cowichan Wool Kit Showcase -->
-          <div class="scout-wing player-wing">
-            <div class="wing-hdr">
-              <span id="scoutTeamName">TEAM WOODLANDS</span>
-              <span id="scoutJumperName" style="color:#ffd166;">S. TREMBLAY</span>
+        <!-- Scrollable body so header + launch buttons always stay visible on mobile -->
+        <div class="setup-scroll-body">
+          <div class="showcase-grid">
+            <!-- Selected Team Jumper & Cowichan Wool Kit Showcase -->
+            <div class="scout-wing player-wing">
+              <div class="wing-hdr">
+                <span id="scoutTeamName">TEAM WOODLANDS</span>
+                <span id="scoutJumperName" style="color:#ffd166;">S. TREMBLAY</span>
+              </div>
+              <canvas id="previewJumperCanvas" class="preview-canvas" width="280" height="122"></canvas>
+              <div class="stat-box">
+                <div class="stat-row"><span class="lbl">SPD</span><div id="statSpd" class="seg-track"></div><span id="numSpd" class="num">9</span></div>
+                <div class="stat-row"><span class="lbl">AIR</span><div id="statAir" class="seg-track"></div><span id="numAir" class="num">8</span></div>
+                <div class="stat-row"><span class="lbl">BAL</span><div id="statBal" class="seg-track"></div><span id="numBal" class="num">9</span></div>
+              </div>
+              <div id="scoutKitDesc" class="kit-caption">Ice White, Blaze Orange &amp; Kelly Green Cowichan pine sweater.</div>
             </div>
-            <canvas id="previewJumperCanvas" class="preview-canvas" width="280" height="122"></canvas>
-            <div class="stat-box">
-              <div class="stat-row"><span class="lbl">SPD</span><div id="statSpd" class="seg-track"></div><span id="numSpd" class="num">9</span></div>
-              <div class="stat-row"><span class="lbl">AIR</span><div id="statAir" class="seg-track"></div><span id="numAir" class="num">8</span></div>
-              <div class="stat-row"><span class="lbl">BAL</span><div id="statBal" class="seg-track"></div><span id="numBal" class="num">9</span></div>
+
+            <!-- Selected Venue Hill Profile Showcase -->
+            <div class="scout-wing venue-wing">
+              <div class="wing-hdr gold">
+                <span id="scoutVenueName">MAMMOTH X-PIPE RIDGE</span>
+                <span id="scoutVenueK" style="color:#7be8ff;">K-95m</span>
+              </div>
+              <canvas id="previewVenueCanvas" class="preview-canvas" width="280" height="122"></canvas>
+              <div class="stat-box">
+                <div class="stat-row"><span class="lbl">SLOPE</span><div id="statSlope" class="seg-track"></div><span id="numSlope" class="num">7</span></div>
+                <div class="stat-row"><span class="lbl">KICK</span><div id="statKick" class="seg-track"></div><span id="numKick" class="num">10</span></div>
+                <div class="stat-row"><span class="lbl">YEAR</span><div style="color:#5ce6b8;text-align:left;font-size:5.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="venueTagTxt">X-GAMES '97</div><span id="numWindBase" class="num">HIGH</span></div>
+              </div>
+              <div id="scoutVenueDesc" class="kit-caption">Massive quarter-pipe kicker launches wool jumpers straight skyward!</div>
             </div>
-            <div id="scoutKitDesc" class="kit-caption">Ice White, Blaze Orange &amp; Kelly Green Cowichan pine sweater.</div>
           </div>
 
-          <!-- Selected Venue Hill Profile Showcase -->
-          <div class="scout-wing venue-wing">
-            <div class="wing-hdr gold">
-              <span id="scoutVenueName">MAMMOTH X-PIPE RIDGE</span>
-              <span id="scoutVenueK" style="color:#7be8ff;">K-95m</span>
+          <div class="grids-row">
+            <div class="grid-bay">
+              <div class="grid-bay-hdr">
+                <span>SELECT REGION (1P + 5 NPC)</span>
+                <span>6 TEAMS</span>
+              </div>
+              <div id="teamGrid" class="team-grid"></div>
             </div>
-            <canvas id="previewVenueCanvas" class="preview-canvas" width="280" height="122"></canvas>
-            <div class="stat-box">
-              <div class="stat-row"><span class="lbl">SLOPE</span><div id="statSlope" class="seg-track"></div><span id="numSlope" class="num">7</span></div>
-              <div class="stat-row"><span class="lbl">KICK</span><div id="statKick" class="seg-track"></div><span id="numKick" class="num">10</span></div>
-              <div class="stat-row"><span class="lbl">YEAR</span><div style="color:#5ce6b8;text-align:left;font-size:6px;" id="venueTagTxt">X-GAMES '97</div><span id="numWindBase" class="num">HIGH</span></div>
+            <div class="grid-bay" style="border-color:#ffd166;">
+              <div class="grid-bay-hdr">
+                <span>SELECT 1997 VENUE</span>
+                <span>4 HILLS</span>
+              </div>
+              <div id="venueGrid" class="venue-grid"></div>
             </div>
-            <div id="scoutVenueDesc" class="kit-caption">Massive quarter-pipe kicker launches wool jumpers straight skyward!</div>
           </div>
         </div>
 
-        <div class="grids-row">
-          <div class="grid-bay">
-            <div class="grid-bay-hdr">
-              <span>SELECT YOUR REGION (1P + 5 NPC)</span>
-              <span>6 TEAMS</span>
-            </div>
-            <div id="teamGrid" class="team-grid"></div>
-          </div>
-          <div class="grid-bay" style="border-color:#ffd166;">
-            <div class="grid-bay-hdr">
-              <span>SELECT 1997 VENUE</span>
-              <span>4 HILLS</span>
-            </div>
-            <div id="venueGrid" class="venue-grid"></div>
-          </div>
-        </div>
-
+        <!-- Pinned Footer Bar: Toggles + Heat & 5-Jump Practice Buttons -->
         <div class="controls-bar">
           <button id="rowToggleFormat" class="menu-toggle-btn" type="button">
             <span>FORMAT</span><span id="txtFormat" class="val">1-JUMP HEAT</span>
@@ -1322,10 +1631,63 @@
           <button id="rowToggleSfx" class="menu-toggle-btn" type="button">
             <span>AUDIO</span><span id="txtSfx" class="val">ON</span>
           </button>
-          <button id="btnStartHeat" class="launch-heat-btn" type="button">
-            ★ DROP IN — START 6-TEAM HEAT ★
-          </button>
+          <div class="launch-btn-row">
+            <button id="btnStartHeat" class="launch-heat-btn" type="button">
+              ★ 6-TEAM HEAT
+            </button>
+            <button id="btnStartPractice" class="launch-practice-btn" type="button">
+              ◎ 5-JUMP PRACTICE
+            </button>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Jump Solo Practice Summary Modal -->
+  <div id="practiceSummaryModal" class="modal-backdrop" role="dialog" aria-label="5-Jump Practice Summary">
+    <div class="prac-summary-card">
+      <div class="prac-sum-hdr">
+        <span>◎ 5-JUMP PRACTICE SUMMARY</span>
+        <span id="pracSumVenue" style="color:#7be8ff;font-size:7px;">X-PIPE • K-95m</span>
+      </div>
+      <div class="prac-sum-skier">
+        <canvas id="pracSumFlag" class="flag-swatch" width="24" height="15"></canvas>
+        <span id="pracSumJumper" style="font-size:11px;font-weight:bold;color:#fff;">SOREN TREMBLAY (#1)</span>
+        <span id="pracSumTeam" style="margin-left:auto;font-size:9px;color:#ffd166;">WOODLANDS</span>
+      </div>
+      <div class="prac-sum-kpis">
+        <div><div class="prac-kpi-lbl">BEST DIST</div><div id="pracSumBest" class="prac-kpi-val gold">0.0 m</div></div>
+        <div><div class="prac-kpi-lbl">AVG DIST</div><div id="pracSumAvg" class="prac-kpi-val">0.0 m</div></div>
+        <div><div class="prac-kpi-lbl">TOTAL PTS</div><div id="pracSumTotal" class="prac-kpi-val gold">0.0</div></div>
+        <div><div class="prac-kpi-lbl">TELEMARKS</div><div id="pracSumTelemarks" class="prac-kpi-val mint">0 / 5</div></div>
+      </div>
+      <div class="prac-sum-table">
+        <div class="prac-sum-row prac-sum-cols">
+          <span>JMP</span><span>DISTANCE</span><span style="text-align:center;">SPD / BAL</span><span style="text-align:right;">PTS</span><span style="text-align:center;">FORM</span>
+        </div>
+        <div id="pracSumRows"></div>
+      </div>
+      <div class="prac-sum-comments">
+        <div class="comment-row">
+          <canvas id="pracSumGrizzCanvas" class="gdbc-portrait" width="48" height="48"></canvas>
+          <div class="comment-text">
+            <div class="comment-speaker">GRIZZ HACKSAW</div>
+            <div id="pracSumGrizzQuote">"Solid practice block!"</div>
+          </div>
+        </div>
+        <div class="comment-row">
+          <canvas id="pracSumJbbCanvas" class="gdbc-portrait jbb-frame" width="48" height="48"></canvas>
+          <div class="comment-text">
+            <div class="comment-speaker jbb">JEAN-BAPTISTE BERNARD</div>
+            <div id="pracSumJbbQuote">"Très bien, mon ami!"</div>
+          </div>
+        </div>
+      </div>
+      <div class="prac-sum-actions">
+        <button id="btnPracAgain" class="primary-modal-btn" type="button" style="background:#7be8ff;color:#061320;">◎ PRACTICE AGAIN</button>
+        <button id="btnPracToHeat" class="primary-modal-btn" type="button">★ 6-TEAM HEAT</button>
+        <button id="btnPracToMenu" class="primary-modal-btn" type="button" style="background:#1e293b;color:#f4f8fc;">MENU</button>
       </div>
     </div>
   </div>
@@ -1472,7 +1834,7 @@ const VENUES = [
     slopeStat: 7, kickStat: 10, windLabel: 'HIGH',
     inrunAccel: 1.00,
     maxInrunSpd: 458,
-    kickerAngleDeg: 31, // Quarter-pipe upward launch!
+    kickerAngleDeg: 31,
     popMult: 1.24,
     liftFactor: 0.145,
     pxPerMeter: 9.2,
@@ -1492,7 +1854,7 @@ const VENUES = [
     slopeStat: 10, kickStat: 7, windLabel: 'MISTY',
     inrunAccel: 1.30,
     maxInrunSpd: 538,
-    kickerAngleDeg: 17.5, // Blazing fast flat-ish competition lip
+    kickerAngleDeg: 17.5,
     popMult: 1.04,
     liftFactor: 0.162,
     pxPerMeter: 9.4,
@@ -1517,7 +1879,7 @@ const VENUES = [
     liftFactor: 0.148,
     pxPerMeter: 9.2,
     landOffsetX: 1350,
-    balBonus: 0.025, // Cozy forgiving hill rewards clean rhythm!
+    balBonus: 0.025,
     desc: 'Unpretentious A-frame lodge hill with glowing stone firepits. Rewards smooth rhythm & clean Telemark landings.',
     grizzIntro: `"No neon banners, no concrete towers—just a honest Blue Ridge hill, a roaring firepit at the lodge, and folks who appreciate a clean two-ski landing! Roll the tape on Appalachian—this is winter tradition at its finest."`,
     jbbIntro: `"Ah, it smell like maple woodsmoke and hot apple cider down by the lodge, eh! Very cozy, very nice—just don't get too relaxed on the landing slope or you gonna end up face-first in the snowbank!"`
@@ -1569,7 +1931,7 @@ function elevOfY(y) {
   return (WORLD.OUTRUN_Y - y) * Y_SCALE;
 }
 
-// Continuous hill height y(x) — lower y is higher up in the sky!
+// Continuous hill height y(x) — lower y is higher up in the sky
 function getHillSurface(x, venue) {
   const isXPipe = venue.id === 'rocky';
   if (x <= 185) {
@@ -1924,7 +2286,7 @@ const SkiAudio = (() => {
 })();
 
 // ============================================================================
-// 6. BUFFALOHYDE CREATIVE 16-BIT SPLASH LOGO ENGINE (NO FOOTBALL LOGO!)
+// 6. BUFFALOHYDE CREATIVE 16-BIT SPLASH LOGO ENGINE
 // ============================================================================
 const BuffaloHydeLogoEngine = (() => {
   const W = 360, H = 360;
@@ -2227,25 +2589,25 @@ function renderVenuePreview(venue) {
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const w = c.width, h = c.height;
   if (venue.id === 'rocky') {
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#3b82f6');
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0b1433'); bg.addColorStop(1, '#2563eb');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.fillStyle = '#0f172a'; g.beginPath(); g.moveTo(0, h); g.lineTo(60, 26); g.lineTo(135, 62); g.lineTo(220, 18); g.lineTo(w, 60); g.lineTo(w, h); g.closePath(); g.fill();
     px(g, 198, 54, 16, 22, '#334155'); px(g, 200, 42, 12, 12, '#ff6b00');
     px(g, 8, 8, 88, 16, '#ffd166'); g.fillStyle = '#111'; g.font = 'bold 8px "Press Start 2P", monospace'; g.fillText('X-AIR 97', 16, 19);
   } else if (venue.id === 'cascadia') {
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#134e4a'); bg.addColorStop(0.6, '#476a75'); bg.addColorStop(1, '#cbd5e1');
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#082422'); bg.addColorStop(0.6, '#264d59'); bg.addColorStop(1, '#7ea0ad');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     px(g, 36, 18, 22, 62, '#64748b'); px(g, 40, 22, 14, 54, '#94a3b8');
     px(g, 18, 10, 62, 12, '#004B35'); g.fillStyle = '#fff'; g.font = 'bold 6px "Press Start 2P", monospace'; g.fillText('ABICS 87', 24, 19);
     for (let tx = 150; tx < w; tx += 22) { g.fillStyle = '#0f3828'; g.beginPath(); g.moveTo(tx, h - 18); g.lineTo(tx + 9, 44); g.lineTo(tx + 18, h - 18); g.closePath(); g.fill(); }
   } else if (venue.id === 'appalachian') {
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#312e81'); bg.addColorStop(0.55, '#c2410c'); bg.addColorStop(1, '#fdba74');
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(0.55, '#9a3412'); bg.addColorStop(1, '#f59e0b');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.fillStyle = '#5c3419'; g.beginPath(); g.moveTo(170, h - 18); g.lineTo(212, 34); g.lineTo(256, h - 18); g.closePath(); g.fill();
     px(g, 200, 64, 24, 22, '#ffd166'); px(g, 208, 64, 2, 22, '#5c3419');
     px(g, 142, h - 24, 14, 6, '#57534e'); px(g, 145, h - 32, 8, 8, '#ff7a00');
   } else {
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#090d24'); bg.addColorStop(1, '#1e3a8a');
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#040714'); bg.addColorStop(1, '#1e3a8a');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     [[140,34,26],[172,18,32],[210,40,22],[238,24,30]].forEach(([bx,by,bw]) => {
       px(g, bx, by, bw, h - by, '#0f172a');
@@ -2264,14 +2626,16 @@ function renderVenuePreview(venue) {
     if (i === 0) g.moveTo(sx, py); else g.lineTo(sx, py);
   }
   g.stroke();
-  g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = 'rgba(220,242,255,0.28)'; g.fill();
+  g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = 'rgba(220,242,255,0.24)'; g.fill();
 }
 
 // ============================================================================
-// 8. GAME STATE, HEAT MANAGEMENT & 3D PROJECTION HELPERS
+// 8. GAME STATE, HEAT / PRACTICE MANAGEMENT & 3D PROJECTION HELPERS
 // ============================================================================
 const game = {
   phase: 'SPLASH',
+  mode: 'HEAT',
+  practiceRuns: [],
   splashElapsed: 0,
   splashPromptShown: false,
   selectedTeamId: 0,
@@ -2300,6 +2664,7 @@ const game = {
   debris: [],
   particles: [],
   confetti: [],
+  finishConfettiDone: false,
   flashes: [],
   snowFlakes: [],
   pigeons: [],
@@ -2316,8 +2681,6 @@ const game = {
   simScale: 1.0,
   approachSlowActive: false,
   landingSlowTimer: 0,
-  fanExcitement: 0,
-  finishConfettiFired: false,
   podiumRigs: []
 };
 
@@ -2377,10 +2740,64 @@ function getSortedStandings() {
 function renderHeatStandingsUI() {
   const rows = document.getElementById('heatTableRows');
   if (!rows) return;
-  const sorted = getSortedStandings();
   const title = document.getElementById('heatTableTitle');
-  if (title) title.textContent = game.totalRounds === 2 ? `FINAL (${game.runIndex}/${game.startOrder.length})` : `HEAT TABLE (${Math.min(6, game.runIndex)}/6)`;
   rows.innerHTML = '';
+
+  if (game.mode === 'PRACTICE') {
+    if (title) title.textContent = `PRACTICE (${game.practiceRuns.length}/5)`;
+    const bestSoFar = game.practiceRuns.reduce((m, r) => Math.max(m, r.distM), 0);
+    for (let i = 0; i < 5; i++) {
+      const pr = game.practiceRuns[i];
+      const r = document.createElement('div');
+      const isCurrent = !pr && i === game.runIndex;
+      r.className = 'heat-row is-player' + (isCurrent ? ' is-active' : '') + (pr && pr.distM === bestSoFar && pr.distM > 0 ? ' is-leader' : '');
+
+      const rankEl = document.createElement('span'); rankEl.className = 'heat-rank'; rankEl.textContent = String(i + 1);
+      const badgeEl = document.createElement('span');
+      const nm = document.createElement('span'); nm.className = 'heat-tname';
+      const ds = document.createElement('span'); ds.className = 'heat-dist';
+      const pt = document.createElement('span'); pt.className = 'heat-pts';
+
+      if (pr) {
+        badgeEl.className = 'heat-tier-dot ' + (pr.tier === 'HIGH' ? 'is-high' : (pr.tier === 'AVG' ? 'is-avg' : 'is-low'));
+        badgeEl.textContent = pr.tier === 'HIGH' ? 'TL' : (pr.tier === 'AVG' ? 'ST' : 'WO');
+        nm.textContent = pr.tier === 'HIGH' ? 'TELEMARK' : (pr.tier === 'AVG' ? 'STOMP' : 'WIPEOUT');
+        ds.textContent = `${pr.distM.toFixed(0)}m`;
+        pt.textContent = pr.totalPts.toFixed(1);
+        r.append(rankEl, badgeEl, nm, ds, pt);
+      } else if (isCurrent && game.activeTeam) {
+        const fl = document.createElement('canvas'); fl.className = 'heat-mini-flag'; fl.width = 16; fl.height = 10;
+        drawRegionalFlag(fl.getContext('2d'), game.activeTeam.flagType, 0, 0, 16, 10);
+        nm.textContent = 'JUMPING';
+        ds.textContent = '--';
+        pt.textContent = '--';
+        r.append(rankEl, fl, nm, ds, pt);
+      } else {
+        badgeEl.className = 'heat-tier-dot is-wait';
+        badgeEl.textContent = '·';
+        nm.textContent = 'READY';
+        ds.textContent = '--';
+        pt.textContent = '--';
+        r.append(rankEl, badgeEl, nm, ds, pt);
+      }
+      rows.appendChild(r);
+    }
+
+    const sumRow = document.createElement('div');
+    sumRow.className = 'heat-summary-row';
+    if (game.practiceRuns.length > 0) {
+      const avg = game.practiceRuns.reduce((s, x) => s + x.distM, 0) / game.practiceRuns.length;
+      const tlmks = game.practiceRuns.filter(x => x.tier === 'HIGH').length;
+      sumRow.textContent = `BEST ${bestSoFar.toFixed(1)}m • AVG ${avg.toFixed(1)}m • TL ${tlmks}/${game.practiceRuns.length}`;
+    } else {
+      sumRow.textContent = '5 SOLO REPS • LIVE STATS';
+    }
+    rows.appendChild(sumRow);
+    return;
+  }
+
+  const sorted = getSortedStandings();
+  if (title) title.textContent = game.totalRounds === 2 ? `FINAL (${game.runIndex}/${game.startOrder.length})` : `HEAT TABLE (${Math.min(6, game.runIndex)}/6)`;
 
   sorted.forEach((entry, idx) => {
     const r = document.createElement('div');
@@ -2407,7 +2824,7 @@ function updateTopScorebug() {
   drawRegionalFlag(fg, game.activeTeam.flagType, 0, 0, 24, 15);
   document.getElementById('hudJumperName').textContent = `${game.activeTeam.jumper} (${game.activeTeam.code})`;
   const chip = document.getElementById('hudRoleChip');
-  chip.textContent = game.isPlayerRun ? '1P' : 'CPU';
+  chip.textContent = game.mode === 'PRACTICE' ? 'PRC' : (game.isPlayerRun ? '1P' : 'CPU');
   chip.className = 'role-chip ' + (game.isPlayerRun ? 'is-p1' : 'is-cpu');
   document.getElementById('hudVenueShort').textContent = v.shortName;
   document.getElementById('hudRunNum').textContent = `${game.runIndex + 1} / ${game.startOrder.length}`;
@@ -2475,7 +2892,6 @@ function triggerYardSaleWipeout(sk) {
   spawnSnowBurst(sk.x, sk.y, 26, '#ffffff', sk.lat);
   game.shake = 12;
 
-  // Launch yard-sale skis & poles independently laterally across the landing bowl!
   game.debris = [
     { type: 'SKI', col: sk.team.helmetMain, x: sk.x - 4, y: sk.y - 6, l: sk.lat - 10, vx: sk.vx * 1.16 + 24, vy: -245, vl: -72, a: 0.3, va: 8.5, settled: false },
     { type: 'SKI', col: sk.team.sweaterAccent1, x: sk.x + 8, y: sk.y - 10, l: sk.lat + 10, vx: sk.vx * 0.94 - 16, vy: -290, vl: 86, a: -0.5, va: -10.2, settled: false },
@@ -2589,27 +3005,29 @@ function spawnStrawBurst(x, y, count, lat = 0) {
   }
 }
 
-// Celebratory confetti squares & curling streamers bursting from both raised finish-line bleachers!
-function spawnFinishConfetti(team, count = 96) {
-  const palette = [...team.colors, '#ffd166', '#5ce6b8', '#ff6b6b', '#ffffff'];
+// Celebratory confetti streamers erupting from the raised finish-line bleachers & archway!
+function spawnFinishConfetti(count = 36, baseS = WORLD.FINISH_X) {
+  const palette = game.activeTeam
+    ? [...game.activeTeam.colors, '#ffd166', '#5ce6b8', '#ffffff']
+    : ['#ffd166', '#ff6b6b', '#5ce6b8', '#7be8ff', '#ffffff'];
   for (let i = 0; i < count; i++) {
     const side = i % 2 === 0 ? -1 : 1;
-    const s = 1885 + Math.random() * 315;
-    const l = side * (135 + Math.random() * 58);
-    const e = elevOfY(WORLD.OUTRUN_Y) + 18 + Math.random() * 38;
-    const isStreamer = i % 3 === 0;
+    const sPos = baseS - 180 + Math.random() * 290;
+    const groundE = elevOfY(getHillSurface(Math.min(2200, Math.max(900, sPos)), getVenue()).y);
     game.confetti.push({
-      s, e, l,
-      vs: (Math.random() - 0.5) * 95,
-      ve: 145 + Math.random() * 195,
-      vl: -side * (85 + Math.random() * 175),
-      swayPhase: Math.random() * Math.PI * 2,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 14,
-      w: isStreamer ? 12 : 5,
-      h: isStreamer ? 3 : 5,
+      s: sPos,
+      e: groundE + 48 + Math.random() * 52,
+      l: side * (112 + Math.random() * 56),
+      vs: (Math.random() - 0.5) * 85,
+      ve: 115 + Math.random() * 125,
+      vl: -side * (55 + Math.random() * 105),
+      ang: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 9,
+      w: 5 + (i % 3) * 2,
+      h: 2.5 + (i % 2) * 1.5,
       col: palette[i % palette.length],
-      life: 2.6 + Math.random() * 1.8
+      phase: Math.random() * 6.28,
+      life: 2.2 + Math.random() * 1.8
     });
   }
 }
@@ -2624,11 +3042,12 @@ function spawnCameraFlash() {
 }
 
 // ============================================================================
-// 10. HEAT FLOW, INPUT LOCK-IN & CONTINUOUS PHYSICS SIMULATION
+// 10. HEAT & PRACTICE FLOW, INPUT LOCK-IN & CONTINUOUS PHYSICS SIMULATION
 // ============================================================================
 function startSetupScreen() {
   game.phase = 'SETUP';
   document.getElementById('setupModal').classList.add('open');
+  document.getElementById('practiceSummaryModal').classList.remove('open');
   document.getElementById('topHudWrapper').classList.add('hud-hidden');
   document.getElementById('bottomMeterDock').classList.add('hidden');
   document.getElementById('resultOverlay').classList.remove('show');
@@ -2640,9 +3059,16 @@ function startSetupScreen() {
 function launchHeatFromSetup() {
   SkiAudio.ensureStarted();
   SkiAudio.tap(2);
+  game.mode = 'HEAT';
+  game.practiceRuns = [];
+  const restartBtn = document.getElementById('btnRestartHeat');
+  if (restartBtn) restartBtn.textContent = 'HEAT';
+  const autoBtn = document.getElementById('btnAutoNpc');
+  if (autoBtn) autoBtn.style.display = '';
   buildHeatOrder();
   resetPigeons();
   document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('practiceSummaryModal').classList.remove('open');
   document.getElementById('topHudWrapper').classList.add('hud-hidden');
   document.getElementById('fadeCurtain').classList.add('fade-solid');
   document.getElementById('btnSkipIntro').classList.add('visible');
@@ -2657,6 +3083,38 @@ function launchHeatFromSetup() {
   game.activeTeam = SKI_TEAMS[game.startOrder[0]];
   game.skier = createSkier(game.activeTeam, WORLD.START_X, v);
   computeSkierJoints(game.skier);
+}
+
+function launchPracticeFromSetup() {
+  SkiAudio.ensureStarted();
+  SkiAudio.tap(2);
+  game.mode = 'PRACTICE';
+  game.practiceRuns = [];
+  game.standings = {};
+  const t = SKI_TEAMS[game.selectedTeamId];
+  game.standings[t.id] = { team: t, runs: [], bestDist: 0, totalPts: 0, lastDist: 0, lastPts: 0 };
+  game.startOrder = Array(5).fill(game.selectedTeamId);
+  game.runIndex = 0;
+
+  const restartBtn = document.getElementById('btnRestartHeat');
+  if (restartBtn) restartBtn.textContent = 'PRAC';
+  const autoBtn = document.getElementById('btnAutoNpc');
+  if (autoBtn) autoBtn.style.display = 'none';
+
+  resetPigeons();
+  document.getElementById('setupModal').classList.remove('open');
+  document.getElementById('practiceSummaryModal').classList.remove('open');
+  document.getElementById('fadeCurtain').classList.remove('fade-solid');
+  document.getElementById('btnSkipIntro').classList.remove('visible');
+  document.getElementById('topHudWrapper').classList.remove('hud-hidden');
+
+  const v = getVenue();
+  UrsusAudioEngine.playTrack(v.id === 'rocky' || v.id === 'metropolitan' ? 'powderTechno' : 'alpineFunk', {
+    volMode: 'BACKGROUND', sharedCtx: SkiAudio.getContext()
+  });
+
+  SkiAudio.whistle();
+  beginNextRun();
 }
 
 function advanceIntro() {
@@ -2686,11 +3144,11 @@ function beginNextRun() {
   game.isPlayerRun = teamId === game.selectedTeamId;
   game.windMs = +((Math.random() - 0.35) * (venue.id === 'rocky' || venue.id === 'metropolitan' ? 3.2 : 1.8)).toFixed(1);
   game.debris = []; game.particles = []; game.confetti = []; game.flashes = [];
+  game.finishConfettiDone = false;
   game.hayOffset = 0; game.hayShake = 0; game.tunnelBurstDone = false;
   game.maxAirY = WORLD.OUTRUN_Y; game.touchdownX = 0; game.touchdownDistM = 0;
   game.landingOutcome = ''; game.fastFwd = false;
   game.simScale = 1.0; game.approachSlowActive = false; game.landingSlowTimer = 0;
-  game.fanExcitement = 0; game.finishConfettiFired = false;
   resetPigeons();
 
   game.skier = createSkier(game.activeTeam, WORLD.START_X, venue);
@@ -2706,7 +3164,6 @@ function beginNextRun() {
   document.getElementById('hudSpeed').textContent = '0';
   document.getElementById('btnFastFwd').textContent = '2X ►►';
 
-  // Snap camera cleanly to the hybrid broadcast top-down / behind-skier start framing
   const startE = elevOfY(getHillSurface(WORLD.START_X, venue).y);
   game.cam.s = WORLD.START_X - 118;
   game.cam.e = ensureAboveSlopeElev(game.cam.s, WORLD.START_X, startE, 102, venue, 56);
@@ -2845,13 +3302,39 @@ function scoreCurrentJump() {
   st.lastDist = distM; st.lastPts = total;
   if (distM > st.bestDist) st.bestDist = distM;
 
-  const sorted = getSortedStandings();
-  const rank = sorted.findIndex(e => e.team.id === game.activeTeam.id) + 1;
+  const isPrac = game.mode === 'PRACTICE';
+  let rank = 1;
+  if (isPrac) {
+    game.practiceRuns.push({
+      num: game.runIndex + 1,
+      distM, spdPct, accPct,
+      stylePts: jSum,
+      totalPts: total,
+      tier
+    });
+  } else {
+    const sorted = getSortedStandings();
+    rank = sorted.findIndex(e => e.team.id === game.activeTeam.id) + 1;
+  }
   renderHeatStandingsUI();
 
   const nm = game.activeTeam.jumper, tm = game.activeTeam.shortName;
   let tag = 'TELEMARK!', grizzQ = '', jbbQ = '', styleCls = 'mint';
-  if (tier === 'HIGH') {
+  if (isPrac) {
+    if (tier === 'HIGH') {
+      tag = distM >= venue.kPoint + 8 ? 'PRAC: HILL MONSTER!' : 'PRAC: TELEMARK!';
+      grizzQ = `"Clean practice rep for ${nm}—${distM.toFixed(1)} meters and a rock-solid Telemark knee-bend! Keep that exact Tap 3 rhythm for the heat."`;
+      jbbQ = `"Textbook practice jump #${game.runIndex + 1}, mon ami! ${jSum.toFixed(1)} style points—he is dialing in ${venue.shortName} like a clock, eh!"`;
+    } else if (tier === 'AVG') {
+      tag = 'PRAC: HEAVY STOMP'; styleCls = 'gold';
+      grizzQ = `"Solid ${distM.toFixed(1)}m practice rep, though the stomp got noisy. Nudge Tap 3 closer to the gold core to lock in >93% Telemarks."`;
+      jbbQ = `"Pas mal! He stay upright on both skis for ${distM.toFixed(1)}m—save the windmill arms and dial in that sweet spot on your next rep!"`;
+    } else {
+      tag = 'PRAC: WIPEOUT!'; styleCls = 'coral';
+      grizzQ = `"Good thing this is practice, ${nm}! Caught an edge and yard-saled into the hay bales—hit the mint/gold zone on Tap 3 next jump."`;
+      jbbQ = `"Ouf! A practice yard sale into the hay! Shake the straw out of that Cowichan sweater, mon ami—you got another rep right now!"`;
+    }
+  } else if (tier === 'HIGH') {
     tag = distM >= venue.kPoint + 8 ? 'HILL MONSTER!' : 'CLEAN TELEMARK!';
     grizzQ = distM >= venue.kPoint + 8
       ? `"${nm} just sailed clear past K-point—${distM.toFixed(1)} meters in vintage wool and locked that Telemark down like a steel trap!"`
@@ -2875,7 +3358,9 @@ function scoreCurrentJump() {
   document.getElementById('resMeters').textContent = `${spdPct}% / ${accPct}%`;
   document.getElementById('resStyle').textContent = jSum.toFixed(1);
   document.getElementById('resStyle').className = 'val ' + styleCls;
-  document.getElementById('resTotal').textContent = `${total.toFixed(1)} (#${rank})`;
+  document.getElementById('resTotal').textContent = isPrac
+    ? `${total.toFixed(1)} (J${game.runIndex + 1}/5)`
+    : `${total.toFixed(1)} (#${rank})`;
   document.getElementById('resGrizzQuote').textContent = grizzQ;
   document.getElementById('resJbbQuote').textContent = jbbQ;
 
@@ -2885,7 +3370,9 @@ function scoreCurrentJump() {
   drawCommentatorPortrait(jc, 0, 0, 48, 'JBB', performance.now() * 0.001);
 
   const isLast = game.runIndex >= game.startOrder.length - 1;
-  document.getElementById('btnNextRun').textContent = isLast ? 'AWARD CEREMONY & PODIUM ►' : `NEXT JUMPER (${game.runIndex + 2}/${game.startOrder.length}) [TAP]`;
+  document.getElementById('btnNextRun').textContent = isPrac
+    ? (isLast ? 'VIEW 5-JUMP SUMMARY ►' : `PRACTICE JUMP ${game.runIndex + 2}/5 [TAP]`)
+    : (isLast ? 'AWARD CEREMONY & PODIUM ►' : `NEXT JUMPER (${game.runIndex + 2}/${game.startOrder.length}) [TAP]`);
   document.getElementById('flightBanner').classList.remove('visible');
   document.getElementById('resultOverlay').classList.add('show');
 
@@ -2894,9 +3381,81 @@ function scoreCurrentJump() {
   SkiAudio.setWindLevel(0, false);
 }
 
+function openPracticeSummary() {
+  const venue = getVenue();
+  const team = game.activeTeam || SKI_TEAMS[game.selectedTeamId];
+  const runs = game.practiceRuns;
+  const count = Math.max(1, runs.length);
+  const bestDist = runs.reduce((m, r) => Math.max(m, r.distM), 0);
+  const avgDist = runs.reduce((s, r) => s + r.distM, 0) / count;
+  const totalPts = runs.reduce((s, r) => s + r.totalPts, 0);
+  const telemarks = runs.filter(r => r.tier === 'HIGH').length;
+  const wipeouts = runs.filter(r => r.tier === 'LOW').length;
+
+  document.getElementById('pracSumVenue').textContent = `${venue.shortName} • K-${venue.kPoint}m`;
+  const fg = document.getElementById('pracSumFlag').getContext('2d');
+  fg.imageSmoothingEnabled = false;
+  drawRegionalFlag(fg, team.flagType, 0, 0, 24, 15);
+  document.getElementById('pracSumJumper').textContent = `${team.jumper.toUpperCase()} (#${team.bib})`;
+  document.getElementById('pracSumTeam').textContent = `${team.shortName}`;
+
+  document.getElementById('pracSumBest').textContent = `${bestDist.toFixed(1)} m`;
+  document.getElementById('pracSumAvg').textContent = `${avgDist.toFixed(1)} m`;
+  document.getElementById('pracSumTotal').textContent = totalPts.toFixed(1);
+  document.getElementById('pracSumTelemarks').textContent = `${telemarks} / ${runs.length}`;
+
+  const rowsEl = document.getElementById('pracSumRows');
+  rowsEl.innerHTML = '';
+  runs.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'prac-sum-row' + (r.distM === bestDist && r.distM > 0 ? ' is-best' : '');
+
+    const cNum = document.createElement('span'); cNum.className = 'p-num'; cNum.textContent = `#${r.num}`;
+    const cDist = document.createElement('span'); cDist.className = 'p-dist'; cDist.textContent = `${r.distM.toFixed(1)}m`;
+    const cMtr = document.createElement('span'); cMtr.className = 'p-mtr'; cMtr.textContent = `${r.spdPct}%/${r.accPct}%`;
+    const cPts = document.createElement('span'); cPts.className = 'p-pts'; cPts.textContent = r.totalPts.toFixed(1);
+    const cTier = document.createElement('span');
+    cTier.className = 'p-tier ' + (r.tier === 'HIGH' ? 'is-high' : (r.tier === 'AVG' ? 'is-avg' : 'is-low'));
+    cTier.textContent = r.tier === 'HIGH' ? 'TLMK' : (r.tier === 'AVG' ? 'STMP' : 'WIPE');
+
+    row.append(cNum, cDist, cMtr, cPts, cTier);
+    rowsEl.appendChild(row);
+  });
+
+  let gQuote, jQuote;
+  if (telemarks >= 4) {
+    gQuote = `"${telemarks} out of 5 clean Telemarks and a best of ${bestDist.toFixed(1)}m! ${team.jumper} is dialed in—drop into the 6-Team Heat right now!"`;
+    jQuote = `"Incroyable, mon ami! That session was smoother than maple syrup—gold medal form on ${venue.shortName}!"`;
+  } else if (wipeouts >= 3) {
+    gQuote = `"Rough session with ${wipeouts} yard sales into the hay bales, but ${bestDist.toFixed(1)}m shows the pop is there. Focus Tap 3 inside the mint/gold zone!"`;
+    jQuote = `"Haha, the hay-bale crew got a big workout today, eh! Run another 5 reps and nail that timing!"`;
+  } else {
+    gQuote = `"Productive practice—best flight ${bestDist.toFixed(1)}m, average ${avgDist.toFixed(1)}m across 5 jumps. Ready for heat scoring or another tune-up!"`;
+    jQuote = `"Très bien! Solid consistency on ${venue.shortName}—keep pushing Tap 2 speed and hunt that gold Telemark core, eh!"`;
+  }
+  document.getElementById('pracSumGrizzQuote').textContent = gQuote;
+  document.getElementById('pracSumJbbQuote').textContent = jQuote;
+
+  const gc = document.getElementById('pracSumGrizzCanvas').getContext('2d'); gc.imageSmoothingEnabled = false;
+  drawCommentatorPortrait(gc, 0, 0, 48, 'GRIZZ', performance.now() * 0.001);
+  const jc = document.getElementById('pracSumJbbCanvas').getContext('2d'); jc.imageSmoothingEnabled = false;
+  drawCommentatorPortrait(jc, 0, 0, 48, 'JBB', performance.now() * 0.001);
+
+  document.getElementById('flightBanner').classList.remove('visible');
+  document.getElementById('bottomMeterDock').classList.add('hidden');
+  document.getElementById('practiceSummaryModal').classList.add('open');
+  game.phase = 'PRACTICE_SUMMARY';
+  SkiAudio.setWindLevel(0, false);
+  SkiAudio.victoryFanfare();
+}
+
 function advanceAfterResult() {
   document.getElementById('resultOverlay').classList.remove('show');
   if (game.runIndex >= game.startOrder.length - 1) {
+    if (game.mode === 'PRACTICE') {
+      openPracticeSummary();
+      return;
+    }
     const sorted = getSortedStandings();
     game.podiumRigs = [0, 1, 2].map(i => {
       const sk = createSkier(sorted[i].team, 1200 + (i === 0 ? 0 : (i === 1 ? -115 : 115)), getVenue());
@@ -2951,18 +3510,22 @@ function updateSimulation(rawDt) {
     if (p.life <= 0) game.particles.splice(i, 1);
   }
 
-  // 3D Finish-line confetti streamers erupting on touchdown (hang gracefully in slow-motion!)
+  // Fluttering finish-line confetti streamers (stay lively even during slow-mo touchdown!)
+  const cfDt = Math.max(rawDt * 0.45, fxDt);
   for (let i = game.confetti.length - 1; i >= 0; i--) {
-    const cf = game.confetti[i];
-    cf.s += (cf.vs + Math.sin(cf.swayPhase + cf.life * 5) * 28) * fxDt;
-    cf.l += (cf.vl + Math.cos(cf.swayPhase + cf.life * 4) * 32) * fxDt;
-    cf.e += cf.ve * fxDt;
-    cf.ve = Math.max(-72, cf.ve - 185 * fxDt);
-    cf.vl *= Math.pow(0.45, fxDt);
-    cf.vs *= Math.pow(0.55, fxDt);
-    cf.rot += cf.vrot * fxDt;
-    cf.life -= fxDt;
-    if (cf.life <= 0 || cf.e < elevOfY(WORLD.OUTRUN_Y) - 2) game.confetti.splice(i, 1);
+    const c = game.confetti[i];
+    c.phase += cfDt * 6.5;
+    c.s += c.vs * cfDt;
+    c.l += (c.vl + Math.sin(c.phase) * 34) * cfDt;
+    c.e += c.ve * cfDt;
+    c.ve = Math.max(-75, c.ve - 145 * cfDt);
+    c.vs *= Math.pow(0.55, cfDt);
+    c.vl *= Math.pow(0.45, cfDt);
+    c.ang += c.spin * cfDt;
+    c.life -= rawDt;
+    const minE = elevOfY(getHillSurface(Math.min(2280, Math.max(880, c.s)), venue).y) + 1;
+    if (c.e < minE) { c.e = minE; c.ve = 0; c.vs *= 0.2; c.vl *= 0.2; }
+    if (c.life <= 0) game.confetti.splice(i, 1);
   }
 
   for (let i = game.flashes.length - 1; i >= 0; i--) {
@@ -3015,7 +3578,7 @@ function updateSimulation(rawDt) {
     return;
   }
 
-  if (game.phase === 'RUN_RESULT') {
+  if (game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY') {
     if (game.skier) {
       if (game.skier.pose === 'RAGDOLL') {
         stepSkierRagdoll(game.skier, rawDt, venue);
@@ -3027,7 +3590,7 @@ function updateSimulation(rawDt) {
         computeSkierJoints(game.skier);
       }
     }
-    if (game.autoNpc && !game.isPlayerRun) {
+    if (game.phase === 'RUN_RESULT' && game.autoNpc && !game.isPlayerRun) {
       game.runTimer -= rawDt;
       if (game.runTimer <= 0) advanceAfterResult();
     }
@@ -3055,17 +3618,16 @@ function updateSimulation(rawDt) {
   const sk = game.skier;
   if (!sk) return;
 
-  // PHASE 2A: Downhill In-Run — cleanly at full 1.0x speed all the way off the kicker lip!
+  // PHASE 2A: Full 1.0x Speed Downhill In-Run & Kicker Lip Launch (No Jump Slow-Mo!)
   if (game.phase === 'INRUN') {
     game.simScale = 1.0;
-    const idt = dt;
-
+    game.approachSlowActive = false;
     const teamSpdFactor = 0.96 + (sk.team.stats.spd - 7) * 0.025;
     const maxV = venue.maxInrunSpd * (0.68 + game.lockedSpd * 0.34) * teamSpdFactor;
     const accel = (155 + game.lockedSpd * 195) * venue.inrunAccel;
-    sk.vx = Math.min(maxV, sk.vx + accel * idt);
+    sk.vx = Math.min(maxV, sk.vx + accel * dt);
     const INRUN_PACE = 0.45;
-    sk.x += sk.vx * INRUN_PACE * idt;
+    sk.x += sk.vx * INRUN_PACE * dt;
 
     const surf = getHillSurface(sk.x, venue);
     sk.y = surf.y;
@@ -3078,7 +3640,7 @@ function updateSimulation(rawDt) {
         sz: 2, col: '#e6f7ff', life: 0.32
       });
     }
-    if (sk.x >= 590 && Math.random() < 0.14) spawnCameraFlash();
+    if (sk.x >= 590 && Math.random() < 0.12) spawnCameraFlash();
 
     if (venue.id === 'metropolitan' && !game.tunnelBurstDone && sk.x >= 642) {
       game.tunnelBurstDone = true;
@@ -3103,8 +3665,8 @@ function updateSimulation(rawDt) {
       sk.vy = -Math.sin(angRad) * launchSpd * venue.popMult;
       sk.pose = 'FLIGHT';
       game.phase = 'FLIGHT';
-      game.approachSlowActive = false;
       game.simScale = 1.0;
+      game.approachSlowActive = false;
       game.runTimer = 0;
       SkiAudio.lipLaunch();
       spawnSnowBurst(WORLD.LIP_X, sk.y, 18, '#ffffff', 0);
@@ -3113,22 +3675,20 @@ function updateSimulation(rawDt) {
     return;
   }
 
-  // PHASE 2B: Uninterrupted Continuous Ballistic + Aerodynamic Flight
-  // (Clean 1.0x speed off the lip & soaring mid-air -> crawling 0.14x–0.16x slow-mo ONLY at landing!)
+  // PHASE 2B: Full 1.0x Mid-Air Flight — Smoothly Drops to Slow-Mo ONLY Descending Into Landing!
   if (game.phase === 'FLIGHT') {
     const preSurf = getHillSurface(sk.x, venue);
     const preAlt = Math.max(0, preSurf.y - sk.y);
     let targetScale = 1.0;
 
-    if (sk.x > WORLD.LIP_X + 65 && sk.vy > 10 && preAlt < 95) {
-      const nearT = 1 - Math.max(0, preAlt) / 95;
-      targetScale = 1.0 - Math.pow(nearT, 0.72) * 0.85; // Crawls smoothly into ~0.15x right at touchdown
+    if (sk.x > WORLD.LIP_X + 120 && sk.vy > 0 && preAlt < 135) {
+      const nearT = 1 - Math.max(0, preAlt) / 135;
+      targetScale = 1.0 - nearT * 0.85; // Smooth drop into 0.15x slow-mo at touchdown!
       game.approachSlowActive = true;
     } else {
       game.approachSlowActive = false;
     }
-    game.simScale += (targetScale - game.simScale) * Math.min(1, rawDt * (game.approachSlowActive ? 12.0 : 14.0));
-    if (!game.approachSlowActive && game.simScale > 0.995) game.simScale = 1.0;
+    game.simScale += (targetScale - game.simScale) * Math.min(1, rawDt * 9.0);
     const fdt = dt * game.simScale;
 
     game.runTimer += fdt;
@@ -3148,7 +3708,7 @@ function updateSimulation(rawDt) {
     sk.skiAngle = -0.18 + Math.max(-0.2, Math.min(0.35, sk.vy / 720)) + wobble * 0.6;
     computeSkierJoints(sk);
 
-    if ((Math.random() < 0.18 && sk.x > 880) || (game.approachSlowActive && preAlt < 90 && Math.random() < 0.26)) {
+    if ((Math.random() < 0.16 && sk.x > 880) || (game.approachSlowActive && preAlt < 110 && Math.random() < 0.24)) {
       spawnCameraFlash();
     }
 
@@ -3164,18 +3724,15 @@ function updateSimulation(rawDt) {
       document.getElementById('hudDist').textContent = `${game.touchdownDistM.toFixed(1)} m`;
       game.approachSlowActive = false;
 
-      // Erupt the raised 3-tier finish-line bleachers with confetti streamers & jumping fans on touchdown!
-      game.fanExcitement = 1.0;
-      spawnFinishConfetti(sk.team, 96);
-
       const tier = getPrecisionTier(game.lockedAcc);
       if (tier === 'HIGH') {
         game.landingOutcome = 'TELEMARK';
         sk.pose = 'TELEMARK';
         game.landingSlowTimer = 1.45;
-        game.simScale = 0.15;
+        game.simScale = 0.16;
         SkiAudio.telemark();
         spawnSnowBurst(sk.x, sk.y, 24, '#ffffff', sk.lat);
+        spawnFinishConfetti(42, WORLD.FINISH_X);
         spawnCameraFlash(); spawnCameraFlash();
         game.phase = 'LANDED_GLIDE';
         game.runTimer = 0;
@@ -3186,6 +3743,7 @@ function updateSimulation(rawDt) {
         game.simScale = 0.14;
         SkiAudio.stomp();
         spawnSnowBurst(sk.x, sk.y, 32, '#e6f7ff', sk.lat);
+        spawnFinishConfetti(28, WORLD.FINISH_X);
         spawnCameraFlash();
         game.shake = 7;
         game.phase = 'LANDED_GLIDE';
@@ -3195,6 +3753,7 @@ function updateSimulation(rawDt) {
         game.landingSlowTimer = 1.75;
         game.simScale = 0.13;
         triggerYardSaleWipeout(sk);
+        spawnFinishConfetti(22, WORLD.FINISH_X);
         spawnCameraFlash(); spawnCameraFlash();
         game.phase = 'WIPEOUT_RAGDOLL';
         game.runTimer = 0;
@@ -3203,7 +3762,7 @@ function updateSimulation(rawDt) {
     return;
   }
 
-  // PHASE 2C: Telemark / Stomp Glide Down Outrun (Crawling 0.14x–0.16x Slow-Mo Touchdown -> Outrun Glide)
+  // PHASE 2C: Telemark / Stomp Glide Down Outrun (0.14x–0.16x Slow-Mo Touchdown -> Outrun Glide)
   if (game.phase === 'LANDED_GLIDE') {
     if (game.landingSlowTimer > 0) {
       game.landingSlowTimer = Math.max(0, game.landingSlowTimer - rawDt * (dtMult > 1 ? 1.8 : 1.0));
@@ -3226,9 +3785,9 @@ function updateSimulation(rawDt) {
     document.getElementById('hudSpeed').textContent = String(Math.round(sk.vx * 0.22));
     SkiAudio.setWindLevel((sk.vx / 600) * game.simScale, false);
 
-    if (!game.finishConfettiFired && sk.x >= WORLD.FINISH_X) {
-      game.finishConfettiFired = true;
-      spawnFinishConfetti(sk.team, 48);
+    if (!game.finishConfettiDone && sk.x >= WORLD.FINISH_X) {
+      game.finishConfettiDone = true;
+      spawnFinishConfetti(28, WORLD.FINISH_X + 20);
       SkiAudio.cowbell();
     }
 
@@ -3266,7 +3825,7 @@ function updateSimulation(rawDt) {
     return;
   }
 
-  // PHASE 2D: Yard-Sale Wipeout Ragdoll Tumbling Into Hay Bales (Crawling 0.13x Slow-Mo Impact)
+  // PHASE 2D: Yard-Sale Wipeout Ragdoll Tumbling Into Hay Bales (0.13x Slow-Mo at Touchdown)
   if (game.phase === 'WIPEOUT_RAGDOLL') {
     if (game.landingSlowTimer > 0) {
       game.landingSlowTimer = Math.max(0, game.landingSlowTimer - rawDt * (dtMult > 1 ? 1.8 : 1.0));
@@ -3279,12 +3838,10 @@ function updateSimulation(rawDt) {
     game.runTimer += wdt;
     stepSkierRagdoll(sk, wdt, venue);
     stepDebris(wdt, venue);
-
-    if (!game.finishConfettiFired && sk.x >= WORLD.FINISH_X) {
-      game.finishConfettiFired = true;
-      spawnFinishConfetti(sk.team, 40);
+    if (!game.finishConfettiDone && sk.x >= WORLD.FINISH_X) {
+      game.finishConfettiDone = true;
+      spawnFinishConfetti(20, WORLD.FINISH_X + 20);
     }
-
     document.getElementById('hudSpeed').textContent = String(Math.round(Math.hypot(sk.vx, sk.vy) * 0.22));
     SkiAudio.setWindLevel((sk.vx / 600) * game.simScale, false);
 
@@ -3297,7 +3854,7 @@ function updateSimulation(rawDt) {
 }
 
 // ============================================================================
-// 11. 3D BEHIND-THE-SKIER PROJECTION, CLEARANCE CAMERA & SOLID WORLD RENDERER
+// 11. 3D BEHIND-THE-SKIER PROJECTION, CLEARANCE CAMERA & PARALLAX WORLD
 // ============================================================================
 function toCam3D(s, e, l, cam) {
   const dx = l - cam.l;
@@ -3374,7 +3931,6 @@ function drawLine3D(g, p0, p1, col, lw, cam, pw, ph, focal) {
   g.stroke();
 }
 
-// Guarantees the camera stays strictly above the slope behind, along sightline, & over the jump crest (zero clipping!)
 function ensureAboveSlopeElev(camS, targetS, targetE, baseOffsetE, venue, minClear = 52) {
   let e = targetE + baseOffsetE;
   const camGround = elevOfY(getHillSurface(Math.max(115, camS), venue).y);
@@ -3388,7 +3944,6 @@ function ensureAboveSlopeElev(camS, targetS, targetE, baseOffsetE, venue, minCle
       if (reqE > e) e = reqE;
     }
   }
-  // When approaching the kicker/quarter-pipe lip, stay cleanly above the lip crest so you never see under/through the jump!
   if (targetS >= 520 && targetS <= WORLD.LIP_X + 25) {
     const lipGround = elevOfY(getHillSurface(WORLD.LIP_X, venue).y);
     e = Math.max(e, lipGround + 42);
@@ -3429,7 +3984,7 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
     tPitch = -0.60;
     tFocal = 0.84;
   } else if (game.phase === 'INRUN' && sk) {
-    // Full 1.0x speed hybrid broadcast angle down the chute & across the kicker lip (zero jump zoom!)
+    // Full 1.0x broadcast chase angle, zoomed cleanly with no lip slow-mo zoom
     const se = elevOfY(sk.y);
     const surfNow = getHillSurface(sk.x, venue);
     const surfAhead = getHillSurface(Math.min(WORLD.LIP_X, sk.x + 65), venue);
@@ -3449,7 +4004,7 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
     tPitch = Math.max(-0.66, Math.min(-0.34, lookAngle + 0.06));
     tFocal = 0.82;
   } else if (game.phase === 'FLIGHT' && sk) {
-    // Wide parallax flight camera — zooms tightly (up to 1.08x) ONLY when descending into landing!
+    // Wide parallax flight camera — tightens to 1.06x ONLY descending into touchdown!
     const se = elevOfY(sk.y);
     const surfHere = getHillSurface(sk.x, venue);
     const surfAhead = getHillSurface(Math.min(WORLD.HAY_X - 40, sk.x + 85), venue);
@@ -3457,15 +4012,15 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
     const alt = Math.max(0, se - elevOfY(surfHere.y));
 
     if (game.approachSlowActive) {
-      const zT = Math.max(0, Math.min(1, 1 - Math.max(0, alt / Y_SCALE) / 95));
-      const dsBack = 148 - zT * 26;
-      const deAbove = 52 - zT * 6;
+      const zT = 1 - Math.max(0, alt / Y_SCALE) / 135;
+      const dsBack = 148 - zT * 28;
+      const deAbove = 52 - zT * 8;
       ts = sk.x - dsBack;
       te = ensureAboveSlopeElev(ts, sk.x, se, deAbove, venue, 38);
       tl = (sk.lat || 0) * 0.82;
-      const focusE = se * (0.58 + zT * 0.34) + groundE * (0.42 - zT * 0.34);
+      const focusE = se * (0.60 + zT * 0.34) + groundE * (0.40 - zT * 0.34);
       tPitch = Math.max(-0.56, Math.min(-0.28, -Math.atan2(te - focusE, dsBack) - 0.02));
-      tFocal = 0.78 + zT * 0.30; // Tightens cleanly to 1.08x specifically at touchdown
+      tFocal = 0.80 + zT * 0.26; // Tightens cleanly to 1.06x right at landing!
       inSlowZoom = true;
     } else {
       const dsBack = 166;
@@ -3478,16 +4033,16 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
       tFocal = 0.78;
     }
   } else if ((game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL') && sk) {
-    // Tightened touchdown zoom (1.06x Telemark/Stomp, 1.10x Wipeout) -> smooth pull-back along outrun
+    // Tightened 1.06x–1.10x zoom specifically at landing & touchdown
     const se = elevOfY(sk.y);
     if (game.landingSlowTimer > 0) {
-      const dsBack = game.phase === 'WIPEOUT_RAGDOLL' ? 116 : 124;
-      const deAbove = game.phase === 'WIPEOUT_RAGDOLL' ? 48 : 46;
+      const dsBack = game.phase === 'WIPEOUT_RAGDOLL' ? 112 : 120;
+      const deAbove = game.phase === 'WIPEOUT_RAGDOLL' ? 46 : 44;
       ts = sk.x - dsBack;
       te = ensureAboveSlopeElev(ts, sk.x, se, deAbove, venue, 36);
       tl = (sk.lat || 0) + (game.phase === 'WIPEOUT_RAGDOLL' ? Math.sin(game.runTimer * 2.2) * 14 : 0);
-      tPitch = Math.max(-0.48, Math.min(-0.28, -Math.atan2(te - (se + 4), dsBack)));
-      tFocal = game.phase === 'WIPEOUT_RAGDOLL' ? 1.10 : 1.06;
+      tPitch = Math.max(-0.48, Math.min(-0.26, -Math.atan2(te - (se + 4), dsBack)));
+      tFocal = game.phase === 'WIPEOUT_RAGDOLL' ? 1.10 : (game.landingOutcome === 'STOMP' ? 1.08 : 1.06);
       inSlowZoom = true;
     } else {
       const dsBack = 136;
@@ -3498,7 +4053,7 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
       tPitch = -Math.atan2(te - (se + 6), dsBack);
       tFocal = 0.86;
     }
-  } else if (game.phase === 'RUN_RESULT' && sk) {
+  } else if ((game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY') && sk) {
     const se = elevOfY(sk.y);
     const dsBack = 132;
     ts = sk.x - dsBack;
@@ -3516,57 +4071,68 @@ function updateCamera(rawDt, pw, ph, nowSec = 0) {
   game.cam.focalMul += (tFocal - game.cam.focalMul) * blend;
 }
 
-// Multi-Layer Deep Parallax 16-Bit Alpine Sky, Sun/Moon, Drifting Clouds, GDBC Blimp & Full-Depth Ranges
+// Deep Full-Height Parallax Sky, Clouds, GDBC Blimp & Extended Mountain / Skyline Backdrop
 function drawSky3D(g, venue, pw, ph, focal, cam, nowSec) {
   const horizY = ph * 0.5 + Math.tan(Math.max(-1.05, Math.min(0.55, cam.pitch))) * focal;
   const clampedH = Math.max(-60, Math.min(ph + 110, horizY));
 
-  // Deepened full-viewport sky gradients (zero washed-out white buffer bottom!)
   const sky = g.createLinearGradient(0, 0, 0, ph);
   if (venue.id === 'rocky') {
-    sky.addColorStop(0, '#060b1d'); sky.addColorStop(0.42, '#12306e'); sky.addColorStop(0.76, '#1e40af'); sky.addColorStop(1, '#3b82f6');
+    sky.addColorStop(0, '#060b1b');
+    sky.addColorStop(0.42, '#0f2b6d');
+    sky.addColorStop(0.78, '#2563eb');
+    sky.addColorStop(1, '#3b82f6');
   } else if (venue.id === 'cascadia') {
-    sky.addColorStop(0, '#061c1d'); sky.addColorStop(0.44, '#134144'); sky.addColorStop(0.78, '#255360'); sky.addColorStop(1, '#3d6f7d');
+    sky.addColorStop(0, '#061c1d');
+    sky.addColorStop(0.46, '#113b3d');
+    sky.addColorStop(0.80, '#2d5866');
+    sky.addColorStop(1, '#4f7a88');
   } else if (venue.id === 'appalachian') {
-    sky.addColorStop(0, '#131036'); sky.addColorStop(0.36, '#4c1d45'); sky.addColorStop(0.68, '#9a3412'); sky.addColorStop(0.88, '#c2410c'); sky.addColorStop(1, '#d97706');
+    sky.addColorStop(0, '#130f33');
+    sky.addColorStop(0.38, '#5b1f3b');
+    sky.addColorStop(0.72, '#b45309');
+    sky.addColorStop(1, '#d97706');
   } else {
-    sky.addColorStop(0, '#02040d'); sky.addColorStop(0.42, '#0a1230'); sky.addColorStop(0.78, '#142654'); sky.addColorStop(1, '#1e3a8a');
+    sky.addColorStop(0, '#02040c');
+    sky.addColorStop(0.48, '#0a1738');
+    sky.addColorStop(0.84, '#1e3a8a');
+    sky.addColorStop(1, '#1d4ed8');
   }
   g.fillStyle = sky; g.fillRect(0, 0, pw, ph);
 
-  const baseLine = Math.max(Math.round(ph * 0.42), Math.min(ph + 95, clampedH + 128));
-  const bottomY = Math.max(ph + 160, baseLine + 380);
+  const baseLine = Math.max(48, Math.min(ph + 120, clampedH + 56));
+  const bottomY = Math.max(ph + 160, baseLine + 420);
   const panFar = -cam.l * 0.25 - cam.s * 0.018;
   const panMid = -cam.l * 0.52 - cam.s * 0.036;
 
-  // Celestial Sun / Moon & Atmospheric Halo
+  // Celestial Sun / Moon & Halo
   const orbX = pw * 0.78 + panFar * 0.35;
-  const orbY = Math.max(22, Math.min(ph * 0.28, baseLine - 118));
+  const orbY = Math.max(24, baseLine - 112);
   const orbR = venue.id === 'appalachian' ? 24 : 16;
   const halo = g.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 3.4);
   if (venue.id === 'metropolitan') {
-    halo.addColorStop(0, 'rgba(226,242,255,0.85)'); halo.addColorStop(1, 'rgba(30,58,138,0)');
+    halo.addColorStop(0, 'rgba(226,242,255,0.85)'); halo.addColorStop(1, 'rgba(59,130,246,0)');
   } else if (venue.id === 'appalachian') {
-    halo.addColorStop(0, 'rgba(254,240,138,0.92)'); halo.addColorStop(0.45, 'rgba(251,146,60,0.42)'); halo.addColorStop(1, 'rgba(154,52,18,0)');
+    halo.addColorStop(0, 'rgba(254,240,138,0.92)'); halo.addColorStop(0.45, 'rgba(251,146,60,0.42)'); halo.addColorStop(1, 'rgba(251,146,60,0)');
   } else {
-    halo.addColorStop(0, 'rgba(255,253,235,0.88)'); halo.addColorStop(1, 'rgba(59,130,246,0)');
+    halo.addColorStop(0, 'rgba(255,253,235,0.88)'); halo.addColorStop(1, 'rgba(186,230,253,0)');
   }
   g.fillStyle = halo; g.beginPath(); g.arc(orbX, orbY, orbR * 3.4, 0, Math.PI * 2); g.fill();
   px(g, orbX - orbR * 0.5, orbY - orbR * 0.5, orbR, orbR, venue.id === 'metropolitan' ? '#f8fafc' : '#fef9c3');
 
   // Drifting Parallax 16-Bit Clouds
-  const cloudCol = venue.id === 'appalachian' ? 'rgba(254,215,170,0.46)' : (venue.id === 'metropolitan' ? 'rgba(148,163,184,0.20)' : 'rgba(226,242,255,0.42)');
+  const cloudCol = venue.id === 'appalachian' ? 'rgba(254,215,170,0.45)' : (venue.id === 'metropolitan' ? 'rgba(148,163,184,0.20)' : 'rgba(241,248,255,0.46)');
   for (let i = 0; i < 7; i++) {
     const cx = (((i * 175 + nowSec * (8 + game.windMs * 3) + panFar) % (pw + 180)) + (pw + 180)) % (pw + 180) - 90;
-    const cy = Math.max(18, Math.min(ph * 0.34, baseLine - 96 - (i % 3) * 26));
+    const cy = Math.max(18, baseLine - 96 - (i % 3) * 26);
     const cw = 48 + (i % 3) * 22;
     px(g, cx, cy, cw, 9, cloudCol);
     px(g, cx + 10, cy - 6, cw - 20, 7, cloudCol);
   }
 
-  // Slowly patrolling GDBC LIVE Broadcast Blimp in the upper parallax sky!
+  // Slowly patrolling GDBC LIVE Broadcast Blimp
   const blimpX = (((nowSec * 14 + panFar * 0.7) % (pw + 220)) + (pw + 220)) % (pw + 220) - 110;
-  const blimpY = Math.max(24, Math.min(ph * 0.25, baseLine - 118)) + Math.sin(nowSec * 1.4) * 2;
+  const blimpY = Math.max(26, baseLine - 118) + Math.sin(nowSec * 1.4) * 2;
   px(g, blimpX + 6, blimpY, 44, 12, '#cbd5e1');
   px(g, blimpX + 2, blimpY + 2, 52, 8, '#f1f5f9');
   px(g, blimpX - 4, blimpY + 1, 7, 10, '#c92a2a');
@@ -3575,83 +4141,80 @@ function drawSky3D(g, venue, pw, ph, focal, cam, nowSec) {
   px(g, blimpX + 15, blimpY + 5, 26, 2, '#ffd166');
 
   if (venue.id === 'metropolitan') {
-    // Layer 1 (Far Manhattan Midtown Towers extending all the way down behind the jump)
-    const farB = [[-220,148,56],[-154,104,64],[-82,172,54],[-16,120,70],[66,158,60],[138,98,66],[214,180,58],[286,116,66],[364,154,60],[436,102,72],[518,176,60],[590,128,66],[668,162,56],[738,104,70],[820,166,62],[894,118,66]];
+    // Far Manhattan Midtown Towers extended all the way to bottomY behind the jump!
+    const farB = [[-220,136,54],[-154,96,62],[-82,158,52],[-16,112,68],[66,144,58],[138,88,64],[214,168,56],[286,104,64],[364,142,58],[436,92,70],[518,162,58],[590,118,64],[668,148,54],[738,94,68],[820,152,60],[894,108,64],[972,138,68],[1052,102,64]];
     farB.forEach(([bx, bh, bw], i) => {
       const x = bx + panFar;
       const topY = baseLine - bh;
-      px(g, x, topY, bw, bottomY - topY, '#0a1224');
+      px(g, x, topY, bw, bottomY - topY, '#091124');
       if (i % 3 === 0) {
         px(g, x + bw * 0.5 - 1, topY - 18, 2, 18, '#64748b');
         if (Math.sin(nowSec * 4 + i) > 0.2) px(g, x + bw * 0.5 - 2, topY - 20, 4, 4, '#ef4444');
       }
     });
-    // Layer 2 (Closer Central Park Rim Skyscrapers with Lit Windows & Rooftop Water Towers extending to bottomY)
-    const bldgs = [[-210,114,64],[-136,78,76],[-54,136,62],[18,62,84],[112,102,66],[188,46,88],[286,96,70],[366,66,80],[454,120,68],[530,54,90],[630,100,68],[708,72,74],[790,124,62],[860,60,86],[958,108,72]];
+    // Closer Central Park Rim Skyscrapers extended all the way to bottomY with lit windows
+    const bldgs = [[-210,104,62],[-136,68,74],[-54,126,60],[18,52,82],[112,92,64],[188,36,86],[286,86,68],[366,56,78],[454,110,66],[530,44,88],[630,90,66],[708,62,72],[790,114,60],[860,50,84],[958,98,70],[1036,66,76]];
     bldgs.forEach(([bx, bh, bw], i) => {
       const x = bx + panMid;
       const topY = baseLine - bh;
-      px(g, x, topY, bw, bottomY - topY, i % 2 === 0 ? '#0f172a' : '#172038');
-      px(g, x + 2, topY, 3, bottomY - topY, 'rgba(123,232,255,0.18)');
-      if (i % 2 === 1) { // Classic NYC wooden rooftop water tower
+      px(g, x, topY, bw, bottomY - topY, i % 2 === 0 ? '#0d1529' : '#141f3a');
+      px(g, x + 2, topY, 3, bottomY - topY, 'rgba(123,232,255,0.16)');
+      if (i % 2 === 1) {
         px(g, x + 10, topY - 10, 12, 8, '#78350f');
         px(g, x + 12, topY - 2, 2, 3, '#475569'); px(g, x + 18, topY - 2, 2, 3, '#475569');
       }
-      for (let wy = topY + 10; wy < bottomY - 16; wy += 13) {
+      for (let wy = topY + 10; wy < Math.min(ph, bottomY); wy += 13) {
         for (let wx = x + 8; wx < x + bw - 10; wx += 11) {
-          if (((wx * 3 + wy + i) & 3) !== 0) px(g, wx, wy, 4, 6, wy > baseLine + 120 ? 'rgba(253,224,71,0.52)' : '#fde047');
+          if (((Math.floor(wx) * 3 + Math.floor(wy) + i) & 3) !== 0) px(g, wx, wy, 4, 6, '#fde047');
         }
       }
     });
   } else {
-    // Far Parallax High Alpine Peaks extending all the way down behind the jump
-    g.fillStyle = venue.id === 'appalachian' ? '#4a242c' : (venue.id === 'cascadia' ? '#1f4441' : '#263d5c');
+    // Far Parallax High Alpine Peaks extended seamlessly down to bottomY
+    g.fillStyle = venue.id === 'appalachian' ? '#4a252c' : (venue.id === 'cascadia' ? '#1c3e3a' : '#263854');
     g.beginPath();
-    g.moveTo(-140, bottomY);
-    g.lineTo(-60 + panFar, baseLine - 82);
-    g.lineTo(pw * 0.12 + panFar, baseLine - 142);
-    g.lineTo(pw * 0.28 + panFar, baseLine - 76);
-    g.lineTo(pw * 0.46 + panFar, baseLine - 164);
-    g.lineTo(pw * 0.64 + panFar, baseLine - 86);
-    g.lineTo(pw * 0.82 + panFar, baseLine - 150);
-    g.lineTo(pw + 100 + panFar, baseLine - 72);
-    g.lineTo(pw + 140, bottomY);
+    g.moveTo(-220, bottomY);
+    g.lineTo(-140 + panFar, baseLine - 66);
+    g.lineTo(-60 + panFar, baseLine - 78);
+    g.lineTo(pw * 0.12 + panFar, baseLine - 134);
+    g.lineTo(pw * 0.28 + panFar, baseLine - 72);
+    g.lineTo(pw * 0.46 + panFar, baseLine - 156);
+    g.lineTo(pw * 0.64 + panFar, baseLine - 82);
+    g.lineTo(pw * 0.82 + panFar, baseLine - 142);
+    g.lineTo(pw + 100 + panFar, baseLine - 68);
+    g.lineTo(pw + 260, bottomY);
     g.closePath();
     g.fill();
     if (venue.id !== 'appalachian') {
-      g.fillStyle = '#e2f1ff';
-      [[pw * 0.12, 142, 32], [pw * 0.46, 164, 40], [pw * 0.82, 150, 36]].forEach(([mx, mh, mw]) => {
-        g.beginPath(); g.moveTo(mx + panFar, baseLine - mh); g.lineTo(mx + panFar + mw, baseLine - mh + 38); g.lineTo(mx + panFar - mw, baseLine - mh + 38); g.closePath(); g.fill();
+      g.fillStyle = '#dbeafe';
+      [[pw * 0.12, 134, 30], [pw * 0.46, 156, 38], [pw * 0.82, 142, 34]].forEach(([mx, mh, mw]) => {
+        g.beginPath(); g.moveTo(mx + panFar, baseLine - mh); g.lineTo(mx + panFar + mw, baseLine - mh + 36); g.lineTo(mx + panFar - mw, baseLine - mh + 36); g.closePath(); g.fill();
       });
     }
 
-    // Mid Parallax Forested Foothill Ridge extending all the way down to bottomY behind the jump
-    const midColTop = venue.id === 'appalachian' ? '#361c24' : (venue.id === 'cascadia' ? '#113528' : '#18263a');
-    const midColBot = venue.id === 'appalachian' ? '#1c0f15' : (venue.id === 'cascadia' ? '#091f18' : '#0b1322');
-    const midGrad = g.createLinearGradient(0, baseLine - 100, 0, bottomY);
-    midGrad.addColorStop(0, midColTop);
-    midGrad.addColorStop(1, midColBot);
-    g.fillStyle = midGrad;
+    // Mid Parallax Forested Foothill Ridge extended seamlessly down to bottomY
+    g.fillStyle = venue.id === 'appalachian' ? '#2e1a20' : (venue.id === 'cascadia' ? '#0e2b21' : '#162033');
     g.beginPath();
-    g.moveTo(-120, bottomY);
-    g.lineTo(-30 + panMid, baseLine - 46);
-    g.lineTo(pw * 0.18 + panMid, baseLine - 94);
-    g.lineTo(pw * 0.36 + panMid, baseLine - 42);
-    g.lineTo(pw * 0.56 + panMid, baseLine - 104);
-    g.lineTo(pw * 0.76 + panMid, baseLine - 50);
-    g.lineTo(pw * 0.94 + panMid, baseLine - 90);
-    g.lineTo(pw + 120, bottomY);
+    g.moveTo(-220, bottomY);
+    g.lineTo(-120 + panMid, baseLine - 36);
+    g.lineTo(-30 + panMid, baseLine - 44);
+    g.lineTo(pw * 0.18 + panMid, baseLine - 88);
+    g.lineTo(pw * 0.36 + panMid, baseLine - 40);
+    g.lineTo(pw * 0.56 + panMid, baseLine - 98);
+    g.lineTo(pw * 0.76 + panMid, baseLine - 48);
+    g.lineTo(pw * 0.94 + panMid, baseLine - 84);
+    g.lineTo(pw + 130 + panMid, baseLine - 40);
+    g.lineTo(pw + 260, bottomY);
     g.closePath();
     g.fill();
 
-    // Cascadia Bay subtle mist ribbon across foothills
     if (venue.id === 'cascadia') {
-      px(g, 0, baseLine - 16 + Math.sin(nowSec * 0.5) * 4, pw, 20, 'rgba(186,230,245,0.16)');
+      px(g, 0, baseLine - 16 + Math.sin(nowSec * 0.5) * 4, pw, 22, 'rgba(186,230,253,0.16)');
     }
   }
 }
 
-// Behind-the-Skier 16-Bit Articulated Jumper (Wool Sweater, Bib, Goggle Strap, V-Style Skis & Yard-Sale!)
+// Behind-the-Skier 16-Bit Articulated Jumper
 function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
   if (!sk) return;
   const se = elevOfY(sk.y);
@@ -3675,14 +4238,12 @@ function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
   g.save();
   g.translate(p.x, p.y);
 
-  // Full tumbling wipeout spin in ragdoll
   if (sk.pose === 'RAGDOLL') {
     g.rotate(sk.torsoAngle * 1.4);
   } else if (sk.pose === 'FLIGHT') {
     g.rotate((sk.wobblePhase || 0) * 0.8 + game.windMs * 0.03);
   }
 
-  // 1. Rear Skis (V-style splayed wide in flight, parallel racing grooves on chute, staggered Telemark on landing!)
   if (sk.hasSkis) {
     if (sk.pose === 'FLIGHT') {
       const splay = 0.42 + Math.abs(sk.wobblePhase || 0) * 0.35;
@@ -3706,7 +4267,6 @@ function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
   const torsoH = (sk.pose === 'TUCK' ? 18 : (sk.pose === 'FLIGHT' ? 22 : 24)) * sc;
   const torsoW = 20 * sc;
 
-  // 2. Vintage Ski Boots & Wool Trousers
   px(g, -9.5 * sc, -6 * sc, 7 * sc, 7 * sc, '#090d16');
   px(g, -8.5 * sc, -5 * sc, 5 * sc, 5 * sc, '#334155');
   px(g, 2.5 * sc, -6 * sc, 7 * sc, 7 * sc, '#090d16');
@@ -3716,11 +4276,9 @@ function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
   px(g, 1.5 * sc, hipY, 7.5 * sc, -hipY - 4 * sc, '#090d16');
   px(g, 2.5 * sc, hipY + sc, 5.5 * sc, -hipY - 6 * sc, t.trousers);
 
-  // 3. Heavyweight Cowichan / Nordic Wool Sweater Back + Competition Bib!
   const shY = hipY - torsoH;
   px(g, -torsoW * 0.5 - 1.5 * sc, shY - 1.5 * sc, torsoW + 3 * sc, torsoH + 3 * sc, '#090d16');
   drawWoolSweaterPattern(g, t, -torsoW * 0.5, shY, torsoW, torsoH);
-  // Crisp back bib number
   px(g, -6 * sc, shY + 5 * sc, 12 * sc, 11 * sc, '#ffffff');
   g.fillStyle = '#090d16';
   g.font = `bold ${Math.max(5, Math.round(7.5 * sc))}px "Courier New", monospace`;
@@ -3728,7 +4286,6 @@ function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
   g.textBaseline = 'middle';
   g.fillText(t.bib, 0, shY + 10.5 * sc);
 
-  // 4. Arms & Poles (tucked low, swept back V-style, windmilling stomp, or waving celebrate!)
   const nowS = performance.now() * 0.001;
   const drawArm = (side, angOff, len) => {
     const sx = side * (torsoW * 0.5 + 1 * sc);
@@ -3766,16 +4323,77 @@ function drawSkierRear3D(g, sk, cam, pw, ph, focal) {
     drawArm(1, -0.18, 12 * sc);
   }
 
-  // 5. Rear Vintage Ski Helmet + Goggle Strap!
   const headY = shY - 8 * sc;
   px(g, -8.5 * sc, headY - 8 * sc, 17 * sc, 15 * sc, '#090d16');
   px(g, -7.2 * sc, headY - 6.8 * sc, 14.4 * sc, 12.6 * sc, t.helmetMain);
   px(g, -2.2 * sc, headY - 6.8 * sc, 4.4 * sc, 12.6 * sc, t.helmetStripe);
-  // Goggle elastic strap across back of helmet
   px(g, -7.6 * sc, headY - 1 * sc, 15.2 * sc, 3.2 * sc, '#090d16');
   px(g, -1.8 * sc, headY - 0.8 * sc, 3.6 * sc, 2.8 * sc, '#ffb703');
 
   g.restore();
+}
+
+// 3D Overhead Finish Archway (painter-sorted around skier so skier glides cleanly underneath!)
+function drawFinishArchway3D(g, cam, pw, ph, focal, nowSec, excited) {
+  const fs = WORLD.FINISH_X;
+  const fe = elevOfY(WORLD.OUTRUN_Y);
+  const hw = 114;
+  const topH = 98;
+  const beamBot = 74;
+
+  // Twin steel lattice stanchions + checkered base collars
+  [-hw, hw].forEach(sl => {
+    drawPoly3D(g, [[fs - 4, fe, sl - 4], [fs - 4, fe + topH, sl - 4], [fs - 4, fe + topH, sl + 4], [fs - 4, fe, sl + 4]], '#1e293b', '#090d16', 1.2, cam, pw, ph, focal);
+    drawPoly3D(g, [[fs - 5, fe + 18, sl - 5], [fs - 5, fe + 36, sl - 5], [fs - 5, fe + 36, sl + 5], [fs - 5, fe + 18, sl + 5]], '#dc2626', '#ffffff', 1.0, cam, pw, ph, focal);
+    drawPoly3D(g, [[fs - 5, fe + 36, sl - 5], [fs - 5, fe + 50, sl - 5], [fs - 5, fe + 50, sl + 5], [fs - 5, fe + 36, sl + 5]], '#ffffff', '#090d16', 1.0, cam, pw, ph, focal);
+    // Pulsing corner beacon lamps
+    const pulse = Math.sin(nowSec * (excited ? 14 : 5) + sl) > 0;
+    drawPoly3D(g, [[fs - 6, fe + topH, sl - 6], [fs - 6, fe + topH + 10, sl - 6], [fs - 6, fe + topH + 10, sl + 6], [fs - 6, fe + topH, sl + 6]], pulse ? '#fde047' : '#ef4444', '#090d16', 1.0, cam, pw, ph, focal);
+  });
+
+  // Checkered gantry beam + red/gold bunting apron
+  drawPoly3D(g, [[fs - 3, fe + beamBot, -hw], [fs - 3, fe + topH, -hw], [fs - 3, fe + topH, hw], [fs - 3, fe + beamBot, hw]], '#0f172a', '#ffd166', 1.8, cam, pw, ph, focal);
+  // Checkered end caps on left & right of banner
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 3; c++) {
+      const col = (r + c) % 2 === 0 ? '#ffffff' : '#090d16';
+      const e0 = fe + beamBot + 2 + r * 10;
+      const lL = -hw + 2 + c * 11;
+      const lR = hw - 35 + c * 11;
+      drawPoly3D(g, [[fs - 3.6, e0, lL], [fs - 3.6, e0 + 10, lL], [fs - 3.6, e0 + 10, lL + 11], [fs - 3.6, e0, lL + 11]], col, null, 0, cam, pw, ph, focal);
+      drawPoly3D(g, [[fs - 3.6, e0, lR], [fs - 3.6, e0 + 10, lR], [fs - 3.6, e0 + 10, lR + 11], [fs - 3.6, e0, lR + 11]], col, null, 0, cam, pw, ph, focal);
+    }
+  }
+
+  // Hanging festive bunting triangles below beam
+  const buntCols = ['#ef4444', '#ffd166', '#5ce6b8', '#7be8ff'];
+  for (let i = 0; i < 8; i++) {
+    const l0 = -84 + i * 21;
+    const sway = Math.sin(nowSec * 6 + i) * 1.5;
+    drawPoly3D(g, [[fs - 3.2, fe + beamBot, l0], [fs - 3.2, fe + beamBot, l0 + 19], [fs - 3.2, fe + beamBot - 10 + sway, l0 + 9.5]], buntCols[i % buntCols.length], '#090d16', 0.8, cam, pw, ph, focal);
+  }
+
+  // Crisp projected "FINISH" banner typography
+  const cMid = toCam3D(fs - 4.2, fe + beamBot + 12, 0, cam);
+  const cLeft = toCam3D(fs - 4.2, fe + beamBot + 12, -52, cam);
+  const cRight = toCam3D(fs - 4.2, fe + beamBot + 12, 52, cam);
+  if (cMid.z > Z_NEAR + 2 && cLeft.z > Z_NEAR + 2 && cRight.z > Z_NEAR + 2) {
+    const pMid = projCam(cMid, pw, ph, focal);
+    const pL = projCam(cLeft, pw, ph, focal);
+    const pR = projCam(cRight, pw, ph, focal);
+    const spanPx = Math.abs(pR.x - pL.x);
+    if (spanPx >= 18) {
+      g.save();
+      g.font = `bold ${Math.max(6, Math.min(26, Math.round(spanPx * 0.24)))}px "Press Start 2P", "Courier New", monospace`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#090d16';
+      g.fillText('FINISH', pMid.x + 1, pMid.y + 1);
+      g.fillStyle = '#ffd166';
+      g.fillText('FINISH', pMid.x, pMid.y);
+      g.restore();
+    }
+  }
 }
 
 function renderWorld3D(nowMs, rawDt) {
@@ -3794,18 +4412,18 @@ function renderWorld3D(nowMs, rawDt) {
   sCtx.save();
   sCtx.translate(shX, shY);
 
-  // 1. Deep Multi-Layer Parallax Sky, Clouds, Blimp & Full-Height Mountain / Skyline Panorama (zero flat white valley floor!)
+  // 1. Deep Full-Height Multi-Layer Parallax Backdrop (NO flat white valley buffer floor!)
   drawSky3D(sCtx, venue, pw, ph, focal, cam, nowSec);
 
-  // 2. 100% Solid, Seamless Ski Jump Mountain, Kicker & Landing Bowl (no 240-unit flanking snow-bank wings!)
+  // 2. Solid, Seamless Ski Jump In-Run, Kicker & Landing Lane (NO wide 240-unit snow-bank wings!)
   const hillS = [];
   for (let s = 110; s < 595; s += 26) hillS.push(s);
-  for (let s = 595; s < WORLD.LIP_X; s += 11) hillS.push(s); // Fine curve steps on Rocky X-Pipe quarter-pipe!
+  for (let s = 595; s < WORLD.LIP_X; s += 11) hillS.push(s);
   hillS.push(WORLD.LIP_X);
   for (let s = WORLD.LIP_X + 18; s < WORLD.KNOLL_X; s += 18) hillS.push(s);
   hillS.push(WORLD.KNOLL_X);
-  for (let s = WORLD.KNOLL_X + 32; s < 2380; s += 32) hillS.push(s);
-  hillS.push(2380);
+  for (let s = WORLD.KNOLL_X + 32; s < WORLD.HAY_X + 26; s += 32) hillS.push(s);
+  hillS.push(WORLD.HAY_X + 26);
 
   const kX = getKPointX(venue);
   const hwAt = (s) => (s <= WORLD.LIP_X ? 34 : (s < WORLD.KNOLL_X ? 34 + ((s - WORLD.LIP_X) / (WORLD.KNOLL_X - WORLD.LIP_X)) * 78 : 112));
@@ -3818,30 +4436,27 @@ function renderWorld3D(nowMs, rawDt) {
     const isIce = s1 <= WORLD.LIP_X;
     const stripeIdx = Math.floor(s0 / 64) % 2;
 
-    // Solid opaque cliff/support abutment beneath the kicker & drop table (flush at +-hw -> ZERO gap!)
+    // Dark grounded cliff/support abutment strictly beneath the kicker ramp (never a pale buffer layer)
     if (s1 <= WORLD.LIP_X) {
       const isQuarterPipe = venue.id === 'rocky' && s0 >= 585;
-      const sideLCol = isQuarterPipe ? '#b8d4ec' : (venue.id === 'cascadia' ? '#475569' : '#334155');
-      const sideRCol = isQuarterPipe ? '#9cc0de' : (venue.id === 'cascadia' ? '#334155' : '#1e293b');
-      drawPoly3D(sCtx, [[s0, e0, -hw0], [s0, -4, -hw0 - 16], [s1, -4, -hw1 - 16], [s1, e1, -hw1]], sideLCol, '#0f172a', 0.9, cam, pw, ph, focal);
-      drawPoly3D(sCtx, [[s0, e0, hw0], [s0, -4, hw0 + 16], [s1, -4, hw1 + 16], [s1, e1, hw1]], sideRCol, '#0f172a', 0.9, cam, pw, ph, focal);
+      const sideLCol = isQuarterPipe ? '#7c9cb8' : (venue.id === 'cascadia' ? '#334155' : '#263244');
+      const sideRCol = isQuarterPipe ? '#5d7c99' : (venue.id === 'cascadia' ? '#1e293b' : '#182130');
+      drawPoly3D(sCtx, [[s0, e0, -hw0], [s0, -220, -hw0 - 16], [s1, -220, -hw1 - 16], [s1, e1, -hw1]], sideLCol, '#090d16', 0.9, cam, pw, ph, focal);
+      drawPoly3D(sCtx, [[s0, e0, hw0], [s0, -220, hw0 + 16], [s1, -220, hw1 + 16], [s1, e1, hw1]], sideRCol, '#090d16', 0.9, cam, pw, ph, focal);
     }
 
-    // Solid opaque main snow/ice deck with matching 0.9px seam-seal stroke (zero anti-alias hairline leaks!)
+    // Main snow / refrigerated ice deck with seam-seal stroke
     let snowFill = isIce
       ? (stripeIdx === 0 ? '#e6f5ff' : '#c8e9fe')
       : (stripeIdx === 0 ? '#f8fbff' : '#dcecfd');
     if (s0 >= WORLD.LIP_X && s1 <= WORLD.KNOLL_X) snowFill = venue.id === 'rocky' ? '#cbd5e1' : '#9fb4c8';
-
     drawPoly3D(sCtx, [[s0, e0, -hw0], [s0, e0, hw0], [s1, e1, hw1], [s1, e1, -hw1]], snowFill, snowFill, 0.9, cam, pw, ph, focal);
 
-    // Solid opaque vertical wall sealing the kicker lip face right at WORLD.LIP_X!
     if (s1 === WORLD.LIP_X) {
-      const lipFaceCol = venue.id === 'rocky' ? '#ffd166' : (venue.id === 'cascadia' ? '#004B35' : '#64748b');
-      drawPoly3D(sCtx, [[WORLD.LIP_X, e1, -hw1], [WORLD.LIP_X, -4, -hw1 - 16], [WORLD.LIP_X, -4, hw1 + 16], [WORLD.LIP_X, e1, hw1]], lipFaceCol, '#090d16', 1.4, cam, pw, ph, focal);
+      const lipFaceCol = venue.id === 'rocky' ? '#ffd166' : (venue.id === 'cascadia' ? '#004B35' : '#475569');
+      drawPoly3D(sCtx, [[WORLD.LIP_X, e1, -hw1], [WORLD.LIP_X, -220, -hw1 - 16], [WORLD.LIP_X, -220, hw1 + 16], [WORLD.LIP_X, e1, hw1]], lipFaceCol, '#090d16', 1.4, cam, pw, ph, focal);
     }
 
-    // Track curb rails & refrigerated grooves on in-run/kicker; boundary lines, evergreen depth sprigs & fences on landing
     if (isIce) {
       const railCol = (venue.id === 'cascadia' || venue.id === 'metropolitan') ? '#38bdf8' : (venue.id === 'rocky' ? '#f59e0b' : '#64748b');
       drawLine3D(sCtx, [s0, e0 + 4.5, -hw0], [s1, e1 + 4.5, -hw1], railCol, 2.8, cam, pw, ph, focal);
@@ -3852,7 +4467,6 @@ function renderWorld3D(nowMs, rawDt) {
       const fenceCol = venue.id === 'appalachian' ? '#92400e' : '#ef4444';
       drawLine3D(sCtx, [s0, e0 + 1, -hw0], [s1, e1 + 1, -hw1], '#2563eb', 2.2, cam, pw, ph, focal);
       drawLine3D(sCtx, [s0, e0 + 1, hw0], [s1, e1 + 1, hw1], '#2563eb', 2.2, cam, pw, ph, focal);
-      // Authentic Olympic alpine evergreen pine-bough depth-perception sprigs along both landing edges!
       if (i % 2 === 0 && s0 < 1940) {
         drawLine3D(sCtx, [s0, e0 + 1, -hw0 + 2], [s0 + 8, e0 + 1, -hw0 + 18], '#14532d', 2.2, cam, pw, ph, focal);
         drawLine3D(sCtx, [s0, e0 + 1, hw0 - 2], [s0 + 8, e0 + 1, hw0 - 18], '#14532d', 2.2, cam, pw, ph, focal);
@@ -3866,57 +4480,98 @@ function renderWorld3D(nowMs, rawDt) {
     }
   }
 
-  // 3. Landing Pad Details: Golden K-Point Chevrons, Red K-Point Line, 10m Ticks & Painted Checkered FINISH Strip
-  [-170, -114, -58, 0, 58].forEach(off => {
-    const cs = kX + off;
-    if (cs < WORLD.KNOLL_X + 36 || cs > 1920) return;
-    const isCenterK = off === 0;
-    const sTip = cs + (isCenterK ? 22 : 16);
-    const sBack = cs - (isCenterK ? 16 : 12);
-    const sInnerTip = cs + (isCenterK ? 8 : 5);
-    const sInnerBack = cs - (isCenterK ? 28 : 22);
-    const eTip = elevOfY(getHillSurface(sTip, venue).y) + 1.4;
-    const eBack = elevOfY(getHillSurface(sBack, venue).y) + 1.4;
-    const eITip = elevOfY(getHillSurface(sInnerTip, venue).y) + 1.4;
-    const eIBack = elevOfY(getHillSurface(sInnerBack, venue).y) + 1.4;
-    const wingL = isCenterK ? 62 : 48;
-    const fillCol = isCenterK ? '#fef08a' : '#ffd166';
-    const rimCol = '#b45309';
-    drawPoly3D(sCtx, [[sBack, eBack, -wingL], [sTip, eTip, 0], [sInnerTip, eITip, 0], [sInnerBack, eIBack, -wingL]], fillCol, rimCol, 1.0, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[sBack, eBack, wingL], [sTip, eTip, 0], [sInnerTip, eITip, 0], [sInnerBack, eIBack, wingL]], fillCol, rimCol, 1.0, cam, pw, ph, focal);
-  });
-
-  // Painted Red K-POINT line, 10m distance ticks & 3D sideline distance boards!
+  // 3. Landing Pad Details: Golden K-Point Chevrons, Distance Lines & Checkered FINISH Strip!
   for (let m = 60; m <= 130; m += 10) {
     const ms = WORLD.LIP_X + m * venue.pxPerMeter;
     if (ms > 1950) continue;
     const me = elevOfY(getHillSurface(ms, venue).y);
     const isK = m === venue.kPoint;
-    drawLine3D(sCtx, [ms, me + 1.2, -110], [ms, me + 1.2, 110], isK ? '#ef4444' : 'rgba(59,130,246,0.58)', isK ? 4.5 : 2, cam, pw, ph, focal);
+    drawLine3D(sCtx, [ms, me + 1, -110], [ms, me + 1, 110], isK ? '#ef4444' : 'rgba(59,130,246,0.58)', isK ? 4.5 : 2, cam, pw, ph, focal);
     if (m % 20 === 0 || isK) {
       drawLine3D(sCtx, [ms, me, 115], [ms, me + 28, 115], '#334155', 2, cam, pw, ph, focal);
       drawPoly3D(sCtx, [[ms, me + 16, 115], [ms, me + 28, 115], [ms, me + 28, 136], [ms, me + 16, 136]], isK ? '#dc2626' : '#1e3a8a', '#ffffff', 1.2, cam, pw, ph, focal);
     }
   }
 
-  // Painted Checkered FINISH Strip across the Outrun
-  const fS = WORLD.FINISH_X;
-  const fe = elevOfY(getHillSurface(fS, venue).y) + 1.3;
-  drawPoly3D(sCtx, [[fS - 21, fe, -110], [fS - 21, fe, 110], [fS - 16.5, fe, 110], [fS - 16.5, fe, -110]], '#dc2626', null, 0, cam, pw, ph, focal);
-  drawPoly3D(sCtx, [[fS + 16.5, fe, -110], [fS + 16.5, fe, 110], [fS + 21, fe, 110], [fS + 21, fe, -110]], '#ffd166', null, 0, cam, pw, ph, focal);
-  const fColW = 216 / 16;
-  for (let r = 0; r < 3; r++) {
-    const rs0 = fS - 16.5 + r * 11;
-    const rs1 = rs0 + 11;
-    for (let c = 0; c < 16; c++) {
-      const rl0 = -108 + c * fColW;
-      const rl1 = rl0 + fColW;
-      const chkCol = (r + c) % 2 === 0 ? '#0f172a' : '#f8fafc';
-      drawPoly3D(sCtx, [[rs0, fe, rl0], [rs0, fe, rl1], [rs1, fe, rl1], [rs1, fe, rl0]], chkCol, chkCol, 0.4, cam, pw, ph, focal);
+  // Golden K-point landing chevrons pointing downhill toward the finish line
+  [-96, -46, 4, 54].forEach((offsetS, ci) => {
+    const cs = kX + offsetS;
+    if (cs < WORLD.KNOLL_X + 20 || cs > 1940) return;
+    const eTip = elevOfY(getHillSurface(cs + 22, venue).y) + 1.5;
+    const eTail = elevOfY(getHillSurface(cs, venue).y) + 1.5;
+    const eBack = elevOfY(getHillSurface(cs - 10, venue).y) + 1.5;
+    const chevCol = ci === 2 ? '#ffd166' : 'rgba(255, 209, 102, 0.78)';
+    drawPoly3D(sCtx, [[cs - 10, eBack, -42], [cs, eTail, -42], [cs + 22, eTip, 0], [cs + 12, elevOfY(getHillSurface(cs + 12, venue).y) + 1.5, 0]], chevCol, '#b45309', 0.8, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[cs - 10, eBack, 42], [cs, eTail, 42], [cs + 22, eTip, 0], [cs + 12, elevOfY(getHillSurface(cs + 12, venue).y) + 1.5, 0]], chevCol, '#b45309', 0.8, cam, pw, ph, focal);
+  });
+
+  // Painted 3-row Checkered FINISH Strip flat across the outrun
+  const outE = elevOfY(WORLD.OUTRUN_Y) + 1.3;
+  const fRows = 3, fCols = 14, rowLen = 12, colW = 220 / fCols;
+  for (let r = 0; r < fRows; r++) {
+    const s0 = WORLD.FINISH_X - 18 + r * rowLen;
+    const s1 = s0 + rowLen;
+    for (let c = 0; c < fCols; c++) {
+      const l0 = -110 + c * colW;
+      const l1 = l0 + colW;
+      const fill = (r + c) % 2 === 0 ? '#090d16' : '#ffffff';
+      drawPoly3D(sCtx, [[s0, outE, l0], [s0, outE, l1], [s1, outE, l1], [s1, outE, l0]], fill, null, 0, cam, pw, ph, focal);
     }
   }
+  drawLine3D(sCtx, [WORLD.FINISH_X - 19, outE + 0.3, -110], [WORLD.FINISH_X - 19, outE + 0.3, 110], '#dc2626', 2.4, cam, pw, ph, focal);
+  drawLine3D(sCtx, [WORLD.FINISH_X + 19, outE + 0.3, -110], [WORLD.FINISH_X + 19, outE + 0.3, 110], '#ffd166', 2.4, cam, pw, ph, focal);
 
-  // Animated Windsock Mast mounted cleanly beside the kicker lip!
+  // 4. Always-Visible 3-Tier 3D Golden Hay Bale Horseshoe Barrier (DRAWN AFTER Hill Geometry!)
+  const hayJolt = game.hayShake > 0 ? Math.sin(nowSec * 42) * game.hayOffset * game.hayShake : 0;
+  const hs = WORLD.HAY_X + hayJolt;
+  const he = elevOfY(WORLD.OUTRUN_Y);
+  const baleD = 20;
+  const drawHayBale3D = (sFront, eBot, l0, w, h, shadeIdx, isCenterBanner) => {
+    const l1 = l0 + w;
+    const eTop = eBot + h;
+    const sBack = sFront + baleD;
+    const frontCol = shadeIdx % 2 === 0 ? '#eab308' : '#d99e08';
+    const topCol = '#fde047';
+    const sideCol = '#a16207';
+    drawPoly3D(sCtx, [[sFront, eTop, l0], [sFront, eTop, l1], [sBack, eTop, l1], [sBack, eTop, l0]], topCol, '#854d0e', 1, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[sFront + 2, eTop + 0.6, l0 + 3], [sFront + 2, eTop + 0.6, l1 - 3], [sBack - 4, eTop + 0.6, l1 - 5], [sBack - 4, eTop + 0.6, l0 + 5]], 'rgba(241,248,255,0.60)', null, 0, cam, pw, ph, focal);
+    if (l1 < 0) {
+      drawPoly3D(sCtx, [[sFront, eBot, l1], [sFront, eTop, l1], [sBack, eTop, l1], [sBack, eBot, l1]], sideCol, '#713f12', 1, cam, pw, ph, focal);
+    } else if (l0 > 0) {
+      drawPoly3D(sCtx, [[sFront, eBot, l0], [sFront, eTop, l0], [sBack, eTop, l0], [sBack, eBot, l0]], sideCol, '#713f12', 1, cam, pw, ph, focal);
+    }
+    drawPoly3D(sCtx, [[sFront, eBot, l0], [sFront, eTop, l0], [sFront, eTop, l1], [sFront, eBot, l1]], frontCol, '#713f12', 1.4, cam, pw, ph, focal);
+    drawLine3D(sCtx, [sFront - 0.5, eBot + h * 0.34, l0 + 2], [sFront - 0.5, eBot + h * 0.34, l1 - 2], '#ca8a04', 1.2, cam, pw, ph, focal);
+    drawLine3D(sCtx, [sFront - 0.5, eBot + h * 0.68, l0 + 2], [sFront - 0.5, eBot + h * 0.68, l1 - 2], '#facc15', 1.2, cam, pw, ph, focal);
+    [l0 + w * 0.26, l0 + w * 0.74].forEach(lt => {
+      drawLine3D(sCtx, [sFront - 0.8, eBot, lt], [sFront - 0.8, eTop, lt], '#5c3412', 2.0, cam, pw, ph, focal);
+      drawLine3D(sCtx, [sFront, eTop + 0.5, lt], [sBack, eTop + 0.5, lt], '#5c3412', 1.6, cam, pw, ph, focal);
+    });
+    drawLine3D(sCtx, [sFront - 1, eTop - 2, l0 + 2], [sFront - 5, eTop + 3, l0 - 3], '#fde047', 1.3, cam, pw, ph, focal);
+    drawLine3D(sCtx, [sFront - 1, eTop - 3, l1 - 2], [sFront - 5, eTop + 2, l1 + 3], '#eab308', 1.3, cam, pw, ph, focal);
+    if (isCenterBanner) {
+      drawPoly3D(sCtx, [[sFront - 1, eBot + 3, l0 + 3], [sFront - 1, eTop - 3, l0 + 3], [sFront - 1, eTop - 3, l1 - 3], [sFront - 1, eBot + 3, l1 - 3]], '#b91c1c', '#ffffff', 1.2, cam, pw, ph, focal);
+      drawLine3D(sCtx, [sFront - 1.5, eBot + h * 0.5, l0 + 6], [sFront - 1.5, eBot + h * 0.5, l1 - 6], '#ffd166', 2.2, cam, pw, ph, focal);
+    }
+  };
+
+  // Tier 0 (full curved horseshoe + forward wings), Tier 1 (stacked curve), Tier 2 (center crown)
+  for (let row = 0; row < 3; row++) {
+    const startL = row === 0 ? -114 : (row === 1 ? -96 : -56);
+    const endL = row === 0 ? 114 : (row === 1 ? 96 : 56);
+    for (let idx = 0, l0 = startL; l0 < endL; l0 += 38, idx++) {
+      const centerDist = Math.abs(l0 + 19);
+      // Curve outer bales forward to form a catch-net horseshoe around the finish run-out
+      const wingPull = centerDist > 68 ? -26 : (centerDist > 36 ? -10 : 0);
+      const isCenter = (row === 0 || row === 1) && centerDist <= 22;
+      drawHayBale3D(hs + row * 3 + wingPull, he + row * 17, l0, 36, 17, row + idx, isCenter);
+    }
+  }
+  // Extra forward side-wing catcher bales hugging left and right fences
+  drawHayBale3D(hs - 48, he, -118, 22, 17, 1, false);
+  drawHayBale3D(hs - 48, he, 96, 22, 17, 2, false);
+
+  // 5. Windsock Mast & Judges' Observation Tower beside K-Point
   const lipE = elevOfY(getHillSurface(WORLD.LIP_X - 10, venue).y);
   drawLine3D(sCtx, [WORLD.LIP_X - 10, lipE, 46], [WORLD.LIP_X - 10, lipE + 62, 46], '#94a3b8', 2.4, cam, pw, ph, focal);
   const wWave = Math.sin(nowSec * (7 + Math.abs(game.windMs) * 4)) * 5;
@@ -3926,7 +4581,6 @@ function renderWorld3D(nowMs, rawDt) {
     '#ff5500', '#ffffff', 1.1, cam, pw, ph, focal
   );
 
-  // Detailed Multi-Story Judges' Observation Tower beside K-Point (with GDBC Scoreboard & Antenna)
   const ke = elevOfY(getHillSurface(kX, venue).y);
   drawLine3D(sCtx, [kX, ke, 116], [kX, ke + 68, 116], '#1e293b', 3, cam, pw, ph, focal);
   drawPoly3D(sCtx, [[kX, ke + 50, 116], [kX, ke + 68, 116], [kX, ke + 68, 148], [kX, ke + 50, 148]], '#dc2626', '#fef08a', 1.5, cam, pw, ph, focal);
@@ -3937,7 +4591,7 @@ function renderWorld3D(nowMs, rawDt) {
   drawPoly3D(sCtx, [[kX - 26, ke + 26, -160], [kX - 26, ke + 42, -160], [kX + 26, ke + 42, -160], [kX + 26, ke + 26, -160]], '#b91c1c', '#ffd166', 1.2, cam, pw, ph, focal);
   drawLine3D(sCtx, [kX, ke + 78, -162], [kX, ke + 98, -162], '#cbd5e1', 1.8, cam, pw, ph, focal);
 
-  // 4. Venue-Specific 3D Ambient Landmarks
+  // 6. Venue-Specific 3D Ambient Landmarks
   if (venue.id === 'rocky') {
     [1940, 2070, 2190].forEach(bs => {
       const be = elevOfY(getHillSurface(bs, venue).y);
@@ -3967,8 +4621,7 @@ function renderWorld3D(nowMs, rawDt) {
     drawLine3D(sCtx, [195, se0 + 63, -28], [195, se0 + 63, 28], '#ffd166', 3, cam, pw, ph, focal);
     for (let ts = 860; ts <= 2260; ts += 110) {
       const te = elevOfY(getHillSurface(ts, venue).y);
-      const treeCols = (ts >= 1840 && ts <= 2220) ? [-224, 224] : [-152, 152, -210, 210];
-      treeCols.forEach((tl, ti) => {
+      [-212, 212].forEach((tl, ti) => {
         const hT = 88 + (ti % 2) * 32;
         drawLine3D(sCtx, [ts, te - 8, tl], [ts, te + 16, tl], '#4a2e16', 3, cam, pw, ph, focal);
         drawPoly3D(sCtx, [[ts, te + 12, tl - 26], [ts, te + hT, tl], [ts, te + 12, tl + 26]], '#0f3828', null, 0, cam, pw, ph, focal);
@@ -3976,19 +4629,16 @@ function renderWorld3D(nowMs, rawDt) {
       });
     }
   } else if (venue.id === 'appalachian') {
-    // Cozy Timber A-Frame Ski Lodge framed cleanly behind the left finish bleachers & horseshoe!
     const le = elevOfY(WORLD.OUTRUN_Y);
-    drawPoly3D(sCtx, [[2295, le, -225], [2295, le + 165, -162], [2295, le, -98]], '#5c3419', '#3b1f0e', 2, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[2294, le + 124, -132], [2294, le + 175, -132], [2294, le + 175, -116], [2294, le + 124, -116]], '#64748b', '#1e293b', 1.2, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[2293, le + 32, -184], [2293, le + 78, -184], [2293, le + 78, -140], [2293, le + 32, -140]], '#ffd166', '#5c3419', 2, cam, pw, ph, focal);
-    drawLine3D(sCtx, [2292, le + 55, -184], [2292, le + 55, -140], '#5c3419', 2.2, cam, pw, ph, focal);
-    drawLine3D(sCtx, [2292, le + 32, -162], [2292, le + 78, -162], '#5c3419', 2.2, cam, pw, ph, focal);
-    // Roaring stone firepit right beside the finish apron entrance
-    const fePit = elevOfY(getHillSurface(1845, venue).y);
-    drawPoly3D(sCtx, [[1845, fePit, 126], [1845, fePit + 10, 126], [1845, fePit + 10, 158], [1845, fePit, 158]], '#64748b', '#334155', 1.4, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[2030, le, -268], [2030, le + 155, -214], [2030, le, -162]], '#5c3419', '#3b1f0e', 2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[2029, le + 116, -190], [2029, le + 165, -190], [2029, le + 165, -175], [2029, le + 116, -175]], '#64748b', '#1e293b', 1.2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[2028, le + 28, -236], [2028, le + 74, -236], [2028, le + 74, -196], [2028, le + 28, -196]], '#ffd166', '#5c3419', 2, cam, pw, ph, focal);
+    drawLine3D(sCtx, [2027, le + 51, -236], [2027, le + 51, -196], '#5c3419', 2.2, cam, pw, ph, focal);
+    drawLine3D(sCtx, [2027, le + 28, -216], [2027, le + 74, -216], '#5c3419', 2.2, cam, pw, ph, focal);
+    drawPoly3D(sCtx, [[1790, le, 126], [1790, le + 10, 126], [1790, le + 10, 158], [1790, le, 158]], '#64748b', '#334155', 1.4, cam, pw, ph, focal);
     const fl = Math.sin(nowSec * 18) * 5;
-    drawPoly3D(sCtx, [[1845, fePit + 10, 130], [1845, fePit + 32 + fl, 142], [1845, fePit + 10, 154]], '#ff6b00', '#fde047', 1.2, cam, pw, ph, focal);
-    for (let os = 980; os <= 1840; os += 170) {
+    drawPoly3D(sCtx, [[1790, le + 10, 130], [1790, le + 32 + fl, 142], [1790, le + 10, 154]], '#ff6b00', '#fde047', 1.2, cam, pw, ph, focal);
+    for (let os = 980; os <= 1780; os += 170) {
       const oe = elevOfY(getHillSurface(os, venue).y);
       [-165, 165].forEach(ol => {
         drawLine3D(sCtx, [os, oe - 4, ol], [os, oe + 48, ol], '#4a2e16', 4, cam, pw, ph, focal);
@@ -3996,23 +4646,26 @@ function renderWorld3D(nowMs, rawDt) {
       });
     }
   } else {
-    for (let ls = 1000; ls <= 2160; ls += 210) {
+    for (let ls = 1000; ls <= 1800; ls += 210) {
       const le = elevOfY(getHillSurface(ls, venue).y);
       [-126, 126].forEach(ll => {
         drawLine3D(sCtx, [ls, le, ll], [ls, le + 68, ll], '#1f2937', 2.6, cam, pw, ph, focal);
         drawPoly3D(sCtx, [[ls, le + 62, ll - 7], [ls, le + 76, ll - 7], [ls, le + 76, ll + 7], [ls, le + 62, ll + 7]], '#fef08a', '#1f2937', 1.2, cam, pw, ph, focal);
-        if (ls % 420 === 160 && ls < 1850) {
+        if (ls % 420 === 160) {
           drawPoly3D(sCtx, [[ls + 18, le + 6, ll + (ll > 0 ? 12 : -26)], [ls + 18, le + 16, ll + (ll > 0 ? 12 : -26)], [ls + 18, le + 16, ll + (ll > 0 ? 28 : -10)], [ls + 18, le + 6, ll + (ll > 0 ? 28 : -10)]], '#78350f', '#1f2937', 1, cam, pw, ph, focal);
         }
       });
     }
   }
 
-  // 5. Hillside Spectator Crowds & Waving Regional Pennants (leading seamlessly into the finish-line bleachers!)
-  const jackets = venue.id === 'rocky' ? ['#ff5500', '#00e5ff', '#ffd166', '#9333ea'] : ['#b91c1c', '#15803d', '#0B2265', '#475569'];
+  // 7. Raised 3-Tier Finish-Line Bleachers Packed with Jumping, Arm-Pumping, Flag-Waving Fans!
+  const jackets = venue.id === 'rocky' ? ['#ff5500', '#00e5ff', '#ffd166', '#9333ea'] : ['#b91c1c', '#15803d', '#0B2265', '#f59e0b'];
   const flagCols = ['#00843D', '#C60C30', '#00A896', '#007791', '#FFB612', '#FF4D8D'];
-  const cheering = game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT';
-  for (let cs = 940; cs <= 1840; cs += 62) {
+  const cheering = game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY';
+  const fanExcited = game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT' || game.phase === 'PRACTICE_SUMMARY' || game.approachSlowActive || game.landingSlowTimer > 0;
+
+  // Mid-hill sideline spectators
+  for (let cs = 940; cs <= 1800; cs += 62) {
     const ce = elevOfY(getHillSurface(cs, venue).y);
     const seed = (cs * 13) & 31;
     const bounce = cheering && Math.sin(nowSec * 12 + seed) > 0.2 ? 4 : 0;
@@ -4032,213 +4685,54 @@ function renderWorld3D(nowMs, rawDt) {
     });
   }
 
-  // 6. Raised 3-Tier Finish-Line Bleachers Packed with Jumping, Arm-Pumping, Flag-Waving Fans!
-  const bleacherS0 = 1880, bleacherS1 = 2205;
-  const beBase = elevOfY(WORLD.OUTRUN_Y);
-  const fasciaCol = venue.id === 'cascadia' ? '#004B35' : (venue.id === 'appalachian' ? '#78350f' : (venue.id === 'rocky' ? '#b91c1c' : '#0b2265'));
-  const fanExcited = game.fanExcitement > 0 || game.phase === 'LANDED_GLIDE' || game.phase === 'WIPEOUT_RAGDOLL' || game.phase === 'RUN_RESULT';
+  // Raised 3-tier finish-line bleachers on BOTH sides of the outrun (1825..2175)
   [-1, 1].forEach(side => {
+    const bS0 = 1825, bS1 = 2175;
+    const baseE = elevOfY(WORLD.OUTRUN_Y);
     for (let tier = 2; tier >= 0; tier--) {
-      const lIn = side * (138 + tier * 22);
-      const lOut = side * (160 + tier * 22);
-      const lMin = Math.min(lIn, lOut), lMax = Math.max(lIn, lOut);
-      const eDeck = beBase + 10 + tier * 15;
-      const eBot = tier === 0 ? beBase - 4 : beBase + 10 + (tier - 1) * 15;
-
-      drawPoly3D(sCtx, [[bleacherS0, eBot, lIn], [bleacherS0, eDeck, lIn], [bleacherS1, eDeck, lIn], [bleacherS1, eBot, lIn]], tier === 0 ? fasciaCol : '#1e293b', '#090d16', 1.2, cam, pw, ph, focal);
-      drawPoly3D(sCtx, [[bleacherS0, eDeck, lMin], [bleacherS0, eDeck, lMax], [bleacherS1, eDeck, lMax], [bleacherS1, eDeck, lMin]], tier % 2 === 0 ? '#64748b' : '#475569', '#090d16', 1.0, cam, pw, ph, focal);
+      const lInner = side * (128 + tier * 20);
+      const lOuter = side * (148 + tier * 20);
+      const tTop = baseE + 14 + tier * 16;
+      const tBot = baseE + tier * 16;
+      const benchCol = tier % 2 === 0 ? '#334155' : '#1e293b';
+      drawPoly3D(sCtx, [[bS0, tTop, lInner], [bS1, tTop, lInner], [bS1, tTop, lOuter], [bS0, tTop, lOuter]], benchCol, '#090d16', 1.0, cam, pw, ph, focal);
+      drawPoly3D(sCtx, [[bS0, tBot, lInner], [bS1, tBot, lInner], [bS1, tTop, lInner], [bS0, tTop, lInner]], tier === 0 ? '#991b1b' : '#475569', '#090d16', 1.0, cam, pw, ph, focal);
       if (tier === 0) {
-        drawLine3D(sCtx, [bleacherS0, eDeck - 3, lIn - side * 0.5], [bleacherS1, eDeck - 3, lIn - side * 0.5], '#ffd166', 2.2, cam, pw, ph, focal);
-      }
-      drawPoly3D(sCtx, [[bleacherS0, eBot, lMin], [bleacherS0, eDeck, lMin], [bleacherS0, eDeck, lMax], [bleacherS0, eBot, lMax]], '#334155', '#090d16', 1.2, cam, pw, ph, focal);
-      if (tier === 2) {
-        drawLine3D(sCtx, [bleacherS0, eDeck + 16, lOut], [bleacherS1, eDeck + 16, lOut], '#cbd5e1', 2.0, cam, pw, ph, focal);
-        for (let rs = bleacherS0; rs <= bleacherS1; rs += 65) {
-          drawLine3D(sCtx, [rs, eDeck, lOut], [rs, eDeck + 16, lOut], '#94a3b8', 1.8, cam, pw, ph, focal);
-        }
+        drawLine3D(sCtx, [bS0, tTop - 2, lInner], [bS1, tTop - 2, lInner], '#ffd166', 2.2, cam, pw, ph, focal);
       }
 
-      // Packed animated fans drawn far-to-near along the tier
-      for (let fs = bleacherS1 - 16; fs >= bleacherS0 + 16; fs -= 26) {
-        const seed = ((fs * 7 + tier * 31 + (side > 0 ? 11 : 0)) & 63);
-        const jumpFreq = fanExcited ? 12.5 : 5.2;
-        const jumpAmp = fanExcited ? (5 + (seed % 5) * 1.4) : (Math.sin(nowSec * 4 + seed) > 0.5 ? 2 : 0);
-        const jump = Math.abs(Math.sin(nowSec * jumpFreq + seed)) * jumpAmp;
-        const fl = side * (149 + tier * 22);
-        const cPt = toCam3D(fs, eDeck + 8 + jump, fl, cam);
+      // Packed excited fans along each tier!
+      for (let fs = bS0 + 14; fs <= bS1 - 14; fs += 28) {
+        const seed = (fs * 7 + tier * 19 + (side > 0 ? 5 : 13)) & 63;
+        const jumpAmp = fanExcited ? 11 : (cheering ? 5 : 1.5);
+        const bounce = Math.max(0, Math.sin(nowSec * (fanExcited ? 15 : 8) + seed)) * jumpAmp;
+        const fl = side * (138 + tier * 20);
+        const cPt = toCam3D(fs, tTop + 8 + bounce, fl, cam);
         if (cPt.z < Z_NEAR + 4) continue;
         const pp = projCam(cPt, pw, ph, focal);
-        const sz = Math.max(2.5, Math.min(18, (focal / cPt.z) * 8.2));
-        const coatCol = jackets[(seed + tier) % jackets.length];
-        const hatCol = flagCols[(seed * 3 + tier) % flagCols.length];
-
-        px(sCtx, pp.x - sz * 0.5, pp.y - sz * 0.4, sz, sz * 1.2, coatCol);
-        px(sCtx, pp.x - sz * 0.5, pp.y - sz * 0.55, sz, sz * 0.25, '#fef08a');
-        px(sCtx, pp.x - sz * 0.35, pp.y - sz * 1.05, sz * 0.7, sz * 0.55, '#f1c27d');
-        px(sCtx, pp.x - sz * 0.4, pp.y - sz * 1.32, sz * 0.8, sz * 0.34, hatCol);
-
-        const armPumpL = fanExcited ? Math.sin(nowSec * 15 + seed) * sz * 0.35 : 0;
-        const armPumpR = fanExcited ? Math.cos(nowSec * 15 + seed) * sz * 0.35 : 0;
-        if (fanExcited || (seed % 2 === 0)) {
-          px(sCtx, pp.x - sz * 0.72, pp.y - sz * 1.15 - armPumpL, Math.max(1.5, sz * 0.26), sz * 0.85, coatCol);
-          px(sCtx, pp.x - sz * 0.76, pp.y - sz * 1.28 - armPumpL, Math.max(1.5, sz * 0.32), sz * 0.28, '#ffffff');
-          px(sCtx, pp.x + sz * 0.46, pp.y - sz * 1.15 - armPumpR, Math.max(1.5, sz * 0.26), sz * 0.85, coatCol);
-          px(sCtx, pp.x + sz * 0.44, pp.y - sz * 1.28 - armPumpR, Math.max(1.5, sz * 0.32), sz * 0.28, '#ffd166');
+        const sz = Math.max(2.5, Math.min(18, (focal / cPt.z) * 7.6));
+        const jCol = jackets[seed % jackets.length];
+        px(sCtx, pp.x - sz * 0.5, pp.y - sz * 0.4, sz, sz * 1.35, jCol);
+        // Pumping raised arms when excited!
+        const armWave = Math.sin(nowSec * (fanExcited ? 18 : 9) + seed) * sz * 0.35;
+        if (fanExcited || (cheering && seed % 2 === 0)) {
+          px(sCtx, pp.x - sz * 0.85, pp.y - sz * 1.25 + armWave, sz * 0.35, sz * 0.9, jCol);
+          px(sCtx, pp.x + sz * 0.50, pp.y - sz * 1.25 - armWave, sz * 0.35, sz * 0.9, jCol);
         }
+        // Head + winter beanie
+        px(sCtx, pp.x - sz * 0.35, pp.y - sz * 1.05, sz * 0.7, sz * 0.65, '#f1c27d');
+        px(sCtx, pp.x - sz * 0.42, pp.y - sz * 1.32, sz * 0.84, sz * 0.34, jackets[(seed + 1) % jackets.length]);
+        // Waving team pennants/flags
         if (seed % 3 === 0) {
-          const fw = Math.sin(nowSec * (fanExcited ? 14 : 7) + fs) * sz * 0.4;
-          px(sCtx, pp.x + sz * 0.55, pp.y - sz * 2.55 - armPumpR * 0.5, Math.max(1, sz * 0.16), sz * 2.0, '#f1f5f9');
-          px(sCtx, pp.x + sz * 0.65, pp.y - sz * 2.55 - armPumpR * 0.5 + fw * 0.25, sz * 1.25, sz * 0.72, flagCols[(seed + tier + 1) % flagCols.length]);
+          const fw = Math.sin(nowSec * 12 + fs) * sz * 0.4;
+          px(sCtx, pp.x + sz * 0.42, pp.y - sz * 2.55, Math.max(1.2, sz * 0.16), sz * 2.3, '#f8fafc');
+          px(sCtx, pp.x + sz * 0.55, pp.y - sz * 2.55 + fw * 0.25, sz * 1.2, sz * 0.68, flagCols[seed % flagCols.length]);
         }
       }
     }
   });
 
-  // 7. Always-Visible Multi-Tier 3D Golden Hay Bale Horseshoe Barrier (with GDBC Crash Padding) — drawn AFTER hill geometry!
-  const hayJolt = game.hayShake > 0 ? Math.sin(nowSec * 42) * game.hayOffset * game.hayShake : 0;
-  const hs = WORLD.HAY_X + hayJolt;
-  const he = elevOfY(WORLD.OUTRUN_Y);
-  const drawHayBaleBox3D = (s0, s1, eBot, l0, l1, h, shadeIdx, isCenterPad, faceMode) => {
-    const eTop = eBot + h;
-    const w = l1 - l0;
-    const frontCol = shadeIdx % 2 === 0 ? '#eab308' : '#d99e08';
-    const topCol = '#fde047';
-    const sideCol = '#a16207';
-    // Top sunlit straw face + snow dusting
-    drawPoly3D(sCtx, [[s0, eTop, l0], [s0, eTop, l1], [s1, eTop, l1], [s1, eTop, l0]], topCol, '#854d0e', 1, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[s0 + 2, eTop + 0.6, l0 + 2], [s0 + 2, eTop + 0.6, l1 - 2], [s1 - 2, eTop + 0.6, l1 - 3], [s1 - 2, eTop + 0.6, l0 + 3]], 'rgba(241,248,255,0.62)', null, 0, cam, pw, ph, focal);
-    if (faceMode === 'RIGHT') {
-      drawPoly3D(sCtx, [[s0, eBot, l1], [s0, eTop, l1], [s1, eTop, l1], [s1, eBot, l1]], frontCol, '#713f12', 1.3, cam, pw, ph, focal);
-      drawLine3D(sCtx, [s0 + 2, eBot + h * 0.45, l1 + 0.5], [s1 - 2, eBot + h * 0.45, l1 + 0.5], '#ca8a04', 1.2, cam, pw, ph, focal);
-      [s0 + (s1 - s0) * 0.28, s0 + (s1 - s0) * 0.72].forEach(st => {
-        drawLine3D(sCtx, [st, eBot, l1 + 0.7], [st, eTop, l1 + 0.7], '#5c3412', 1.8, cam, pw, ph, focal);
-      });
-      if (isCenterPad) {
-        drawPoly3D(sCtx, [[s0 + 3, eBot + 2, l1 + 0.9], [s0 + 3, eTop - 2, l1 + 0.9], [s1 - 3, eTop - 2, l1 + 0.9], [s1 - 3, eBot + 2, l1 + 0.9]], '#b91c1c', '#ffffff', 1.1, cam, pw, ph, focal);
-      }
-      drawPoly3D(sCtx, [[s0, eBot, l0], [s0, eTop, l0], [s0, eTop, l1], [s0, eBot, l1]], sideCol, '#713f12', 1.2, cam, pw, ph, focal);
-    } else if (faceMode === 'LEFT') {
-      drawPoly3D(sCtx, [[s0, eBot, l0], [s0, eTop, l0], [s1, eTop, l0], [s1, eBot, l0]], frontCol, '#713f12', 1.3, cam, pw, ph, focal);
-      drawLine3D(sCtx, [s0 + 2, eBot + h * 0.45, l0 - 0.5], [s1 - 2, eBot + h * 0.45, l0 - 0.5], '#ca8a04', 1.2, cam, pw, ph, focal);
-      [s0 + (s1 - s0) * 0.28, s0 + (s1 - s0) * 0.72].forEach(st => {
-        drawLine3D(sCtx, [st, eBot, l0 - 0.7], [st, eTop, l0 - 0.7], '#5c3412', 1.8, cam, pw, ph, focal);
-      });
-      if (isCenterPad) {
-        drawPoly3D(sCtx, [[s0 + 3, eBot + 2, l0 - 0.9], [s0 + 3, eTop - 2, l0 - 0.9], [s1 - 3, eTop - 2, l0 - 0.9], [s1 - 3, eBot + 2, l0 - 0.9]], '#b91c1c', '#ffffff', 1.1, cam, pw, ph, focal);
-      }
-      drawPoly3D(sCtx, [[s0, eBot, l0], [s0, eTop, l0], [s0, eTop, l1], [s0, eBot, l1]], sideCol, '#713f12', 1.2, cam, pw, ph, focal);
-    } else {
-      if (l1 < 0) drawPoly3D(sCtx, [[s0, eBot, l1], [s0, eTop, l1], [s1, eTop, l1], [s1, eBot, l1]], sideCol, '#713f12', 1, cam, pw, ph, focal);
-      else if (l0 > 0) drawPoly3D(sCtx, [[s0, eBot, l0], [s0, eTop, l0], [s1, eTop, l0], [s1, eBot, l0]], sideCol, '#713f12', 1, cam, pw, ph, focal);
-      drawPoly3D(sCtx, [[s0, eBot, l0], [s0, eTop, l0], [s0, eTop, l1], [s0, eBot, l1]], frontCol, '#713f12', 1.4, cam, pw, ph, focal);
-      drawLine3D(sCtx, [s0 - 0.5, eBot + h * 0.34, l0 + 2], [s0 - 0.5, eBot + h * 0.34, l1 - 2], '#ca8a04', 1.2, cam, pw, ph, focal);
-      drawLine3D(sCtx, [s0 - 0.5, eBot + h * 0.68, l0 + 2], [s0 - 0.5, eBot + h * 0.68, l1 - 2], '#facc15', 1.2, cam, pw, ph, focal);
-      [l0 + w * 0.26, l0 + w * 0.74].forEach(lt => {
-        drawLine3D(sCtx, [s0 - 0.8, eBot, lt], [s0 - 0.8, eTop, lt], '#5c3412', 2.0, cam, pw, ph, focal);
-        drawLine3D(sCtx, [s0, eTop + 0.5, lt], [s1, eTop + 0.5, lt], '#5c3412', 1.6, cam, pw, ph, focal);
-      });
-      drawLine3D(sCtx, [s0 - 1, eTop - 2, l0 + 2], [s0 - 5, eTop + 3, l0 - 3], '#fde047', 1.3, cam, pw, ph, focal);
-      drawLine3D(sCtx, [s0 - 1, eTop - 3, l1 - 2], [s0 - 5, eTop + 2, l1 + 3], '#eab308', 1.3, cam, pw, ph, focal);
-      if (isCenterPad) {
-        drawPoly3D(sCtx, [[s0 - 1, eBot + 3, l0 + 3], [s0 - 1, eTop - 3, l0 + 3], [s0 - 1, eTop - 3, l1 - 3], [s0 - 1, eBot + 3, l1 - 3]], '#b91c1c', '#ffffff', 1.2, cam, pw, ph, focal);
-        drawLine3D(sCtx, [s0 - 1.5, eBot + h * 0.5, l0 + 6], [s0 - 1.5, eBot + h * 0.5, l1 - 6], '#ffd166', 2.2, cam, pw, ph, focal);
-      }
-    }
-  };
-
-  // Back center wall: 3 stacked tiers forming the thick apex of the horseshoe catch barrier
-  for (let row = 0; row < 3; row++) {
-    const startL = row === 0 ? -114 : (row === 1 ? -96 : -57);
-    const endL = row === 0 ? 114 : (row === 1 ? 96 : 57);
-    for (let idx = 0, l0 = startL; l0 < endL; l0 += 38, idx++) {
-      const isCenter = (row <= 1) && l0 >= -40 && l0 <= 10;
-      drawHayBaleBox3D(hs + row * 4, hs + row * 4 + 20, he + row * 17, l0, l0 + 36, 17, row + idx, isCenter, 'FRONT');
-    }
-  }
-  // Curved/stepped forward horseshoe wings wrapping around left and right flanks
-  for (let row = 0; row < 2; row++) {
-    for (let wi = 0; wi < 3; wi++) {
-      const ws0 = hs - (wi + 1) * 34;
-      const ws1 = ws0 + 32;
-      const padWing = row === 0 && wi === 0;
-      drawHayBaleBox3D(ws0, ws1, he + row * 17, -130, -110, 17, row + wi, padWing, 'RIGHT');
-      drawHayBaleBox3D(ws0, ws1, he + row * 17, 110, 130, 17, row + wi + 1, padWing, 'LEFT');
-    }
-  }
-  // Snowdrift banking piled along the inner foot of the horseshoe barrier
-  drawPoly3D(sCtx, [[hs - 12, he + 0.5, -114], [hs - 12, he + 0.5, 114], [hs + 2, he + 5, 114], [hs + 2, he + 5, -114]], '#eef7ff', null, 0, cam, pw, ph, focal);
-
-  // 8. 3D Overhead FINISH Archway Helper (drawn before skier when approaching, after skier when passing underneath!)
-  const drawFinishArchway3D = () => {
-    const ae = elevOfY(getHillSurface(fS, venue).y);
-    const archW = 114, topBot = ae + 74, topHi = ae + 102, dHalf = 8;
-
-    [-archW, archW].forEach(al => {
-      const sgn = al < 0 ? -1 : 1;
-      drawPoly3D(sCtx, [[fS - 10, ae, al - 7], [fS - 10, ae + 14, al - 7], [fS - 10, ae + 14, al + 7], [fS - 10, ae, al + 7]], '#475569', '#090d16', 1.2, cam, pw, ph, focal);
-      drawPoly3D(sCtx, [[fS - 10, ae + 14, al - 7], [fS - 10, ae + 14, al + 7], [fS + 10, ae + 14, al + 7], [fS + 10, ae + 14, al - 7]], '#cbd5e1', '#090d16', 1, cam, pw, ph, focal);
-      drawLine3D(sCtx, [fS - 5, ae + 14, al - 3], [fS - 5, topHi, al - 3], '#94a3b8', 3.0, cam, pw, ph, focal);
-      drawLine3D(sCtx, [fS + 5, ae + 14, al + 3], [fS + 5, topHi, al + 3], '#64748b', 2.4, cam, pw, ph, focal);
-      for (let h = ae + 18; h < topBot; h += 16) {
-        drawLine3D(sCtx, [fS - 5, h, al - 3], [fS + 5, h + 12, al + 3], '#475569', 1.6, cam, pw, ph, focal);
-      }
-      drawPoly3D(sCtx, [[fS - 6, ae + 28, al - 4 * sgn], [fS - 6, ae + 56, al - 4 * sgn], [fS - 6, ae + 56, al + 4 * sgn], [fS - 6, ae + 28, al + 4 * sgn]], '#b91c1c', '#ffd166', 1.1, cam, pw, ph, focal);
-      const beaconOn = cheering || Math.sin(nowSec * 5 + al) > 0.3;
-      const bc = toCam3D(fS, topHi + 7, al, cam);
-      if (bc.z >= Z_NEAR + 2) {
-        const bp = projCam(bc, pw, ph, focal);
-        const br = Math.max(2, Math.min(8, (focal / bc.z) * 4.5));
-        px(sCtx, bp.x - br * 0.6, bp.y - br * 0.6, br * 1.2, br * 1.2, beaconOn ? '#fef08a' : '#78350f');
-        if (beaconOn && fanExcited) {
-          sCtx.fillStyle = 'rgba(254,240,138,0.45)';
-          sCtx.fillRect(bp.x - br * 2.2, bp.y - 1.5, br * 4.4, 3);
-          sCtx.fillRect(bp.x - 1.5, bp.y - br * 2.2, 3, br * 4.4);
-        }
-      }
-    });
-
-    drawPoly3D(sCtx, [[fS - dHalf, topBot, -archW - 6], [fS - dHalf, topBot, archW + 6], [fS + dHalf, topBot, archW + 6], [fS + dHalf, topBot, -archW - 6]], '#0f172a', '#090d16', 1.0, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[fS - dHalf, topHi, -archW - 6], [fS - dHalf, topHi, archW + 6], [fS + dHalf, topHi, archW + 6], [fS + dHalf, topHi, -archW - 6]], '#e2f1ff', '#334155', 1.2, cam, pw, ph, focal);
-    drawPoly3D(sCtx, [[fS - dHalf, topBot, -archW - 6], [fS - dHalf, topHi, -archW - 6], [fS - dHalf, topHi, archW + 6], [fS - dHalf, topBot, archW + 6]], '#0b2265', '#ffd166', 2.0, cam, pw, ph, focal);
-
-    [-archW - 2, archW - 26].forEach(lStart => {
-      for (let rr = 0; rr < 2; rr++) {
-        for (let cc = 0; cc < 2; cc++) {
-          const sqCol = (rr + cc) % 2 === 0 ? '#f8fafc' : '#090d16';
-          drawPoly3D(sCtx,
-            [[fS - dHalf - 0.5, topBot + rr * 14, lStart + cc * 14],
-             [fS - dHalf - 0.5, topBot + (rr + 1) * 14, lStart + cc * 14],
-             [fS - dHalf - 0.5, topBot + (rr + 1) * 14, lStart + (cc + 1) * 14],
-             [fS - dHalf - 0.5, topBot + rr * 14, lStart + (cc + 1) * 14]],
-            sqCol, null, 0, cam, pw, ph, focal
-          );
-        }
-      }
-    });
-
-    for (let pl = -archW + 30; pl < archW - 34; pl += 18) {
-      drawPoly3D(sCtx, [[fS - dHalf, topBot, pl], [fS - dHalf, topBot, pl + 14], [fS - dHalf, topBot - 9, pl + 7]], (pl / 18) & 1 ? '#dc2626' : '#ffd166', '#090d16', 0.8, cam, pw, ph, focal);
-    }
-
-    const txtC = toCam3D(fS - dHalf - 1, (topBot + topHi) * 0.5, 0, cam);
-    if (txtC.z >= Z_NEAR + 2) {
-      const tp = projCam(txtC, pw, ph, focal);
-      const tSz = Math.max(6, Math.min(20, Math.round((focal / txtC.z) * 16)));
-      sCtx.save();
-      sCtx.font = `bold ${tSz}px "Press Start 2P", "Courier New", monospace`;
-      sCtx.textAlign = 'center';
-      sCtx.textBaseline = 'middle';
-      sCtx.fillStyle = '#090d16';
-      sCtx.fillText('FINISH', tp.x + 1.5, tp.y + 1.5);
-      sCtx.fillStyle = '#ffd166';
-      sCtx.fillText('FINISH', tp.x, tp.y);
-      sCtx.restore();
-    }
-  };
-
-  if (!sk || sk.x < fS) drawFinishArchway3D();
-
-  // 10. 3D Starting Bar Gate & Grab Rails (Right beside jumper at top of ramp!)
+  // 8. 3D Starting Bar Gate & Grab Rails
   const stE = elevOfY(getHillSurface(WORLD.START_X, venue).y);
   drawLine3D(sCtx, [WORLD.START_X - 4, stE, -30], [WORLD.START_X - 4, stE + 58, -30], '#1e293b', 3, cam, pw, ph, focal);
   drawLine3D(sCtx, [WORLD.START_X - 4, stE, 30], [WORLD.START_X - 4, stE + 58, 30], '#1e293b', 3, cam, pw, ph, focal);
@@ -4248,7 +4742,7 @@ function renderWorld3D(nowMs, rawDt) {
   const gateGo = game.phase === 'INRUN' || game.phase === 'FLIGHT' || game.phase === 'LANDED_GLIDE';
   drawPoly3D(sCtx, [[WORLD.START_X - 4, stE + 56, -14], [WORLD.START_X - 4, stE + 64, -14], [WORLD.START_X - 4, stE + 64, 14], [WORLD.START_X - 4, stE + 56, 14]], gateGo ? '#22c55e' : '#ef4444', '#090d16', 1.5, cam, pw, ph, focal);
 
-  // 11. Metropolitan Indoor Snow-Tunnel Arches (Solid opaque insulated side walls + overhead ribs ahead of skier)
+  // 9. Metropolitan Indoor Snow-Tunnel Arches
   const drawTunnelRib = (s0, s1) => {
     const e0 = elevOfY(getHillSurface(s0, venue).y), e1 = elevOfY(getHillSurface(s1, venue).y);
     const roofH = 56, hw = 34;
@@ -4267,7 +4761,13 @@ function renderWorld3D(nowMs, rawDt) {
     }
   }
 
-  // 12. Yard-Sale Detached Skis & Poles scattering laterally in 3D!
+  // Draw overhead FINISH archway BEFORE skier when skier is still approaching it
+  const skierPastArch = sk && sk.x >= WORLD.FINISH_X;
+  if (!skierPastArch) {
+    drawFinishArchway3D(sCtx, cam, pw, ph, focal, nowSec, fanExcited);
+  }
+
+  // 10. Yard-Sale Detached Skis & Poles scattering laterally in 3D
   for (const d of game.debris) {
     const dc = toCam3D(d.x, elevOfY(d.y), d.l || 0, cam);
     if (dc.z < Z_NEAR + 2) continue;
@@ -4279,13 +4779,15 @@ function renderWorld3D(nowMs, rawDt) {
     sCtx.restore();
   }
 
-  // 13. Behind-the-Skier 16-Bit Articulated Jumper
+  // 11. Behind-the-Skier 16-Bit Articulated Jumper (NO ground shadow anywhere!)
   if (sk) drawSkierRear3D(sCtx, sk, cam, pw, ph, focal);
 
-  // If skier has passed under the FINISH archway, draw the archway beam in front of them!
-  if (sk && sk.x >= fS) drawFinishArchway3D();
+  // Draw overhead FINISH archway AFTER skier once skier glides past it
+  if (skierPastArch) {
+    drawFinishArchway3D(sCtx, cam, pw, ph, focal, nowSec, fanExcited);
+  }
 
-  // 14. Scattering Metropolitan Pigeons
+  // 12. Scattering Metropolitan Pigeons
   if (venue.id === 'metropolitan') {
     for (const pg of game.pigeons) {
       const pc = toCam3D(pg.s, pg.e, pg.l, cam);
@@ -4297,7 +4799,7 @@ function renderWorld3D(nowMs, rawDt) {
     }
   }
 
-  // 15. 3D Snow/Straw Particles, Finish Confetti Streamers & Camera Flash Starbursts
+  // 13. 3D Snow/Straw Particles, Confetti Streamers & Camera Flash Starbursts
   for (const p of game.particles) {
     const pc = toCam3D(p.s, p.e, p.l, cam);
     if (pc.z < Z_NEAR + 2) continue;
@@ -4309,11 +4811,12 @@ function renderWorld3D(nowMs, rawDt) {
     const cc = toCam3D(cf.s, cf.e, cf.l, cam);
     if (cc.z < Z_NEAR + 2) continue;
     const cp = projCam(cc, pw, ph, focal);
-    const sc = Math.max(0.4, Math.min(2.2, (focal / cc.z) * 0.28));
+    const sc = Math.max(0.45, Math.min(2.4, (focal / cc.z) * 0.28));
     sCtx.save();
     sCtx.translate(cp.x, cp.y);
-    sCtx.rotate(cf.rot);
-    px(sCtx, -cf.w * 0.5 * sc, -cf.h * 0.5 * sc, cf.w * sc, cf.h * sc, cf.col);
+    sCtx.rotate(cf.ang);
+    sCtx.fillStyle = cf.col;
+    sCtx.fillRect(-cf.w * sc * 0.5, -cf.h * sc * 0.5, cf.w * sc, cf.h * sc);
     sCtx.restore();
   }
   for (const fl of game.flashes) {
@@ -4326,13 +4829,13 @@ function renderWorld3D(nowMs, rawDt) {
     sCtx.fillRect(fp.x - 1.5, fp.y - fl.r, 3, fl.r * 2);
   }
 
-  // 16. Ambient Falling Snowflakes in Screen Space
+  // 14. Ambient Falling Snowflakes
   for (const sf of game.snowFlakes) px(sCtx, (sf.x / 1100) * pw, (sf.y / 520) * ph, sf.sz, sf.sz, 'rgba(255,255,255,0.78)');
 
   sCtx.restore();
 }
 
-// 2D Side-View Skier Renderer for the Olympic Podium Ceremony (Off Skis, Medals + Held Ski Pairs!)
+// 2D Side-View Skier Renderer for the Olympic Podium Ceremony (Off Skis, Medals + Held Ski Pairs)
 function drawSkierPodium2D(g, sk) {
   if (!sk || !sk.joints) return;
   const j = sk.joints, t = sk.team;
@@ -4944,6 +5447,10 @@ function bindEvents() {
   document.getElementById('rowToggleAuto').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
   document.getElementById('rowToggleSfx').addEventListener('click', () => { SkiAudio.toggleMute(); syncSetupUI(); });
   document.getElementById('btnStartHeat').addEventListener('click', launchHeatFromSetup);
+  document.getElementById('btnStartPractice').addEventListener('click', launchPracticeFromSetup);
+  document.getElementById('btnPracAgain').addEventListener('click', launchPracticeFromSetup);
+  document.getElementById('btnPracToHeat').addEventListener('click', launchHeatFromSetup);
+  document.getElementById('btnPracToMenu').addEventListener('click', () => { SkiAudio.tap(0); SkiAudio.setWindLevel(0, false); startSetupScreen(); });
 
   document.getElementById('btnTapAction').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
   document.getElementById('meterShell').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
@@ -4953,7 +5460,11 @@ function bindEvents() {
   });
 
   document.getElementById('btnMatchup').addEventListener('click', () => { SkiAudio.tap(0); SkiAudio.setWindLevel(0, false); startSetupScreen(); });
-  document.getElementById('btnRestartHeat').addEventListener('click', () => { SkiAudio.tap(1); launchHeatFromSetup(); });
+  document.getElementById('btnRestartHeat').addEventListener('click', () => {
+    SkiAudio.tap(1);
+    if (game.mode === 'PRACTICE') launchPracticeFromSetup();
+    else launchHeatFromSetup();
+  });
   document.getElementById('btnAutoNpc').addEventListener('click', () => { game.autoNpc = !game.autoNpc; SkiAudio.tap(0); syncSetupUI(); });
   document.getElementById('btnAudio').addEventListener('click', () => SkiAudio.toggleMute());
   document.getElementById('btnFastFwd').addEventListener('click', () => {
